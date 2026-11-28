@@ -14,7 +14,7 @@ Keep a complete archive of all transactions on your own bank accounts, across on
 Around that archive:
 
 - **Import** of files exported from a bank's website, for history the API no longer serves and for accounts it cannot reach.
-- **The app** (second phase): each person logs in and sees the accounts they own, in tables and charts with filtering, sorting and grouping, with one category per transaction, assigned by ordered rules the user writes. It never changes bank data.
+- **The app** (second phase): each person logs in and sees the accounts they own, in tables and charts with filtering, sorting and grouping, with one category per transaction, assigned by ordered rules the user writes. Later it holds what the household plans, such as budgets, pots and a year plan, as data of its own. It never changes bank data.
 
 Out of scope: payments.
 

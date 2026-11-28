@@ -30,12 +30,12 @@ banks                      bank websites
          app client, in the browser
 ```
 
-| Part        | Does                                                                            | Document                               |
-| ----------- | ------------------------------------------------------------------------------- | -------------------------------------- |
-| **sync**    | Fetches booked transactions from every bank, nightly.                           | [sync.md](sync.md)                     |
-| **import**  | Merges files exported by hand, for history and unreachable accounts.            | [sync.md](sync.md)                     |
-| **archive** | Per-account JSON files. The only thing the parts share.                         | [archive-format.md](archive-format.md) |
-| **app**     | Shows each person the accounts they own, and categorises them by ordered rules. | [app.md](app.md)                       |
+| Part        | Does                                                                         | Document                               |
+| ----------- | ---------------------------------------------------------------------------- | -------------------------------------- |
+| **sync**    | Fetches booked transactions from every bank, nightly.                        | [sync.md](sync.md)                     |
+| **import**  | Merges files exported by hand, for history and unreachable accounts.         | [sync.md](sync.md)                     |
+| **archive** | Per-account JSON files. The only thing the parts share.                      | [archive-format.md](archive-format.md) |
+| **app**     | Shows each person the accounts they own, categorised by rules; later, plans. | [app.md](app.md)                       |
 
 Hosting is in [infra.md](infra.md), testing in [testing.md](testing.md).
 

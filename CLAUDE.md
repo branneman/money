@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Nightly sync of the user's own bank transactions, from one or more banks, via the Enable Banking API, into per-account JSON files; an import for exported files; and an app over the archive, which shows each person the accounts they own and later categorises them by rules.
+Nightly sync of the user's own bank transactions, from one or more banks, via the Enable Banking API, into per-account JSON files; an import for exported files; and an app over the archive, which shows each person the accounts they own, later categorises them by rules, and holds the household's budgets, pots and year plan.
 
 Read docs/architecture.md first. The design lives in docs/ (archive-format.md, sync.md, app.md, infra.md, testing.md, sandbox.md). This file holds rules for working in the repo, and does not repeat the design.
 
