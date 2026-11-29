@@ -2,7 +2,7 @@
 
 The whole picture on one page. Each part has its own document; this one says how they fit.
 
-> **Status.** Built: the `shared` workspace (the archive format, merge, the normalised view, configuration), the synthetic archive, and the `sync` workspace (`auth`, `sync`, `status`, `banks`, tested against a fake bank and run once against the sandbox, and `import`, tested with made-up export files), the image CI publishes from `main`, and the app's `server` (login, sessions, lenses on a placeholder route, headers, its commands, run by the image, and not yet reachable from outside). Not built yet: the app's `client`, its screens, and categories.
+> **Status.** Built: the `shared` workspace (the archive format, merge, the normalised view, configuration), the synthetic archive, and the `sync` workspace (`auth`, `sync`, `status`, `banks`, tested against a fake bank and run once against the sandbox, and `import`, tested with made-up export files), the image CI publishes from `main`, the app's `server` (login, sessions, lenses on a placeholder route, headers, its commands, run by the image), and the app's `client` (its shell, a login page and an empty page, bundled in the image's first stage). Neither is reachable from outside yet. Not built yet: the app's screens, and categories.
 
 ## Parts
 
@@ -94,15 +94,15 @@ docs/       this design
 
 The rule differs by where the code runs, because what a dependency could do differs.
 
-| Workspace | Runs           | Can reach                                                                | Runtime dependencies                  |
-| --------- | -------------- | ------------------------------------------------------------------------ | ------------------------------------- |
-| `shared`  | everywhere     | whatever its caller can                                                  | none                                  |
-| `sync`    | on the server  | bank credentials, the whole archive, the network                         | none                                  |
-| `server`  | on the server  | the whole archive, the password hashes, what the app writes, the network | none                                  |
-| `client`  | in the browser | what the logged-in person may see                                        | allowed, each one a deliberate choice |
+| Workspace | Runs           | Can reach                                                                | Runtime dependencies    |
+| --------- | -------------- | ------------------------------------------------------------------------ | ----------------------- |
+| `shared`  | everywhere     | whatever its caller can                                                  | none                    |
+| `sync`    | on the server  | bank credentials, the whole archive, the network                         | none                    |
+| `server`  | on the server  | the whole archive, the password hashes, what the app writes, the network | none                    |
+| `client`  | in the browser | what the logged-in person may see                                        | `react` and `react-dom` |
 
 - **On the server, none.** Every dependency there is someone else's code running with access to bank data and an open network connection. What Node ships is enough for all three: `fetch`, `node:crypto`, `node:fs`, `node:http`. A workspace's `dependencies` may name only other `@money` workspaces, and a test enforces it.
-- **In the browser, a few.** Large tables, charts and an editor are not worth building from nothing. Browser code is confined by a strict Content Security Policy: it can load nothing from, and send nothing to, anywhere but the app's own origin. Each library is still chosen deliberately and kept to a short list.
+- **In the browser, a few.** Large tables, charts and an editor are not worth building from nothing. Browser code is confined by a strict Content Security Policy: it can load nothing from, and send nothing to, anywhere but the app's own origin. Each library is still chosen deliberately and kept to a short list. The list is `CLIENT_RUNTIME_DEPENDENCIES` in `scripts/workspaces.ts`, and the dependency test fails on any library not on it.
 - **Development tools** (type-checker, linter, formatter, test runner, bundler) never run in production and never see real data. They are still added only on purpose.
 - **The bundler is the one tool whose output ships.** The image build therefore takes exactly one thing from the build stage: `client`'s built files. Server code is copied into the image from the source tree, untouched by any tool.
 

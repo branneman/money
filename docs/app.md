@@ -4,7 +4,7 @@ A web app over the archive, for the people it belongs to: tables and charts with
 
 It is two workspaces: `server`, which runs in the web container, and `client`, the interface that runs in the browser. Both use `shared` for the normalised view and for categorising, so the server and the browser can never disagree about a category.
 
-Built: the server, with its configuration, login, sessions, lenses, headers and commands, and one placeholder route over the archive. Not built yet: the client ([its spec](specs/2026-11-27-app-client.md)), the screens and the categories. [architecture.md](architecture.md) has the build order.
+Built: the server, with its configuration, login, sessions, lenses, headers and commands, and one placeholder route over the archive; and the client's shell, a login page and an empty page behind it. Not built yet: the screens and the categories. [architecture.md](architecture.md) has the build order.
 
 ## Boundaries
 
@@ -23,7 +23,7 @@ From the environment, every problem reported at once, by name and never with a v
 | `CONFIG_PATH`  | The configuration file.                                                        |
 | `DATA_DIR`     | The archive, mounted read-only. Must exist.                                    |
 | `APP_DATA_DIR` | What the app writes. Must exist and be writable.                               |
-| `CLIENT_DIR`   | The client's built files. Must exist.                                          |
+| `CLIENT_DIR`   | The client's built files. Must exist and hold `index.html`.                    |
 | `PORT`         | The port to listen on. The image sets it.                                      |
 | `REVISION`     | The commit the image was built from, for the version route. The image sets it. |
 
@@ -71,7 +71,9 @@ Served only from inside `CLIENT_DIR`. A path is decoded once, and is `404` when 
 - names anything but a regular file. A directory is `404`, and there are no listings;
 - has an extension the server does not serve. It serves the types a built client holds: HTML, scripts, styles, source maps, JSON, fonts, images, text and the web manifest.
 
-Files under `assets/` whose names carry a content hash, as the bundler writes them (`<name>-<8 capitals and digits>.<ext>`), are cached for a year as immutable; everything else, `index.html` and a hash-shaped name anywhere but `assets/` included, is `no-cache`, so the client's build must emit its hashed files into `assets/`. The image's `CLIENT_DIR` is empty until the client is built, and `/` is `404` until then.
+Files under `assets/` whose names carry a content hash, as the bundler writes them (`<name>-<8 capitals and digits>.<ext>`), are cached for a year as immutable; everything else, `index.html` and a hash-shaped name anywhere but `assets/` included, is `no-cache`, so the client's build emits its hashed files into `assets/`.
+
+**The server refuses to start when `CLIENT_DIR` holds no `index.html`**, as a regular file, so an image or a checkout without a built client fails at start, rather than serving `404` for every page.
 
 ## Login
 
@@ -277,16 +279,67 @@ What the screens show is decided with the UX work. Planned so far:
 
 ## The client
 
-- **Runs in the browser, and may use libraries**: for tables, charts and the editor. Which ones is decided in the slices that build it. The list stays short; see [architecture.md](architecture.md).
+- **React 19, bundled by esbuild.** `react` and `react-dom` are its runtime dependencies, pinned exactly in `client/package.json`, and the only ones it may have until another is added on purpose ([architecture.md](architecture.md)). React was chosen over Preact because the screens are expected to want headless widgets, which need React proper. Libraries for tables, charts and the editor are chosen with the screens.
 - **Bundled at build time into static files**, which the server serves from `CLIENT_DIR`. This is the only part of the project with a build step.
-- **Confined by the Content Security Policy** the server sends: scripts, styles and requests from and to its own origin only, with no inline script.
+- **Confined by the Content Security Policy** the server sends: scripts, styles and requests from and to its own origin only, with no inline script and no inline style. No component uses the `style` prop or `dangerouslySetInnerHTML`.
+- **Browser code imports no `node:` module, uses no `process` and logs nothing.** ESLint enforces all three in `client/src/`, tests excepted.
 - **Categorising can run here too**, because `shared` does. That is what lets the rules editor preview a change without saving it.
+- **Filtering, sorting and grouping run in the browser.** The app must feel instant, and a round trip per filter does not. The server sends a person their whole view, already cut to their lens, and the browser filters, sorts and groups it. That is safe only because the server never sends anything outside the lens (see Lenses). The functions themselves come with the screens.
 
-Still undecided, and settled with the screens: whether filtering and grouping run in the browser over the person's whole normalised view, or on the server per request.
+### The shell
+
+- **Four states:** loading, unavailable, signed out and signed in. Every page load starts at loading, which asks `GET /api/session`. A `401` is signed out, a session is signed in, and anything else is unavailable: a `503`, a network failure, or an answer of unexpected shape.
+- **Unavailable never falls back to the login page**, because a login against a server that cannot serve would only fail. It says so in one line, with a button to try again.
+- **The login page** has a username and a password, labelled, with `autocomplete="username"` and `autocomplete="current-password"`, so a password manager fills them. A wrong password and an unknown username show the same message. A `429` says when to try again, from `Retry-After`. Submitting is a `fetch` with a JSON body, not a form post.
+- **After a login the shell asks for the session again**, since the cookie is the server's to read. If that finds no session, the browser did not keep the cookie, and the login page says so and asks for cookies to be allowed for the site.
+- **The empty page** has a top bar holding, from left to right, the lens slot, the person's name, the theme control and logout. Below it, one line says the screens are coming.
+- **The name is the session's `person`**, the configuration key, which is a first name. CSS capitalises it.
+- **The lens slot** has its place and its size in the top bar and nothing in it, so the bar does not move when the lens switcher arrives.
+- **Logout** posts `{}` with the session's CSRF token in `X-CSRF-Token`, and returns to the login page, as a `401` does. A logout that cannot reach the server leaves the person signed in, and the top bar shows the unavailable line.
+- **The theme control is a native `<select>`**, labelled "Theme", with System, Light and Dark. It is accessible and works by touch, with no widget library.
+- **No router.** One URL. Routes come with the screens.
+- **Every request** goes to the same origin with `credentials: "same-origin"`, through `client/src/api.ts`, which takes `fetch` as a parameter so Node can test it.
+- **Every word the app shows is placeholder copy**, written once in `client/src/copy.ts`, for the UX work to replace.
+
+### The frontend's principles
+
+Each is built into the shell, so every screen inherits it.
+
+- **Phone-first.** Designed at 360 px and widened from there. Breakpoints are in `em`, so a reader who enlarges text crosses them at the right point.
+- **Text respects the reader.** `:root { font-size: 100% }`. The global grid (type, spacing, radii) is in `rem`, a component's internals in `em`, and nothing is in `px` but borders and the touch floor.
+- **Tokens as custom properties**, in three layers: primitive (the scale), semantic (intent, and the only layer that changes with the theme), and component (only where a component needs a knob).
+- **Cascade layers**, declared once, first, in this order: `reset, tokens, base, layout, components, utilities`. Hand-written CSS Modules; no utility framework and no CSS-in-JS.
+- **Components adapt to the width they are given**, through container queries, and fall back to one column where those are not supported.
+- **Touch targets are 44 px at least, 48 px aimed for**, on the hit area and not the painted box.
+- **Light and dark follow `prefers-color-scheme`**, with an override stored on the device under the `localStorage` key `money.theme`, as `light` or `dark`; system is the absence of the key. An override puts `data-theme` on `<html>`, which repoints the semantic layer. Reading and writing storage never throws: with storage blocked, the system setting wins.
+- **No flash of the wrong theme, and no inline script.** `client/src/theme/boot.ts`, built as a small classic script, loads in `<head>` without `defer`, before the stylesheet, and sets `data-theme` before the first paint. It shares `theme.ts` with the app.
+- **Reduced motion is respected**, and fails open: under `prefers-reduced-motion: reduce` transitions and animations stop.
+- **Fail open, not broken.** Feature queries guard anything newer. A `<noscript>` line says the app needs JavaScript.
+- **Inter, self-hosted.** `InterVariable.woff2` is committed with its licence in `client/src/fonts/`, preloaded from `index.html` and shown with `font-display: swap`. The build ships the licence as `Inter-OFL.txt`. The fallback is local Arial with `size-adjust` and ascent, descent and line-gap overrides worked out from the two fonts' metrics, so the swap does not move the text; `fonts.css` names the sources. Inter is under the SIL Open Font License and has tabular figures, so amounts line up. The typeface is the UX work's to change, and changing it is a file and a name.
+
+### The build
+
+`npm run build:client` runs `client/build.ts`, which calls esbuild and writes `client/dist/`, ignored by git:
+
+- **`index.html`** at the top level, with no inline script, no inline style and no `style` attribute. It names its files root-absolute, as `/assets/…`: the server answers any path without an extension with `index.html`, so a relative name would break on a deeper route.
+- **`assets/`**: the app's script and stylesheet, the theme script and the font, each named `<name>-<hash>.<ext>` by esbuild's own hash, so they are cached as immutable. Source maps sit beside what they map and are served like them. The repository is public, so a map reveals nothing that is not already there.
+- **`Inter-OFL.txt`**, the font's licence.
+
+It is careful with what it writes:
+
+- **It empties its output directory only if that is missing, empty, or holds nothing but a previous build.** Anything else is refused, naming what is there, before anything in it is touched.
+- **A production build fails on any esbuild warning**, as well as on any error.
+- **In watch mode, `index.html` is written after the files it names, atomically**, by a temporary file and a rename. Only then are the hashed files that no current build names removed, so a page loaded at any moment finds what it names. A later build's errors are printed, and the last good build stays in place.
+
+### Type-checking
+
+- **One `client/tsconfig.json`**, with the DOM's types and Node's, because `build.ts` and the tests run in Node. ESLint keeps Node out of the browser code.
+- **It sets `module: "esnext"` with `moduleResolution: "bundler"`**, because TypeScript 6 rejects `module: "bundler"`.
+- **The root `tsconfig.json` leaves `client` out**, so the server is checked without the DOM. `npm run typecheck` runs both.
 
 ## Development
 
-`npm run server` runs the real server over the synthetic archive and configuration in `fixtures/`, with `APP_DATA_DIR` and `CLIENT_DIR` under `tmp/dev/`, on port 8080, with `REVISION=dev`. The session secret is made on the first run. It passes the server only its own variables, so a bank credential in the developer's shell never reaches it. The fixture configuration's two invented people log in with:
+`npm run dev` runs the client's build in watch mode and the real server under `node --watch`, over the synthetic archive and configuration in `fixtures/`, with `APP_DATA_DIR` and `CLIENT_DIR` under `tmp/dev/`, on `http://localhost:8080`, with `REVISION=dev`. The session secret is made on the first run, through `rotate-session-secret`, and it says so. It passes the server only its own variables, so a bank credential in the developer's shell never reaches it. There is no hot reload: after a change the client is rebuilt, and the page is reloaded by hand. The fixture configuration's two invented people log in with:
 
 | Person | Username           | Password                |
 | ------ | ------------------ | ----------------------- |

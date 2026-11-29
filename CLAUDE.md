@@ -25,7 +25,8 @@ The production system handles real bank data. That data must stay in the EU, so 
 - `npm run lint`: ESLint. `npm run format`: Prettier, writing. `npm run format:check`: Prettier, checking. Both take their files from git, so whatever a checkout keeps out of git, `.git/info/exclude` included, is never read.
 - `npm run fixtures`: regenerate `fixtures/archive/` after changing the generator. Never edit the year files by hand; a test fails if they drift from the generator.
 - The pre-commit hook (`.githooks/pre-commit`) runs typecheck, lint, format check and tests on the whole repo. Never bypass it with `--no-verify`.
-- `npm run server`: the app's server over the fixtures, on port 8080, with its data under `tmp/dev/`. The fixture logins are in docs/app.md.
+- `npm run dev`: the client, rebuilt on change, and the app's server over the fixtures, on `http://localhost:8080`, with their data under `tmp/dev/`. Reload the page after a change. The fixture logins are in docs/app.md.
+- `npm run build:client`: the client's production build, into `client/dist/`.
 - `node server/src/cli.ts hash-password`: a password hash for the configuration. `rotate-session-secret` and `serve` are the server's other commands.
 - `docker build -t money:local . && scripts/check-image.sh money:local`: build the image and check it by running it.
 - `node --env-file=.env.sandbox sync/src/cli.ts <auth <bank> | sync | status | banks <country> | import <format> <file> [--write]>`, against the sandbox only. docs/sandbox.md has the setup.
@@ -36,17 +37,18 @@ The production system handles real bank data. That data must stay in the EU, so 
 - **Readability first.** Small modules, explicit names, no cleverness.
 - **No silent error handling.** No empty `catch`, no defaults that paper over missing data, no partial writes. Fail loudly and exit non-zero.
 - **Validate at the boundary.** Check API responses on arrival and fail on unexpected shapes, rather than guessing.
-- **Dependencies follow docs/architecture.md.** `shared`, `sync` and `server` have no runtime dependencies beyond other workspaces; a test enforces it. `client` may have a few, each chosen deliberately. Ask before adding any dependency, runtime or development, anywhere; prefer FOSS.
+- **Dependencies follow docs/architecture.md.** `shared`, `sync` and `server` have no runtime dependencies beyond other workspaces; a test enforces it. `client` may depend on `react` and `react-dom`, the list in `scripts/workspaces.ts`; a test fails on anything else until it is added there on purpose. Ask before adding any dependency, runtime or development, anywhere; prefer FOSS.
 - **Development dependencies today:** `typescript`, `@types/node`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `prettier`, `esbuild`, `@types/react`, `@types/react-dom`, `eslint-plugin-react-hooks`. `typescript` stays on 6.x until `typescript-eslint` supports 7.
 
 ## TypeScript without a build step
 
-Node strips types and runs `.ts` files directly; it never type-checks. This applies to everything Node runs. Only `client` is bundled.
+Node strips types and runs `.ts` files directly; it never type-checks. This applies to everything Node runs. Only `client` is bundled, by esbuild; its `build.ts` and its tests still run in Node.
 
 - Erasable syntax only: no `enum`, `namespace`, parameter properties or `import =`.
-- Relative imports include the `.ts` extension. Type-only imports use `import type`.
+- Relative imports include the `.ts` extension, or `.tsx` in `client`. Type-only imports use `import type`.
 - `package.json` sets `"type": "module"`. `tsconfig.json` sets `strict`, `noEmit`, `module: "nodenext"`, `allowImportingTsExtensions`, `erasableSyntaxOnly` and `verbatimModuleSyntax`.
-- `tsc --noEmit` must pass.
+- `client/tsconfig.json` is the client's own, with the DOM's types and Node's, `module: "esnext"` and `moduleResolution: "bundler"`. The root one leaves `client` out, so the server is checked without the DOM.
+- `tsc --noEmit` must pass for both; `npm run typecheck` runs both.
 
 ## Configuration
 
@@ -62,7 +64,8 @@ shared/            pure core: archive format, merge, normalised view,
 sync/              the command line: auth, sync, status, import
 server/            the app's server: login, sessions, lenses, routes
   testing/         the test world: a real server over temporary files
-client/            the app's interface, in the browser (not built yet)
+client/            the app's interface, in the browser: React, bundled
+                   by esbuild through build.ts
 fixtures/
   household.ts     what the invented household did
   world.ts         its accounts, and how each reaches the archive
@@ -92,7 +95,7 @@ docs/testing.md is the reference. In short:
 - **Tier 2:** run the real `sync` against the in-memory fake bank and a temporary directory. Property-based: any sequence of fetch windows converges to the same files, and nothing is ever lost.
 - **Fakes, not mocks.** Inject the clock, `fetch` and the filesystem root; replace them with small real implementations.
 - **Tests run with `TZ=Europe/Amsterdam`**, set by `npm test`. Run tests through it, not with a bare `node --test`.
-- **Tier 2s:** run the real server over HTTP on `127.0.0.1`, against a temporary configuration, archive and `APP_DATA_DIR` (`server/testing/world.ts`): login, sessions, rate limiting, CSRF, lenses, headers, static files.
+- **Tier 2s:** run the real server over HTTP on `127.0.0.1`, against a temporary configuration, archive and `APP_DATA_DIR` (`server/testing/world.ts`): login, sessions, rate limiting, CSRF, lenses, headers, static files, and the built client as it serves it.
 - Higher tiers (the browser, the sandbox, the deployment) come later. A given bank may not be available in the sandbox, so bank-specific behaviour is covered by the fake bank.
 
 ## Scope

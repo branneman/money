@@ -20,12 +20,12 @@ Out of scope: payments.
 
 ## Status
 
-Built: the archive format, the synthetic archive, the sync, with its commands `auth <bank>`, `sync`, `status` and `banks <country>`, and the import, `import <format> <file>`, and the image, which CI publishes from `main`. Of the app, the server: login, sessions, each person kept to their own accounts, strict headers, and its commands. Not built yet: the app's client, its screens, and categories. [docs/architecture.md](docs/architecture.md) has the build order.
+Built: the archive format, the synthetic archive, the sync, with its commands `auth <bank>`, `sync`, `status` and `banks <country>`, and the import, `import <format> <file>`, and the image, which CI publishes from `main`. Of the app, the server: login, sessions, each person kept to their own accounts, strict headers, and its commands; and the client's shell: a login page and an empty page, themed light and dark. Not built yet: the app's screens, and categories. [docs/architecture.md](docs/architecture.md) has the build order.
 
 ## Tech stack
 
 - **Node.js 24 LTS (≥ 24.12) and TypeScript**, in one repository of npm workspaces. Node runs `.ts` files directly by stripping types, so nothing that runs on the server is built. `tsc --noEmit` does the type-checking.
-- **No runtime dependencies on the server.** The sync, the import and the app's server use only what Node ships: `fetch`, `node:crypto`, `node:fs`, `node:http`. The app's client, in the browser, may use libraries, bundled at build time. See [docs/architecture.md](docs/architecture.md).
+- **No runtime dependencies on the server.** The sync, the import and the app's server use only what Node ships: `fetch`, `node:crypto`, `node:fs`, `node:http`. The app's client, in the browser, uses React, bundled at build time by esbuild, and may use a few more libraries, each chosen on purpose. See [docs/architecture.md](docs/architecture.md).
 - **[Enable Banking](https://enablebanking.com) API** as the licensed intermediary to each bank's PSD2 interface. Any bank it supports can be connected; nothing in the code is specific to one bank. Enable Banking is a registered account information service provider (AISP) supervised by the Finnish FIN-FSA. We use its _restricted production_ mode: free for personal use, limited to accounts linked to the application.
 - **JSON files** for storage: one directory per account, one file per calendar year.
 - **Dockerised**, run nightly. One image, two containers: the sync, and the app's server. See [docs/infra.md](docs/infra.md).
@@ -35,7 +35,7 @@ Built: the archive format, the synthetic archive, the sync, with its commands `a
 - [docs/architecture.md](docs/architecture.md): the parts and how they fit. Start here.
 - [docs/archive-format.md](docs/archive-format.md): the files everything shares.
 - [docs/sync.md](docs/sync.md): authorising, the nightly sync, and import.
-- [docs/app.md](docs/app.md): the web app: login, sessions, lenses, and its category rules.
+- [docs/app.md](docs/app.md): the web app: login, sessions, lenses, the client, and its category rules.
 - [docs/infra.md](docs/infra.md): how this is hosted, backed up and monitored.
 - [docs/testing.md](docs/testing.md): how this is tested.
 - [docs/sandbox.md](docs/sandbox.md): running the sync against the Enable Banking sandbox.
@@ -64,13 +64,13 @@ node --env-file=.env.sandbox sync/src/cli.ts import <format> <file>   # check an
 
 `<bank>` is the bank's key in the configuration file. Each command exits 0, or 1 with a message that says what to do.
 
-## Running the app's server
+## Running the app
 
 ```sh
-npm run server
+npm run dev
 ```
 
-The real server over the synthetic archive and configuration, on `http://localhost:8080`, with its own data and a session secret, made on the first run, under `tmp/dev/`. There are no screens yet, so it is tried with requests: `/health`, `/version`, `POST /api/login`, `/api/session`, `/api/accounts`. The two invented people log in with:
+The client, rebuilt whenever its source changes, and the real server over the synthetic archive and configuration, on `http://localhost:8080`, with its own data and a session secret, made on the first run, under `tmp/dev/`. There is no hot reload: after a change, reload the page. There are no screens yet, so after logging in the page is empty; the server's routes can also be tried with requests: `/health`, `/version`, `POST /api/login`, `/api/session`, `/api/accounts`. The two invented people log in with:
 
 | Person | Username           | Password                |
 | ------ | ------------------ | ----------------------- |
@@ -85,3 +85,7 @@ money rotate-session-secret                    # a new session secret: everyone 
 ```
 
 Both run inside the container. `hash-password` needs nothing but the repository, so on one's own machine it is `node server/src/cli.ts hash-password`. `rotate-session-secret` writes into `APP_DATA_DIR`. Changing a person's username or password is a new configuration, and is in [docs/app.md](docs/app.md).
+
+`npm run build:client` writes the client's production build into `client/dist/`, which the image builds for itself.
+
+**An install warns that esbuild's install script is not approved.** That is expected and needs no action: esbuild's binary comes from its platform package, an optional dependency, and not from the script. The image's build runs `npm ci --ignore-scripts` for the same reason.

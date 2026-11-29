@@ -18,23 +18,24 @@ Testing is about confidence, not coverage numbers. Catch regressions as cheaply 
 [T5] E2E smoke            later    one journey through the deployed app
 [T4] Contract             later    the deployment, and the real Enable Banking sandbox
 [T3] Component            later    only if the client grows UI worth testing apart
-[T2s] Server integration  now      the app's server over HTTP: login, sessions, lenses
+[T2s] Server integration  now      the app's server over HTTP, and the built client it serves
 [T2] SYNC CONVERGENCE     now      any sequence of fetches converges; nothing is ever lost
-[T1] UNIT                 now      merge, normalise, fetch window, import, auth, rules
+[T1] UNIT                 now      merge, normalise, fetch window, import, auth, the shell
 [T0] Static analysis      now      tsc, lint, format, fixture freshness, pre-commit
 ```
 
-Only tiers 0 to 2 are needed for the sync, and Tier 2s for the app's server. The rest arrive with the client and the deployment, and are sketched at the end so their place is known.
+Only tiers 0 to 2 are needed for the sync, and Tier 2s for the app's server and the built client. The rest arrive with the screens and the deployment, and are sketched at the end so their place is known.
 
 ## Tier 0: static analysis
 
 **Charter:** catch type, syntax and style errors, and drifted generated files, before any behavioural test runs.
 
 - **`npm run check:workspaces`, first and cheapest.** It asserts that every `@money/*` package resolves inside this working tree. A git worktree without its own install resolves them up into the main checkout instead, and then every tier below judges the wrong source tree without erroring. It is the first step of `npm run typecheck`, so the hook and CI both run it. It arrives with the workspaces.
-- **`tsc --noEmit`.** Node strips types and never checks them, so this is the only thing that does. `erasableSyntaxOnly` also rejects syntax Node cannot strip.
-- **ESLint** with `typescript-eslint`, for correctness rules: unused variables, floating promises, unreachable code. A floating promise matters more than usual here, because an unawaited write is a partial write.
+- **`tsc --noEmit`, twice.** Node strips types and never checks them, so this is the only thing that does. `erasableSyntaxOnly` also rejects syntax Node cannot strip. The root `tsconfig.json` checks everything but `client`, without the DOM's types; `client/tsconfig.json` checks the client with them ([app.md](app.md)). `npm run typecheck` runs both.
+- **`client/build.ts` takes the `<noscript>` line from `client/src/copy.ts`,** so `copy.ts` and the client modules it reaches are also checked by the root one, without the DOM.
+- **ESLint** with `typescript-eslint`, for correctness rules: unused variables, floating promises, unreachable code. A floating promise matters more than usual here, because an unawaited write is a partial write. In `client/`, `eslint-plugin-react-hooks` adds the rules of hooks and what a component may do while it renders; in `client/src/`, tests excepted, browser code may import no `node:` module, use no `process` and call no `console`.
 - **Prettier**, formatting only.
-- **The dependency rule.** A test reads every workspace's `package.json` and fails if `shared`, `sync` or `server` lists a runtime dependency that is not another workspace, optional and peer dependencies included ([architecture.md](architecture.md)).
+- **The dependency rule.** A test reads every workspace's `package.json` and fails if `shared`, `sync` or `server` lists a runtime dependency that is not another workspace, optional and peer dependencies included ([architecture.md](architecture.md)). `client` may depend on `react` and `react-dom` only, the list in `scripts/workspaces.ts`, so a new one fails until it is added there on purpose.
 - **The browser-safe entry.** A test walks every file `shared/src/index.ts` reaches and fails, naming the file, if one imports a `node:` module.
 - **Fixture freshness.** A test regenerates the synthetic archive in memory and fails if the committed files differ. A hand-edited fixture, or a generator change committed without its output, cannot slip through.
 
@@ -63,10 +64,11 @@ Covers:
 - **JWT construction**: header, claims and TTL, signed with a throwaway key generated in the test;
 - **consent**: the warning window and the expired case;
 - **the server's pieces**: the hash format, its parsing and the refusal of every parameter scrypt could not derive or that is weaker than the server's; cookie signing, expiry at exactly seven days, a login time in the future, a tampered name, time or signature, and two cookies of one name; the per-person key; the CSRF token; the rate limiter over a moved clock; the hash queue and its limit; the canonical `Origin`; body limits; static path resolution, each way out of the directory included; the lens; the settings, with every bank credential refused; reading a file that changes; and the hidden terminal reader's line buffer;
+- **the client's pure modules**, under Node with no DOM: the theme choice from a stored value, nothing stored and an unknown value, with storage whose getter or whose calls throw; the API module over a fake `fetch`, with a `401`, a `429` and every form of `Retry-After`, the CSRF header and the exact bodies of each `POST`, and an answer of unexpected shape, or not JSON, refused; the login form's state, the not-kept session included, and the words for each; the shell's four states and the retry; and the build's pure parts: `index.html` and the refusal of any file it would name outside `assets/`, which output directories are refused, what in one no build writes, and which assets are stale;
 - later, **categorising**: first match wins, rule order decides, every condition type, no match gives `uncategorised`, and an invalid regular expression is refused;
 - later, the app's **filter, sort and group** functions.
 
-**Tooling:** `node:test` and `node:assert/strict`, as `*.test.ts` next to the code under test. That covers `shared`, `sync` and `server`. The `client` workspace picks its own test tooling with its libraries, in its slice's spec. The clock is an injected function returning a fixed instant. No test reads the real time or the network beyond `127.0.0.1`.
+**Tooling:** `node:test` and `node:assert/strict`, as `*.test.ts` next to the code under test, in every workspace, `client` included. The client's components are not tested apart: there is no component-test library and no browser automation (Tier 3 and Tier 5, later). The clock is an injected function returning a fixed instant. No test reads the real time or the network beyond `127.0.0.1`.
 
 **The timezone is pinned.** `npm test` sets `TZ=Europe/Amsterdam`. Bank dates are calendar dates in UTC, and the people reading them are an hour or two ahead of it. Under UTC, a test of that boundary passes against the very bug it exists to catch: a transaction booked on the 1st showing up on the 31st, or the other way round. Pinned to a zone that differs from UTC, the assertion means something. Tests that are about this boundary say so, and use instants just before and after midnight in both zones.
 
@@ -159,11 +161,13 @@ Covers, one file per subject (`server/src/handler.*.test.ts`):
 - **reloading**: a configuration that is invalid JSON and a secret that is too short each fail closed, `/health` and login included, are logged once across many requests, and recover on a valid file;
 - **headers**: every security header, and `no-store` where it belongs, on an API answer, a login, `/health`, `/version`, a static file, a `404` and a `405` under `/api/` and outside it, and a `500`;
 - **static files**: a hashed file, its content type and its caching; `index.html` for `/` and a path without an extension; an escape decoded once; a directory, a missing file and an extension not served; a segment over 255 bytes and a path too long for the filesystem; `/api/` paths that are not routes; an empty client directory; and each way out of the directory refused;
-- **the commands** (`server/src/main.test.ts`): `serve` refusing to start with each missing setting, with an `EB_*` variable or `STATE_DIR`, with a sync-only configuration, a missing file or directory, and without a secret, then serving with everything valid and printing its startup line; a malformed request answered `400` with the headers; a handler that fails answered `500`; `hash-password` on a terminal and without one, and each refusal; `rotate-session-secret` writing an owner-only secret that parses.
+- **the commands** (`server/src/main.test.ts`): `serve` refusing to start with each missing setting, with an `EB_*` variable or `STATE_DIR`, with a sync-only configuration, a missing file or directory, a `CLIENT_DIR` without `index.html`, and without a secret, then serving with everything valid and printing its startup line; a malformed request answered `400` with the headers; a handler that fails answered `500`; `hash-password` on a terminal and without one, and each refusal; `rotate-session-secret` writing an owner-only secret that parses.
 
 **The breaks it was seen to fail under**, each applied alone: no cross-site check on login, and none on logout; no token check on logout; a lens that returns every account; `403` for another person's account where an unknown key is `404`; the last good configuration served when the new one is invalid, and the same for the secret; no limit check before the queue, and none inside it; `413` and `415` without `Connection: close`; a path segment over 255 bytes, and a path too long for the filesystem, answered `500`; and the server without its handler for malformed requests. The world itself was corrected once by such a break: without an agent, Node's client sends `Connection: close` on its own, and the test passed with the server's own removed.
 
-**What this tier cannot prove** is anything about the browser: how it holds the cookie, the Content Security Policy against a real bundle, CSRF from the real login page. Those come with the client. Nor the front door: that the `Host` arrives intact is proved by the first login through it ([infra.md](infra.md)).
+**The built client, over the real server** (`scripts/client-build.test.ts`). One production build is written into the world's client directory, and served. The build writes `index.html`, `Inter-OFL.txt` and `assets/` and nothing else, the licence equal to the committed one. `/` is `index.html`, `no-cache`, with the CSP. Every script, stylesheet and font `index.html` names is served with its content type; every hashed file under `assets/` is immutable; every file the build wrote is served. Neither `index.html` nor a stylesheet names another origin, and the stylesheet opens with the cascade layers' order, which it was seen to fail without. `scripts/client-watch.test.ts` runs one development build in watch mode into a temporary directory, and checks that what it reports is what is on disk, that `index.html` names files that exist, and that it stops.
+
+**What this tier cannot prove** is anything a browser decides: how it holds the cookie, whether it enforces the Content Security Policy on the bundle as the test reads it, CSRF from the real login page. Those are checked by hand in a browser, as the client's spec lists, until Tier 5 exists. Nor the front door: that the `Host` arrives intact is proved by the first login through it ([infra.md](infra.md)).
 
 **`server/src/cli.ts` is not run by any test**, as `sync/src/cli.ts` is not. The terminal it reads a password from is the one path no test reaches; the line buffer under it is tested, and the command is tried by hand on a real terminal.
 
@@ -178,7 +182,7 @@ Three kinds, never mixed, and **never real**. This repo does not hold real bank 
 
 Change the archive by changing the generator and running `npm run fixtures`. Never edit a year file by hand.
 
-The generated `fixtures/config.json` names two invented people, with invented usernames and passwords hashed at the real parameters, and every account's owners. A test logs each of them in. [app.md](app.md) lists the logins for `npm run server`.
+The generated `fixtures/config.json` names two invented people, with invented usernames and passwords hashed at the real parameters, and every account's owners. A test logs each of them in. [app.md](app.md) lists the logins for `npm run dev`.
 
 Merchants, insurers, utilities and public bodies are real company names, because realistic grouping needs them. The household, its people, employers, account numbers and every payment institution among the counterparties are invented. No counterparty names a bank. A few invented merchants carry the prefix a card-terminal provider puts before a name, as statements do. A test holds the generated archive to one committed list of known counterparties, `fixtures/counterparties.ts`, so a new name is a deliberate addition, and an entry nothing uses fails as well. Card rows have no counterparty, so the first line of their text is held to a list in the same file.
 
@@ -196,15 +200,15 @@ When the record format changes, the old format gets a small frozen fixture under
 
 ## The image
 
-`scripts/check-image.sh <image>` runs a built image the way the host will: `money` with no command fails with the sync's usage line and the server's, a command without configuration names what is missing, the image runs as uid 1000, `/data`, `/state` and `/app-data` are the image user's and writable by it, `/app-data` is mode `700`, `/app` holds the source, the empty client directory and the workspace links and nothing else (the client directory is empty), no test, fixture, environment file or nested `node_modules` is in it, an import check reads a mounted file of invented rows with a configuration of invented banks and a key generated for the run, and an explicit `STATE_DIR` given to `money` reaches the sync rather than being replaced by the default.
+`scripts/check-image.sh <image>` runs a built image the way the host will: `money` with no command fails with the sync's usage line and the server's, a command without configuration names what is missing, the image runs as uid 1000, `/data`, `/state` and `/app-data` are the image user's and writable by it, `/app-data` is mode `700`, `/app/client` holds exactly `Inter-OFL.txt`, `assets` and `index.html` and nothing in it is writable by the image's user, `/app` holds the source, the built client and the workspace links and nothing else, `node_modules/@money` holds exactly `server`, `shared` and `sync`, no test, fixture, environment file, `.tsx` source or nested `node_modules` is in it, an import check reads a mounted file of invented rows with a configuration of invented banks and a key generated for the run, and an explicit `STATE_DIR` given to `money` reaches the sync rather than being replaced by the default.
 
-Then the server, started as the host starts it. `money hash-password` hashes a password generated for the run; a configuration of one invented person and one account is mounted read-only beside an empty archive; and a detached container runs `money rotate-session-secret`, then `money serve`. Requests are made from inside that container with Node's `fetch`, since it has no network. `/health` must be `200`, `/version` must name the revision in the image's label, a login with the password must be `204` with a `__Host-session` cookie, and one with a wrong password `401`. Last, the image must set neither `DATA_DIR` nor `STATE_DIR`, and `money serve` must refuse to start with `EB_PRIVATE_KEY` or `STATE_DIR` set, naming it.
+Then the server, started as the host starts it. `money hash-password` hashes a password generated for the run; a configuration of one invented person and one account is mounted read-only beside an empty archive; and a detached container runs `money rotate-session-secret`, then `money serve`. Requests are made from inside that container with Node's `fetch`, since it has no network. `/health` must be `200`, `/version` must name the revision in the image's label, a login with the password must be `204` with a `__Host-session` cookie, and one with a wrong password `401`. Then the client: `/` must be `200`, `text/html`, with the Content Security Policy `/health` carries; `index.html` must hold no inline script and no inline style; and every `src` and `href` in it must be a path on this origin that answers `200` with a script, stylesheet, font or image type. Last, the image must set neither `DATA_DIR` nor `STATE_DIR`, and `money serve` must refuse to start with `EB_PRIVATE_KEY` or `STATE_DIR` set, naming it.
 
 Every `docker run` in it uses `--pull=never` and `--network none`, so a mistyped image name fails instead of pulling another image, and nothing it runs may need a network. A run whose output it captures ends in a `FAIL` line naming the check, never a silent exit. It finds the repository root from its own path, so it runs from any directory.
 
 CI runs it on every push, and again before publishing from `main`. Locally: `docker build -t money:local . && scripts/check-image.sh money:local`.
 
-It was seen to fail when test files were let into the image, and when the development tools were installed into it. Since then also when `/data` was not the image user's, when a nested `node_modules` was let in, when the image it was given did not exist, and when a run whose output it captures failed. Of the server's steps, only the login's has been seen to fail, and under a changed expectation rather than a broken image.
+It was seen to fail when test files were let into the image, and when the development tools were installed into it. Since then also when `/data` was not the image user's, when a nested `node_modules` was let in, when the image it was given did not exist, and when a run whose output it captures failed. Of the server's steps, only the login's has been seen to fail, and under a changed expectation rather than a broken image. Of the client's, the `/app/client` listing was seen to fail against the one-stage image, before the Dockerfile changed; the others have not been seen to fail.
 
 What it does not assert yet: that a `DATA_DIR` given to `money` wins over its default, as an explicit `STATE_DIR` is shown to.
 
@@ -215,7 +219,7 @@ What it does not prove: anything about a host, a volume, the schedule or the bac
 Not built yet. One line each, so their charter is settled before they are needed:
 
 - **Tier 2s, what comes with the screens.** Query results, saving rules, and refusing a save based on an outdated version, added to the tier above.
-- **Tier 3, component.** Only if the client grows UI that is worth testing apart from the server.
+- **Tier 3, component.** Only if the client grows UI that is worth testing apart from the server. The shell has none: its logic is in pure modules Tier 1 tests, and a component-test library would be a dependency asked for first.
 - **Tier 4, contract.** Two targets. The Enable Banking sandbox, to prove the fake bank still matches the real API. And the deployed app after each deploy, to prove what a local run cannot: the front door, the login through it with the `Host` intact, the read-only mount.
 - **Tier 5, E2E smoke.** One journey in a real browser: log in, filter, group, read a chart.
 
@@ -237,7 +241,8 @@ On every push and pull request, and gating the image publish:
 ```sh
 npm run typecheck && npm run lint && npm run format:check   # Tier 0
 npm test            # Tiers 1, 2 and 2s, and fixture freshness; pins the timezone
-npm run server      # the real server over the fixtures, on port 8080
+npm run dev         # the client, rebuilt on change, and the real server over the fixtures, on port 8080
+npm run build:client   # the client's production build, into client/dist/
 npm run fixtures    # regenerate fixtures/archive/ after changing the generator
 ```
 
@@ -253,4 +258,5 @@ npm run fixtures    # regenerate fixtures/archive/ after changing the generator
 | CI                                       | in place                                                |
 | Tier 1 and Tier 2 suites                 | in place for `shared` and `sync`                        |
 | Tier 1 and Tier 2s suites                | in place for `server`                                   |
+| Tier 1 suites and the build test         | in place for `client`                                   |
 | Image check                              | in place (`scripts/check-image.sh`)                     |
