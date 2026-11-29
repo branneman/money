@@ -1,9 +1,10 @@
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
+import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["node_modules/", "tmp/", "fixtures/archive/"] },
+  { ignores: ["node_modules/", "tmp/", "fixtures/archive/", "client/dist/"] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
@@ -23,6 +24,23 @@ export default tseslint.config(
           ],
         },
       ],
+    },
+  },
+  { files: ["client/**/*.{ts,tsx}"], ...reactHooks.configs.flat.recommended },
+  {
+    // Browser code: no Node, no logging.
+    files: ["client/src/**"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["node:*"], message: "Browser code imports no Node module." }] },
+      ],
+      "no-restricted-globals": [
+        "error",
+        { name: "process", message: "Browser code has no process." },
+      ],
+      "no-console": "error",
     },
   },
   { files: ["**/*.js"], ...tseslint.configs.disableTypeChecked },

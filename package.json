@@ -8,24 +8,30 @@
   "workspaces": [
     "shared",
     "sync",
-    "server"
+    "server",
+    "client"
   ],
   "scripts": {
     "check:workspaces": "node scripts/check-workspaces.ts",
-    "typecheck": "npm run check:workspaces && tsc --noEmit",
-    "test": "TZ=Europe/Amsterdam node --test 'shared/**/*.test.ts' 'sync/**/*.test.ts' 'server/**/*.test.ts' 'fixtures/**/*.test.ts' 'scripts/**/*.test.ts'",
+    "typecheck": "npm run check:workspaces && tsc --noEmit && tsc --noEmit -p client",
+    "test": "TZ=Europe/Amsterdam node --test 'shared/**/*.test.ts' 'sync/**/*.test.ts' 'server/**/*.test.ts' 'fixtures/**/*.test.ts' 'scripts/**/*.test.ts' 'client/**/*.test.ts'",
     "server": "node scripts/dev-server.ts",
     "fixtures": "node fixtures/generate.ts",
     "lint": "eslint .",
     "format": "git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --write --ignore-unknown --no-error-on-unmatched-pattern",
     "format:check": "git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --check --ignore-unknown --no-error-on-unmatched-pattern",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks",
+    "build:client": "node client/build.ts client/dist"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "0.28.2",
     "eslint": "^10.12.0",
     "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.9.9",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.1"

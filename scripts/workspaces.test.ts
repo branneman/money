@@ -67,6 +67,32 @@ test("a peer dependency of a server workspace is held to the same rule", () => {
   assert.match(dependencyProblems([bad])[0], /@money\/shared depends on leftpad/);
 });
 
+test("a client dependency not on the list is a problem", () => {
+  const client = workspace("client", { dependencies: { react: "19.3.1", lodash: "4.0.0" } });
+  const problems = dependencyProblems([client]);
+  assert.equal(problems.length, 1);
+  assert.equal(
+    problems[0],
+    "@money/client depends on lodash, which is not on the client's list. Add it on purpose, in scripts/workspaces.ts.",
+  );
+});
+
+test("the client's listed dependencies are no problem", () => {
+  const client = workspace("client", { dependencies: { react: "19.3.1", "react-dom": "19.3.1" } });
+  assert.deepEqual(dependencyProblems([client]), []);
+});
+
+test("an optional or peer dependency of the client counts too", () => {
+  const client = workspace("client", {
+    optionalDependencies: { leftpad: "1" },
+    peerDependencies: { lodash: "4" },
+  });
+  const problems = dependencyProblems([client]);
+  assert.equal(problems.length, 2);
+  assert.match(problems[0], /leftpad/);
+  assert.match(problems[1], /lodash/);
+});
+
 test("this repository obeys the dependency rule", () => {
   const workspaces = readWorkspaces(ROOT);
   assert.ok(workspaces.some((workspace) => workspace.dir === "shared"));

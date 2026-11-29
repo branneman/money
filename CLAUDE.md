@@ -37,7 +37,7 @@ The production system handles real bank data. That data must stay in the EU, so 
 - **No silent error handling.** No empty `catch`, no defaults that paper over missing data, no partial writes. Fail loudly and exit non-zero.
 - **Validate at the boundary.** Check API responses on arrival and fail on unexpected shapes, rather than guessing.
 - **Dependencies follow docs/architecture.md.** `shared`, `sync` and `server` have no runtime dependencies beyond other workspaces; a test enforces it. `client` may have a few, each chosen deliberately. Ask before adding any dependency, runtime or development, anywhere; prefer FOSS.
-- **Development dependencies today:** `typescript`, `@types/node`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `prettier`. `typescript` stays on 6.x until `typescript-eslint` supports 7.
+- **Development dependencies today:** `typescript`, `@types/node`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `prettier`, `esbuild`, `@types/react`, `@types/react-dom`, `eslint-plugin-react-hooks`. `typescript` stays on 6.x until `typescript-eslint` supports 7.
 
 ## TypeScript without a build step
 

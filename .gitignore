@@ -22,3 +22,6 @@ node_modules/
 
 # Worktrees of this repository, each a checkout of its own
 .claude/worktrees/
+
+# The client's build
+client/dist/
