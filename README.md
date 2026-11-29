@@ -70,12 +70,14 @@ node --env-file=.env.sandbox sync/src/cli.ts import <format> <file>   # check an
 npm run dev
 ```
 
-The client, rebuilt whenever its source changes, and the real server over the synthetic archive and configuration, on `http://localhost:8080`, with its own data and a session secret, made on the first run, under `tmp/dev/`. There is no hot reload: after a change, reload the page. There are no screens yet, so after logging in the page is empty; the server's routes can also be tried with requests: `/health`, `/version`, `POST /api/login`, `/api/session`, `/api/accounts`. The two invented people log in with:
+The client, rebuilt whenever its source changes, and the real server over the synthetic archive and configuration, on `http://localhost:8080`, with its own data and a session secret, made on the first run, under `tmp/dev/`. There is no hot reload: after a change, reload the page. There are no screens yet, so after logging in the page holds only its top bar; the server's routes can also be tried with requests: `/health`, `/version`, `POST /api/login`, `/api/session`, `/api/accounts`. The two invented people log in with:
 
 | Person | Username           | Password                |
 | ------ | ------------------ | ----------------------- |
 | `mila` | `fx-mila-Qp2w9Lz7` | `fixture password mila` |
 | `tom`  | `fx-tom-Hk4r8Vn2`  | `fixture password tom`  |
+
+**Use Firefox or Chrome for development, not Safari.** The session cookie is `Secure` and `__Host-`, and Safari will not keep it over `http://localhost`, so it shows "Logged in, but this browser didn't keep the session". A phone can show the pages over the Mac's LAN address, but can log in only through `localhost`, for example with `adb reverse tcp:8080 tcp:8080` on Android, since a LAN address over plain http is not a secure origin. The cookie is not weakened for either.
 
 The server's commands, which the image runs as `money <command>`:
 

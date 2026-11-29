@@ -94,15 +94,15 @@ docs/       this design
 
 The rule differs by where the code runs, because what a dependency could do differs.
 
-| Workspace | Runs           | Can reach                                                                | Runtime dependencies    |
-| --------- | -------------- | ------------------------------------------------------------------------ | ----------------------- |
-| `shared`  | everywhere     | whatever its caller can                                                  | none                    |
-| `sync`    | on the server  | bank credentials, the whole archive, the network                         | none                    |
-| `server`  | on the server  | the whole archive, the password hashes, what the app writes, the network | none                    |
-| `client`  | in the browser | what the logged-in person may see                                        | `react` and `react-dom` |
+| Workspace | Runs           | Can reach                                                                | Runtime dependencies                          |
+| --------- | -------------- | ------------------------------------------------------------------------ | --------------------------------------------- |
+| `shared`  | everywhere     | whatever its caller can                                                  | none                                          |
+| `sync`    | on the server  | bank credentials, the whole archive, the network                         | none                                          |
+| `server`  | on the server  | the whole archive, the password hashes, what the app writes, the network | none                                          |
+| `client`  | in the browser | what the logged-in person may see                                        | other workspaces, and `react` and `react-dom` |
 
 - **On the server, none.** Every dependency there is someone else's code running with access to bank data and an open network connection. What Node ships is enough for all three: `fetch`, `node:crypto`, `node:fs`, `node:http`. A workspace's `dependencies` may name only other `@money` workspaces, and a test enforces it.
-- **In the browser, a few.** Large tables, charts and an editor are not worth building from nothing. Browser code is confined by a strict Content Security Policy: it can load nothing from, and send nothing to, anywhere but the app's own origin. Each library is still chosen deliberately and kept to a short list. The list is `CLIENT_RUNTIME_DEPENDENCIES` in `scripts/workspaces.ts`, and the dependency test fails on any library not on it.
+- **In the browser, a few.** Large tables, charts and an editor are not worth building from nothing. Browser code is confined by a strict Content Security Policy: it can load nothing from, and send nothing to, anywhere but the app's own origin. Each library is still chosen deliberately and kept to a short list. The list is `CLIENT_RUNTIME_DEPENDENCIES` in `scripts/workspaces.ts`, and the dependency test fails on any library not on it; other `@money` workspaces are allowed, as on the server.
 - **Development tools** (type-checker, linter, formatter, test runner, bundler) never run in production and never see real data. They are still added only on purpose.
 - **The bundler is the one tool whose output ships.** The image build therefore takes exactly one thing from the build stage: `client`'s built files. Server code is copied into the image from the source tree, untouched by any tool.
 

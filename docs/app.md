@@ -283,6 +283,7 @@ What the screens show is decided with the UX work. Planned so far:
 - **Bundled at build time into static files**, which the server serves from `CLIENT_DIR`. This is the only part of the project with a build step.
 - **Confined by the Content Security Policy** the server sends: scripts, styles and requests from and to its own origin only, with no inline script and no inline style. No component uses the `style` prop or `dangerouslySetInnerHTML`.
 - **Browser code imports no `node:` module, uses no `process` and logs nothing.** ESLint enforces all three in `client/src/`, tests excepted.
+- **No linter checks the rules of hooks.** Review keeps them, with React's own warnings in development: `npm run dev` builds React in development mode, which warns in the browser's console.
 - **Categorising can run here too**, because `shared` does. That is what lets the rules editor preview a change without saving it.
 - **Filtering, sorting and grouping run in the browser.** The app must feel instant, and a round trip per filter does not. The server sends a person their whole view, already cut to their lens, and the browser filters, sorts and groups it. That is safe only because the server never sends anything outside the lens (see Lenses). The functions themselves come with the screens.
 
@@ -292,11 +293,12 @@ What the screens show is decided with the UX work. Planned so far:
 - **Unavailable never falls back to the login page**, because a login against a server that cannot serve would only fail. It says so in one line, with a button to try again.
 - **The login page** has a username and a password, labelled, with `autocomplete="username"` and `autocomplete="current-password"`, so a password manager fills them. A wrong password and an unknown username show the same message. A `429` says when to try again, from `Retry-After`. Submitting is a `fetch` with a JSON body, not a form post.
 - **After a login the shell asks for the session again**, since the cookie is the server's to read. If that finds no session, the browser did not keep the cookie, and the login page says so and asks for cookies to be allowed for the site.
-- **The empty page** has a top bar holding, from left to right, the lens slot, the person's name, the theme control and logout. Below it, one line says the screens are coming.
+- **The page behind the login** has a top bar holding, from left to right, the lens slot, the person's name, the theme control and logout. Below it, one line says the screens are coming.
 - **The name is the session's `person`**, the configuration key, which is a first name. CSS capitalises it.
 - **The lens slot** has its place and its size in the top bar and nothing in it, so the bar does not move when the lens switcher arrives.
 - **Logout** posts `{}` with the session's CSRF token in `X-CSRF-Token`, and returns to the login page, as a `401` does. A logout that cannot reach the server leaves the person signed in, and the top bar shows the unavailable line.
 - **The theme control is a native `<select>`**, labelled "Theme", with System, Light and Dark. It is accessible and works by touch, with no widget library.
+- **Every page has an `<h1>`**: "Log in" on the login page, the unavailable line itself on the unavailable page, and on the page behind the login a heading only a screen reader hears. After a login, a logout or a retry, the control that had focus is gone, so focus moves to the new page's heading, which a screen reader then reads. The first page of a load is left alone. `focusesHeading` in `client/src/shell/state.ts` decides it.
 - **No router.** One URL. Routes come with the screens.
 - **Every request** goes to the same origin with `credentials: "same-origin"`, through `client/src/api.ts`, which takes `fetch` as a parameter so Node can test it.
 - **Every word the app shows is placeholder copy**, written once in `client/src/copy.ts`, for the UX work to replace.
@@ -322,14 +324,14 @@ Each is built into the shell, so every screen inherits it.
 `npm run build:client` runs `client/build.ts`, which calls esbuild and writes `client/dist/`, ignored by git:
 
 - **`index.html`** at the top level, with no inline script, no inline style and no `style` attribute. It names its files root-absolute, as `/assets/…`: the server answers any path without an extension with `index.html`, so a relative name would break on a deeper route.
-- **`assets/`**: the app's script and stylesheet, the theme script and the font, each named `<name>-<hash>.<ext>` by esbuild's own hash, so they are cached as immutable. Source maps sit beside what they map and are served like them. The repository is public, so a map reveals nothing that is not already there.
+- **`assets/`**: the app's script and stylesheet, the theme script, the font and the icon, each named `<name>-<hash>.<ext>` by esbuild's own hash, so they are cached as immutable. Source maps sit beside what they map and are served like them. The icon is a placeholder SVG, a plain rounded square, named by `<link rel="icon">` so the browser does not ask for `/favicon.ico`. The repository is public, so a map reveals nothing that is not already there.
 - **`Inter-OFL.txt`**, the font's licence.
 
 It is careful with what it writes:
 
 - **It empties its output directory only if that is missing, empty, or holds nothing but a previous build.** Anything else is refused, naming what is there, before anything in it is touched.
 - **A production build fails on any esbuild warning**, as well as on any error.
-- **In watch mode, `index.html` is written after the files it names, atomically**, by a temporary file and a rename. Only then are the hashed files that no current build names removed, so a page loaded at any moment finds what it names. A later build's errors are printed, and the last good build stays in place.
+- **In watch mode, `index.html` is written after the files it names, atomically**, by a temporary file and a rename. Only then are the hashed files that no current build names removed, so a page loaded at any moment finds what it names. A file already there with the same bytes is not written again, so one the server is reading is never truncated. A later build's errors are printed, and the last good build stays in place.
 
 ### Type-checking
 
@@ -347,3 +349,7 @@ It is careful with what it writes:
 | `tom`  | `fx-tom-Hk4r8Vn2`  | `fixture password tom`  |
 
 `mila` owns every account; `tom` owns the joint accounts and the cards. Real data is never needed and never available.
+
+- **Firefox or Chrome, not Safari.** The session cookie is `Secure` and `__Host-`. Firefox and Chrome keep it over `http://localhost`; Safari does not, and the login page says the session was not kept.
+- **A phone logs in only through `localhost`**, for example with `adb reverse tcp:8080 tcp:8080` on Android. Over the computer's LAN address it shows the pages, but a LAN address over plain http is not a secure origin, so the cookie is not kept.
+- **The cookie is not weakened for development**, for either.

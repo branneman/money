@@ -37,8 +37,8 @@ The production system handles real bank data. That data must stay in the EU, so 
 - **Readability first.** Small modules, explicit names, no cleverness.
 - **No silent error handling.** No empty `catch`, no defaults that paper over missing data, no partial writes. Fail loudly and exit non-zero.
 - **Validate at the boundary.** Check API responses on arrival and fail on unexpected shapes, rather than guessing.
-- **Dependencies follow docs/architecture.md.** `shared`, `sync` and `server` have no runtime dependencies beyond other workspaces; a test enforces it. `client` may depend on `react` and `react-dom`, the list in `scripts/workspaces.ts`; a test fails on anything else until it is added there on purpose. Ask before adding any dependency, runtime or development, anywhere; prefer FOSS.
-- **Development dependencies today:** `typescript`, `@types/node`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `prettier`, `esbuild`, `@types/react`, `@types/react-dom`, `eslint-plugin-react-hooks`. `typescript` stays on 6.x until `typescript-eslint` supports 7.
+- **Dependencies follow docs/architecture.md.** `shared`, `sync` and `server` have no runtime dependencies beyond other workspaces; a test enforces it. `client` may depend on other workspaces, and `react` and `react-dom`, the list in `scripts/workspaces.ts`; a test fails on anything else until it is added there on purpose. Ask before adding any dependency, runtime or development, anywhere; prefer FOSS.
+- **Development dependencies today:** `typescript`, `@types/node`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `prettier`, `esbuild`, `@types/react`, `@types/react-dom`. `typescript` stays on 6.x until `typescript-eslint` supports 7.
 
 ## TypeScript without a build step
 
@@ -47,7 +47,7 @@ Node strips types and runs `.ts` files directly; it never type-checks. This appl
 - Erasable syntax only: no `enum`, `namespace`, parameter properties or `import =`.
 - Relative imports include the `.ts` extension, or `.tsx` in `client`. Type-only imports use `import type`.
 - `package.json` sets `"type": "module"`. `tsconfig.json` sets `strict`, `noEmit`, `module: "nodenext"`, `allowImportingTsExtensions`, `erasableSyntaxOnly` and `verbatimModuleSyntax`.
-- `client/tsconfig.json` is the client's own, with the DOM's types and Node's, `module: "esnext"` and `moduleResolution: "bundler"`. The root one leaves `client` out, so the server is checked without the DOM.
+- `client/tsconfig.json` is the client's own, with the DOM's types and Node's, `module: "esnext"` and `moduleResolution: "bundler"`. The root one leaves `client` out, so the server is checked without the DOM; only `client/build.ts`, which `scripts/` imports, and the client modules it reaches are in both.
 - `tsc --noEmit` must pass for both; `npm run typecheck` runs both.
 
 ## Configuration

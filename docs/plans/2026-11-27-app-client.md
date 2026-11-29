@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node 24, TypeScript, React 19 and react-dom, esbuild (CSS Modules through `local-css`), `eslint-plugin-react-hooks`, `node:test`. All six packages were approved on 2026-11-27 and 2026-11-28 (spec, "UI library"). No other dependency.
 
-**Spec:** `docs/specs/2026-11-27-app-client.md`. Read it whole before Task 1. The plan argues from it and doesn't repeat its reasoning. The design principles come from `~/Source/foerier/docs/frontend-design.md`, sections 2 (scaling and tokens), 4.1 (cascade layers), 6 (resilience) and 7 (fonts). Read those sections for the CSS tasks; their technology choices don't apply here.
+**Spec:** `docs/specs/2026-11-27-app-client.md`. Read it whole before Task 1. The plan argues from it and doesn't repeat its reasoning. The design principles come from foerier's frontend design doc, sections 2 (scaling and tokens), 4.1 (cascade layers), 6 (resilience) and 7 (fonts). Read those sections for the CSS tasks; their technology choices don't apply here.
 
 ## Global Constraints
 
