@@ -2,7 +2,7 @@
 import { useId, useReducer } from "react";
 import type { FormEvent } from "react";
 
-import type { Api } from "../api.ts";
+import type { Api, SessionResult } from "../api.ts";
 import { labels, messageOf } from "../copy.ts";
 import controls from "../ui/controls.module.css";
 import { canSubmit, formReducer } from "./form.ts";
@@ -15,7 +15,7 @@ const textOf = (data: FormData, name: string): string => {
   return value;
 };
 
-export function Login({ api, onSignedIn }: { api: Api; onSignedIn: () => Promise<void> }) {
+export function Login({ api, onSignedIn }: { api: Api; onSignedIn: () => Promise<SessionResult> }) {
   const [state, dispatch] = useReducer(formReducer, { status: "idle" });
   const id = useId();
   const message = messageOf(state);
@@ -23,10 +23,11 @@ export function Login({ api, onSignedIn }: { api: Api; onSignedIn: () => Promise
   const send = async (username: string, password: string): Promise<void> => {
     dispatch({ kind: "submit" });
     const result = await api.login(username, password);
-    // The shell leaves this page once it has the session. Until then the form stays
-    // closed, so no second login goes out in between.
-    if (result.kind === "ok") await onSignedIn();
     dispatch({ kind: "result", result });
+    if (result.kind !== "ok") return;
+    // The form stays closed while the shell asks for the session. With one, the shell
+    // leaves this page; without one, the form says why.
+    dispatch({ kind: "session", result: await onSignedIn() });
   };
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {

@@ -7,6 +7,8 @@ import type { FormState } from "./login/form.ts";
 export const copy = {
   refused: "That username and password don't match.",
   unavailable: "The app can't be reached right now.",
+  notKept:
+    "Logged in, but this browser didn't keep the session. Allow cookies for this site and try again.",
   screensComing: "The screens are coming.",
   noscript: "This app needs JavaScript.",
 } as const;
@@ -44,5 +46,7 @@ export const messageOf = (state: FormState): string | null => {
       return retryMessage(state.retryAfter);
     case "unavailable":
       return copy.unavailable;
+    case "not-kept":
+      return copy.notKept;
   }
 };

@@ -60,10 +60,41 @@ test("an unavailable result shows the unavailable message", () => {
   assert.equal(messageOf(state), "The app can't be reached right now.");
 });
 
-test("an ok result is idle, with no message", () => {
-  const state = formReducer(submitting, { kind: "result", result: { kind: "ok" } });
+const afterOk = formReducer(submitting, { kind: "result", result: { kind: "ok" } });
+
+test("an ok result stays submitting until the session check answers", () => {
+  assert.deepEqual(afterOk, submitting);
+  assert.equal(canSubmit(afterOk, "alex", "a long password"), false);
+  assert.equal(formReducer(afterOk, { kind: "edit" }), afterOk);
+});
+
+test("a session check that answers signed out after ok says the session was not kept", () => {
+  const state = formReducer(afterOk, { kind: "session", result: { kind: "signed-out" } });
+  assert.deepEqual(state, { status: "not-kept" });
+  assert.equal(
+    messageOf(state),
+    "Logged in, but this browser didn't keep the session. Allow cookies for this site and try again.",
+  );
+  assert.equal(canSubmit(state, "alex", "a long password"), true);
+  assert.deepEqual(formReducer(state, { kind: "edit" }), idle);
+});
+
+test("a session check that answers unavailable after ok shows the unavailable message", () => {
+  const state = formReducer(afterOk, { kind: "session", result: { kind: "unavailable" } });
+  assert.deepEqual(state, { status: "unavailable" });
+  assert.equal(messageOf(state), "The app can't be reached right now.");
+});
+
+test("a session check that answers signed in after ok is idle, with no message", () => {
+  const session = { person: "alex", accounts: ["a1"], csrf: "token" };
+  const state = formReducer(afterOk, { kind: "session", result: { kind: "signed-in", session } });
   assert.deepEqual(state, idle);
   assert.equal(messageOf(state), null);
+});
+
+test("a session answer with no login on its way changes nothing", () => {
+  const refused: FormState = { status: "refused" };
+  assert.equal(formReducer(refused, { kind: "session", result: { kind: "signed-out" } }), refused);
 });
 
 test("idle and submitting show no message", () => {

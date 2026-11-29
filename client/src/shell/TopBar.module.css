@@ -24,6 +24,13 @@
     text-transform: capitalize;
   }
 
+  /* Below the bar, and no height at all while it holds nothing. */
+  .status:not(:empty) {
+    padding-block-end: var(--space-2);
+    padding-inline: var(--gutter);
+    color: var(--color-danger);
+  }
+
   /* Too narrow for one row, as at 200 % text on a phone: one column. In em, so the text
      size moves the point. */
   @container (width < 20em) {

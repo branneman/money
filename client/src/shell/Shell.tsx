@@ -2,7 +2,7 @@
 // passed in, made once in main.tsx.
 import { useEffect, useReducer } from "react";
 
-import type { Api } from "../api.ts";
+import type { Api, LogoutResult, SessionResult } from "../api.ts";
 import { copy, labels } from "../copy.ts";
 import { Login } from "../login/Login.tsx";
 import controls from "../ui/controls.module.css";
@@ -26,9 +26,12 @@ export function Shell({ api }: { api: Api }) {
     };
   }, [api, state.kind]);
 
-  // After a login the cookie is the server's to read, so the shell asks it again.
-  const signedIn = async (): Promise<void> => {
-    dispatch({ kind: "session", result: await api.session() });
+  // After a login the cookie is the server's to read, so the shell asks it again. The
+  // login page is told the answer too: signed out there means the cookie was not kept.
+  const signedIn = async (): Promise<SessionResult> => {
+    const result = await api.session();
+    dispatch({ kind: "session", result });
+    return result;
   };
 
   switch (state.kind) {
@@ -55,10 +58,12 @@ export function Shell({ api }: { api: Api }) {
       return <Login api={api} onSignedIn={signedIn} />;
     case "signed-in": {
       const { csrf, person } = state.session;
-      const logOut = async (): Promise<void> => {
+      const logOut = async (): Promise<LogoutResult> => {
         const result = await api.logout(csrf);
-        // Logged out, or already: either way the login page. Unreachable: still signed in.
+        // Logged out, or already: either way the login page. Unreachable: still signed in,
+        // and the top bar says so.
         if (result.kind !== "unavailable") dispatch({ kind: "signed-out" });
+        return result;
       };
       return <Home person={person} onLogOut={logOut} />;
     }
