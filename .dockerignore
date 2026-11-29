@@ -6,6 +6,7 @@
 !shared/
 !sync/
 !server/
+!client/
 !bin/money
 
 # A node_modules inside a workspace is the machine's, never the image's.
@@ -14,3 +15,6 @@
 # Tests and their helpers are not part of what runs.
 **/*.test.ts
 **/testing/
+
+# A local build never leaks into the context: the image builds its own.
+client/dist

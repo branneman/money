@@ -59,8 +59,12 @@ run "$IMAGE" sh -c '
 ok "/data, /state and /app-data are owned and writable by the image's user"
 [ "$(run "$IMAGE" stat -c %a /app-data)" = 700 ] || fail "/app-data is not mode 700"
 ok "/app-data is mode 700"
-[ -z "$(run "$IMAGE" find /app/client -mindepth 1)" ] || fail "/app/client is not empty"
-ok "/app/client is empty"
+[ "$(run "$IMAGE" ls -A /app/client | tr "\n" " ")" = "Inter-OFL.txt assets index.html " ] \
+    || fail "/app/client holds more or less than the built client"
+ok "/app/client holds the built client and nothing else"
+[ -z "$(run "$IMAGE" find /app/client -writable)" ] \
+    || fail "something in /app/client is writable by the image's user"
+ok "nothing in /app/client is writable by the image's user"
 
 # 4. The application directory holds the source and the workspace links, and nothing else.
 listing=$(run "$IMAGE" sh -c 'ls -A /app | tr "\n" " "; echo; ls -A /app/node_modules | tr "\n" " "') \
@@ -69,16 +73,18 @@ listing=$(run "$IMAGE" sh -c 'ls -A /app | tr "\n" " "; echo; ls -A /app/node_mo
     || fail "/app holds more or less than the source: $(sed -n 1p <<<"$listing")"
 [ "$(sed -n 2p <<<"$listing")" = ".package-lock.json @money " ] \
     || fail "node_modules holds more than the workspace links: $(sed -n 2p <<<"$listing")"
+[ "$(run "$IMAGE" ls -A /app/node_modules/@money | tr "\n" " ")" = "server shared sync " ] \
+    || fail "node_modules/@money holds more or less than server, shared and sync"
 ok "/app holds the source and the workspace links only"
 
 # 5. No test, test helper, fixture, environment file or nested node_modules reached the
 #    image. Only /app/node_modules is pruned, and step 4 checks it.
 found=$(run "$IMAGE" find /app -path /app/node_modules -prune -o \
     \( -name '*.test.ts' -o -name testing -o -name fixtures -o -name docs -o -name tmp \
-    -o -name node_modules -o -name '.env*' \) -print) \
+    -o -name node_modules -o -name '.env*' -o -name '*.tsx' \) -print) \
     || fail "the image could not be searched for what it must not hold"
 [ -z "$found" ] || fail "the image holds what it must not: $found"
-ok "no tests, fixtures, docs, environment files or nested node_modules"
+ok "no tests, fixtures, docs, environment files, client source or nested node_modules"
 
 # 6. An import check, through the configuration and the store: the one run that crosses
 #    every workspace inside the image. The mounted directory is readable by any user,
@@ -155,7 +161,8 @@ CONTAINER=$(docker run -d --pull=never --network none \
     "$IMAGE" sh -c 'money rotate-session-secret && exec money serve') \
     || fail "the server's container did not start"
 
-# Prints the status, the Set-Cookie header and the body, one to a line. A path alone is a
+# Prints the status, the Set-Cookie, Content-Type and Content-Security-Policy headers, and
+# then the body, which may run over several lines. A path alone is a
 # GET; a body makes it a POST of JSON with the Origin the browser would send.
 request='(async () => {
   const [path, body] = process.argv.slice(1);
@@ -164,7 +171,9 @@ request='(async () => {
     headers: { "content-type": "application/json", origin: base } };
   const response = await fetch(base + path, init);
   console.log(response.status);
-  console.log(response.headers.get("set-cookie") ?? "");
+  for (const name of ["set-cookie", "content-type", "content-security-policy"]) {
+    console.log(response.headers.get(name) ?? "");
+  }
   console.log(await response.text());
 })()'
 ask() { docker exec "$CONTAINER" node -e "$request" "$@"; }
@@ -200,6 +209,40 @@ ok "a login with the right password is 204 and sets a __Host-session cookie"
 answer=$(login "wrong-$password") || fail "the wrong-password request failed"
 [ "$(sed -n 1p <<<"$answer")" = 401 ] || fail "a login with a wrong password was not 401"
 ok "a login with a wrong password is 401"
+
+# The client: index.html and everything it names. The policy is compared with /health's, not
+# written out here, so a change to the server's policy cannot leave this check stale; that
+# the policy is the right one is headers.ts's own test.
+root=$(ask /) || fail "/ failed"
+[ "$(sed -n 1p <<<"$root")" = 200 ] || fail "/ is not 200"
+[[ "$(sed -n 3p <<<"$root")" == text/html* ]] || fail "/ is not text/html"
+policy=$(sed -n 4p <<<"$root")
+[ -n "$policy" ] || fail "/ has no Content-Security-Policy"
+[ "$policy" = "$(ask /health | sed -n 4p)" ] || fail "/ does not carry the policy /health carries"
+ok "/ is 200 with the server's Content-Security-Policy"
+
+html=$(sed -n '5,$p' <<<"$root")
+if grep -Eq '<style| style=' <<<"$html"; then fail "index.html holds a <style or a style attribute"; fi
+if grep -E '<script' <<<"$html" | grep -vq ' src='; then fail "index.html holds an inline script"; fi
+ok "index.html holds no inline script and no inline style"
+
+# Every src and href, found by Node's own reading of the markup: one pass over the tags.
+refs=$(docker exec -i "$CONTAINER" node -e '
+  let html = "";
+  process.stdin.on("data", (chunk) => (html += chunk)).on("end", () => {
+    for (const m of html.matchAll(/\s(?:src|href)="([^"]*)"/g)) console.log(m[1]);
+  });' <<<"$html") || fail "index.html's references could not be read"
+[ -n "$refs" ] || fail "index.html references nothing"
+while IFS= read -r ref; do
+    [[ "$ref" == /* ]] || fail "index.html references $ref, which is not a path on this origin"
+    answer=$(ask "$ref" | sed -n 1,3p) || fail "$ref could not be requested"
+    [ "$(sed -n 1p <<<"$answer")" = 200 ] || fail "$ref is not 200"
+    case "$(sed -n 3p <<<"$answer")" in
+        text/javascript* | application/javascript* | text/css* | font/woff2* | application/font-woff2* | image/*) ;;
+        *) fail "$ref has the content type $(sed -n 3p <<<"$answer")" ;;
+    esac
+done <<<"$refs"
+ok "every src and href in index.html is 200 with a script, stylesheet, font or image type"
 
 # 8. The web container's environment holds no sync variable, and the server refuses one
 #    that is put there: a bank credential, or the sync's state directory.
