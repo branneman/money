@@ -55,8 +55,8 @@ export const linkProblems = (
 // Code that runs on the server, next to bank data. See docs/architecture.md, Dependencies.
 const SERVER_WORKSPACES = ["shared", "sync", "server"];
 
-// The browser's runtime dependencies. Each is chosen deliberately: adding one means editing
-// this list. See docs/architecture.md, Dependencies.
+// The browser's runtime dependencies beyond other workspaces. Each is chosen deliberately:
+// adding one means editing this list. See docs/architecture.md, Dependencies.
 export const CLIENT_RUNTIME_DEPENDENCIES = ["react", "react-dom"];
 
 // Optional and peer dependencies are installed and loaded at run time too.
@@ -81,6 +81,7 @@ export const dependencyProblems = (workspaces: readonly Workspace[]): string[] =
     .filter((workspace) => workspace.dir === "client")
     .flatMap((workspace) =>
       allDependencies(workspace)
+        .filter((dependency) => !dependency.startsWith("@money/"))
         .filter((dependency) => !CLIENT_RUNTIME_DEPENDENCIES.includes(dependency))
         .map(
           (dependency) =>

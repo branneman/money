@@ -12,10 +12,12 @@ COPY package.json package-lock.json ./
 COPY shared/package.json shared/package.json
 COPY sync/package.json sync/package.json
 COPY server/package.json server/package.json
-COPY client client
+COPY client/package.json client/package.json
 # esbuild's binary comes from its platform package, an optional dependency the lockfile
-# holds for every platform, so the install scripts are not needed.
+# holds for every platform, so the install scripts are not needed. Only the manifests are
+# in place yet, so an edit to the client's source does not reinstall everything.
 RUN npm ci --ignore-scripts --no-audit --no-fund
+COPY client client
 RUN npm run build:client
 
 # The second stage is the image itself.

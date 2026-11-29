@@ -82,6 +82,13 @@ test("the client's listed dependencies are no problem", () => {
   assert.deepEqual(dependencyProblems([client]), []);
 });
 
+test("another workspace in the client's dependencies is no problem", () => {
+  const client = workspace("client", {
+    dependencies: { "@money/shared": "*", react: "19.3.1", "react-dom": "19.3.1" },
+  });
+  assert.deepEqual(dependencyProblems([client]), []);
+});
+
 test("an optional or peer dependency of the client counts too", () => {
   const client = workspace("client", {
     optionalDependencies: { leftpad: "1" },

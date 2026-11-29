@@ -58,6 +58,11 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => server.kill(signal));
 }
 
+// Stopped by Ctrl-C or a plain kill is a clean stop; any other signal, a crash among them,
+// is a failure.
+const STOPPED = new Set<NodeJS.Signals>(["SIGINT", "SIGTERM"]);
+
 server.on("exit", (code, signal) => {
-  void watcher.stop().finally(() => process.exit(code ?? (signal === null ? 1 : 0)));
+  const status = code ?? (signal !== null && STOPPED.has(signal) ? 0 : 1);
+  void watcher.stop().finally(() => process.exit(status));
 });

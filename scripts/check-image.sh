@@ -62,8 +62,9 @@ ok "/app-data is mode 700"
 [ "$(run "$IMAGE" ls -A /app/client | tr "\n" " ")" = "Inter-OFL.txt assets index.html " ] \
     || fail "/app/client holds more or less than the built client"
 ok "/app/client holds the built client and nothing else"
-[ -z "$(run "$IMAGE" find /app/client -writable)" ] \
-    || fail "something in /app/client is writable by the image's user"
+writable=$(run "$IMAGE" find /app/client -writable) \
+    || fail "/app/client could not be searched for what the image's user can write"
+[ -z "$writable" ] || fail "something in /app/client is writable by the image's user: $writable"
 ok "nothing in /app/client is writable by the image's user"
 
 # 4. The application directory holds the source and the workspace links, and nothing else.
@@ -84,7 +85,7 @@ found=$(run "$IMAGE" find /app -path /app/node_modules -prune -o \
     -o -name node_modules -o -name '.env*' -o -name '*.tsx' \) -print) \
     || fail "the image could not be searched for what it must not hold"
 [ -z "$found" ] || fail "the image holds what it must not: $found"
-ok "no tests, fixtures, docs, environment files, client source or nested node_modules"
+ok "no tests, fixtures, docs, environment files, .tsx files or nested node_modules"
 
 # 6. An import check, through the configuration and the store: the one run that crosses
 #    every workspace inside the image. The mounted directory is readable by any user,
@@ -162,8 +163,8 @@ CONTAINER=$(docker run -d --pull=never --network none \
     || fail "the server's container did not start"
 
 # Prints the status, the Set-Cookie, Content-Type and Content-Security-Policy headers, and
-# then the body, which may run over several lines. A path alone is a
-# GET; a body makes it a POST of JSON with the Origin the browser would send.
+# then the body, which may run over several lines. A path alone is a GET; a body makes it a
+# POST of JSON with the Origin the browser would send.
 request='(async () => {
   const [path, body] = process.argv.slice(1);
   const base = "http://127.0.0.1:8080";
