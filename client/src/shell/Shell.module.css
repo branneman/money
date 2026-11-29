@@ -1,0 +1,17 @@
+@layer components {
+  /* A page with one thing on it, in the middle of the viewport. */
+  .centred {
+    display: grid;
+    place-items: center;
+    flex: 1 0 auto;
+    padding: var(--gutter);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    max-inline-size: 24rem;
+  }
+}

@@ -1,7 +1,27 @@
-/* The page's own frame, viewport-level only. The shell's grid joins it when there is a
-   shell. Breakpoints are in em, so a reader who enlarges text crosses them at the right
-   point. */
+/* The page's own frame, viewport-level only. How the shell lays out its parts is its own
+   module's; what it takes from here is the gutter. Breakpoints are in em, so a reader who
+   enlarges text crosses them at the right point. */
+:root {
+  --gutter: var(--space-3);
+}
+
+@media (min-width: 30em) {
+  :root {
+    --gutter: var(--space-4);
+  }
+}
+
+@media (min-width: 60em) {
+  :root {
+    --gutter: var(--space-8);
+  }
+}
+
+/* At least the viewport's height, and a column: a page's main area takes what its top bar
+   leaves. */
 #root {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
 }
 

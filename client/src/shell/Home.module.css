@@ -1,0 +1,11 @@
+@layer components {
+  .main {
+    flex: 1 0 auto;
+    padding-block: var(--space-6);
+    padding-inline: var(--gutter);
+  }
+
+  .line {
+    color: var(--color-text-muted);
+  }
+}

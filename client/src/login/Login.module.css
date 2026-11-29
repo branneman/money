@@ -1,0 +1,33 @@
+@layer components {
+  .page {
+    flex: 1 0 auto;
+    display: grid;
+    place-items: center;
+    padding: var(--gutter);
+  }
+
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    inline-size: 100%;
+    max-inline-size: 22rem;
+  }
+
+  .heading {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  /* Holds its line even when empty, so a message appearing does not move the button. */
+  .message {
+    min-block-size: var(--leading-base);
+    color: var(--color-danger);
+  }
+}

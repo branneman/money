@@ -91,3 +91,6 @@ export const makeApi = (
     return unavailable;
   },
 });
+
+// What makeApi returns, for the components that are handed it.
+export type Api = ReturnType<typeof makeApi>;

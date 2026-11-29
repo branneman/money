@@ -1,0 +1,49 @@
+/* The app's few controls, shared so every screen draws them alike. Each is a standalone
+   control, so it is simply drawn at the touch size: its painted box is its hit area. */
+@layer components {
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--touch-aim);
+    min-inline-size: var(--touch-aim);
+    padding-block: 0.5em;
+    padding-inline: 0.875em;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .primary {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  /* Disabled only while its request is on its way. */
+  .button:disabled {
+    cursor: progress;
+  }
+
+  .field,
+  .select {
+    min-block-size: var(--touch-aim);
+    min-inline-size: var(--touch-aim);
+    padding-block: 0.5em;
+    padding-inline: 0.75em;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .field {
+    inline-size: 100%;
+  }
+
+  .select {
+    cursor: pointer;
+  }
+}

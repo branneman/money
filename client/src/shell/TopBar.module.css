@@ -1,0 +1,43 @@
+@layer components {
+  /* The bar lays out by the width it is given, not the viewport's. */
+  .frame {
+    container-type: inline-size;
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+
+  /* One row, wrapping rather than overflowing when its parts do not fit. */
+  .bar {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+    padding-inline: var(--gutter);
+  }
+
+  /* Takes the room the others leave, so the theme control and logout sit at the end. */
+  .name {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+
+  /* Too narrow for one row, as at 200 % text on a phone: one column. In em, so the text
+     size moves the point. */
+  @container (width < 20em) {
+    .bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  /* No container queries: the one column that fits anywhere. */
+  @supports not (container-type: inline-size) {
+    .bar {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+}

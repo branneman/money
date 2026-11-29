@@ -11,6 +11,8 @@ import { dirname, isAbsolute, join, parse, relative, resolve, sep } from "node:p
 import { build, context, formatMessages } from "esbuild";
 import type { BuildOptions, BuildResult, Message, Metafile, OutputFile, Plugin } from "esbuild";
 
+import { copy } from "./src/copy.ts";
+
 export type Mode = "production" | "development";
 
 // Paths relative to the output directory, each a file directly under assets/.
@@ -66,7 +68,7 @@ export const renderIndexHtml = (assets: IndexAssets): string => {
     "  <body>",
     '    <div id="root"></div>',
     `    <script type="module" src="${script}"></script>`,
-    "    <noscript>This app needs JavaScript.</noscript>",
+    `    <noscript>${copy.noscript}</noscript>`,
     "  </body>",
     "</html>",
     "",
