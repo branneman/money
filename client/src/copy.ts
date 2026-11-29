@@ -16,6 +16,7 @@ export const copy = {
 // The names of headings and controls.
 export const labels = {
   logIn: "Log in",
+  home: "Home",
   username: "Username",
   password: "Password",
   logOut: "Log out",

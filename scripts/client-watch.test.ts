@@ -20,7 +20,7 @@ test("watchClient resolves once the first build is written, and stops", async ()
     assert.ok(files.includes("Inter-OFL.txt"));
     const html = await readFile(join(outdir, "index.html"), "utf8");
     const references = [...html.matchAll(/\s(?:src|href)="\/([^"]*)"/g)].map((m) => m[1] ?? "");
-    assert.equal(references.length, 4);
+    assert.equal(references.length, 5);
     for (const reference of references) {
       assert.ok(files.includes(reference), reference);
       assert.ok((await stat(join(outdir, reference))).isFile(), reference);

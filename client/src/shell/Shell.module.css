@@ -7,6 +7,13 @@
     padding: var(--gutter);
   }
 
+  /* The unavailable page's heading, drawn as the line of text it is. */
+  .line {
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+  }
+
   .stack {
     display: flex;
     flex-direction: column;

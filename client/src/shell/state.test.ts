@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { describe, test } from "node:test";
 
 import type { Session } from "../api.ts";
-import { shellReducer } from "./state.ts";
+import { focusesHeading, shellReducer } from "./state.ts";
 import type { ShellState } from "./state.ts";
 
 const session: Session = { person: "alex", accounts: ["a1"], csrf: "token" };
@@ -51,4 +51,22 @@ test("a session after signing in again is the new session", () => {
     ),
     { kind: "signed-in", session: fresh },
   );
+});
+
+describe("focusesHeading", () => {
+  const pages: ShellState["kind"][] = ["unavailable", "signed-out", "signed-in"];
+
+  test("the first page of a load leaves focus where the browser put it", () => {
+    for (const next of pages) assert.equal(focusesHeading(false, next), false, next);
+  });
+
+  test("every page after the first takes focus to its heading", () => {
+    // A login, a logout, and a retry that lands on any of the three.
+    for (const next of pages) assert.equal(focusesHeading(true, next), true, next);
+  });
+
+  test("loading has no heading to take focus", () => {
+    assert.equal(focusesHeading(false, "loading"), false);
+    assert.equal(focusesHeading(true, "loading"), false);
+  });
 });

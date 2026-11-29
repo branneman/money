@@ -19,6 +19,7 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
   js: "text/javascript; charset=utf-8",
   css: "text/css; charset=utf-8",
   woff2: "font/woff2",
+  svg: "image/svg+xml",
 };
 
 // Every src and href in index.html, as written.
@@ -75,9 +76,13 @@ describe("the built client, as the server serves it", () => {
     assert.equal(response.headers["content-security-policy"], CSP);
   });
 
-  test("every script, stylesheet and font index.html names is served with its content type", async () => {
+  test("every script, stylesheet, font and icon index.html names is served with its content type and the CSP", async () => {
     const references = referencesOf(html);
-    assert.equal(references.length, 4, references.join(" "));
+    assert.equal(references.length, 5, references.join(" "));
+    assert.ok(
+      references.some((reference) => reference.endsWith(".svg")),
+      "index.html names the icon",
+    );
     const fonts = stylesheets.flatMap(urlsOf);
     assert.ok(
       fonts.some((url) => url.endsWith(".woff2")),
@@ -88,6 +93,7 @@ describe("the built client, as the server serves it", () => {
       const response = await world.request("GET", reference);
       assert.equal(response.status, 200, reference);
       assert.equal(response.headers["content-type"], CONTENT_TYPES[extension], reference);
+      assert.equal(response.headers["content-security-policy"], CSP, reference);
     }
     for (const url of fonts) {
       // Relative to the stylesheet, which sits in assets/.

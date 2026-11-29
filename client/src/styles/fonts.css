@@ -22,11 +22,12 @@
      descent     = 494 / (2048 * size-adjust)     = 22.52%
      line-gap    = 0                              = 0%
    Inter 4.1's own InterVariable.ttf has the same unitsPerEm, ascender, descender and
-   line gap (hhea and OS/2 typo), so the metrics are this file's, not an older Inter's. */
+   line gap (hhea and OS/2 typo), so the metrics are this file's, not an older Inter's.
+   No weight range: local("Arial") is the regular face only, and a face that claims every
+   weight would stop the browser drawing bold for it. */
 @font-face {
   font-family: "Inter fallback";
   font-style: normal;
-  font-weight: 100 900;
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
   size-adjust: 107.12%;
   ascent-override: 90.44%;

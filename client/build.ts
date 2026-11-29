@@ -1,11 +1,11 @@
-// The client's build: esbuild over two entries, the app and the pre-paint theme script, and
-// then an index.html that names what it wrote. Run directly, it builds in production mode:
+// The client's build: esbuild over the app, with the icon beside it, and the pre-paint theme
+// script, and then an index.html that names what it wrote. Run directly, it builds in production mode:
 //
 //   node client/build.ts <outdir>
 //
 // This file runs in Node, and scripts/ imports it, so the root tsconfig checks it too: it
 // uses no DOM types, and its relative imports end in .ts.
-import { copyFile, mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, parse, relative, resolve, sep } from "node:path";
 
 import { build, context, formatMessages } from "esbuild";
@@ -16,7 +16,13 @@ import { copy } from "./src/copy.ts";
 export type Mode = "production" | "development";
 
 // Paths relative to the output directory, each a file directly under assets/.
-export type IndexAssets = { script: string; style: string; boot: string; font: string };
+export type IndexAssets = {
+  script: string;
+  style: string;
+  boot: string;
+  font: string;
+  icon: string;
+};
 
 const CLIENT = import.meta.dirname;
 const REPO = dirname(CLIENT);
@@ -29,6 +35,7 @@ const ASSETS = "assets";
 const MAIN_ENTRY = "src/main.tsx";
 const BOOT_ENTRY = "src/theme/boot.ts";
 const FONT_SOURCE = "src/fonts/InterVariable.woff2";
+const ICON_ENTRY = "src/icon.svg";
 
 // --- index.html --------------------------------------------------------------------------
 
@@ -51,6 +58,7 @@ export const renderIndexHtml = (assets: IndexAssets): string => {
   const font = hrefOf("font", assets.font);
   const style = hrefOf("style", assets.style);
   const script = hrefOf("script", assets.script);
+  const icon = hrefOf("icon", assets.icon);
   return [
     "<!doctype html>",
     '<html lang="en">',
@@ -64,6 +72,8 @@ export const renderIndexHtml = (assets: IndexAssets): string => {
     // A font is fetched anonymously, so the preload needs crossorigin to be the same fetch.
     `    <link rel="preload" href="${font}" as="font" type="font/woff2" crossorigin>`,
     `    <link rel="stylesheet" href="${style}">`,
+    // Named, so the browser does not also ask for /favicon.ico.
+    `    <link rel="icon" href="${icon}" type="image/svg+xml">`,
     "  </head>",
     "  <body>",
     '    <div id="root"></div>',
@@ -149,9 +159,28 @@ const listFiles = async (root: string): Promise<string[]> => {
     .sort();
 };
 
-const writeOutputs = async (root: string, files: readonly OutputFile[]): Promise<void> => {
+// The bytes of the file at path, or null when there is none.
+const bytesAt = async (path: string): Promise<Uint8Array | null> => {
+  try {
+    return await readFile(path);
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return null;
+    throw error;
+  }
+};
+
+// A file already there with the same bytes is left alone: in watch mode the server may be
+// reading it, and rewriting truncates it first. A hashed name nearly always means the same
+// bytes, but a source map is named after its script rather than its own content, so the
+// bytes are compared instead of the name trusted.
+export const writeOutputs = async (
+  root: string,
+  files: readonly Pick<OutputFile, "path" | "contents">[],
+): Promise<void> => {
   for (const file of files) {
     insideOf(root, file.path);
+    const present = await bytesAt(file.path);
+    if (present !== null && Buffer.compare(present, file.contents) === 0) continue;
     await mkdir(dirname(file.path), { recursive: true });
     await writeFile(file.path, file.contents);
   }
@@ -177,7 +206,7 @@ const optionsOf = (root: string, mode: Mode): { main: BuildOptions; boot: BuildO
     sourcemap: "linked",
     entryNames: `${ASSETS}/[name]-[hash]`,
     assetNames: `${ASSETS}/[name]-[hash]`,
-    loader: { ".woff2": "file" },
+    loader: { ".woff2": "file", ".svg": "copy" },
     jsx: "automatic",
     define: { "process.env.NODE_ENV": JSON.stringify(mode) },
     metafile: true,
@@ -185,7 +214,8 @@ const optionsOf = (root: string, mode: Mode): { main: BuildOptions; boot: BuildO
     logLevel: "silent",
   };
   return {
-    main: { ...common, entryPoints: [MAIN_ENTRY], format: "esm" },
+    // The icon is an entry of its own, copied under a hashed name like everything else.
+    main: { ...common, entryPoints: [MAIN_ENTRY, ICON_ENTRY], format: "esm" },
     boot: { ...common, entryPoints: [BOOT_ENTRY], format: "iife" },
   };
 };
@@ -234,11 +264,18 @@ const assetsOf = (root: string, main: Metafile, boot: Metafile): IndexAssets => 
     ),
     "copies of the font",
   );
+  const icon = only(
+    outputsOf(main).filter(
+      ({ path, output }) => output.entryPoint === ICON_ENTRY && path.endsWith(".svg"),
+    ),
+    "icons",
+  );
   return {
     script: script.path,
     style: insideOf(root, resolve(CLIENT, cssBundle)),
     boot: bootScript.path,
     font: font.path,
+    icon: icon.path,
   };
 };
 

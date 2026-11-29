@@ -38,3 +38,11 @@ export const shellReducer = (state: ShellState, event: ShellEvent): ShellState =
       return state.kind === "unavailable" ? { kind: "loading" } : state;
   }
 };
+
+// Whether arriving at a state should move focus to its page's heading. After a login, a
+// logout or a retry, the control that had focus is gone and focus falls to the body, so a
+// screen reader would say nothing; on the heading, it reads the new page's name. The first
+// page of a load is left alone: the browser and the screen reader start a page themselves.
+// Loading has no heading.
+export const focusesHeading = (pageShownBefore: boolean, next: ShellState["kind"]): boolean =>
+  pageShownBefore && next !== "loading";

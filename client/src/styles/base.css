@@ -20,6 +20,12 @@ body {
   outline-offset: var(--focus-offset);
 }
 
+/* A heading that script moves focus to, after a change of page, is not a control, and
+   draws no ring. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* Headings break into even lines where the browser can. */
 @supports (text-wrap: balance) {
   h1,

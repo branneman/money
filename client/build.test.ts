@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, parse } from "node:path";
 import { describe, test } from "node:test";
@@ -10,6 +10,7 @@ import {
   renderIndexHtml,
   staleAssets,
   unexpectedEntries,
+  writeOutputs,
 } from "./build.ts";
 
 const ASSETS = {
@@ -17,12 +18,13 @@ const ASSETS = {
   style: "assets/main-EFGH6723.css",
   boot: "assets/boot-IJKL4567.js",
   font: "assets/InterVariable-MNOP2345.woff2",
+  icon: "assets/icon-QRST6789.svg",
 };
 
 const html = renderIndexHtml(ASSETS);
 
 describe("renderIndexHtml", () => {
-  test("index.html names the four assets in order", () => {
+  test("index.html names the five assets in order", () => {
     const at = (needle: string): number => {
       const index = html.indexOf(needle);
       assert.notEqual(index, -1, `index.html has no ${needle}`);
@@ -33,6 +35,7 @@ describe("renderIndexHtml", () => {
       `<link rel="preload" href="/${ASSETS.font}" as="font" type="font/woff2" crossorigin>`,
     );
     const stylesheet = at(`<link rel="stylesheet" href="/${ASSETS.style}">`);
+    const icon = at(`<link rel="icon" href="/${ASSETS.icon}" type="image/svg+xml">`);
     const headEnd = at("</head>");
     const root = at(`<div id="root"></div>`);
     const script = at(`<script type="module" src="/${ASSETS.script}"></script>`);
@@ -40,7 +43,8 @@ describe("renderIndexHtml", () => {
 
     assert.ok(boot < preload, "the boot script comes before the font preload");
     assert.ok(preload < stylesheet, "the font preload comes before the stylesheet");
-    assert.ok(stylesheet < headEnd, "the stylesheet is in the head");
+    assert.ok(stylesheet < icon, "the stylesheet comes before the icon");
+    assert.ok(icon < headEnd, "the icon is in the head");
     assert.ok(headEnd < root && root < script && script < noscript, "the body's order");
     assert.ok(html.startsWith("<!doctype html>\n"));
     assert.match(html, /<html lang="en">/);
@@ -180,6 +184,56 @@ describe("buildClient's output directory", () => {
       assert.equal(await readFile(join(outdir, "src", "main.ts"), "utf8"), "export {};\n");
     } finally {
       await rm(outdir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("writeOutputs", () => {
+  test("a file already there with the same bytes is left alone, so a page reading it never sees it truncated", async () => {
+    const root = await mkdtemp(join(tmpdir(), "money-client-outputs-"));
+    try {
+      const bytes = (text: string): Uint8Array => new TextEncoder().encode(text);
+      const kept = join(root, "assets", "main-ABCD2345.js");
+      const changed = join(root, "assets", "main-ABCD2345.js.map");
+      await mkdir(join(root, "assets"));
+      await writeFile(kept, "the same script\n");
+      await writeFile(changed, "an older map\n");
+      const past = new Date("2026-01-01T00:00:00Z");
+      await utimes(kept, past, past);
+      await utimes(changed, past, past);
+
+      await writeOutputs(root, [
+        { path: kept, contents: bytes("the same script\n") },
+        { path: changed, contents: bytes("a newer map\n") },
+        { path: join(root, "assets", "boot-EFGH6723.js"), contents: bytes("a new script\n") },
+      ]);
+
+      assert.equal(
+        (await stat(kept)).mtime.getTime(),
+        past.getTime(),
+        "the same file is untouched",
+      );
+      assert.equal(await readFile(changed, "utf8"), "a newer map\n");
+      assert.equal(
+        await readFile(join(root, "assets", "boot-EFGH6723.js"), "utf8"),
+        "a new script\n",
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
+  test("a file outside the output directory is refused", async () => {
+    const root = await mkdtemp(join(tmpdir(), "money-client-outputs-"));
+    try {
+      await assert.rejects(
+        writeOutputs(root, [
+          { path: join(root, "..", "elsewhere.js"), contents: new Uint8Array() },
+        ]),
+        /outside/,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
     }
   });
 });
