@@ -1,4 +1,5 @@
-import { access, constants } from "node:fs/promises";
+import { access, constants, stat } from "node:fs/promises";
+import { join } from "node:path";
 
 import type { Environment } from "@money/shared";
 import { directoryProblem, isRefused } from "@money/shared/node";
@@ -65,9 +66,27 @@ export const writableDirectoryProblem = async (name: string, path: string): Prom
   }
 };
 
+// Whether a regular file named index.html is in the client directory. Only a missing path
+// counts as absent; any other failure is not this check's to hide.
+const holdsIndexHtml = async (clientDir: string): Promise<boolean> => {
+  try {
+    return (await stat(join(clientDir, "index.html"))).isFile();
+  } catch (error) {
+    const code = error instanceof Error && "code" in error ? error.code : undefined;
+    if (code === "ENOENT" || code === "ENOTDIR") return false;
+    throw error;
+  }
+};
+
+const clientProblems = async (clientDir: string): Promise<string[]> => {
+  const problems = await directoryProblem("CLIENT_DIR", clientDir);
+  if (problems.length > 0) return problems;
+  return (await holdsIndexHtml(clientDir)) ? [] : ["CLIENT_DIR holds no index.html"];
+};
+
 // Nothing is created: in production a missing mount would otherwise read as an empty archive.
 export const directoryProblems = async (settings: Settings): Promise<string[]> => [
   ...(await directoryProblem("DATA_DIR", settings.dataDir)),
   ...(await writableDirectoryProblem("APP_DATA_DIR", settings.appDataDir)),
-  ...(await directoryProblem("CLIENT_DIR", settings.clientDir)),
+  ...(await clientProblems(settings.clientDir)),
 ];

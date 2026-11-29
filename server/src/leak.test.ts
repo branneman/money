@@ -388,6 +388,7 @@ test("nothing a person typed or the environment holds is printed by the commands
       REVISION: "rev1",
     };
     for (const path of [env.DATA_DIR, env.APP_DATA_DIR, env.CLIENT_DIR]) await mkdir(path);
+    await writeFile(join(env.CLIENT_DIR, "index.html"), "<!doctype html>");
     // Each refusal has a buffer of its own, so a line is attributed to the path that printed it.
     const refusals: Printed[] = [];
     const serve = async (vars: Record<string, string>, command = "serve"): Promise<Printed> => {

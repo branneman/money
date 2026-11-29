@@ -98,6 +98,7 @@ const withDirectories = async (
   const root = await mkdtemp(join(tmpdir(), "settings-test-"));
   try {
     await Promise.all(["data", "app", "client"].map((name) => mkdir(join(root, name))));
+    await writeFile(join(root, "client", "index.html"), "<!doctype html>");
     await run(root, {
       configPath: join(root, "config.json"),
       dataDir: join(root, "data"),
@@ -136,6 +137,23 @@ test("an absent path is a problem for each directory", async () => {
       ],
     );
     await assert.rejects(stat(missing), { code: "ENOENT" });
+  });
+});
+
+test("a client directory without an index.html is a problem, and so is a directory in its place", async () => {
+  await withDirectories(async (root, settings) => {
+    await rm(join(root, "client", "index.html"));
+    assert.deepEqual(await directoryProblems(settings), ["CLIENT_DIR holds no index.html"]);
+    await mkdir(join(root, "client", "index.html"));
+    assert.deepEqual(await directoryProblems(settings), ["CLIENT_DIR holds no index.html"]);
+  });
+});
+
+test("a missing CLIENT_DIR gives only its own message", async () => {
+  await withDirectories(async (root, settings) => {
+    assert.deepEqual(await directoryProblems({ ...settings, clientDir: join(root, "nope") }), [
+      "CLIENT_DIR does not name an existing directory",
+    ]);
   });
 });
 

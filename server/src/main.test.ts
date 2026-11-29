@@ -67,7 +67,9 @@ const stopAll = async (run: Run): Promise<void> => {
 
 type Layout = { env: Record<string, string>; dir: string };
 
-const layout = async (options: { secret?: boolean; config?: boolean } = {}): Promise<Layout> => {
+const layout = async (
+  options: { secret?: boolean; config?: boolean; index?: boolean } = {},
+): Promise<Layout> => {
   const dir = await mkdtemp(join(tmpdir(), "money-main-"));
   roots.push(dir);
   const env = {
@@ -79,6 +81,8 @@ const layout = async (options: { secret?: boolean; config?: boolean } = {}): Pro
     REVISION: "rev1",
   };
   for (const path of [env.DATA_DIR, env.APP_DATA_DIR, env.CLIENT_DIR]) await mkdir(path);
+  if (options.index !== false)
+    await writeFile(join(env.CLIENT_DIR, "index.html"), "<!doctype html>");
   if (options.config !== false) {
     await writeAtomic(env.CONFIG_PATH, JSON.stringify(await worldConfig()), 0o644);
   }
@@ -109,6 +113,13 @@ for (const name of ["EB_PRIVATE_KEY", "STATE_DIR"]) {
     assert.ok(!run.lines.join("\n").includes(value));
   });
 }
+
+test("serve refuses to start when CLIENT_DIR holds no index.html", async () => {
+  const { env } = await layout({ index: false });
+  const run = newRun();
+  assert.deepEqual(await main(["serve"], env, depsFor(run)), { exit: 1 });
+  assert.deepEqual(run.lines, ["CLIENT_DIR holds no index.html"]);
+});
 
 const NO_SECRET = "the session secret is missing or invalid. Run: money rotate-session-secret";
 
