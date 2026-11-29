@@ -1,0 +1,35 @@
+/* Inter, self-hosted: the upright variable font from Inter 4.1, under the SIL Open Font
+   License (src/fonts/OFL.txt, shipped as Inter-OFL.txt). The build hashes it into assets/,
+   and index.html preloads it. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/InterVariable.woff2") format("woff2");
+}
+
+/* The face shown until Inter arrives: local Arial, scaled and given Inter's vertical
+   metrics, so the swap does not move the text. Liberation Sans has Arial's metrics, so
+   the same numbers hold for it.
+   The numbers are next/font's, computed as its calculateSizeAdjustValues does
+   (vercel/next.js, packages/next/src/server/font-utils.ts) from the metrics in
+   @capsizecss/metrics 3.4.0, the version next.js pins:
+     Inter: unitsPerEm 2048, ascent 1984, descent -494, lineGap 0, xWidthAvg 978
+     Arial: unitsPerEm 2048, xWidthAvg 913
+     size-adjust = (978 / 2048) / (913 / 2048)    = 107.12%
+     ascent      = 1984 / (2048 * size-adjust)    = 90.44%
+     descent     = 494 / (2048 * size-adjust)     = 22.52%
+     line-gap    = 0                              = 0%
+   Inter 4.1's own InterVariable.ttf has the same unitsPerEm, ascender, descender and
+   line gap (hhea and OS/2 typo), so the metrics are this file's, not an older Inter's. */
+@font-face {
+  font-family: "Inter fallback";
+  font-style: normal;
+  font-weight: 100 900;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  size-adjust: 107.12%;
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+}

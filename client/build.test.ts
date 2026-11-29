@@ -1,0 +1,123 @@
+import assert from "node:assert/strict";
+import { join, parse } from "node:path";
+import { describe, test } from "node:test";
+
+import { outdirRefusal, renderIndexHtml, staleAssets } from "./build.ts";
+
+const ASSETS = {
+  script: "assets/main-ABCD2345.js",
+  style: "assets/main-EFGH6723.css",
+  boot: "assets/boot-IJKL4567.js",
+  font: "assets/InterVariable-MNOP2345.woff2",
+};
+
+const html = renderIndexHtml(ASSETS);
+
+describe("renderIndexHtml", () => {
+  test("index.html names the four assets in order", () => {
+    const at = (needle: string): number => {
+      const index = html.indexOf(needle);
+      assert.notEqual(index, -1, `index.html has no ${needle}`);
+      return index;
+    };
+    const boot = at(`<script src="/${ASSETS.boot}"></script>`);
+    const preload = at(
+      `<link rel="preload" href="/${ASSETS.font}" as="font" type="font/woff2" crossorigin>`,
+    );
+    const stylesheet = at(`<link rel="stylesheet" href="/${ASSETS.style}">`);
+    const headEnd = at("</head>");
+    const root = at(`<div id="root"></div>`);
+    const script = at(`<script type="module" src="/${ASSETS.script}"></script>`);
+    const noscript = at("<noscript>This app needs JavaScript.</noscript>");
+
+    assert.ok(boot < preload, "the boot script comes before the font preload");
+    assert.ok(preload < stylesheet, "the font preload comes before the stylesheet");
+    assert.ok(stylesheet < headEnd, "the stylesheet is in the head");
+    assert.ok(headEnd < root && root < script && script < noscript, "the body's order");
+    assert.ok(html.startsWith("<!doctype html>\n"));
+    assert.match(html, /<html lang="en">/);
+    assert.match(html, /<meta charset="utf-8">/);
+    assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
+    assert.match(html, /<meta name="color-scheme" content="light dark">/);
+  });
+
+  test("index.html holds no inline script, style or style attribute", () => {
+    const opened = html.match(/<script\b/g) ?? [];
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)];
+    assert.equal(scripts.length, opened.length, "every <script is closed");
+    assert.equal(scripts.length, 2);
+    for (const [whole, attributes, body] of scripts) {
+      assert.match(attributes ?? "", /\ssrc="[^"]+"/, `${whole} has a src`);
+      assert.equal(body, "", `${whole} has an empty body`);
+    }
+    assert.doesNotMatch(html, /<style/i);
+    assert.doesNotMatch(html, / style=/i);
+  });
+
+  test("index.html references only relative paths", () => {
+    assert.ok(!html.includes("//"), "no protocol-relative or absolute URL");
+    assert.ok(!html.includes("http"), "no http: or https: URL");
+  });
+
+  test("a path that is not a file directly under assets/ is refused", () => {
+    for (const bad of [
+      "main.js",
+      "/assets/main-ABCD2345.js",
+      "assets/../index.html",
+      "assets/a/b.js",
+      'assets/x".js',
+      "https://example.invalid/x.js",
+    ]) {
+      assert.throws(() => renderIndexHtml({ ...ASSETS, script: bad }), /assets\//, bad);
+    }
+  });
+});
+
+describe("outdirRefusal", () => {
+  const client = import.meta.dirname;
+  const repo = join(client, "..");
+
+  test("refuses the filesystem root, the repository and the client's sources", () => {
+    for (const outdir of [
+      parse(client).root,
+      repo,
+      join(repo, ".."),
+      client,
+      join(client, "src"),
+      join(client, "src", "styles"),
+    ]) {
+      assert.match(outdirRefusal(outdir) ?? "", /^refusing to empty /, outdir);
+    }
+  });
+
+  test("accepts a build directory", () => {
+    assert.equal(outdirRefusal(join(client, "dist")), null);
+    assert.equal(outdirRefusal(join(repo, "tmp", "dev", "client")), null);
+  });
+});
+
+describe("staleAssets", () => {
+  test("is every file under assets/ that the current build did not write", () => {
+    const present = [
+      "assets/boot-AAAA2222.js",
+      "assets/main-BBBB3333.js",
+      "assets/main-BBBB3333.js.map",
+      "assets/main-CCCC4444.js",
+      "assets/main-CCCC4444.js.map",
+    ];
+    const kept = new Set([
+      "assets/boot-AAAA2222.js",
+      "assets/main-CCCC4444.js",
+      "assets/main-CCCC4444.js.map",
+    ]);
+    assert.deepEqual(staleAssets(present, kept), [
+      "assets/main-BBBB3333.js",
+      "assets/main-BBBB3333.js.map",
+    ]);
+  });
+
+  test("never names a file outside assets/", () => {
+    const present = ["index.html", "Inter-OFL.txt", "assets/old-DDDD5555.css"];
+    assert.deepEqual(staleAssets(present, new Set()), ["assets/old-DDDD5555.css"]);
+  });
+});

@@ -1,0 +1,13 @@
+/* The page's own frame, viewport-level only. The shell's grid joins it when there is a
+   shell. Breakpoints are in em, so a reader who enlarges text crosses them at the right
+   point. */
+#root {
+  min-height: 100vh;
+}
+
+/* The dynamic viewport leaves out a phone's collapsing toolbars; older browsers keep 100vh. */
+@supports (min-height: 100dvh) {
+  #root {
+    min-height: 100dvh;
+  }
+}

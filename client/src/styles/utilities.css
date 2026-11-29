@@ -1,0 +1,6 @@
+/* A handful of single-purpose classes, each added when something needs it. */
+
+/* Figures of one width, so amounts line up in a column. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

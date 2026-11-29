@@ -1,0 +1,13 @@
+/* The one entry stylesheet.
+   Cascade layers take their order from first mention, so this statement comes first, and
+   main.tsx imports this file before anything else: a CSS module reached earlier would open
+   its own layer ahead of the order. scripts/client-build.test.ts checks that the built
+   stylesheet opens with it. */
+@layer reset, tokens, base, layout, components, utilities;
+
+@import "./reset.css" layer(reset);
+@import "./tokens.css" layer(tokens);
+@import "./fonts.css" layer(base);
+@import "./base.css" layer(base);
+@import "./layout.css" layer(layout);
+@import "./utilities.css" layer(utilities);
