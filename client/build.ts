@@ -89,6 +89,20 @@ export const outdirRefusal = (outdir: string): string | null => {
   return null;
 };
 
+// What a build leaves at the top of outdir: index.html and Inter-OFL.txt as files, assets/
+// as a directory, and the temporary index.html if a build stopped between its two steps.
+const BUILD_FILES: ReadonlySet<string> = new Set(["index.html", LICENCE_NAME, ".index.html.tmp"]);
+
+// The entries of outdir that no build writes, sorted, a directory with a trailing slash.
+// What is inside assets/ is not judged: whatever it holds, a build put it there.
+export const unexpectedEntries = (
+  entries: readonly { name: string; directory: boolean }[],
+): string[] =>
+  entries
+    .filter(({ name, directory }) => (directory ? name !== ASSETS : !BUILD_FILES.has(name)))
+    .map(({ name, directory }) => (directory ? `${name}/` : name))
+    .sort();
+
 // Every file under assets/ that the current build did not write.
 export const staleAssets = (present: readonly string[], kept: ReadonlySet<string>): string[] =>
   present.filter((file) => file.startsWith(`${ASSETS}/`) && !kept.has(file)).sort();
@@ -102,13 +116,25 @@ const insideOf = (root: string, path: string): string => {
   return inside.split(sep).join("/");
 };
 
+// Empties outdir, only when it is missing, empty, or holds nothing but what a build writes,
+// so a mistyped path is refused before anything in it is touched. The refusals of
+// outdirRefusal are a second line behind that one.
 const prepare = async (outdir: string): Promise<string> => {
   const root = resolve(outdir);
   const refusal = outdirRefusal(root);
   if (refusal !== null) throw new Error(refusal);
   await mkdir(root, { recursive: true });
-  for (const entry of await readdir(root)) {
-    await rm(join(root, entry), { recursive: true });
+  const entries = await readdir(root, { withFileTypes: true });
+  const unexpected = unexpectedEntries(
+    entries.map((entry) => ({ name: entry.name, directory: entry.isDirectory() })),
+  );
+  if (unexpected.length > 0) {
+    throw new Error(
+      `refusing to empty ${root}: it holds what no build writes: ${unexpected.join(", ")}`,
+    );
+  }
+  for (const entry of entries) {
+    await rm(join(root, entry.name), { recursive: true });
   }
   return root;
 };

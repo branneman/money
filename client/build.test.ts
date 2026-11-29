@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join, parse } from "node:path";
 import { describe, test } from "node:test";
 
-import { outdirRefusal, renderIndexHtml, staleAssets } from "./build.ts";
+import {
+  buildClient,
+  outdirRefusal,
+  renderIndexHtml,
+  staleAssets,
+  unexpectedEntries,
+} from "./build.ts";
 
 const ASSETS = {
   script: "assets/main-ABCD2345.js",
@@ -119,5 +127,59 @@ describe("staleAssets", () => {
   test("never names a file outside assets/", () => {
     const present = ["index.html", "Inter-OFL.txt", "assets/old-DDDD5555.css"];
     assert.deepEqual(staleAssets(present, new Set()), ["assets/old-DDDD5555.css"]);
+  });
+});
+
+describe("unexpectedEntries", () => {
+  test("accepts nothing, or only what a build writes", () => {
+    assert.deepEqual(unexpectedEntries([]), []);
+    assert.deepEqual(
+      unexpectedEntries([
+        { name: "index.html", directory: false },
+        { name: "Inter-OFL.txt", directory: false },
+        { name: "assets", directory: true },
+        { name: ".index.html.tmp", directory: false },
+      ]),
+      [],
+    );
+  });
+
+  test("names everything else, a directory with a trailing slash", () => {
+    assert.deepEqual(
+      unexpectedEntries([
+        { name: "index.html", directory: false },
+        { name: "src", directory: true },
+        { name: "notes.md", directory: false },
+        { name: "assets", directory: false },
+        { name: "index.html.bak", directory: false },
+      ]),
+      ["assets", "index.html.bak", "notes.md", "src/"],
+    );
+  });
+});
+
+describe("buildClient's output directory", () => {
+  test("a directory holding anything a build does not write is refused, and left as it was", async () => {
+    const outdir = await mkdtemp(join(tmpdir(), "money-client-outdir-"));
+    try {
+      await writeFile(join(outdir, "index.html"), "an old page\n");
+      await writeFile(join(outdir, "notes.md"), "work in progress\n");
+      await mkdir(join(outdir, "src"));
+      await writeFile(join(outdir, "src", "main.ts"), "export {};\n");
+      const before = (await readdir(outdir, { recursive: true })).sort();
+
+      await assert.rejects(buildClient({ outdir, mode: "production" }), (error: Error) => {
+        assert.match(error.message, /^refusing to empty /);
+        assert.match(error.message, /notes\.md, src\//);
+        return true;
+      });
+
+      assert.deepEqual((await readdir(outdir, { recursive: true })).sort(), before);
+      assert.equal(await readFile(join(outdir, "notes.md"), "utf8"), "work in progress\n");
+      assert.equal(await readFile(join(outdir, "index.html"), "utf8"), "an old page\n");
+      assert.equal(await readFile(join(outdir, "src", "main.ts"), "utf8"), "export {};\n");
+    } finally {
+      await rm(outdir, { recursive: true, force: true });
+    }
   });
 });
