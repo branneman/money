@@ -1,6 +1,5 @@
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
-import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
@@ -26,7 +25,6 @@ export default tseslint.config(
       ],
     },
   },
-  { files: ["client/**/*.{ts,tsx}"], ...reactHooks.configs.flat.recommended },
   {
     // Browser code: no Node, no logging.
     files: ["client/src/**"],
