@@ -23,3 +23,9 @@ export const outcomeMessage = (result: SaveResult<unknown>): string | null => {
 // Whether the only way on is to load the page again.
 export const needsReload = (result: SaveResult<unknown>): boolean =>
   result.kind === "signed-out" || result.kind === "gone";
+
+// The label of the button that loads the page again, or null when that is not the way on.
+export const reloadLabelOf = (result: SaveResult<unknown>): string | null => {
+  if (!needsReload(result)) return null;
+  return result.kind === "signed-out" ? saveCopy.logInAgain : saveCopy.reload;
+};

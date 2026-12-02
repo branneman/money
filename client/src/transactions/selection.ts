@@ -1,0 +1,46 @@
+// What the selection is, what it adds up to, and the override changes made from it.
+import { identityOf } from "@money/shared";
+import type { OverrideChange, Transaction, TransactionRef } from "@money/shared";
+import type { Row } from "./query.ts";
+
+export const refOf = (t: Transaction): TransactionRef => ({
+  account: t.account,
+  source: t.source,
+  id: t.id,
+});
+
+// Only rows of the current result count: an identity chosen earlier that the result no
+// longer holds is left out.
+export const selectedRows = (result: readonly Row[], chosen: ReadonlySet<string>): Row[] =>
+  result.filter((r) => chosen.has(identityOf(r.transaction)));
+
+export const totalOf = (rows: readonly Row[]): number =>
+  rows.reduce((sum, r) => sum + r.transaction.amount, 0);
+
+// The one currency the rows share, or null when they have none in common.
+export const currencyOf = (rows: readonly Row[]): string | null => {
+  const currencies = new Set(rows.map((r) => r.transaction.currency));
+  const [only] = currencies;
+  return currencies.size === 1 && only !== undefined ? only : null;
+};
+
+const setByHandRows = (rows: readonly Row[]) =>
+  rows.filter((r) => r.categorised.why.kind === "hand");
+
+export const handCount = (rows: readonly Row[]): number => setByHandRows(rows).length;
+
+export const setByHand = (
+  rows: readonly Row[],
+  version: number,
+  category: string,
+): OverrideChange => ({
+  version,
+  set: rows.map((r) => ({ transaction: refOf(r.transaction), category })),
+  clear: [],
+});
+
+export const backToRules = (rows: readonly Row[], version: number): OverrideChange => ({
+  version,
+  set: [],
+  clear: setByHandRows(rows).map((r) => refOf(r.transaction)),
+});

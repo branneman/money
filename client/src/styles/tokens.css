@@ -26,6 +26,9 @@
   --red-300: #f4a3a3;
   --red-600: #c22f2f;
 
+  /* Black, half see-through: what lies behind a sheet. */
+  --shade-50: rgb(0 0 0 / 0.5);
+
   /* Type: a size and its line height, in pairs. */
   --text-sm: 0.875rem;
   --leading-sm: 1.25rem;
@@ -80,6 +83,7 @@
   --color-danger: var(--red-600);
   --color-border: var(--gray-400);
   --color-focus: var(--blue-500);
+  --color-backdrop: var(--shade-50);
 }
 
 /* Dark when the system asks for it, unless the reader chose light. The same values follow
@@ -95,6 +99,7 @@
     --color-danger: var(--red-300);
     --color-border: var(--gray-500);
     --color-focus: var(--blue-300);
+    --color-backdrop: var(--shade-50);
   }
 }
 
@@ -108,4 +113,5 @@
   --color-danger: var(--red-300);
   --color-border: var(--gray-500);
   --color-focus: var(--blue-300);
+  --color-backdrop: var(--shade-50);
 }

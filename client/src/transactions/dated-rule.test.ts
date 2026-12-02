@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Category } from "@money/shared";
-import { datedRule, defaultTakesFrom } from "./dated-rule.ts";
+import type { Category, Rule, Transaction } from "@money/shared";
+import { datedRule, datedRulePreview, defaultTakesFrom } from "./dated-rule.ts";
 
 test("datedRule puts the dates and takes_from in match", () => {
   assert.deepEqual(
@@ -43,5 +43,73 @@ test("defaultTakesFrom: day-to-day categories in use, then uncategorised", () =>
       c("c-5", "day-to-day"),
     ]),
     ["c-1", "c-5", "uncategorised"],
+  );
+});
+
+test("the preview of a dated rule moves what it takes over and leaves a salary alone", () => {
+  const c = (id: string, group: Category["group"]): Category => ({
+    id,
+    name: id,
+    description: "",
+    group,
+  });
+  const categories = [
+    c("c-groceries", "day-to-day"),
+    c("c-salary", "income"),
+    c("c-holidays", "irregular"),
+  ];
+  const t = (id: string, date: string, counterparty: string, amount: number) =>
+    ({
+      account: "joint",
+      source: "api",
+      id,
+      date,
+      amount,
+      currency: "EUR",
+      counterparty_name: counterparty,
+      description: "",
+    }) as Transaction;
+  const transactions = [
+    t("shop-in", "2025-07-14", "Corner Shop", -1200),
+    t("shop-before", "2025-07-01", "Corner Shop", -800),
+    t("salary-in", "2025-07-15", "Employer", 300000),
+    t("cafe-in", "2025-07-16", "Seaside Cafe", -900),
+    t("hand-in", "2025-07-17", "Corner Shop", -500),
+  ];
+  const rules: Rule[] = [
+    { id: "r-shop", category: "c-groceries", match: { counterparty_contains: ["shop"] } },
+    { id: "r-salary", category: "c-salary", match: { counterparty_contains: ["employer"] } },
+  ];
+  const overrides = [
+    {
+      transaction: { account: "joint", source: "api" as const, id: "hand-in" },
+      category: "c-groceries",
+      by: "mila",
+      at: "2026-12-02T20:14:05Z",
+    },
+  ];
+  const rule = datedRule({
+    id: "r-summer25",
+    name: "Summer 2025",
+    from: "2025-07-12",
+    to: "2025-07-20",
+    category: "c-holidays",
+    takesFrom: defaultTakesFrom(categories),
+  });
+  const moves = datedRulePreview({ transactions, rules, overrides, categories }, rule);
+  assert.deepEqual(
+    moves?.map((m) => ({ from: m.from, to: m.to, ids: m.transactions.map((x) => x.id) })),
+    [
+      { from: null, to: "c-holidays", ids: ["cafe-in"] },
+      { from: "c-groceries", to: "c-holidays", ids: ["shop-in"] },
+    ],
+  );
+});
+
+test("the preview of a rule whose id is already there is null", () => {
+  const rule: Rule = { id: "r-1", category: "c-a", match: {} };
+  assert.equal(
+    datedRulePreview({ transactions: [], rules: [rule], overrides: [], categories: [] }, rule),
+    null,
   );
 });

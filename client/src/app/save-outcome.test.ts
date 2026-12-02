@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SaveResult } from "../api.ts";
-import { needsReload, outcomeMessage } from "./save-outcome.ts";
+import { saveCopy } from "../copy.ts";
+import { needsReload, outcomeMessage, reloadLabelOf } from "./save-outcome.ts";
 
 const ok: SaveResult<number> = { kind: "ok", document: 1 };
 
@@ -33,4 +34,13 @@ test("only a signed-out or gone save asks for a reload", () => {
   assert.equal(needsReload({ kind: "stale", current: 1 }), false);
   assert.equal(needsReload({ kind: "unavailable" }), false);
   assert.equal(needsReload(ok), false);
+});
+
+test("the button that loads the page again: log in again, reload, or none", () => {
+  assert.equal(reloadLabelOf({ kind: "signed-out" }), saveCopy.logInAgain);
+  assert.equal(reloadLabelOf({ kind: "gone" }), saveCopy.reload);
+  assert.equal(reloadLabelOf({ kind: "stale", current: 1 }), null);
+  assert.equal(reloadLabelOf({ kind: "invalid", problems: [] }), null);
+  assert.equal(reloadLabelOf({ kind: "unavailable" }), null);
+  assert.equal(reloadLabelOf(ok), null);
 });

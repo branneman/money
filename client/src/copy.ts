@@ -114,6 +114,177 @@ export const inboxCopy = {
   nothingToApply: "That rule is already there.",
 } as const;
 
+// The transaction table.
+export const tableCopy = {
+  search: "Search counterparty and description",
+  filters: "Filters",
+  account: "Account",
+  anyAccount: "Any account",
+  category: "Category",
+  anyCategory: "Any category",
+  uncategorised: "Uncategorised",
+  how: "How it was set",
+  anyHow: "Any way",
+  howHand: "By hand",
+  howRule: "By a rule",
+  howNone: "Not set",
+  direction: "Money in or out",
+  both: "In and out",
+  moneyIn: "Money in",
+  moneyOut: "Money out",
+  month: "Month",
+  year: "Year",
+  chooseMonth: "Choose a month",
+  chooseYear: "Choose a year",
+  from: "From",
+  to: "To",
+  amountFrom: "Amount at least",
+  amountTo: "Amount at most",
+  notAnAmount: "Not an amount. Type it like 12,50.",
+  sort: "Sort",
+  sorts: {
+    "date-desc": "Newest first",
+    "date-asc": "Oldest first",
+    "amount-asc": "Amount, low to high",
+    "amount-desc": "Amount, high to low",
+    "counterparty-asc": "Counterparty, A to Z",
+    "counterparty-desc": "Counterparty, Z to A",
+  },
+  group: "Group by",
+  groups: {
+    none: "Nothing",
+    month: "Month",
+    year: "Year",
+    category: "Category",
+    counterparty: "Counterparty",
+    account: "Account",
+  },
+  activeFilters: "Active filters",
+  clearFilter: (label: string) => `Clear ${label}`,
+  clearMark: "✕",
+  chipAccount: (name: string) => `Account: ${name}`,
+  chipCategory: (name: string) => `Category: ${name}`,
+  chipHow: (how: string) => `Set: ${how}`,
+  chipMonth: (month: string) => `Month: ${month}`,
+  chipYear: (year: string) => `Year: ${year}`,
+  chipRange: (from: string | null, to: string | null) =>
+    from !== null && to !== null
+      ? `${from} to ${to}`
+      : from !== null
+        ? `From ${from}`
+        : `Up to ${to ?? ""}`,
+  chipAmount: (min: string | null, max: string | null) =>
+    min !== null && max !== null
+      ? `Amount ${min} to ${max}`
+      : min !== null
+        ? `Amount at least ${min}`
+        : `Amount at most ${max ?? ""}`,
+  count: (n: number) => (n === 1 ? "1 transaction" : `${n} transactions`),
+  shown: (drawn: number, total: number) => `Showing ${drawn} of ${total}`,
+  showMore: (n: number) => `Show ${n} more`,
+  empty: "No transactions match.",
+  noCounterparty: "No counterparty",
+  noDescription: "No description",
+  markHand: "by hand",
+  markRule: "by rule",
+  mixedCurrencies: "in several currencies",
+  columns: {
+    select: "Select",
+    date: "Date",
+    counterparty: "Counterparty",
+    description: "Description",
+    account: "Account",
+    category: "Category",
+    amount: "Amount",
+  },
+  selectRow: (counterparty: string, date: string, amount: string) =>
+    `Select ${counterparty}, ${date}, ${amount}`,
+  selectAll: (n: number) => `Select all ${n} that match`,
+  clearSelection: "Clear the selection",
+  selection: "Selection",
+  selected: (n: number, total: string) => `${n} selected, together ${total}`,
+  categoryToSet: "Category",
+  chooseCategory: "Choose a category",
+  noCategories: "No categories yet. Add some under Categories.",
+  setByHand: "Set by hand",
+  backToRules: "Back to the rules",
+  noneByHand: "None of these was set by hand.",
+  datedRule: "A rule for these dates",
+  saving: "Saving",
+  setTo: (n: number, category: string) =>
+    n === 1 ? `Set to ${category}.` : `${n} set to ${category}.`,
+  backTo: (n: number) => (n === 1 ? "Back to its rules." : `${n} back to their rules.`),
+  conflicts: (n: number) =>
+    n === 1
+      ? "1 had been changed by the other person, and stays as they set it."
+      : `${n} had been changed by the other person, and stay as they set them.`,
+  tooMany: (n: number) => `${n} at once is too many to save in one go. Select fewer and try again.`,
+} as const;
+
+// A transaction, opened from the table.
+export const sheetCopy = {
+  close: "Close",
+  untitled: "A transaction",
+  fields: {
+    date: "Date",
+    valueDate: "Value date",
+    amount: "Amount",
+    original: "Original amount",
+    counterparty: "Counterparty",
+    counterpartyAccount: "Counterparty account",
+    description: "Description",
+    code: "Code",
+    account: "Account",
+    source: "Source",
+    id: "Id",
+    firstSeen: "First seen",
+    revised: "Revised by the bank",
+  },
+  sources: { api: "From the bank", import: "Imported from a file" },
+  yes: "Yes",
+  no: "No",
+  nothing: "None",
+  category: "Category",
+  why: "Why",
+  byHand: (by: string, day: string) => `Set by hand by ${by} on ${day}.`,
+  byRule: (position: number, name: string | undefined, words: string) =>
+    name === undefined
+      ? `By rule ${position}: ${words}.`
+      : `By rule ${position}, ${name}: ${words}.`,
+  byNothing: "No rule matches it.",
+  without: (category: string, how: string) => `Without it: ${category}, ${how}.`,
+  withoutRule: (position: number) => `by rule ${position}`,
+  withoutNothing: "as no rule matches it",
+  changeByHand: "Change it, by hand",
+  backToRule: "Back to the rule",
+  openRule: "Open the rule that set it",
+} as const;
+
+// A dated rule, made from the table's date range.
+export const datedCopy = {
+  title: "A rule for these dates",
+  dates: (from: string, to: string) => `From ${from} to ${to}.`,
+  help: "It goes above every other rule. Only the dates and the categories below go into it.",
+  name: "Name",
+  nameHint: "Like Summer 2025",
+  nameNeeded: "The rule needs a name.",
+  category: "Category",
+  takesOver: "It takes over",
+  takesOverHint: "On these days, transactions of the ticked categories move to its category.",
+  tickOne: "Tick at least one.",
+  chooseCategory: "Choose its category to see what moves.",
+  preview: "What moves",
+  previewNone: "Nothing would move.",
+  move: (from: string, to: string, n: number) => `${from} → ${to}: ${n}`,
+  show: "Show them",
+  hide: "Hide them",
+  andMore: (n: number) => `And ${n} more.`,
+  save: "Make the rule",
+  made: (name: string, n: number) =>
+    n === 1 ? `${name} made. 1 moved.` : `${name} made. ${n} moved.`,
+  exists: "That rule is already there.",
+} as const;
+
 // The message under the login form, or null for none.
 export const messageOf = (state: FormState): string | null => {
   switch (state.status) {
