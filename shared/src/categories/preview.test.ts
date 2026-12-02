@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { aTransaction } from "../../testing/index.ts";
+import { identityOf } from "../archive/record.ts";
+import type { Categorised } from "./categorise.ts";
+import { preview } from "./preview.ts";
+
+const none: Categorised = { category: null, why: { kind: "none" } };
+const byRule = (category: string, ruleId = "r1"): Categorised => ({
+  category,
+  why: { kind: "rule", ruleId, index: 0 },
+});
+
+test("groups changed transactions by from and to, largest group first", () => {
+  const ts = ["a", "b", "c", "d"].map((id) => aTransaction({ id }));
+  const [a, b, c, d] = ts.map(identityOf) as [string, string, string, string];
+  const before = new Map([
+    [a, none],
+    [b, none],
+    [c, none],
+    [d, byRule("eating-out")],
+  ]);
+  const after = new Map([
+    [a, byRule("g")],
+    [b, byRule("g")],
+    [c, byRule("g")],
+    [d, byRule("g")],
+  ]);
+  const moves = preview(ts, before, after);
+  assert.deepEqual(
+    moves.map((m) => [m.from, m.to, m.transactions.length]),
+    [
+      [null, "g", 3],
+      ["eating-out", "g", 1],
+    ],
+  );
+  assert.deepEqual(moves[0]?.transactions, ts.slice(0, 3));
+});
+
+test("an unchanged ruleset gives no moves", () => {
+  const t = aTransaction();
+  const same = new Map([[identityOf(t), byRule("g")]]);
+  assert.deepEqual(preview([t], same, same), []);
+});
+
+test("a deletion moves its transactions to the next rule's category", () => {
+  const t = aTransaction();
+  const moves = preview(
+    [t],
+    new Map([[identityOf(t), byRule("g", "r1")]]),
+    new Map([[identityOf(t), byRule("fun", "r2")]]),
+  );
+  assert.deepEqual(moves, [{ from: "g", to: "fun", transactions: [t] }]);
+});
+
+test("a transaction absent from either map is ignored", () => {
+  const t = aTransaction();
+  assert.deepEqual(preview([t], new Map(), new Map([[identityOf(t), byRule("g")]])), []);
+  assert.deepEqual(preview([t], new Map([[identityOf(t), none]]), new Map()), []);
+});
+
+test("equal-sized groups are ordered by from then to, null first", () => {
+  const ts = ["a", "b", "c"].map((id) => aTransaction({ id }));
+  const [a, b, c] = ts.map(identityOf) as [string, string, string];
+  const before = new Map([
+    [a, byRule("z")],
+    [b, none],
+    [c, byRule("a")],
+  ]);
+  const after = new Map([
+    [a, byRule("x")],
+    [b, byRule("x")],
+    [c, byRule("x")],
+  ]);
+  assert.deepEqual(
+    preview(ts, before, after).map((m) => m.from),
+    [null, "a", "z"],
+  );
+});
