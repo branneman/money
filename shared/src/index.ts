@@ -14,3 +14,4 @@ export * from "./archive/view.ts";
 export * from "./archive/recover.ts";
 export * from "./categories/documents.ts";
 export * from "./categories/owner-sets.ts";
+export * from "./categories/text.ts";
