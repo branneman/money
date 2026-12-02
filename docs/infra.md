@@ -147,7 +147,7 @@ The data and app data volumes are backed up the same way as the host's other per
 - **Weekly:** a restore check downloads the newest _offsite_ archive, the one a real recovery would use, and proves it is usable. It fails if the archive is missing, older than two days, corrupt, or does not hold up against the live data.
 - Both jobs run through the same alerting wrapper as `sync`.
 
-What makes the restore check cheap here is that the archive is append-only: nothing is ever deleted, so record counts only grow. The check can assert that the restore holds the same year files as live, that each parses as a JSON array, and that the restored record count is at least a fixed fraction of the live count. For the app data volume it asserts that `session-secret` is present, and that `categories.json`, when present, parses. A session secret in the backup adds nothing an attacker with the archive's backup lacks, and restoring an old one revives only sessions younger than seven days.
+What makes the restore check cheap here is that the archive is append-only: nothing is ever deleted, so record counts only grow. The check can assert that the restore holds the same year files as live, that each parses as a JSON array, and that the restored record count is at least a fixed fraction of the live count. For the app data volume it asserts that `session-secret` is present, and that `categories.json` and each file in `rules/` and `overrides/`, when present, parse. A session secret in the backup adds nothing an attacker with the archive's backup lacks, and restoring an old one revives only sessions younger than seven days.
 
 Each archive is a complete copy of every transaction, so it is as sensitive as the data itself: readable by its owner only, at every step.
 
