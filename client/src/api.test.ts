@@ -154,3 +154,96 @@ test("logout 401 is signed out and 403 is unavailable", async () => {
     kind: "unavailable",
   });
 });
+
+const emptyData = {
+  person: "ana",
+  lenses: [{ key: "ana", members: ["ana"], accounts: ["a"] }],
+  transactions: [],
+  categories: { version: 0, categories: [] },
+  rules: { ana: { version: 0, rules: [] } },
+  overrides: { ana: { version: 0, overrides: [] } },
+};
+
+test("data parses a 200", async () => {
+  const world = replying(200, emptyData);
+  const result = await makeApi(world.fetch).data();
+  assert.equal(world.calls[0]?.input, "/api/data");
+  assert.equal(result.kind, "ok");
+  if (result.kind === "ok") assert.equal(result.data.person, "ana");
+});
+
+test("data of the wrong shape, a bad document, 401, 503 and a network failure", async () => {
+  assert.deepEqual(await makeApi(replying(200, { person: "ana" }).fetch).data(), {
+    kind: "unavailable",
+  });
+  const bad = { ...emptyData, categories: { version: "x" } };
+  assert.deepEqual(await makeApi(replying(200, bad).fetch).data(), { kind: "unavailable" });
+  assert.deepEqual(await makeApi(replying(401, {}).fetch).data(), { kind: "signed-out" });
+  assert.deepEqual(await makeApi(replying(503, {}).fetch).data(), { kind: "unavailable" });
+  const down = fake(() => Promise.reject(new TypeError("offline")));
+  assert.deepEqual(await makeApi(down.fetch).data(), { kind: "unavailable" });
+});
+
+const cats = { version: 1, categories: [] };
+
+test("saveCategories sends a PUT with the token and maps the answers", async () => {
+  const world = replying(200, cats);
+  const result = await makeApi(world.fetch).saveCategories("tok", 0, []);
+  assert.deepEqual(result, { kind: "ok", document: cats });
+  assert.equal(world.calls[0]?.input, "/api/categories");
+  assert.equal(world.calls[0]?.init?.method, "PUT");
+  assert.deepEqual(world.calls[0]?.init?.headers, {
+    "Content-Type": "application/json",
+    "X-CSRF-Token": "tok",
+  });
+  assert.deepEqual(JSON.parse(world.calls[0]?.init?.body as string), {
+    version: 0,
+    categories: [],
+  });
+
+  const stale = await makeApi(
+    replying(409, { error: "stale", current: cats }).fetch,
+  ).saveCategories("tok", 0, []);
+  assert.deepEqual(stale, { kind: "stale", current: cats });
+  const invalid = await makeApi(
+    replying(400, { error: "invalid", problems: ["p"] }).fetch,
+  ).saveCategories("tok", 0, []);
+  assert.deepEqual(invalid, { kind: "invalid", problems: ["p"] });
+  assert.deepEqual(await makeApi(replying(404, {}).fetch).saveCategories("t", 0, []), {
+    kind: "gone",
+  });
+  assert.deepEqual(await makeApi(replying(401, {}).fetch).saveCategories("t", 0, []), {
+    kind: "signed-out",
+  });
+  assert.deepEqual(await makeApi(replying(500, {}).fetch).saveCategories("t", 0, []), {
+    kind: "unavailable",
+  });
+  assert.deepEqual(await makeApi(replying(200, { nope: 1 }).fetch).saveCategories("t", 0, []), {
+    kind: "unavailable",
+  });
+  const down = fake(() => Promise.reject(new TypeError("offline")));
+  assert.deepEqual(await makeApi(down.fetch).saveCategories("t", 0, []), { kind: "unavailable" });
+});
+
+test("saveRules and saveOverrides encode the set in the path", async () => {
+  const rules = replying(200, { version: 1, rules: [] });
+  const r = await makeApi(rules.fetch).saveRules("tok", "ana+bo", 0, []);
+  assert.equal(r.kind, "ok");
+  assert.equal(rules.calls[0]?.input, "/api/rules/ana%2Bbo");
+  assert.equal(rules.calls[0]?.init?.method, "PUT");
+
+  const overrides = replying(200, { version: 1, overrides: [] });
+  const o = await makeApi(overrides.fetch).saveOverrides("tok", "ana+bo", {
+    version: 0,
+    set: [],
+    clear: [],
+  });
+  assert.equal(o.kind, "ok");
+  assert.equal(overrides.calls[0]?.input, "/api/overrides/ana%2Bbo");
+  assert.equal(overrides.calls[0]?.init?.method, "POST");
+  assert.deepEqual(JSON.parse(overrides.calls[0]?.init?.body as string), {
+    version: 0,
+    set: [],
+    clear: [],
+  });
+});

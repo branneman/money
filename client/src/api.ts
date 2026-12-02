@@ -1,3 +1,18 @@
+import {
+  parseCategories,
+  parseOverrides,
+  parseRules,
+  type CategoriesDocument,
+  type Category,
+  type OverrideChange,
+  type OverridesDocument,
+  type OwnerSet,
+  type Parsed,
+  type Rule,
+  type RulesDocument,
+  type Transaction,
+} from "@money/shared";
+
 export type Session = { person: string; accounts: string[]; csrf: string };
 
 export type SessionResult =
@@ -10,6 +25,26 @@ export type LoginResult =
   | { kind: "unavailable" };
 
 export type LogoutResult = { kind: "ok" } | { kind: "signed-out" } | { kind: "unavailable" };
+
+export type Data = {
+  person: string;
+  lenses: OwnerSet[];
+  transactions: Transaction[];
+  categories: CategoriesDocument;
+  rules: Record<string, RulesDocument>;
+  overrides: Record<string, OverridesDocument>;
+};
+
+export type DataResult =
+  { kind: "ok"; data: Data } | { kind: "signed-out" } | { kind: "unavailable" };
+
+export type SaveResult<T> =
+  | { kind: "ok"; document: T }
+  | { kind: "stale"; current: T }
+  | { kind: "invalid"; problems: string[] }
+  | { kind: "gone" }
+  | { kind: "signed-out" }
+  | { kind: "unavailable" };
 
 type Fetch = typeof globalThis.fetch;
 
@@ -45,12 +80,119 @@ const postJson = (body: unknown, extraHeaders: Record<string, string> = {}): Req
   body: JSON.stringify(body),
 });
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isLens = (value: unknown): value is OwnerSet =>
+  isRecord(value) &&
+  typeof value["key"] === "string" &&
+  Array.isArray(value["members"]) &&
+  Array.isArray(value["accounts"]);
+
+const readJson = async (response: Response): Promise<unknown> => {
+  try {
+    return await response.json();
+  } catch {
+    // A body that is not JSON is not the server's answer: the caller treats it as unavailable.
+    return undefined;
+  }
+};
+
+// Every document of a record by its parser; null when any one fails.
+const parseAll = <T>(
+  value: unknown,
+  parse: (document: unknown) => Parsed<T>,
+): Record<string, T> | null => {
+  if (!isRecord(value)) return null;
+  const out: Record<string, T> = {};
+  for (const [key, document] of Object.entries(value)) {
+    const parsed = parse(document);
+    if (!parsed.ok) return null;
+    out[key] = parsed.value;
+  }
+  return out;
+};
+
+const parseData = (body: unknown): Data | null => {
+  if (!isRecord(body)) return null;
+  const { person, lenses, transactions } = body;
+  if (typeof person !== "string") return null;
+  if (!Array.isArray(lenses) || !lenses.every(isLens)) return null;
+  if (!Array.isArray(transactions) || !transactions.every(isRecord)) return null;
+  const categories = parseCategories(body["categories"]);
+  const rules = parseAll(body["rules"], parseRules);
+  const overrides = parseAll(body["overrides"], parseOverrides);
+  if (!categories.ok || rules === null || overrides === null) return null;
+  // The server built the transactions; only their being objects is checked here.
+  return {
+    person,
+    lenses,
+    transactions: transactions as unknown as Transaction[],
+    categories: categories.value,
+    rules,
+    overrides,
+  };
+};
+
+const saveJson = (method: "PUT" | "POST", csrf: string, body: unknown): RequestInit => ({
+  method,
+  headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+  body: JSON.stringify(body),
+});
+
+const saved = async <T>(
+  response: Response | null,
+  parse: (document: unknown) => Parsed<T>,
+): Promise<SaveResult<T>> => {
+  if (response === null) return unavailable;
+  if (response.status === 401) return { kind: "signed-out" };
+  if (response.status === 404) return { kind: "gone" };
+  if (response.status !== 200 && response.status !== 409 && response.status !== 400) {
+    return unavailable;
+  }
+  const body = await readJson(response);
+  if (response.status === 200) {
+    const parsed = parse(body);
+    return parsed.ok ? { kind: "ok", document: parsed.value } : unavailable;
+  }
+  if (!isRecord(body)) return unavailable;
+  if (response.status === 409) {
+    const parsed = parse(body["current"]);
+    return body["error"] === "stale" && parsed.ok
+      ? { kind: "stale", current: parsed.value }
+      : unavailable;
+  }
+  const problems = body["problems"];
+  return body["error"] === "invalid" &&
+    Array.isArray(problems) &&
+    problems.every((problem) => typeof problem === "string")
+    ? { kind: "invalid", problems }
+    : unavailable;
+};
+
 export const makeApi = (
   fetch: Fetch,
 ): {
   session(): Promise<SessionResult>;
   login(username: string, password: string): Promise<LoginResult>;
   logout(csrf: string): Promise<LogoutResult>;
+  data(): Promise<DataResult>;
+  saveCategories(
+    csrf: string,
+    version: number,
+    categories: Category[],
+  ): Promise<SaveResult<CategoriesDocument>>;
+  saveRules(
+    csrf: string,
+    set: string,
+    version: number,
+    rules: Rule[],
+  ): Promise<SaveResult<RulesDocument>>;
+  saveOverrides(
+    csrf: string,
+    set: string,
+    change: OverrideChange,
+  ): Promise<SaveResult<OverridesDocument>>;
 } => ({
   async session() {
     const response = await send(fetch, "/api/session", { method: "GET" });
@@ -89,6 +231,42 @@ export const makeApi = (
     if (response.status === 204) return { kind: "ok" };
     if (response.status === 401) return { kind: "signed-out" };
     return unavailable;
+  },
+
+  async data() {
+    const response = await send(fetch, "/api/data", { method: "GET" });
+    if (response === null) return unavailable;
+    if (response.status === 401) return { kind: "signed-out" };
+    if (response.status !== 200) return unavailable;
+    const data = parseData(await readJson(response));
+    return data === null ? unavailable : { kind: "ok", data };
+  },
+
+  async saveCategories(csrf, version, categories) {
+    const response = await send(
+      fetch,
+      "/api/categories",
+      saveJson("PUT", csrf, { version, categories }),
+    );
+    return saved(response, parseCategories);
+  },
+
+  async saveRules(csrf, set, version, rules) {
+    const response = await send(
+      fetch,
+      `/api/rules/${encodeURIComponent(set)}`,
+      saveJson("PUT", csrf, { version, rules }),
+    );
+    return saved(response, parseRules);
+  },
+
+  async saveOverrides(csrf, set, change) {
+    const response = await send(
+      fetch,
+      `/api/overrides/${encodeURIComponent(set)}`,
+      saveJson("POST", csrf, change),
+    );
+    return saved(response, parseOverrides);
   },
 });
 

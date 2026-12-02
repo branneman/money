@@ -11,6 +11,8 @@ export const copy = {
     "Logged in, but this browser didn't keep the session. Allow cookies for this site and try again.",
   screensComing: "The screens are coming.",
   noscript: "This app needs JavaScript.",
+  lensMine: "Mine",
+  lensOurs: "Ours",
 } as const;
 
 // The names of headings and controls.
