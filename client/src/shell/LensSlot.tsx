@@ -1,11 +1,9 @@
-// Where the lens switcher goes, in 5c. Empty for now, but in its place and at its size, so
-// the top bar does not move when it arrives.
+// Where the lens switch goes in the top bar: a fixed size, so the bar does not move
+// whether the switch is there or not.
+import type { ReactNode } from "react";
+
 import styles from "./LensSlot.module.css";
 
-export function LensSlot() {
-  return (
-    <div className={styles.slot}>
-      <div className={styles.placeholder} aria-hidden="true" />
-    </div>
-  );
+export function LensSlot({ children }: { children?: ReactNode }) {
+  return <div className={styles.slot}>{children}</div>;
 }

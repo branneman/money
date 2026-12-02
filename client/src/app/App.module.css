@@ -4,8 +4,4 @@
     padding-block: var(--space-6);
     padding-inline: var(--gutter);
   }
-
-  .line {
-    color: var(--color-text-muted);
-  }
 }

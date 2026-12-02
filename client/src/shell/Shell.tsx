@@ -1,12 +1,12 @@
 // The app: which of its four states it is in, and the page each one shows. The API is
 // passed in, made once in main.tsx.
-import { useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
 
-import type { Api, LogoutResult, SessionResult } from "../api.ts";
+import type { Api, SessionResult } from "../api.ts";
+import { App } from "../app/App.tsx";
 import { copy, labels } from "../copy.ts";
 import { Login } from "../login/Login.tsx";
 import controls from "../ui/controls.module.css";
-import { Home } from "./Home.tsx";
 import styles from "./Shell.module.css";
 import { focusesHeading, shellReducer } from "./state.ts";
 
@@ -19,7 +19,8 @@ export function Shell({ api }: { api: Api }) {
   // After a change of page, focus goes to the new page's heading; state.ts says when and
   // why. Effects run after the page is in the DOM, so the ref holds its heading.
   useEffect(() => {
-    if (focusesHeading(pageShown.current, state.kind)) {
+    // The app, once signed in, loads its data first and moves focus itself.
+    if (state.kind !== "signed-in" && focusesHeading(pageShown.current, state.kind)) {
       if (heading.current === null) throw new Error(`the ${state.kind} page has no heading`);
       heading.current.focus();
     }
@@ -47,6 +48,11 @@ export function Shell({ api }: { api: Api }) {
     return result;
   };
 
+  // Stable, since the app loads its data in an effect that depends on it.
+  const signedOut = useCallback(() => {
+    dispatch({ kind: "signed-out" });
+  }, []);
+
   switch (state.kind) {
     case "loading":
       return <main className={styles.centred} aria-busy="true" />;
@@ -73,16 +79,15 @@ export function Shell({ api }: { api: Api }) {
       );
     case "signed-out":
       return <Login api={api} onSignedIn={signedIn} headingRef={heading} />;
-    case "signed-in": {
-      const { csrf, person } = state.session;
-      const logOut = async (): Promise<LogoutResult> => {
-        const result = await api.logout(csrf);
-        // Logged out, or already: either way the login page. Unreachable: still signed in,
-        // and the top bar says so.
-        if (result.kind !== "unavailable") dispatch({ kind: "signed-out" });
-        return result;
-      };
-      return <Home person={person} onLogOut={logOut} headingRef={heading} />;
-    }
+    case "signed-in":
+      return (
+        <App
+          api={api}
+          session={state.session}
+          focusOnReady={focusesHeading(pageShown.current, state.kind)}
+          onSignedOut={signedOut}
+          headingRef={heading}
+        />
+      );
   }
 }

@@ -1,0 +1,186 @@
+// The app behind the login: loads the person's data once and holds it in memory, shows the
+// top bar with the lens switch and the menu, and the current screen. The screen is the
+// address: the History API sets it, and back and forward read it.
+import { useEffect, useReducer, useRef, useState } from "react";
+import type { JSX, RefObject } from "react";
+
+import type { Api, Data, LogoutResult, Session } from "../api.ts";
+import { Categories } from "../categories/Categories.tsx";
+import { copy, labels } from "../copy.ts";
+import { storeOf } from "../data/store.ts";
+import type { Store } from "../data/store.ts";
+import { Inbox } from "../inbox/Inbox.tsx";
+import { readLens, writeLens } from "../lens.ts";
+import { Rules } from "../rules/Rules.tsx";
+import { pathOf, screenOf } from "../router.ts";
+import type { Screen } from "../router.ts";
+import { LensSwitch } from "../shell/LensSwitch.tsx";
+import shell from "../shell/Shell.module.css";
+import { TopBar } from "../shell/TopBar.tsx";
+import { Transactions } from "../transactions/Transactions.tsx";
+import controls from "../ui/controls.module.css";
+import styles from "./App.module.css";
+import type { ScreenProps } from "./screen.ts";
+
+type Phase = { kind: "loading" } | { kind: "unavailable" } | { kind: "ready"; store: Store };
+
+type Event =
+  | { kind: "loading" }
+  | { kind: "unavailable" }
+  | { kind: "loaded"; data: Data }
+  | { kind: "store"; store: Store };
+
+const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
+  inbox: Inbox,
+  transactions: Transactions,
+  rules: Rules,
+  categories: Categories,
+};
+
+const reducer = (_: Phase, event: Event): Phase => {
+  switch (event.kind) {
+    case "loading":
+      return { kind: "loading" };
+    case "unavailable":
+      return { kind: "unavailable" };
+    case "loaded":
+      return { kind: "ready", store: storeOf(event.data) };
+    case "store":
+      return { kind: "ready", store: event.store };
+  }
+};
+
+export function App({
+  api,
+  session,
+  focusOnReady,
+  onSignedOut,
+  headingRef,
+}: {
+  api: Api;
+  session: Session;
+  // Whether the first page this app shows takes focus: after a login it should; on a fresh
+  // load the browser starts the page itself.
+  focusOnReady: boolean;
+  onSignedOut: () => void;
+  headingRef: RefObject<HTMLHeadingElement | null>;
+}) {
+  const [phase, dispatch] = useReducer(reducer, { kind: "loading" });
+  const [screen, setScreen] = useState<Screen>(() => screenOf(location.pathname));
+  const [chosenLens, setChosenLens] = useState<string | null>(() =>
+    readLens(() => globalThis.localStorage),
+  );
+  const shown = useRef(false);
+
+  // Loading asks for the data: on the first render, and after every retry. An answer that
+  // arrives after the app has moved on is dropped.
+  useEffect(() => {
+    if (phase.kind !== "loading") return;
+    let current = true;
+    void api.data().then((result) => {
+      if (!current) return;
+      if (result.kind === "ok") dispatch({ kind: "loaded", data: result.data });
+      else if (result.kind === "signed-out") onSignedOut();
+      else dispatch({ kind: "unavailable" });
+    });
+    return () => {
+      current = false;
+    };
+  }, [api, phase.kind, onSignedOut]);
+
+  // Back and forward.
+  useEffect(() => {
+    const onPop = (): void => {
+      setScreen(screenOf(location.pathname));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+    };
+  }, []);
+
+  // After a change of page or screen, focus goes to the new heading, as in the shell. Not
+  // for the first page of a load, unless a login brought us here.
+  useEffect(() => {
+    if (phase.kind === "loading") return;
+    if (shown.current || focusOnReady) {
+      if (headingRef.current === null) throw new Error(`the ${phase.kind} page has no heading`);
+      headingRef.current.focus();
+    }
+    shown.current = true;
+  }, [phase.kind, screen, focusOnReady, headingRef]);
+
+  const navigate = (next: Screen): void => {
+    if (next === screen) return;
+    history.pushState({}, "", pathOf(next));
+    setScreen(next);
+  };
+
+  if (phase.kind === "loading") return <main className={shell.centred} aria-busy="true" />;
+  if (phase.kind === "unavailable") {
+    return (
+      <main className={shell.centred}>
+        <div className={shell.stack}>
+          <h1 ref={headingRef} tabIndex={-1} className={shell.line}>
+            {copy.unavailable}
+          </h1>
+          <button
+            type="button"
+            className={controls.button}
+            onClick={() => {
+              dispatch({ kind: "loading" });
+            }}
+          >
+            {labels.retry}
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  const { store } = phase;
+  const { lenses } = store.data;
+  const lens = lenses.find((set) => set.key === chosenLens) ?? lenses[0];
+  if (lens === undefined) throw new Error("the person has no lens");
+
+  const changeLens = (key: string): void => {
+    // With storage blocked the choice lasts only for this page.
+    writeLens(() => globalThis.localStorage, key);
+    setChosenLens(key);
+  };
+
+  const logOut = async (): Promise<LogoutResult> => {
+    const result = await api.logout(session.csrf);
+    // Logged out, or already: either way the login page.
+    if (result.kind !== "unavailable") onSignedOut();
+    return result;
+  };
+
+  const Current = SCREENS[screen];
+  return (
+    <>
+      <TopBar
+        person={session.person}
+        lensSwitch={
+          <LensSwitch lenses={lenses} lens={lens} person={session.person} onChange={changeLens} />
+        }
+        screen={screen}
+        onNavigate={navigate}
+        onLogOut={logOut}
+      />
+      <main className={styles.main}>
+        <Current
+          store={store}
+          lens={lens}
+          person={session.person}
+          api={api}
+          csrf={session.csrf}
+          onStore={(next) => {
+            dispatch({ kind: "store", store: next });
+          }}
+          headingRef={headingRef}
+        />
+      </main>
+    </>
+  );
+}

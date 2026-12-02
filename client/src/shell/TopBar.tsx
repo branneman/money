@@ -1,9 +1,12 @@
 // The top bar, from left to right: the lens slot, the person's name, the theme control and
-// logout.
+// logout, and below them the menu of screens.
 import { useState } from "react";
+import type { ReactNode } from "react";
 
 import type { LogoutResult } from "../api.ts";
+import { Menu } from "../app/Menu.tsx";
 import { copy, labels } from "../copy.ts";
+import type { Screen } from "../router.ts";
 import { ThemeControl } from "../theme/ThemeControl.tsx";
 import controls from "../ui/controls.module.css";
 import { LensSlot } from "./LensSlot.tsx";
@@ -11,9 +14,15 @@ import styles from "./TopBar.module.css";
 
 export function TopBar({
   person,
+  lensSwitch,
+  screen,
+  onNavigate,
   onLogOut,
 }: {
   person: string;
+  lensSwitch: ReactNode;
+  screen: Screen;
+  onNavigate: (screen: Screen) => void;
   onLogOut: () => Promise<LogoutResult>;
 }) {
   // While a logout is on its way the button is disabled, so it is sent once. If the server
@@ -32,7 +41,7 @@ export function TopBar({
   return (
     <div className={styles.frame}>
       <header className={styles.bar}>
-        <LensSlot />
+        <LensSlot>{lensSwitch}</LensSlot>
         {/* The configuration's key, a first name in lowercase: CSS capitalises it. */}
         <span className={styles.name}>{person}</span>
         <ThemeControl />
@@ -47,6 +56,7 @@ export function TopBar({
           {labels.logOut}
         </button>
       </header>
+      <Menu screen={screen} onNavigate={onNavigate} />
       {/* Always mounted, so a screen reader hears the message when it appears. */}
       <p className={styles.status} aria-live="polite">
         {logout === "failed" ? copy.unavailable : null}

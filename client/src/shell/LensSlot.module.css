@@ -2,13 +2,11 @@
   /* A fixed size in rem, as the global grid is, and never shrunk by its row. */
   .slot {
     flex: none;
-    inline-size: 5rem;
+    inline-size: 6rem;
     block-size: 3rem;
   }
 
-  /* Fills the slot and paints nothing. */
-  .placeholder {
+  .slot select {
     inline-size: 100%;
-    block-size: 100%;
   }
 }

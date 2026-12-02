@@ -1,0 +1,71 @@
+@layer components {
+  .menu {
+    padding-inline: var(--gutter);
+    padding-block-end: var(--space-2);
+  }
+
+  /* Hidden unless the bar is narrow: without container queries the links are simply always
+     shown. */
+  .toggle {
+    display: none;
+    align-items: center;
+    min-block-size: var(--touch-aim);
+    min-inline-size: var(--touch-aim);
+    padding-inline: 0.875em;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .list {
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch-aim);
+    min-inline-size: var(--touch-aim);
+    padding-inline: 0.875em;
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .link[aria-current="page"] {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: 600;
+  }
+
+  /* Narrower than the four links in a row: the links wait behind the button, and when
+     shown stand one above the other. In em, so the text size moves the point. */
+  @container (width < 36em) {
+    .toggle {
+      display: inline-flex;
+    }
+
+    .closed {
+      display: none;
+    }
+
+    .nav {
+      margin-block-start: var(--space-2);
+    }
+
+    .list {
+      flex-direction: column;
+    }
+
+    .link {
+      inline-size: 100%;
+    }
+  }
+}

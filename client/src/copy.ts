@@ -41,7 +41,13 @@ export const matchWords = {
 // The names of headings and controls.
 export const labels = {
   logIn: "Log in",
-  home: "Home",
+  inbox: "Inbox",
+  transactions: "Transactions",
+  rules: "Rules",
+  categories: "Categories",
+  screens: "Screens",
+  menu: "Menu",
+  lens: "Show",
   username: "Username",
   password: "Password",
   logOut: "Log out",
