@@ -15,3 +15,4 @@ export * from "./archive/recover.ts";
 export * from "./categories/documents.ts";
 export * from "./categories/owner-sets.ts";
 export * from "./categories/text.ts";
+export * from "./categories/categorise.ts";

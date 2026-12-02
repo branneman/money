@@ -1,27 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { aTransaction } from "../../testing/index.ts";
 import { KNOWN_COUNTERPARTIES } from "../../../fixtures/counterparties.ts";
 import type { Transaction } from "../archive/normalise.ts";
 import { cleanText, counterpartyKey, phraseMatches } from "./text.ts";
 
-const named = (counterparty_name: string | null): Transaction => ({
-  account: "a",
-  source: "api",
-  id: "t1",
-  date: "2026-01-01",
-  value_date: null,
-  amount: -100,
-  currency: "EUR",
-  counterparty_name,
-  counterparty_account: null,
-  description: "",
-  code: null,
-  original_amount: null,
-  original_currency: null,
-  first_seen: "2026-01-01",
-  revised: false,
-});
+const named = (counterparty_name: string | null): Transaction =>
+  aTransaction({ counterparty_name });
 
 test("cleanText removes digits and punctuation, lowercases and trims", () => {
   assert.equal(cleanText("Shop 1411 Utrecht"), "shop utrecht");

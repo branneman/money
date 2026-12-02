@@ -1,5 +1,6 @@
 import type { Incoming } from "../src/archive/merge.ts";
 import type { Config, ImportFormat } from "../src/config/config.ts";
+import type { Transaction } from "../src/archive/normalise.ts";
 import type { ApiRaw, ApiRecord, ImportRaw, ImportRecord } from "../src/archive/record.ts";
 
 // Everything here is invented. IBANs use check digits 00, which no real IBAN can have.
@@ -94,5 +95,24 @@ export const aConfig = (overrides: Partial<Config> = {}): Config => ({
     "bnka-card": { bank: "bnka", import_id: "1001" },
   },
   imports: { "example-export": aFormat() },
+  ...overrides,
+});
+
+export const aTransaction = (overrides: Partial<Transaction> = {}): Transaction => ({
+  account: "bnka-current",
+  source: "api",
+  id: "t1",
+  date: "2026-01-01",
+  value_date: null,
+  amount: -1000,
+  currency: "EUR",
+  counterparty_name: "Example Shop",
+  counterparty_account: null,
+  description: "",
+  code: null,
+  original_amount: null,
+  original_currency: null,
+  first_seen: "2026-01-01",
+  revised: false,
   ...overrides,
 });
