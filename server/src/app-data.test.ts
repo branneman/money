@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import type { CategoriesDocument, RulesDocument } from "@money/shared";
+
+import { makeAppData } from "./app-data.ts";
+import { makeLog } from "./log.ts";
+
+type Store = ReturnType<typeof makeAppData>;
+
+const world = async (
+  body: (dir: string, lines: string[], store: Store) => Promise<void>,
+): Promise<void> => {
+  const dir = await mkdtemp(join(tmpdir(), "app-data-"));
+  const lines: string[] = [];
+  try {
+    await body(
+      dir,
+      lines,
+      makeAppData(
+        dir,
+        makeLog((line) => lines.push(line)),
+      ),
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+};
+
+const category = { id: "c-aaaaaaaa", name: "Food", group: "day-to-day" };
+const withCategory = (current: CategoriesDocument): CategoriesDocument => ({
+  ...current,
+  categories: [category as never],
+});
+
+test("a missing file reads as the empty document at version 0", async () => {
+  await world(async (_dir, _lines, store) => {
+    assert.deepEqual(await store.categories(), {
+      state: "ok",
+      document: { version: 0, categories: [] },
+    });
+    assert.deepEqual(await store.rules("ann"), {
+      state: "ok",
+      document: { version: 0, rules: [] },
+    });
+    assert.deepEqual(await store.overrides("ann+bo"), {
+      state: "ok",
+      document: { version: 0, overrides: [] },
+    });
+  });
+});
+
+test("a save writes version 1 with mode 0600; a second save based on 0 is stale", async () => {
+  await world(async (dir, lines, store) => {
+    const saved = await store.save<CategoriesDocument>("categories", null, 0, withCategory);
+    assert.equal(saved.outcome, "saved");
+    if (saved.outcome === "saved") assert.equal(saved.document.version, 1);
+    assert.equal(((await stat(join(dir, "categories.json"))).mode & 0o777).toString(8), "600");
+    assert.equal(
+      (JSON.parse(await readFile(join(dir, "categories.json"), "utf8")) as { version: number })
+        .version,
+      1,
+    );
+    const again = await store.save<CategoriesDocument>("categories", null, 0, withCategory);
+    assert.equal(again.outcome, "stale");
+    if (again.outcome === "stale") assert.equal(again.current.version, 1);
+    assert.deepEqual(lines, [
+      "document kind=categories outcome=saved version=1",
+      "document kind=categories outcome=stale version=1",
+    ]);
+  });
+});
+
+test("a read right after a save sees it", async () => {
+  await world(async (_dir, _lines, store) => {
+    await store.save<CategoriesDocument>("categories", null, 0, withCategory);
+    const read = await store.categories();
+    assert.equal(read.state === "ok" && read.document.version, 1);
+    assert.equal(read.state === "ok" && read.document.categories.length, 1);
+  });
+});
+
+test("rules/ and overrides/ are created on the first save, never above the data dir", async () => {
+  await world(async (dir, _lines, store) => {
+    const saved = await store.save<RulesDocument>("rules", "ann", 0, (c) => c);
+    assert.equal(saved.outcome, "saved");
+    assert.equal(
+      (JSON.parse(await readFile(join(dir, "rules", "ann.json"), "utf8")) as { version: number })
+        .version,
+      1,
+    );
+    await store.save("overrides", "ann", 0, (c) => c);
+    assert.equal((await stat(join(dir, "overrides"))).isDirectory(), true);
+  });
+  const missing = makeAppData(
+    join(tmpdir(), "no-such-dir-xyz", "deeper"),
+    makeLog(() => {}),
+  );
+  await assert.rejects(missing.save("rules", "ann", 0, (c) => c));
+});
+
+test("an invalid next writes nothing and logs invalid", async () => {
+  await world(async (dir, lines, store) => {
+    const result = await store.save("categories", null, 0, () => ({ problems: ["bad"] }));
+    assert.deepEqual(result, { outcome: "invalid", problems: ["bad"] });
+    await assert.rejects(stat(join(dir, "categories.json")));
+    assert.deepEqual(lines, ["document kind=categories outcome=invalid version=0"]);
+  });
+});
+
+test("an unreadable file logs once per change and is never overwritten", async () => {
+  await world(async (dir, lines, store) => {
+    await mkdir(join(dir, "rules"));
+    const path = join(dir, "rules", "ann.json");
+    await writeFile(path, "{not json");
+    assert.deepEqual(await store.rules("ann"), { state: "unreadable" });
+    assert.deepEqual(await store.rules("ann"), { state: "unreadable" });
+    assert.deepEqual(await store.save("rules", "ann", 0, (c) => c), { outcome: "unreadable" });
+    assert.equal(await readFile(path, "utf8"), "{not json");
+    assert.deepEqual(lines, ["document kind=rules unreadable"]);
+    await writeFile(path, '{"version":1,"rules":[{"nope":1}]}');
+    assert.deepEqual(await store.rules("ann"), { state: "unreadable" });
+    assert.equal(lines.length, 2);
+  });
+});
+
+test("saves started together apply one after the other, and no line holds the key", async () => {
+  await world(async (_dir, lines, store) => {
+    const results = await Promise.all([
+      store.save<RulesDocument>("rules", "ann+bo", 0, (c) => c),
+      store.save<RulesDocument>("rules", "ann+bo", 0, (c) => c),
+      store.save<RulesDocument>("rules", "ann+bo", 1, (c) => c),
+    ]);
+    assert.deepEqual(
+      results.map((r) => r.outcome),
+      ["saved", "stale", "saved"],
+    );
+    for (const line of lines) assert.doesNotMatch(line, /ann|bo/);
+  });
+});
+
+test("a set key that is not an owner set key, or a wrong kind of key, throws", async () => {
+  await world(async (_dir, _lines, store) => {
+    await assert.rejects(store.rules("../x"));
+    await assert.rejects(store.save("rules", "../x", 0, (c) => c));
+    await assert.rejects(store.save("rules", null, 0, (c) => c));
+    await assert.rejects(store.save("categories", "ann", 0, (c) => c));
+  });
+});
