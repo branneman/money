@@ -247,3 +247,50 @@ test("saveRules and saveOverrides encode the set in the path", async () => {
     clear: [],
   });
 });
+
+test("data refuses lenses and transactions of the wrong shape", async () => {
+  const lens = { ...emptyData, lenses: [{ key: "ana", members: [1], accounts: ["a"] }] };
+  assert.deepEqual(await makeApi(replying(200, lens).fetch).data(), { kind: "unavailable" });
+  const lens2 = { ...emptyData, lenses: [{ key: "ana", members: ["ana"], accounts: [2] }] };
+  assert.deepEqual(await makeApi(replying(200, lens2).fetch).data(), { kind: "unavailable" });
+  const tx = {
+    ...emptyData,
+    transactions: [{ account: "a", source: "api", id: "1", date: "2026-01-01" }],
+  };
+  assert.deepEqual(await makeApi(replying(200, tx).fetch).data(), { kind: "unavailable" });
+  const ok = {
+    ...emptyData,
+    transactions: [{ account: "a", source: "api", id: "1", date: "2026-01-01", amount: 5 }],
+  };
+  assert.equal((await makeApi(replying(200, ok).fetch).data()).kind, "ok");
+});
+
+test("a 409 whose current fails its parser, a 400 with odd problems, a 200 that is not JSON", async () => {
+  const api = (status: number, body: unknown) => makeApi(replying(status, body).fetch);
+  assert.deepEqual(
+    await api(409, { error: "stale", current: { version: "x" } }).saveCategories("t", 0, []),
+    { kind: "unavailable" },
+  );
+  assert.deepEqual(await api(400, { error: "invalid", problems: [1] }).saveCategories("t", 0, []), {
+    kind: "unavailable",
+  });
+  const notJson = fake(() => Promise.resolve(new Response("nope", { status: 200 })));
+  assert.deepEqual(await makeApi(notJson.fetch).saveCategories("t", 0, []), {
+    kind: "unavailable",
+  });
+});
+
+test("saveRules and saveOverrides send the CSRF token", async () => {
+  const rules = replying(200, { version: 1, rules: [] });
+  await makeApi(rules.fetch).saveRules("tok", "ana", 0, []);
+  assert.deepEqual(rules.calls[0]?.init?.headers, {
+    "Content-Type": "application/json",
+    "X-CSRF-Token": "tok",
+  });
+  const overrides = replying(200, { version: 1, overrides: [] });
+  await makeApi(overrides.fetch).saveOverrides("tok", "ana", { version: 0, set: [], clear: [] });
+  assert.deepEqual(overrides.calls[0]?.init?.headers, {
+    "Content-Type": "application/json",
+    "X-CSRF-Token": "tok",
+  });
+});

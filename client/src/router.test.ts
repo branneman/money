@@ -7,6 +7,8 @@ test("known paths are their screens, anything else the inbox", () => {
   assert.equal(screenOf("/transactions"), "transactions");
   assert.equal(screenOf("/categories"), "categories");
   assert.equal(screenOf("/"), "inbox");
+  assert.equal(pathOf("inbox"), "/inbox");
+  assert.equal(screenOf("/inbox"), "inbox");
   assert.equal(screenOf("/nope"), "inbox");
 });
 

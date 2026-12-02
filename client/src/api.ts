@@ -83,11 +83,22 @@ const postJson = (body: unknown, extraHeaders: Record<string, string> = {}): Req
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+const isStrings = (value: unknown): boolean =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
+const isTransaction = (value: unknown): boolean =>
+  isRecord(value) &&
+  typeof value["account"] === "string" &&
+  typeof value["source"] === "string" &&
+  typeof value["id"] === "string" &&
+  typeof value["date"] === "string" &&
+  typeof value["amount"] === "number";
+
 const isLens = (value: unknown): value is OwnerSet =>
   isRecord(value) &&
   typeof value["key"] === "string" &&
-  Array.isArray(value["members"]) &&
-  Array.isArray(value["accounts"]);
+  isStrings(value["members"]) &&
+  isStrings(value["accounts"]);
 
 const readJson = async (response: Response): Promise<unknown> => {
   try {
@@ -118,7 +129,7 @@ const parseData = (body: unknown): Data | null => {
   const { person, lenses, transactions } = body;
   if (typeof person !== "string") return null;
   if (!Array.isArray(lenses) || !lenses.every(isLens)) return null;
-  if (!Array.isArray(transactions) || !transactions.every(isRecord)) return null;
+  if (!Array.isArray(transactions) || !transactions.every(isTransaction)) return null;
   const categories = parseCategories(body["categories"]);
   const rules = parseAll(body["rules"], parseRules);
   const overrides = parseAll(body["overrides"], parseOverrides);

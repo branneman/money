@@ -1,7 +1,7 @@
 export type Screen = "inbox" | "transactions" | "rules" | "categories";
 
 const PATHS: Record<Screen, string> = {
-  inbox: "/",
+  inbox: "/inbox",
   transactions: "/transactions",
   rules: "/rules",
   categories: "/categories",
