@@ -4,10 +4,12 @@ import { open } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 
-import { accounts, currentFiles, login, logout, oneAccount, session } from "./api.ts";
+import { currentFiles, login, logout, session } from "./api.ts";
 import type { Context } from "./api.ts";
 import type { makeLimiter } from "./auth/limiter.ts";
 import type { makeQueue } from "./auth/queue.ts";
+import type { AppData } from "./app-data.ts";
+import { data } from "./data.ts";
 import { NO_STORE, SECURITY_HEADERS } from "./http/headers.ts";
 import { cacheControlOf, contentTypeOf, resolveStatic } from "./http/static.ts";
 import { makeLive } from "./live.ts";
@@ -28,6 +30,7 @@ export type HandlerDeps = {
   secret: Live<Buffer>;
   limiter: ReturnType<typeof makeLimiter>;
   queue: ReturnType<typeof makeQueue>;
+  appData: AppData;
 };
 
 // The configuration and the secret, each read again when its file changes. A file that
@@ -97,7 +100,6 @@ type Route = {
   run: (context: Context) => Promise<Reply>;
 };
 
-const ACCOUNT_PATH = /^\/api\/accounts\/([^/]+)$/;
 const STATIC = "/*";
 
 const routeOf = (url: string): Route => {
@@ -113,17 +115,8 @@ const routeOf = (url: string): Route => {
       return { pattern: path, method: "POST", run: logout };
     case "/api/session":
       return { pattern: path, method: "GET", run: session };
-    case "/api/accounts":
-      return { pattern: path, method: "GET", run: accounts };
-  }
-  const account = ACCOUNT_PATH.exec(path);
-  if (account !== null) {
-    const key = account[1];
-    return {
-      pattern: "/api/accounts/:key",
-      method: "GET",
-      run: (context) => oneAccount(context, key),
-    };
+    case "/api/data":
+      return { pattern: path, method: "GET", run: data };
   }
   // Never the client's index.html: an API path that does not exist says so.
   if (path === "/api" || path.startsWith("/api/")) {

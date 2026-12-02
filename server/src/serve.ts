@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
 
+import { makeAppData } from "./app-data.ts";
 import { makeLimiter } from "./auth/limiter.ts";
 import { makeQueue, QUEUE_LIMIT } from "./auth/queue.ts";
 import { watchFiles } from "./handler.ts";
@@ -18,6 +19,7 @@ export const makeHandlerDeps = (settings: Settings, clock: () => Date, log: Log)
   ...watchFiles(settings, log),
   limiter: makeLimiter(clock),
   queue: makeQueue(QUEUE_LIMIT),
+  appData: makeAppData(settings.appDataDir, log),
 });
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => Promise<void>;

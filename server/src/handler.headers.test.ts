@@ -39,7 +39,7 @@ describe("headers", { concurrency: true }, () => {
       const { cookie } = await world.login(PEOPLE.ana.username, PEOPLE.ana.password);
       assert.ok(cookie !== null);
       const response = expect(
-        await world.request("GET", "/api/accounts", { headers: { Cookie: cookie } }),
+        await world.request("GET", "/api/data", { headers: { Cookie: cookie } }),
         200,
       );
       assertNoStore(response.headers);
@@ -87,14 +87,14 @@ describe("headers", { concurrency: true }, () => {
       // A file where an account directory belongs: readArchive refuses the archive.
       await writeFile(join(world.dataDir, "stray"), "");
       const response = expect(
-        await world.request("GET", "/api/accounts", { headers: { Cookie: cookie } }),
+        await world.request("GET", "/api/data", { headers: { Cookie: cookie } }),
         500,
       );
       assertNoStore(response.headers);
       assert.equal(response.body, JSON.stringify({ error: "failed" }));
       assert.deepEqual(world.output.slice(-2), [
         "failed ArchiveError",
-        "request method=GET route=/api/accounts status=500 ms=0",
+        "request method=GET route=/api/data status=500 ms=0",
       ]);
     });
   });

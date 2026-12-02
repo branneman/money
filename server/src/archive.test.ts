@@ -8,7 +8,20 @@ import type { ArchiveRecord } from "@money/shared";
 import { aConfig, anApiRecord, anImportRecord } from "@money/shared/testing";
 
 import { writeRecords } from "../testing/world.ts";
-import { countByAccount } from "./archive.ts";
+import { transactionsOf } from "./archive.ts";
+
+const countsOf = async (
+  dataDir: string,
+  accounts: readonly string[],
+): Promise<Record<string, number>> => {
+  const transactions = await transactionsOf(dataDir, config, accounts);
+  return Object.fromEntries(
+    accounts.map((account) => [
+      account,
+      transactions.filter((transaction) => transaction.account === account).length,
+    ]),
+  );
+};
 
 const config = aConfig({
   accounts: {
@@ -41,8 +54,8 @@ test("counts only the accounts asked for", async () => {
     api("bnka-shared", "h1", "2025-01-02"),
   ];
   await withArchive(records, async (dataDir) => {
-    assert.deepEqual(await countByAccount(dataDir, config, ["bnka-shared"]), { "bnka-shared": 1 });
-    assert.deepEqual(await countByAccount(dataDir, config, ["bnka-solo", "bnka-shared"]), {
+    assert.deepEqual(await countsOf(dataDir, ["bnka-shared"]), { "bnka-shared": 1 });
+    assert.deepEqual(await countsOf(dataDir, ["bnka-solo", "bnka-shared"]), {
       "bnka-solo": 2,
       "bnka-shared": 1,
     });
@@ -51,7 +64,7 @@ test("counts only the accounts asked for", async () => {
 
 test("an account with no records is counted as 0", async () => {
   await withArchive([api("bnka-solo", "s1", "2025-01-02")], async (dataDir) => {
-    assert.deepEqual(await countByAccount(dataDir, config, ["bnka-solo", "bnka-empty"]), {
+    assert.deepEqual(await countsOf(dataDir, ["bnka-solo", "bnka-empty"]), {
       "bnka-solo": 1,
       "bnka-empty": 0,
     });
@@ -65,7 +78,7 @@ test("an import record from after the API's start is not counted", async () => {
     anImportRecord({ account: "bnka-solo", id: "000000000000000002", date: "2025-02-10" }),
   ];
   await withArchive(records, async (dataDir) => {
-    assert.deepEqual(await countByAccount(dataDir, config, ["bnka-solo"]), { "bnka-solo": 2 });
+    assert.deepEqual(await countsOf(dataDir, ["bnka-solo"]), { "bnka-solo": 2 });
   });
 });
 
@@ -76,6 +89,6 @@ test("an account not asked for cannot move another's start", async () => {
     anImportRecord({ account: "bnka-solo", id: "000000000000000001", date: "2025-01-15" }),
   ];
   await withArchive(records, async (dataDir) => {
-    assert.deepEqual(await countByAccount(dataDir, config, ["bnka-solo"]), { "bnka-solo": 1 });
+    assert.deepEqual(await countsOf(dataDir, ["bnka-solo"]), { "bnka-solo": 1 });
   });
 });

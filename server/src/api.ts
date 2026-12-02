@@ -1,9 +1,8 @@
-// The routes under /api/: login, logout, the session, and the placeholder.
+// The routes under /api/: login, logout, and the session.
 import type { IncomingMessage } from "node:http";
 
 import { isObject } from "@money/shared";
 
-import { countByAccount } from "./archive.ts";
 import { DUMMY_HASH, verifyPassword } from "./auth/password.ts";
 import {
   clearedCookie,
@@ -26,7 +25,6 @@ import {
   json,
   LOGIN_REFUSED,
   noContent,
-  NOT_FOUND,
   REFUSED,
   tooManyAttempts,
   UNAVAILABLE,
@@ -69,7 +67,7 @@ const signedIn = (request: IncomingMessage, files: Files, now: number): Signed |
   return { person, key: signingKey(files.secret, person), cookie };
 };
 
-const withSession = async (
+export const withSession = async (
   { request, deps }: Context,
   run: (signed: Signed, files: Files) => Promise<Reply>,
 ): Promise<Reply> => {
@@ -81,11 +79,12 @@ const withSession = async (
 
 // A state-changing request: same-origin, and a small JSON body. The body's value, or the
 // reply that refuses it.
-const acceptPost = async (
+export const acceptPost = async (
   request: IncomingMessage,
+  limit: number,
 ): Promise<{ ok: true; value: unknown } | { ok: false; reply: Reply }> => {
   if (crossSiteProblem(request.headers) !== null) return { ok: false, reply: CROSS_SITE };
-  const body = await readJson(request, BODY_LIMIT);
+  const body = await readJson(request, limit);
   return body.ok ? body : { ok: false, reply: BODY_REFUSED[body.status] };
 };
 
@@ -130,7 +129,7 @@ const checkPassword = async (
 // queue, and only an attempt that went through the hash is counted, so the counts stay
 // bounded by how many hashes fit in a window.
 export const login = async ({ request, deps }: Context): Promise<Reply> => {
-  const accepted = await acceptPost(request);
+  const accepted = await acceptPost(request, BODY_LIMIT);
   if (!accepted.ok) return accepted.reply;
   const credentials = credentialsOf(accepted.value);
   if (credentials === null) return BODY_REFUSED[400];
@@ -171,13 +170,13 @@ export const login = async ({ request, deps }: Context): Promise<Reply> => {
   return noContent({ "Set-Cookie": sessionCookie(value) });
 };
 
-const csrfHeader = (request: IncomingMessage): string | undefined => {
+export const csrfHeader = (request: IncomingMessage): string | undefined => {
   const given = request.headers["x-csrf-token"];
   return typeof given === "string" ? given : undefined;
 };
 
 export const logout = async (context: Context): Promise<Reply> => {
-  const accepted = await acceptPost(context.request);
+  const accepted = await acceptPost(context.request, BODY_LIMIT);
   if (!accepted.ok) return accepted.reply;
   if (!isObject(accepted.value) || Object.keys(accepted.value).length > 0) {
     return BODY_REFUSED[400];
@@ -201,24 +200,3 @@ export const session = (context: Context): Promise<Reply> =>
       }),
     ),
   );
-
-const placeholder = async (deps: HandlerDeps, files: Files, keys: readonly string[]) => {
-  const { config } = files.serverConfig;
-  const counts = await countByAccount(deps.settings.dataDir, config, keys);
-  return keys.map((key) => ({ key, bank: config.accounts[key].bank, transactions: counts[key] }));
-};
-
-export const accounts = (context: Context): Promise<Reply> =>
-  withSession(context, async ({ person }, files) => {
-    const visible = visibleAccounts(files.serverConfig.config, person.key);
-    return json(200, { accounts: await placeholder(context.deps, files, visible) });
-  });
-
-// An account that is not theirs is answered exactly as one that does not exist.
-export const oneAccount = (context: Context, key: string): Promise<Reply> =>
-  withSession(context, async ({ person }, files) => {
-    const visible = visibleAccounts(files.serverConfig.config, person.key);
-    if (!visible.includes(key)) return NOT_FOUND;
-    const [account] = await placeholder(context.deps, files, [key]);
-    return json(200, account);
-  });

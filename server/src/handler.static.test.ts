@@ -100,7 +100,7 @@ describe("static files", { concurrency: true }, () => {
 
   test("/api/nothing is a 404 in JSON, and not the index", async () => {
     await withClient(async (world) => {
-      for (const path of ["/api/nothing", "/api", "/api/accounts/a/b"]) {
+      for (const path of ["/api/nothing", "/api", "/api/accounts"]) {
         const response = await world.request("GET", path);
         assert.equal(response.status, 404, path);
         assert.equal(response.body, NOT_FOUND);

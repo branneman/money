@@ -269,11 +269,9 @@ test("nothing a person typed, no session and nothing the archive holds is printe
     }
     assert.ok(answered.includes(503), `no 503 in ${answered.length} logins`);
 
-    // Reading: the accounts, one of their own, another's, and one that is not there.
-    assert.equal(await get("/api/accounts", ana), 200);
-    assert.equal(await get(`/api/accounts/${SOLO}`, ana), 200);
-    assert.equal(await get(`/api/accounts/${SOLO}`, ben), 404);
-    assert.equal(await get(`/api/accounts/${UNKNOWN_ACCOUNT}`, ana), 404);
+    // Reading: each person's data.
+    assert.equal(await get("/api/data", ana), 200);
+    assert.equal(await get("/api/data", ben), 200);
 
     // A cookie that was tampered with, and one that is nothing like a cookie.
     const [name, value] = ana.split("=");
@@ -319,7 +317,7 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       readArchive(world.dataDir),
       (error: Error) => error.message.includes(SOLO) && error.message.includes("zq-ref-1"),
     );
-    assert.equal(await get("/api/accounts", fresh), 500);
+    assert.equal(await get("/api/data", fresh), 500);
 
     assertPrinted(world.output, [
       "login ok",
@@ -336,10 +334,8 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       "request method=POST route=/api/login status=503",
       "request method=GET route=/api/session status=200",
       "request method=GET route=/api/session status=401",
-      "request method=GET route=/api/accounts status=200",
-      "request method=GET route=/api/accounts status=500",
-      "request method=GET route=/api/accounts/:key status=200",
-      "request method=GET route=/api/accounts/:key status=404",
+      "request method=GET route=/api/data status=200",
+      "request method=GET route=/api/data status=500",
       "request method=POST route=/api/logout status=403",
       "request method=POST route=/api/logout status=204",
       "request method=GET route=/health status=503",

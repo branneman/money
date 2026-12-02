@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { describe, test } from "node:test";
+import { gunzipSync } from "node:zlib";
 
 import { makeServerWorld, PEOPLE, worldConfig } from "../testing/world.ts";
 import type { ServerWorld } from "../testing/world.ts";
+import { acceptsGzip } from "./http/compress.ts";
 
 const withWorld = async (run: (world: ServerWorld) => Promise<void>): Promise<void> => {
   const world = await makeServerWorld();
@@ -20,69 +24,133 @@ const loggedIn = async (world: ServerWorld, person: "ana" | "ben"): Promise<stri
   return cookie;
 };
 
-const get = (world: ServerWorld, cookie: string, path: string) =>
-  world.request("GET", path, { headers: { Cookie: cookie } });
+const get = (world: ServerWorld, cookie: string, path: string, extra = {}) =>
+  world.request("GET", path, { headers: { Cookie: cookie, ...extra } });
 
-type Listed = { key: string; bank: string; transactions: number };
-
-const accountsOf = async (world: ServerWorld, cookie: string): Promise<Listed[]> => {
-  const response = await get(world, cookie, "/api/accounts");
-  assert.equal(response.status, 200);
-  return (JSON.parse(response.body) as { accounts: Listed[] }).accounts;
+type Data = {
+  person: string;
+  lenses: { key: string; members: string[]; accounts: string[] }[];
+  transactions: { account: string }[];
+  categories: unknown;
+  rules: Record<string, unknown>;
+  overrides: Record<string, unknown>;
 };
 
-const keysOf = (list: Listed[]): string[] => list.map((account) => account.key);
+const dataOf = async (world: ServerWorld, cookie: string): Promise<Data> => {
+  const response = await get(world, cookie, "/api/data");
+  assert.equal(response.status, 200);
+  return JSON.parse(response.body) as Data;
+};
+
+const countOf = (data: Data, account: string): number =>
+  data.transactions.filter((transaction) => transaction.account === account).length;
 
 describe("lenses", { concurrency: true }, () => {
-  test("ana sees both accounts and ben only the shared one, in the session and the list", async () => {
+  test("ana's data holds the sets ana and ana+ben, and both accounts' transactions", async () => {
+    await withWorld(async (world) => {
+      const data = await dataOf(world, await loggedIn(world, "ana"));
+      assert.equal(data.person, "ana");
+      assert.deepEqual(data.lenses.map((lens) => lens.key).toSorted(), ["ana", "ana+ben"]);
+      assert.equal(countOf(data, "bnka-solo"), 3);
+      assert.equal(countOf(data, "bnka-shared"), 2);
+      assert.equal(data.transactions.length, 5);
+      assert.deepEqual(Object.keys(data.rules).toSorted(), ["ana", "ana+ben"]);
+      assert.deepEqual(Object.keys(data.overrides).toSorted(), ["ana", "ana+ben"]);
+    });
+  });
+
+  test("ben's data holds only ana+ben, and nothing of ana's set anywhere", async () => {
+    await withWorld(async (world) => {
+      const response = await get(world, await loggedIn(world, "ben"), "/api/data");
+      const data = JSON.parse(response.body) as Data;
+      assert.deepEqual(
+        data.lenses.map((lens) => lens.key),
+        ["ana+ben"],
+      );
+      assert.equal(data.transactions.length, 2);
+      assert.equal(countOf(data, "bnka-solo"), 0);
+      assert.deepEqual(Object.keys(data.rules), ["ana+ben"]);
+      assert.deepEqual(Object.keys(data.overrides), ["ana+ben"]);
+      assert.equal(response.body.includes("bnka-solo"), false);
+    });
+  });
+
+  test("the answer holds no csrf token", async () => {
+    await withWorld(async (world) => {
+      const response = await get(world, await loggedIn(world, "ana"), "/api/data");
+      assert.equal(response.body.includes("csrf"), false);
+    });
+  });
+
+  test("with Accept-Encoding gzip the answer is gzipped, and the same once unzipped", async () => {
     await withWorld(async (world) => {
       const ana = await loggedIn(world, "ana");
-      const ben = await loggedIn(world, "ben");
-      assert.deepEqual((await world.session(ana)).accounts, ["bnka-shared", "bnka-solo"]);
-      assert.deepEqual((await world.session(ben)).accounts, ["bnka-shared"]);
-      assert.deepEqual(keysOf(await accountsOf(world, ana)), ["bnka-shared", "bnka-solo"]);
-      assert.deepEqual(keysOf(await accountsOf(world, ben)), ["bnka-shared"]);
+      const plain = await get(world, ana, "/api/data");
+      assert.equal(plain.headers["content-encoding"], undefined);
+      assert.equal(plain.headers["vary"], "Accept-Encoding");
+      const zipped = await get(world, ana, "/api/data", { "Accept-Encoding": "gzip" });
+      assert.equal(zipped.headers["content-encoding"], "gzip");
+      assert.equal(zipped.headers["vary"], "Accept-Encoding");
+      assert.equal(zipped.headers["cache-control"], "no-store");
+      assert.equal(gunzipSync(zipped.bytes).toString("utf8"), plain.body);
+      const refused = await get(world, ana, "/api/data", { "Accept-Encoding": "gzip;q=0" });
+      assert.equal(refused.headers["content-encoding"], undefined);
     });
   });
 
-  test("the transaction counts are for the person's accounts only", async () => {
+  test("acceptsGzip reads the header's q-values, case and lists", () => {
+    assert.equal(acceptsGzip(undefined), false);
+    assert.equal(acceptsGzip("gzip"), true);
+    assert.equal(acceptsGzip("deflate, GZip ; q=0.5"), true);
+    assert.equal(acceptsGzip("gzip;q=0"), false);
+    assert.equal(acceptsGzip("gzip;q=0.0, *"), false);
+    assert.equal(acceptsGzip("*"), true);
+    assert.equal(acceptsGzip("*;q=0"), false);
+    assert.equal(acceptsGzip("identity"), false);
+    assert.equal(acceptsGzip("br"), false);
+    assert.equal(acceptsGzip(["br", "gzip"]), true);
+  });
+
+  test("the placeholder routes are gone", async () => {
     await withWorld(async (world) => {
-      const counts = (list: Listed[]) =>
-        Object.fromEntries(list.map((account) => [account.key, account.transactions]));
-      assert.deepEqual(counts(await accountsOf(world, await loggedIn(world, "ana"))), {
-        "bnka-solo": 3,
-        "bnka-shared": 2,
-      });
-      assert.deepEqual(counts(await accountsOf(world, await loggedIn(world, "ben"))), {
-        "bnka-shared": 2,
-      });
+      const ana = await loggedIn(world, "ana");
+      assert.equal((await get(world, ana, "/api/accounts")).status, 404);
+      assert.equal((await get(world, ana, "/api/accounts/bnka-solo")).status, 404);
     });
   });
 
-  test("another's account and one that does not exist get the same answer", async () => {
+  test("an unreadable document makes that person's data 503 and no one else's", async () => {
     await withWorld(async (world) => {
-      const ben = await loggedIn(world, "ben");
-      const theirs = await get(world, ben, "/api/accounts/bnka-solo");
-      const nothing = await get(world, ben, "/api/accounts/bnka-nope");
-      assert.equal(theirs.status, 404);
-      assert.equal(theirs.status, nothing.status);
-      assert.equal(theirs.body, nothing.body);
-      const own = await get(world, ben, "/api/accounts/bnka-shared");
-      assert.equal(own.status, 200);
-      assert.equal((JSON.parse(own.body) as Listed).transactions, 2);
+      await mkdir(join(world.appDataDir, "rules"));
+      await writeFile(join(world.appDataDir, "rules", "ana.json"), "{ not json");
+      assert.equal((await get(world, await loggedIn(world, "ana"), "/api/data")).status, 503);
+      assert.equal((await get(world, await loggedIn(world, "ben"), "/api/data")).status, 200);
     });
   });
 
   test("a person taken off an account loses it on the next request, without a new login", async () => {
     await withWorld(async (world) => {
       const ben = await loggedIn(world, "ben");
-      assert.equal((await accountsOf(world, ben)).length, 1);
+      assert.equal((await dataOf(world, ben)).transactions.length, 2);
       const config = structuredClone(await worldConfig());
       config.accounts["bnka-shared"].owners = ["ana"];
       await world.writeConfig(config);
-      assert.deepEqual(await accountsOf(world, ben), []);
+      const data = await dataOf(world, ben);
+      assert.deepEqual(data.transactions, []);
+      assert.deepEqual(data.lenses, []);
       assert.deepEqual((await world.session(ben)).accounts, []);
-      assert.equal((await get(world, ben, "/api/accounts/bnka-shared")).status, 404);
+    });
+  });
+
+  test("the session lists the accounts of each", async () => {
+    await withWorld(async (world) => {
+      assert.deepEqual((await world.session(await loggedIn(world, "ana"))).accounts, [
+        "bnka-shared",
+        "bnka-solo",
+      ]);
+      assert.deepEqual((await world.session(await loggedIn(world, "ben"))).accounts, [
+        "bnka-shared",
+      ]);
     });
   });
 });

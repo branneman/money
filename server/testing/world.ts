@@ -78,7 +78,13 @@ export const writeRecords = async (
   }
 };
 
-export type WorldResponse = { status: number; headers: IncomingHttpHeaders; body: string };
+// `bytes` is the raw body (gzipped, when it was); `body` is those bytes read as utf-8.
+export type WorldResponse = {
+  status: number;
+  headers: IncomingHttpHeaders;
+  body: string;
+  bytes: Buffer;
+};
 
 export type ServerWorld = {
   url: string;
@@ -146,10 +152,12 @@ export const makeServerWorld = async (
           response.on("data", (chunk: Buffer) => chunks.push(chunk));
           response.on("end", () => {
             agent.destroy();
+            const bytes = Buffer.concat(chunks);
             resolve({
               status: response.statusCode ?? 0,
               headers: response.headers,
-              body: Buffer.concat(chunks).toString("utf8"),
+              body: bytes.toString("utf8"),
+              bytes,
             });
           });
           response.on("error", reject);
