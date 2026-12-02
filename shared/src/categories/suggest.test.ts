@@ -6,6 +6,7 @@ import type { Transaction } from "../archive/normalise.ts";
 import { identityOf } from "../archive/record.ts";
 import type { Categorised } from "./categorise.ts";
 import { suggest } from "./suggest.ts";
+import { counterpartyKey } from "./text.ts";
 
 const hand: Categorised = {
   category: "g",
@@ -36,6 +37,36 @@ test("twelve hand-set from the same shop suggest that category by hand", () => {
   });
 });
 
+test("two by hand and one by rule is by hand; exactly half is by rule", () => {
+  const majority = world([
+    [shop("a"), hand],
+    [shop("b"), hand],
+    [shop("c"), rule("g")],
+  ]);
+  assert.equal(suggest(shop("s"), majority.transactions, majority.categorised)?.how, "hand");
+  const half = world([
+    [shop("a"), hand],
+    [shop("b"), rule("g")],
+  ]);
+  assert.equal(suggest(shop("s"), half.transactions, half.categorised)?.how, "rule");
+});
+
+test("hand-set transactions in a losing category do not change the winner's how", () => {
+  const handFun: Categorised = { category: "fun", why: hand.why };
+  const { transactions, categorised } = world([
+    [shop("a"), rule("g")],
+    [shop("b"), rule("g")],
+    [shop("c"), rule("g")],
+    [shop("d"), handFun],
+    [shop("e"), handFun],
+  ]);
+  assert.deepEqual(suggest(shop("s"), transactions, categorised), {
+    category: "g",
+    count: 3,
+    how: "rule",
+  });
+});
+
 test("the transaction itself is not counted", () => {
   const subject = shop("s");
   const { transactions, categorised } = world([[subject, hand]]);
@@ -44,6 +75,7 @@ test("the transaction itself is not counted", () => {
 
 test("null without a key, and for a key nobody else has", () => {
   const keyless = aTransaction({ counterparty_name: null });
+  assert.equal(counterpartyKey(keyless), null);
   const { transactions, categorised } = world([[shop("o"), hand]]);
   assert.equal(suggest(keyless, transactions, categorised), null);
   assert.equal(suggest(shop("x", "2026-01-01", "Elsewhere"), transactions, categorised), null);

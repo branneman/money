@@ -38,6 +38,41 @@ test("groups changed transactions by from and to, largest group first", () => {
   assert.deepEqual(moves[0]?.transactions, ts.slice(0, 3));
 });
 
+test("the larger group comes first even when it sorts later and was met later", () => {
+  const small = aTransaction({ id: "s" });
+  const big = ["a", "b", "c"].map((id) => aTransaction({ id }));
+  const ts = [small, ...big];
+  const before = new Map([
+    [identityOf(small), none],
+    ...big.map((t): [string, Categorised] => [identityOf(t), byRule("eating-out")]),
+  ]);
+  const after = new Map(ts.map((t): [string, Categorised] => [identityOf(t), byRule("g")]));
+  assert.deepEqual(
+    preview(ts, before, after).map((m) => [m.from, m.transactions.length]),
+    [
+      ["eating-out", 3],
+      [null, 1],
+    ],
+  );
+});
+
+test("equal size and equal from are ordered by to", () => {
+  const y = aTransaction({ id: "y" });
+  const x = aTransaction({ id: "x" });
+  const before = new Map([
+    [identityOf(y), byRule("a")],
+    [identityOf(x), byRule("a")],
+  ]);
+  const after = new Map([
+    [identityOf(y), byRule("y")],
+    [identityOf(x), byRule("x")],
+  ]);
+  assert.deepEqual(
+    preview([y, x], before, after).map((m) => m.to),
+    ["x", "y"],
+  );
+});
+
 test("an unchanged ruleset gives no moves", () => {
   const t = aTransaction();
   const same = new Map([[identityOf(t), byRule("g")]]);
