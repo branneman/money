@@ -1,11 +1,11 @@
-// A sheet over the table: a modal <dialog>, so the page behind it is inert. Focus moves to
+// A sheet over a screen: a modal <dialog>, so the page behind it is inert. Focus moves to
 // its heading when it opens; Escape and the close button close it; once it is gone, focus
 // goes back to whatever the screen says opened it.
 import { useEffect, useId, useRef } from "react";
 import type { ReactNode } from "react";
 
 import { sheetCopy } from "../copy.ts";
-import controls from "../ui/controls.module.css";
+import controls from "./controls.module.css";
 import styles from "./Sheet.module.css";
 
 export function Sheet({

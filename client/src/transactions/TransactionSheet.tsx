@@ -7,11 +7,11 @@ import { sheetCopy, tableCopy } from "../copy.ts";
 import { formatAmount } from "../format.ts";
 import { describeMatch } from "../rules/describe.ts";
 import controls from "../ui/controls.module.css";
+import { Sheet } from "../ui/Sheet.tsx";
+import styles from "../ui/Sheet.module.css";
 import { CategoryPicker } from "./CategoryPicker.tsx";
 import type { Row } from "./query.ts";
-import { Sheet } from "./Sheet.tsx";
 import type { Notice } from "./use-override-save.ts";
-import styles from "./Sheet.module.css";
 import { explain } from "./why.ts";
 
 const orNothing = (value: string | null): string => value ?? sheetCopy.nothing;

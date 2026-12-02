@@ -17,10 +17,10 @@ import type { Store } from "../data/store.ts";
 import { formatAmount } from "../format.ts";
 import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
+import { Sheet } from "../ui/Sheet.tsx";
+import styles from "../ui/Sheet.module.css";
 import { datedRule, datedRulePreview, defaultTakesFrom } from "./dated-rule.ts";
 import { toggled } from "./selection.ts";
-import { Sheet } from "./Sheet.tsx";
-import styles from "./Sheet.module.css";
 import type { Notice } from "./use-override-save.ts";
 
 // The transactions of one move shown at most, when it is opened.
