@@ -1,0 +1,107 @@
+{
+  "version": 0,
+  "categories": [
+    {
+      "id": "c-housing01",
+      "name": "Housing",
+      "description": "The mortgage.",
+      "group": "fixed-costs"
+    },
+    {
+      "id": "c-insure001",
+      "name": "Insurance and care",
+      "description": "Health and home insurance, the pharmacy and care bills.",
+      "group": "fixed-costs"
+    },
+    {
+      "id": "c-utility01",
+      "name": "Energy, water and phone",
+      "description": "Utilities, phone, newspaper and streaming.",
+      "group": "fixed-costs"
+    },
+    {
+      "id": "c-taxes0001",
+      "name": "Taxes and levies",
+      "description": "The tax office and the municipality.",
+      "group": "fixed-costs"
+    },
+    {
+      "id": "c-members01",
+      "name": "Memberships and giving",
+      "description": "The gym, nature society and charity.",
+      "group": "fixed-costs"
+    },
+    {
+      "id": "c-bankcost1",
+      "name": "Bank costs",
+      "description": "What the bank charges for the account and its cards.",
+      "group": "fixed-costs"
+    },
+    {
+      "id": "c-grocery01",
+      "name": "Groceries",
+      "description": "Supermarkets and the market stalls.",
+      "group": "day-to-day"
+    },
+    {
+      "id": "c-lunch0001",
+      "name": "Lunch and coffee",
+      "description": "Work canteens, sandwiches and coffee on the way.",
+      "group": "day-to-day"
+    },
+    {
+      "id": "c-eatout001",
+      "name": "Eating out",
+      "description": "Restaurants, takeaway and a night out.",
+      "group": "day-to-day"
+    },
+    {
+      "id": "c-transport",
+      "name": "Transport",
+      "description": "Trains, fuel and parking.",
+      "group": "day-to-day"
+    },
+    {
+      "id": "c-clothing1",
+      "name": "Clothes",
+      "description": "Clothes and shoes.",
+      "group": "irregular"
+    },
+    {
+      "id": "c-holiday01",
+      "name": "Holidays",
+      "description": "Holiday homes and what the holiday costs on the spot.",
+      "group": "irregular"
+    },
+    {
+      "id": "c-home00001",
+      "name": "Home and garden",
+      "description": "Furniture, tools and plants.",
+      "group": "irregular"
+    },
+    {
+      "id": "c-between01",
+      "name": "Between us",
+      "description": "Money moved between the people of the household.",
+      "group": "not-spending"
+    },
+    {
+      "id": "c-cardpay01",
+      "name": "Card settlement",
+      "description": "The monthly payment of the credit card, which is not spending itself.",
+      "group": "not-spending"
+    },
+    {
+      "id": "c-salary001",
+      "name": "Salary",
+      "description": "What the employers pay.",
+      "group": "income"
+    },
+    {
+      "id": "c-interest1",
+      "name": "Interest",
+      "description": "Yearly interest on the accounts.",
+      "group": "income"
+    }
+  ]
+}

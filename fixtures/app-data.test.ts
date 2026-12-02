@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+
+import {
+  categoriseAll,
+  EMPTY_RULES,
+  ownerSetsOf,
+  parseCategories,
+  parseRules,
+  rulesChangeProblems,
+  validateConfig,
+  view,
+} from "@money/shared";
+import type { CategoriesDocument } from "@money/shared";
+import { readArchive } from "@money/shared/node";
+
+import { ARCHIVE_DIR, CONFIG_PATH } from "./generate.ts";
+
+const APP_DATA_DIR = join(import.meta.dirname, "app-data");
+
+const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
+
+const configResult = validateConfig(readJson(CONFIG_PATH));
+assert.ok(configResult.ok, "fixtures/config.json is not valid");
+const config = configResult.config;
+
+const categoriesResult = parseCategories(readJson(join(APP_DATA_DIR, "categories.json")));
+assert.ok(categoriesResult.ok, "categories.json does not parse");
+const categories: CategoriesDocument = categoriesResult.value;
+
+test("the categories parse, cover the five groups, and each has a description", () => {
+  assert.ok(categories.categories.length >= 12);
+  assert.deepEqual(
+    new Set(categories.categories.map((category) => category.group)),
+    new Set(["fixed-costs", "day-to-day", "irregular", "not-spending", "income"]),
+  );
+  assert.ok(categories.categories.every((category) => category.description.length > 0));
+});
+
+const records = await readArchive(ARCHIVE_DIR);
+
+for (const set of ownerSetsOf(config)) {
+  const path = join(APP_DATA_DIR, "rules", `${set.key}.json`);
+  if (!existsSync(path)) continue;
+
+  test(`the rules of ${set.key} parse and agree with the categories and the set's accounts`, () => {
+    const parsed = parseRules(readJson(path));
+    assert.ok(parsed.ok, parsed.ok ? "" : parsed.problems.join("; "));
+    assert.ok(parsed.value.rules.length >= 10);
+    assert.deepEqual(rulesChangeProblems(parsed.value, EMPTY_RULES, set.accounts, categories), []);
+    const matches = parsed.value.rules.map((rule) => rule.match);
+    assert.ok(matches.some((match) => match.counterparty_contains !== undefined));
+    assert.ok(matches.some((match) => match.description_contains !== undefined));
+    assert.ok(matches.some((match) => match.counterparty_name !== undefined));
+    assert.ok(
+      matches.some(
+        (match) =>
+          match.takes_from !== undefined &&
+          (match.date_from !== undefined || match.date_to !== undefined),
+      ),
+    );
+  });
+
+  test(`the rules of ${set.key} categorise over half of the archive and leave a good deal to do`, () => {
+    const parsed = parseRules(readJson(path));
+    assert.ok(parsed.ok);
+    const transactions = view(
+      records.filter((record) => set.accounts.includes(record.account)),
+      config.imports,
+    );
+    const result = categoriseAll(transactions, parsed.value.rules, [], categories.categories);
+    const categorised = [...result.values()].filter((item) => item.category !== null).length;
+    const uncategorised = transactions.length - categorised;
+    assert.ok(uncategorised >= 20, `only ${uncategorised} left uncategorised`);
+    assert.ok(categorised * 2 >= transactions.length, `only ${categorised} categorised`);
+  });
+}
+
+test("both owner sets of the fixtures have a rules file", () => {
+  assert.deepEqual(
+    ownerSetsOf(config).map((set) => existsSync(join(APP_DATA_DIR, "rules", `${set.key}.json`))),
+    [true, true],
+  );
+});

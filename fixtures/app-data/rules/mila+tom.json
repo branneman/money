@@ -1,0 +1,119 @@
+{
+  "version": 0,
+  "rules": [
+    {
+      "id": "r-between01",
+      "name": "Between the two of us",
+      "category": "c-between01",
+      "match": { "counterparty_contains": ["M. Visser", "T. Bakker"] }
+    },
+    {
+      "id": "r-cardpay001",
+      "name": "Credit card settlement",
+      "category": "c-cardpay01",
+      "match": { "description_contains": ["Afrekening creditcard"] }
+    },
+    {
+      "id": "r-interest01",
+      "name": "Yearly interest",
+      "category": "c-interest1",
+      "match": { "direction": "in", "description_contains": ["Rente"] }
+    },
+    {
+      "id": "r-bankcost01",
+      "name": "Account costs",
+      "category": "c-bankcost1",
+      "match": { "description_contains": ["Kosten gebruik betaalrekening"] }
+    },
+    {
+      "id": "r-mortgage01",
+      "name": "Mortgage",
+      "category": "c-housing01",
+      "match": { "counterparty_contains": ["Thuishaven Hypotheken"] }
+    },
+    {
+      "id": "r-insure0001",
+      "name": "Insurance and care",
+      "category": "c-insure001",
+      "match": {
+        "counterparty_contains": [
+          "Zilveren Kruis",
+          "Centraal Beheer",
+          "Infomedics",
+          "Apotheek Wittevrouwen"
+        ]
+      }
+    },
+    {
+      "id": "r-utility001",
+      "name": "Utilities and media",
+      "category": "c-utility01",
+      "match": { "counterparty_contains": ["Vattenfall", "Vitens", "Odido", "DPG Media"] }
+    },
+    {
+      "id": "r-stream0001",
+      "name": "Streaming on the card",
+      "category": "c-utility01",
+      "match": { "description_contains": ["Netflix", "Spotify"] }
+    },
+    {
+      "id": "r-taxes00001",
+      "name": "Taxes",
+      "category": "c-taxes0001",
+      "match": { "counterparty_contains": ["Belastingdienst", "BghU"] }
+    },
+    {
+      "id": "r-grocery001",
+      "name": "Supermarkets",
+      "category": "c-grocery01",
+      "match": {
+        "counterparty_name": "^(Albert Heijn \\d|Jumbo Utrecht|JUMBO FOODMARKT|Lidl|Dirk vd Broek|Ekoplaza)"
+      }
+    },
+    {
+      "id": "r-market0001",
+      "name": "The market",
+      "category": "c-grocery01",
+      "match": { "counterparty_contains": ["Kaasboer", "Bakkerij Blom", "Groenteman", "Vishandel"] }
+    },
+    {
+      "id": "r-transport01",
+      "name": "Fuel and parking",
+      "category": "c-transport",
+      "match": {
+        "counterparty_contains": [
+          "Shell Station",
+          "BP Lunetten",
+          "Tango",
+          "TINQ",
+          "Q-Park",
+          "P+R Westraven",
+          "Parkeren Gemeente"
+        ]
+      }
+    },
+    {
+      "id": "r-holiday001",
+      "name": "Holiday homes",
+      "category": "c-holiday01",
+      "match": { "counterparty_contains": ["Landal", "Eurocamp", "Novasol", "Sykes Cottages"] }
+    },
+    {
+      "id": "r-eatout0001",
+      "name": "Restaurants and takeaway, from 2023, unless another rule has it",
+      "category": "c-eatout001",
+      "match": {
+        "counterparty_contains": [
+          "Restaurant De Zwaan",
+          "Pizzeria Il Pozzo",
+          "Eetcafe De Poort",
+          "Sushi Lombok",
+          "Brasserie Ledig Erf",
+          "Thuisbezorgd"
+        ],
+        "date_from": "2023-01-01",
+        "takes_from": ["uncategorised"]
+      }
+    }
+  ]
+}

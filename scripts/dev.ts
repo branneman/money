@@ -3,7 +3,7 @@
 // An edge script with no test of its own: the by-hand check is `npm run dev`, then
 // `curl -si http://localhost:8080/`.
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { watchClient } from "../client/build.ts";
@@ -35,6 +35,13 @@ if (!existsSync(join(appDataDir, SECRET_FILE))) {
     stdio: "inherit",
   });
   if (made.status !== 0) process.exit(made.status ?? 1);
+}
+
+// A synthetic starting point for the categories and rules, copied once: never over files
+// that exist, so what is edited while developing is kept.
+if (!existsSync(join(appDataDir, "categories.json"))) {
+  console.log("no categories yet, copying the synthetic ones");
+  cpSync(join(root, "fixtures", "app-data"), appDataDir, { recursive: true, force: false });
 }
 
 let firstBuild = true;

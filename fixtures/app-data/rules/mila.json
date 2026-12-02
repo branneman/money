@@ -1,0 +1,102 @@
+{
+  "version": 0,
+  "rules": [
+    {
+      "id": "r-salary001",
+      "name": "Salary",
+      "category": "c-salary001",
+      "match": {
+        "direction": "in",
+        "counterparty_contains": ["Noordkade Software", "Stichting Digitaal Erfgoed"]
+      }
+    },
+    {
+      "id": "r-interest01",
+      "name": "Yearly interest",
+      "category": "c-interest1",
+      "match": { "direction": "in", "description_contains": ["Rente"] }
+    },
+    {
+      "id": "r-bankcost01",
+      "name": "Account costs",
+      "category": "c-bankcost1",
+      "match": { "description_contains": ["Kosten gebruik betaalrekening"] }
+    },
+    {
+      "id": "r-between01",
+      "name": "Between the two of us",
+      "category": "c-between01",
+      "match": { "counterparty_contains": ["M. Visser", "T. Bakker"] }
+    },
+    {
+      "id": "r-canteen001",
+      "name": "Work canteens",
+      "category": "c-lunch0001",
+      "match": { "counterparty_name": "^(Kantine|Bedrijfsrestaurant) " }
+    },
+    {
+      "id": "r-lunch0001",
+      "name": "Lunch",
+      "category": "c-lunch0001",
+      "match": {
+        "counterparty_contains": [
+          "Soepkar",
+          "AH to go",
+          "Bakker Bart",
+          "Broodje Ben",
+          "Koffiebar De Ontmoeting"
+        ]
+      }
+    },
+    {
+      "id": "r-gym000001",
+      "name": "Gym and nature society",
+      "category": "c-members01",
+      "match": { "counterparty_contains": ["Basic-Fit", "Natuurmonumenten"] }
+    },
+    {
+      "id": "r-charity001",
+      "name": "Charity",
+      "category": "c-members01",
+      "match": { "counterparty_contains": ["Artsen zonder Grenzen"] }
+    },
+    {
+      "id": "r-phone00001",
+      "name": "Phone",
+      "category": "c-utility01",
+      "match": { "counterparty_contains": ["Simyo"] }
+    },
+    {
+      "id": "r-train00001",
+      "name": "Train",
+      "category": "c-transport",
+      "match": { "counterparty_contains": ["NS Groep"] }
+    },
+    {
+      "id": "r-goingout01",
+      "name": "Going out, from 2024, unless another rule has it",
+      "category": "c-eatout001",
+      "match": {
+        "counterparty_contains": [
+          "Cafe De Zaak",
+          "Kafe Belgie",
+          "Stadsbrouwerij Oproer",
+          "Bioscoop Springhaver"
+        ],
+        "date_from": "2024-01-01",
+        "date_to": "2026-12-31",
+        "takes_from": ["uncategorised"]
+      }
+    },
+    {
+      "id": "r-clothes001",
+      "name": "Clothes shops, paid from the personal accounts",
+      "category": "c-clothing1",
+      "match": {
+        "counterparty_contains": ["H&M", "UNIQLO", "WE Fashion", "Van Haren"],
+        "direction": "out",
+        "accounts": ["bnka-personal", "bnkb-personal"]
+      }
+    }
+  ]
+}
