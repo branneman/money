@@ -18,3 +18,4 @@ export * from "./categories/text.ts";
 export * from "./categories/categorise.ts";
 export * from "./categories/preview.ts";
 export * from "./categories/suggest.ts";
+export * from "./categories/validate.ts";
