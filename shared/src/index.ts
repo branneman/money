@@ -12,3 +12,5 @@ export * from "./archive/normalise.ts";
 export * from "./util/amounts.ts";
 export * from "./archive/view.ts";
 export * from "./archive/recover.ts";
+export * from "./categories/documents.ts";
+export * from "./categories/owner-sets.ts";

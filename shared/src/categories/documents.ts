@@ -1,0 +1,45 @@
+import type { Source } from "../archive/record.ts";
+
+export const GROUPS = ["fixed-costs", "day-to-day", "irregular", "not-spending", "income"] as const;
+export type Group = (typeof GROUPS)[number];
+
+export const UNCATEGORISED = "uncategorised";
+export const CATEGORY_ID = /^c-[a-z0-9]{8,16}$/;
+export const RULE_ID = /^r-[a-z0-9]{8,16}$/;
+
+export type Category = {
+  id: string;
+  name: string;
+  description: string;
+  group: Group;
+  deleted?: true;
+  merged_into?: string;
+};
+
+export type CategoriesDocument = { version: number; categories: Category[] };
+
+export type Match = {
+  accounts?: string[];
+  direction?: "in" | "out";
+  counterparty_name?: string;
+  counterparty_accounts?: string[];
+  description?: string;
+  amount_min?: number;
+  amount_max?: number;
+  date_from?: string;
+  date_to?: string;
+  counterparty_contains?: string[];
+  description_contains?: string[];
+  takes_from?: string[];
+};
+
+export type Rule = { id: string; name?: string; category: string; match: Match };
+export type RulesDocument = { version: number; rules: Rule[] };
+
+export type TransactionRef = { account: string; source: Source; id: string };
+export type Override = { transaction: TransactionRef; category: string; by: string; at: string };
+export type OverridesDocument = { version: number; overrides: Override[] };
+
+export const EMPTY_CATEGORIES: CategoriesDocument = { version: 0, categories: [] };
+export const EMPTY_RULES: RulesDocument = { version: 0, rules: [] };
+export const EMPTY_OVERRIDES: OverridesDocument = { version: 0, overrides: [] };
