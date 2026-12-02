@@ -172,7 +172,7 @@ The web app described in [app.md](app.md). What matters for hosting:
 
 The logging rule is unchanged: the web app shows amounts and names to the logged-in person, and still never logs them.
 
-**What remains, stated so it is not mistaken for solved.** The web container has to reach the front door, and the front door's network also has a route to the internet, so a compromised server can send out what it reads. Shutting that needs a network of its own between the front door and this container, which changes the front door, a live app. It is a later step, the owner's call.
+**A network of its own.** The web container shares a network with the front door and with nothing else. The network has no route out and no address for the host, so the container cannot reach the internet, the host or any other container, and cannot resolve an outside name. A compromised server could read the archive, but could not send it anywhere. Until this step, the front door's network gave the container a route to the internet.
 
 ### Deployment order
 
@@ -185,9 +185,9 @@ Infra changes stay additive: the live apps' rendered configuration stays byte-fo
 5. **`money rotate-session-secret`, once,** inside it, before its first start succeeds.
 6. **Not reachable from outside** until the security reviews after the server and after the client have both passed. Until then the front door has no route to it, and its port is published on the host's loopback address only, so the owner can try it through an SSH tunnel. `/health` and `/version` can also be read from inside it.
 7. **Exposed after the client's review.** The container joins the front door's network as the other apps do, the loopback port goes, and the front door gains a route. The route is the one change to a live app's configuration. The owner then logs in through it once, which proves the `Host` arrives intact.
-8. **Later, the owner's call:** the network of its own described above.
+8. **A network of its own,** shared with the front door only, as described above. It changes the front door, a live app, so it came after the route, as a step of its own.
 
-Steps 1 to 7 are done, and the app is reachable through the front door. Step 8 is being built.
+All eight steps are done: the app is reachable through the front door, over a network of its own.
 
 ## Data protection in production
 
