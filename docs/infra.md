@@ -187,6 +187,8 @@ Infra changes stay additive: the live apps' rendered configuration stays byte-fo
 7. **Exposed after the client's review.** The container joins the front door's network as the other apps do, the loopback port goes, and the front door gains a route. The route is the one change to a live app's configuration. The owner then logs in through it once, which proves the `Host` arrives intact.
 8. **Later, the owner's call:** the network of its own described above.
 
+Steps 1 to 7 are done, and the app is reachable through the front door. Step 8 is being built.
+
 ## Data protection in production
 
 - **Production only.** Real bank data exists on the host and in its offsite backups, and nowhere else. This repository and every developer machine hold synthetic data only (`fixtures/archive/`).

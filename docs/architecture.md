@@ -2,7 +2,7 @@
 
 The whole picture on one page. Each part has its own document; this one says how they fit.
 
-> **Status.** Built: the `shared` workspace (the archive format, merge, the normalised view, configuration), the synthetic archive, and the `sync` workspace (`auth`, `sync`, `status`, `banks`, tested against a fake bank and run once against the sandbox, and `import`, tested with made-up export files), the image CI publishes from `main`, the app's `server` (login, sessions, lenses on a placeholder route, headers, its commands, run by the image), and the app's `client` (its shell, a login page and an empty page, bundled in the image's first stage). Neither is reachable from outside yet. Not built yet: the app's screens, and categories.
+> **Status.** Built: the `shared` workspace (the archive format, merge, the normalised view, configuration), the synthetic archive, and the `sync` workspace (`auth`, `sync`, `status`, `banks`, tested against a fake bank and run once against the sandbox, and `import`, tested with made-up export files), the image CI publishes from `main`, the app's `server` (login, sessions, lenses on a placeholder route, headers, its commands, run by the image), and the app's `client` (its shell, a login page and an empty page, bundled in the image's first stage). Both run in production, and the app is reachable through the host's front door. Not built yet: the app's screens, and categories.
 
 ## Parts
 

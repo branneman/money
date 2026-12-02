@@ -415,7 +415,7 @@ The server writes the secret atomically and may not import `sync`.
 
 **Files:**
 
-- Create, in `~/Source/infra`: a draft spec in that repo's own convention (`docs/specs/<topic>.md`, no date), **left uncommitted**.
+- Create, in the `infra` repo: a draft spec in that repo's own convention (`docs/specs/<topic>.md`, no date), **left uncommitted**.
 
 - [ ] **Step 1:** Read that repo's readme, `apps/money/`, another app's `app.yml` and `compose.yml`, the volume backup and restore check, and the edge role. **Never** the vault (`ansible/group_vars/all/vault.yml`). Never the host.
 - [ ] **Step 2:** Write the draft: the spec's "Deployment" steps 1 to 8 in that repo's terms, each change additive with the live apps' rendered output byte-for-byte unchanged until step 7; the web service with its own environment (no `.env` shared with `sync`), no `edge` network and the port bound to the host's loopback until exposure, no network shared with `sync`, `read_only: true` with a `tmpfs` for `/tmp`, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, a memory limit, a healthcheck through `node` against `/health`; the new external volume, its backup and a restore check that asserts `session-secret`; the vault edits for `people` and `owners`, with `EDITOR=nano`; the one-liners for `rotate-session-secret` and for changing a username or password; the order (image first, vault second); step 7's route and what it changes on the front door; step 8 as a later option.
