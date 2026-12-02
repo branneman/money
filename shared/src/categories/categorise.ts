@@ -22,6 +22,12 @@ export const resolveCategory = (id: string, categories: readonly Category[]): st
   return target.id;
 };
 
+// Every category id, resolved once per call; an id that is absent from the map is unknown.
+type Resolved = ReadonlyMap<string, string | null>;
+
+const resolveAll = (categories: readonly Category[]): Resolved =>
+  new Map(categories.map((c) => [c.id, resolveCategory(c.id, categories)] as const));
+
 type CompiledRule = { rule: Rule; counterpartyName: RegExp | null; description: RegExp | null };
 
 const compile = (rule: Rule): CompiledRule => ({
@@ -80,7 +86,7 @@ type Hit = { category: string; ruleId: string; index: number } | null;
 const scan = (
   transaction: Transaction,
   rules: readonly CompiledRule[],
-  categories: readonly Category[],
+  resolved: Resolved,
   from: number,
   memo: Map<number, Hit>,
 ): Hit => {
@@ -89,12 +95,18 @@ const scan = (
   let hit: Hit = null;
   for (let index = from; index < rules.length && hit === null; index++) {
     const compiled = rules[index];
-    const category = resolveCategory(compiled.rule.category, categories);
+    const category = resolved.get(compiled.rule.category) ?? null;
     if (category === null || !compiledMatches(compiled, transaction)) continue;
     const takesFrom = compiled.rule.match.takes_from;
     if (takesFrom !== undefined) {
-      const below = scan(transaction, rules, categories, index + 1, memo);
-      if (!takesFrom.includes(below === null ? UNCATEGORISED : below.category)) continue;
+      const below = scan(transaction, rules, resolved, index + 1, memo);
+      // Entries are read through merges; one that resolves to nothing never holds.
+      const holds = takesFrom.some((entry) =>
+        entry === UNCATEGORISED
+          ? below === null
+          : below !== null && resolved.get(entry) === below.category,
+      );
+      if (!holds) continue;
     }
     hit = { category, ruleId: compiled.rule.id, index };
   }
@@ -106,15 +118,15 @@ const categoriseCompiled = (
   transaction: Transaction,
   rules: readonly CompiledRule[],
   overrides: ReadonlyMap<string, Override>,
-  categories: readonly Category[],
+  resolved: Resolved,
 ): Categorised => {
   const override = overrides.get(identityOf(transaction));
   if (override !== undefined) {
-    const category = resolveCategory(override.category, categories);
+    const category = resolved.get(override.category) ?? null;
     if (category !== null)
       return { category, why: { kind: "hand", by: override.by, at: override.at } };
   }
-  const hit = scan(transaction, rules, categories, 0, new Map());
+  const hit = scan(transaction, rules, resolved, 0, new Map());
   if (hit === null) return { category: null, why: { kind: "none" } };
   return { category: hit.category, why: { kind: "rule", ruleId: hit.ruleId, index: hit.index } };
 };
@@ -124,7 +136,8 @@ export const categoriseOne = (
   rules: readonly Rule[],
   overrides: ReadonlyMap<string, Override>,
   categories: readonly Category[],
-): Categorised => categoriseCompiled(transaction, rules.map(compile), overrides, categories);
+): Categorised =>
+  categoriseCompiled(transaction, rules.map(compile), overrides, resolveAll(categories));
 
 export const categoriseAll = (
   transactions: readonly Transaction[],
@@ -133,10 +146,11 @@ export const categoriseAll = (
   categories: readonly Category[],
 ): Map<string, Categorised> => {
   const compiled = rules.map(compile);
+  const resolved = resolveAll(categories);
   const byIdentity = new Map(overrides.map((o) => [identityOf(o.transaction), o] as const));
   return new Map(
     transactions.map(
-      (t) => [identityOf(t), categoriseCompiled(t, compiled, byIdentity, categories)] as const,
+      (t) => [identityOf(t), categoriseCompiled(t, compiled, byIdentity, resolved)] as const,
     ),
   );
 };

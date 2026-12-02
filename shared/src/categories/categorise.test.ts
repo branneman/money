@@ -214,3 +214,59 @@ test("categoriseAll is keyed by identity and applies overrides", () => {
   assert.deepEqual([...all.keys()], [identityOf(t)]);
   assert.equal(all.get(identityOf(t))?.why.kind, "hand");
 });
+
+test("takes_from entries are read through merges", () => {
+  const cs = [cat("old", { merged_into: "groceries" }), cat("groceries"), cat("fun")];
+  const rules = [rule("r1", "fun", { takes_from: ["old"] }), rule("r2", "groceries")];
+  assert.deepEqual(categoriseOne(aTransaction(), rules, noOverrides, cs), {
+    category: "fun",
+    why: { kind: "rule", ruleId: "r1", index: 0 },
+  });
+});
+
+test("a takes_from entry that is deleted never holds", () => {
+  const cs = [cat("gone", { deleted: true }), cat("groceries"), cat("fun")];
+  const rules = [rule("r1", "fun", { takes_from: ["gone"] }), rule("r2", "groceries")];
+  assert.equal(categoriseOne(aTransaction(), rules, noOverrides, cs).category, "groceries");
+});
+
+test("amount_max on the absolute amount of money out", () => {
+  assert.equal(m({ amount_max: 500 }, { amount: -501 }), false);
+  assert.equal(m({ amount_max: 500 }, { amount: -500 }), true);
+});
+
+test("a takes_from rule whose own category is deleted is skipped", () => {
+  const cs = [cat("gone", { deleted: true }), cat("groceries")];
+  const rules = [rule("r1", "gone", { takes_from: ["groceries"] }), rule("r2", "groceries")];
+  const result = categoriseOne(aTransaction(), rules, noOverrides, cs);
+  assert.deepEqual(result, {
+    category: "groceries",
+    why: { kind: "rule", ruleId: "r2", index: 1 },
+  });
+});
+
+test("an override to a merged category gives the target", () => {
+  const t = aTransaction();
+  const cs = [cat("old", { merged_into: "fun" }), cat("fun")];
+  const overrides = new Map([[identityOf(t), overrideFor(t, "old")]]);
+  assert.equal(categoriseOne(t, [], overrides, cs).category, "fun");
+});
+
+test("restoring a category brings its rules and overrides back", () => {
+  const t = aTransaction();
+  const rules = [rule("r1", "gone"), rule("r2", "fun")];
+  const overrides = new Map([[identityOf(t), overrideFor(t, "gone")]]);
+  const deleted = [cat("gone", { deleted: true }), cat("fun")];
+  const restored = [cat("gone"), cat("fun")];
+  assert.deepEqual(categoriseOne(t, rules, new Map(), deleted).why, {
+    kind: "rule",
+    ruleId: "r2",
+    index: 1,
+  });
+  assert.equal(categoriseOne(t, rules, new Map(), restored).category, "gone");
+  assert.equal(categoriseOne(t, rules, overrides, deleted).why.kind, "rule");
+  assert.deepEqual(categoriseOne(t, rules, overrides, restored), {
+    category: "gone",
+    why: { kind: "hand", by: "alex", at: "2026-02-01T10:00:00Z" },
+  });
+});
