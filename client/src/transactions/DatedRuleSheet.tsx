@@ -18,6 +18,7 @@ import { formatAmount } from "../format.ts";
 import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
 import { datedRule, datedRulePreview, defaultTakesFrom } from "./dated-rule.ts";
+import { toggled } from "./selection.ts";
 import { Sheet } from "./Sheet.tsx";
 import styles from "./Sheet.module.css";
 import type { Notice } from "./use-override-save.ts";
@@ -88,8 +89,11 @@ export function DatedRuleSheet({
       category,
       takesFrom: takesKey.split(" "),
     });
-    return datedRulePreview({ transactions, rules, overrides, categories }, rule);
-  }, [category, takesKey, ruleId, from, to, transactions, rules, overrides, categories]);
+    // "Before" is the store's own categorising, which already covers the lens under `rules`.
+    const before = store.categorised;
+    return datedRulePreview({ transactions, rules, overrides, categories, before }, rule);
+  }, [category, takesKey, ruleId, from, to, transactions, rules, overrides, categories, store]);
+  const moving = (moves ?? []).reduce((n, m) => n + m.transactions.length, 0);
 
   const nameProblem = name.trim() === "";
 
@@ -103,7 +107,7 @@ export function DatedRuleSheet({
       setNotice({ text: datedCopy.exists, reloadLabel: null });
       return;
     }
-    const moved = (moves ?? []).reduce((n, m) => n + m.transactions.length, 0);
+    const moved = moving;
     setSaving(true);
     setNotice(null);
     try {
@@ -126,12 +130,15 @@ export function DatedRuleSheet({
     }
   };
 
-  const toggle = (set: ReadonlySet<string>, key: string): Set<string> => {
-    const next = new Set(set);
-    if (next.has(key)) next.delete(key);
-    else next.add(key);
-    return next;
-  };
+  // One line for a screen reader, not the whole list, each time the preview changes.
+  const summary =
+    moves === null
+      ? category === ""
+        ? datedCopy.chooseCategory
+        : datedCopy.previewNone
+      : moves.length === 0
+        ? datedCopy.previewNone
+        : datedCopy.summary(moving);
 
   return (
     <Sheet title={datedCopy.title} onClose={onClose} returnFocus={returnFocus}>
@@ -186,7 +193,7 @@ export function DatedRuleSheet({
             <input
               type="checkbox"
               checked={ticked.has(option)}
-              onChange={() => setTicked(toggle(ticked, option))}
+              onChange={() => setTicked(toggled(ticked, option))}
             />
             {nameOf(option === UNCATEGORISED ? null : option)}
           </label>
@@ -194,15 +201,12 @@ export function DatedRuleSheet({
         {takesFrom.length === 0 ? <p className={styles.problem}>{datedCopy.tickOne}</p> : null}
       </fieldset>
 
-      <section className={styles.section} aria-live="polite">
+      <section className={styles.section}>
         <h3 className={styles.heading}>{datedCopy.preview}</h3>
-        {moves === null ? (
-          <p className={styles.hint}>
-            {category === "" ? datedCopy.chooseCategory : datedCopy.previewNone}
-          </p>
-        ) : moves.length === 0 ? (
-          <p className={styles.hint}>{datedCopy.previewNone}</p>
-        ) : (
+        <p className={styles.hint} aria-live="polite">
+          {summary}
+        </p>
+        {moves === null || moves.length === 0 ? null : (
           <ul className={styles.moves}>
             {moves.map((move) => {
               const key = moveKey(move);
@@ -216,7 +220,7 @@ export function DatedRuleSheet({
                     type="button"
                     className={controls.button}
                     aria-expanded={open}
-                    onClick={() => setOpened(toggle(opened, key))}
+                    onClick={() => setOpened(toggled(opened, key))}
                   >
                     {open ? datedCopy.hide : datedCopy.show}
                   </button>
@@ -224,7 +228,10 @@ export function DatedRuleSheet({
                     <ul className={styles.moved}>
                       {move.transactions.slice(0, SHOWN).map((t) => (
                         <li key={identityOf(t)}>
-                          {t.date} · {t.counterparty_name ?? tableCopy.noCounterparty} ·{" "}
+                          {t.date}
+                          {tableCopy.dot}
+                          {t.counterparty_name ?? tableCopy.noCounterparty}
+                          {tableCopy.dot}
                           <span className="tabular">{formatAmount(t.amount, t.currency)}</span>
                         </li>
                       ))}

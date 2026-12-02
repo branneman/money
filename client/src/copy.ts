@@ -162,6 +162,9 @@ export const tableCopy = {
   activeFilters: "Active filters",
   clearFilter: (label: string) => `Clear ${label}`,
   clearMark: "✕",
+  // Between the parts of one line, and between the items of a list.
+  dot: " · ",
+  list: ", ",
   chipAccount: (name: string) => `Account: ${name}`,
   chipCategory: (name: string) => `Category: ${name}`,
   chipHow: (how: string) => `Set: ${how}`,
@@ -275,6 +278,7 @@ export const datedCopy = {
   chooseCategory: "Choose its category to see what moves.",
   preview: "What moves",
   previewNone: "Nothing would move.",
+  summary: (n: number) => (n === 1 ? "1 transaction moves." : `${n} transactions move.`),
   move: (from: string, to: string, n: number) => `${from} → ${to}: ${n}`,
   show: "Show them",
   hide: "Hide them",

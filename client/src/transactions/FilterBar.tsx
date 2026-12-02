@@ -60,11 +60,11 @@ export function FilterBar({
   const chipLabel = (key: FilterKey): string => {
     switch (key) {
       case "accounts":
-        return tableCopy.chipAccount(filters.accounts.join(", "));
+        return tableCopy.chipAccount(filters.accounts.join(tableCopy.list));
       case "categories":
-        return tableCopy.chipCategory(filters.categories.map(nameOf).join(", "));
+        return tableCopy.chipCategory(filters.categories.map(nameOf).join(tableCopy.list));
       case "how":
-        return tableCopy.chipHow(filters.how.map((h) => HOWS[h]).join(", "));
+        return tableCopy.chipHow(filters.how.map((h) => HOWS[h]).join(tableCopy.list));
       case "direction":
         return filters.direction === "in" ? tableCopy.moneyIn : tableCopy.moneyOut;
       case "dates": {

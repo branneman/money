@@ -2,33 +2,35 @@
 // up as a table's columns. After the last row a sentinel asks for more as it comes near, and
 // is a button too, for a keyboard or a browser without IntersectionObserver.
 import { identityOf, UNCATEGORISED } from "@money/shared";
-import { useEffect, useId, useRef } from "react";
+import { memo, useEffect, useId, useRef } from "react";
 
 import { tableCopy } from "../copy.ts";
 import { formatAmount } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { shownCount } from "./query.ts";
 import type { Group, GroupBy, Row } from "./query.ts";
-import { currencyOf } from "./selection.ts";
 import styles from "./Transactions.module.css";
 
-const totalText = (group: Group): string => {
-  const currency = currencyOf(group.rows);
-  return currency === null ? tableCopy.mixedCurrencies : formatAmount(group.total, currency);
-};
+// The group's currency is that of all its rows, not only those drawn.
+const totalText = (group: Group): string =>
+  group.currency === null ? tableCopy.mixedCurrencies : formatAmount(group.total, group.currency);
 
-function TransactionRow({
+// Memoised, and given callbacks that do not change between renders, so ticking one row
+// draws that row again and not every row on the page.
+const TransactionRow = memo(function TransactionRow({
   row,
+  identity,
   chosen,
   nameOf,
   onToggle,
   onOpen,
 }: {
   row: Row;
+  identity: string;
   chosen: boolean;
   nameOf: (category: string | null) => string;
-  onToggle: () => void;
-  onOpen: (opener: HTMLElement) => void;
+  onToggle: (identity: string) => void;
+  onOpen: (identity: string, opener: HTMLElement) => void;
 }) {
   const { transaction: t, categorised: c } = row;
   const counterparty = t.counterparty_name ?? tableCopy.noCounterparty;
@@ -38,13 +40,13 @@ function TransactionRow({
   return (
     <li className={chosen ? `${styles.row} ${styles.chosen}` : styles.row}>
       <label className={styles.pick}>
-        <input type="checkbox" checked={chosen} onChange={onToggle} />
+        <input type="checkbox" checked={chosen} onChange={() => onToggle(identity)} />
         <span className="visually-hidden">{tableCopy.selectRow(counterparty, t.date, amount)}</span>
       </label>
       <button
         type="button"
         className={styles.open}
-        onClick={(event) => onOpen(event.currentTarget)}
+        onClick={(event) => onOpen(identity, event.currentTarget)}
       >
         <span className={`${styles.date} tabular`}>{t.date}</span>
         <span className={styles.counterparty}>{counterparty}</span>
@@ -54,13 +56,18 @@ function TransactionRow({
         <span className={styles.account}>{t.account}</span>
         <span className={styles.category}>
           {nameOf(c.category)}
-          {mark === null ? null : <span className={styles.mark}> · {mark}</span>}
+          {mark === null ? null : (
+            <span className={styles.mark}>
+              {tableCopy.dot}
+              {mark}
+            </span>
+          )}
         </span>
         <span className={`${styles.amount} tabular`}>{amount}</span>
       </button>
     </li>
   );
-}
+});
 
 export function RowList({
   groups,
@@ -124,10 +131,11 @@ export function RowList({
           <TransactionRow
             key={identity}
             row={row}
+            identity={identity}
             chosen={chosen.has(identity)}
             nameOf={nameOf}
-            onToggle={() => onToggle(identity)}
-            onOpen={(opener) => onOpen(identity, opener)}
+            onToggle={onToggle}
+            onOpen={onOpen}
           />
         );
       })}
@@ -154,7 +162,8 @@ export function RowList({
               <h2 id={`${baseId}-${index}`} className={styles.groupHead}>
                 <span>{label(group.key)}</span>
                 <span className={styles.groupSum}>
-                  {tableCopy.count(group.count)} ·{" "}
+                  {tableCopy.count(group.count)}
+                  {tableCopy.dot}
                   <span className="tabular">{totalText(group)}</span>
                 </span>
               </h2>

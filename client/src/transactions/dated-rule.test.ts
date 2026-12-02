@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { categoriseAll } from "@money/shared";
 import type { Category, Rule, Transaction } from "@money/shared";
 import { datedRule, datedRulePreview, defaultTakesFrom } from "./dated-rule.ts";
 
@@ -96,7 +97,9 @@ test("the preview of a dated rule moves what it takes over and leaves a salary a
     category: "c-holidays",
     takesFrom: defaultTakesFrom(categories),
   });
-  const moves = datedRulePreview({ transactions, rules, overrides, categories }, rule);
+  // "Before" is what the store already holds; the preview works out only "after".
+  const before = categoriseAll(transactions, rules, overrides, categories);
+  const moves = datedRulePreview({ transactions, rules, overrides, categories, before }, rule);
   assert.deepEqual(
     moves?.map((m) => ({ from: m.from, to: m.to, ids: m.transactions.map((x) => x.id) })),
     [
@@ -109,7 +112,10 @@ test("the preview of a dated rule moves what it takes over and leaves a salary a
 test("the preview of a rule whose id is already there is null", () => {
   const rule: Rule = { id: "r-1", category: "c-a", match: {} };
   assert.equal(
-    datedRulePreview({ transactions: [], rules: [rule], overrides: [], categories: [] }, rule),
+    datedRulePreview(
+      { transactions: [], rules: [rule], overrides: [], categories: [], before: new Map() },
+      rule,
+    ),
     null,
   );
 });

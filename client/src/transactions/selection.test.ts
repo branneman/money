@@ -9,6 +9,7 @@ import {
   handCount,
   selectedRows,
   setByHand,
+  toggled,
   totalOf,
 } from "./selection.ts";
 
@@ -39,6 +40,13 @@ test("the selected rows are those of the result whose identity is chosen", () =>
   const chosen = new Set([identityOf(two.transaction), identityOf(three.transaction), "gone"]);
   assert.deepEqual(selectedRows([one, two, three], chosen), [two, three]);
   assert.deepEqual(selectedRows([one], chosen), []);
+});
+
+test("toggling adds an identity that is not chosen and removes one that is", () => {
+  const chosen = new Set(["a", "b"]);
+  assert.deepEqual(toggled(chosen, "c"), new Set(["a", "b", "c"]));
+  assert.deepEqual(toggled(chosen, "a"), new Set(["b"]));
+  assert.deepEqual(chosen, new Set(["a", "b"]));
 });
 
 test("the total of rows, and their one currency", () => {

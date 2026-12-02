@@ -23,7 +23,7 @@ export function TransactionSheet({
   names,
   nameOf,
   saving,
-  notice,
+  status,
   onSetByHand,
   onBackToRule,
   onOpenRule,
@@ -36,8 +36,10 @@ export function TransactionSheet({
   // Category ids, and the uncategorised mark, to the words for them, for a rule in words.
   names: ReadonlyMap<string, string>;
   nameOf: (category: string | null) => string;
+  // Whether any save is on its way, so none is started beside it.
   saving: boolean;
-  notice: Notice | null;
+  // What this sheet's own saves have to say.
+  status: Notice | null;
   onSetByHand: (category: Category) => void;
   onBackToRule: () => void;
   onOpenRule: (ruleId: string) => void;
@@ -144,10 +146,7 @@ export function TransactionSheet({
         </div>
       </section>
 
-      <SaveStatus
-        message={saving ? tableCopy.saving : (notice?.text ?? null)}
-        reloadLabel={saving ? null : (notice?.reloadLabel ?? null)}
-      />
+      <SaveStatus message={status?.text ?? null} reloadLabel={status?.reloadLabel ?? null} />
     </Sheet>
   );
 }

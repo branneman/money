@@ -5,7 +5,7 @@
 // clears the selection.
 import { UNCATEGORISED, identityOf } from "@money/shared";
 import type { Category } from "@money/shared";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 
 import type { ScreenProps } from "../app/screen.ts";
 import { SaveStatus } from "../app/SaveStatus.tsx";
@@ -19,6 +19,8 @@ import { FilterBar } from "./FilterBar.tsx";
 import type { AmountText } from "./FilterPanel.tsx";
 import { monthsOf, parseAmountText, SORTS, withoutFilter, yearsOf } from "./filters.ts";
 import type { SortKey } from "./filters.ts";
+import { forKey } from "./keyed.ts";
+import type { Keyed } from "./keyed.ts";
 import { EMPTY_FILTERS, PAGE, groupRows, query, shownCount } from "./query.ts";
 import type { Filters, GroupBy } from "./query.ts";
 import { RowList } from "./RowList.tsx";
@@ -29,6 +31,7 @@ import {
   handCount,
   selectedRows,
   setByHand,
+  toggled,
   totalOf,
 } from "./selection.ts";
 import styles from "./Transactions.module.css";
@@ -48,7 +51,7 @@ export function Transactions(props: ScreenProps) {
   const [groupBy, setGroupBy] = useState<GroupBy>("none");
   const [open, setOpen] = useState<Open>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const { saving, notice, setNotice, send } = useOverrideSave(props);
+  const { saving, statusAt, say, send } = useOverrideSave(props);
 
   const categories = store.data.categories.categories;
   const live = useMemo(() => categories.filter(inUse), [categories]);
@@ -60,8 +63,11 @@ export function Transactions(props: ScreenProps) {
       ]),
     [categories],
   );
-  const nameOf = (category: string | null): string =>
-    category === null ? tableCopy.uncategorised : (names.get(category) ?? category);
+  const nameOf = useCallback(
+    (category: string | null): string =>
+      category === null ? tableCopy.uncategorised : (names.get(category) ?? category),
+    [names],
+  );
 
   // The amounts in force are those that could be read; one that cannot is shown as a problem
   // and does not filter.
@@ -69,10 +75,14 @@ export function Transactions(props: ScreenProps) {
   const max = parseAmountText(amountText.max);
   const amountMin = min === "invalid" ? null : min;
   const amountMax = max === "invalid" ? null : max;
-  const effective = useMemo(
+  // The field shows the search as typed; the table follows it as soon as it can, so typing
+  // stays quick over many rows.
+  const search = useDeferredValue(filters.search);
+  const typed = useMemo(
     (): Filters => ({ ...filters, amountMin, amountMax }),
     [filters, amountMin, amountMax],
   );
+  const effective = useMemo((): Filters => ({ ...typed, search }), [typed, search]);
   // What the drawing and the selection belong to.
   const queryKey = JSON.stringify([effective, sortKey, groupBy]);
 
@@ -82,13 +92,20 @@ export function Transactions(props: ScreenProps) {
   const months = useMemo(() => monthsOf(rows), [rows]);
   const years = useMemo(() => yearsOf(rows), [rows]);
 
-  // How many rows are drawn, and which are chosen, belong to one query: under another they
-  // start again.
-  const [drawnState, setDrawn] = useState({ key: queryKey, count: PAGE });
-  const drawn = Math.min(drawnState.key === queryKey ? drawnState.count : PAGE, result.length);
-  const [chosenState, setChosen] = useState({ key: queryKey, ids: NOTHING });
-  const chosen = chosenState.key === queryKey ? chosenState.ids : NOTHING;
-  const choose = (ids: ReadonlySet<string>): void => setChosen({ key: queryKey, ids });
+  // How many rows are drawn, and which are chosen, belong to one query. Under another they
+  // are reset here, during the render, so going back to an earlier query starts afresh too.
+  const [drawnState, setDrawn] = useState<Keyed<number>>({ key: queryKey, value: PAGE });
+  const drawnNow = forKey(drawnState, queryKey, PAGE);
+  if (drawnNow !== drawnState) setDrawn(drawnNow);
+  const drawn = Math.min(drawnNow.value, result.length);
+  const [chosenState, setChosen] = useState<Keyed<ReadonlySet<string>>>({
+    key: queryKey,
+    value: NOTHING,
+  });
+  const chosenNow = forKey(chosenState, queryKey, NOTHING);
+  if (chosenNow !== chosenState) setChosen(chosenNow);
+  const chosen = chosenNow.value;
+  const choose = (ids: ReadonlySet<string>): void => setChosen({ key: queryKey, value: ids });
   const selected = selectedRows(result, chosen);
   const selectedCurrency = currencyOf(selected);
   const selectedTotal =
@@ -99,29 +116,27 @@ export function Transactions(props: ScreenProps) {
   const { from, to } = filters;
   const datedRuleOffered = from !== null && to !== null && from <= to;
 
-  const toggle = (identity: string): void => {
-    const ids = new Set(chosen);
-    if (ids.has(identity)) ids.delete(identity);
-    else ids.add(identity);
-    choose(ids);
-  };
-
-  // After a save, the selection it was made from is let go; one made under another query
-  // since is left alone.
-  const letGo = (key: string): void =>
-    setChosen((current) => (current.key === key ? { key, ids: NOTHING } : current));
+  // Stable, so the memoised rows are not drawn again when one is ticked.
+  const toggle = useCallback((identity: string): void => {
+    setChosen((current) => ({ key: current.key, value: toggled(current.value, identity) }));
+  }, []);
 
   const sendSelected = async (category: Category | null): Promise<void> => {
-    const key = queryKey;
     const these = selected;
+    const madeFrom = chosen;
     const ok =
       category === null
-        ? await send((version) => backToRules(these, version), tableCopy.backTo)
+        ? await send("screen", (version) => backToRules(these, version), tableCopy.backTo)
         : await send(
+            "screen",
             (version) => setByHand(these, version, category.id),
             (n) => tableCopy.setTo(n, category.name),
           );
-    if (ok) letGo(key);
+    // The selection the save was made from is let go; any other made since is left alone.
+    if (ok)
+      setChosen((current) =>
+        current.value === madeFrom ? { key: current.key, value: NOTHING } : current,
+      );
   };
 
   // The sheet's row, looked up in the store as it is now, so it shows a save at once.
@@ -136,16 +151,24 @@ export function Transactions(props: ScreenProps) {
     else headingRef.current?.focus();
   };
 
-  const openSheet = (next: Open, element: HTMLElement): void => {
+  const openSheet = useCallback((next: Open, element: HTMLElement): void => {
     opener.current = element;
-    setNotice(null);
     setOpen(next);
-  };
+  }, []);
+
+  const openTransaction = useCallback(
+    (identity: string, element: HTMLElement): void =>
+      openSheet({ kind: "transaction", identity }, element),
+    [openSheet],
+  );
 
   const closeSheet = (): void => {
-    setNotice(null);
+    say("sheet", null);
     setOpen(null);
   };
+
+  // Empty while a sheet, which has its own, is open.
+  const screenStatus = open === null ? statusAt("screen") : null;
 
   return (
     <div className={styles.screen}>
@@ -153,7 +176,7 @@ export function Transactions(props: ScreenProps) {
         {labels.transactions}
       </h1>
       <FilterBar
-        filters={effective}
+        filters={typed}
         amountText={amountText}
         amountInvalid={{ min: min === "invalid", max: max === "invalid" }}
         sort={sortKey}
@@ -196,8 +219,8 @@ export function Transactions(props: ScreenProps) {
           chosen={chosen}
           nameOf={nameOf}
           onToggle={toggle}
-          onOpen={(identity, element) => openSheet({ kind: "transaction", identity }, element)}
-          onMore={() => setDrawn({ key: queryKey, count: shownCount(drawn, result.length) })}
+          onOpen={openTransaction}
+          onMore={() => setDrawn({ key: queryKey, value: shownCount(drawn, result.length) })}
         />
       )}
 
@@ -214,31 +237,31 @@ export function Transactions(props: ScreenProps) {
         onClear={() => choose(NOTHING)}
       />
 
-      {/* Always on the page, so its words are heard when they arrive; empty while a sheet,
-          which has its own, is open. */}
+      {/* Always on the page, so its words are heard when they arrive. */}
       <SaveStatus
-        message={open !== null ? null : saving ? tableCopy.saving : (notice?.text ?? null)}
-        reloadLabel={open !== null || saving ? null : (notice?.reloadLabel ?? null)}
+        message={screenStatus?.text ?? null}
+        reloadLabel={screenStatus?.reloadLabel ?? null}
       />
 
       {openRow === undefined ? null : (
         <TransactionSheet
-          key={open?.kind === "transaction" ? open.identity : ""}
+          key={identityOf(openRow.transaction)}
           row={openRow}
           rules={store.data.rules[lens.key]?.rules ?? []}
           categories={categories}
           names={names}
           nameOf={nameOf}
           saving={saving}
-          notice={notice}
+          status={statusAt("sheet")}
           onSetByHand={(category) =>
             void send(
+              "sheet",
               (version) => setByHand([openRow], version, category.id),
               (n) => tableCopy.setTo(n, category.name),
             )
           }
           onBackToRule={() =>
-            void send((version) => backToRules([openRow], version), tableCopy.backTo)
+            void send("sheet", (version) => backToRules([openRow], version), tableCopy.backTo)
           }
           onOpenRule={(ruleId) => navigate("rules", ruleId)}
           onClose={closeSheet}
@@ -257,7 +280,7 @@ export function Transactions(props: ScreenProps) {
           onStore={onStore}
           onMade={(text) => {
             setOpen(null);
-            setNotice(told(text));
+            say("screen", told(text));
           }}
           onClose={closeSheet}
           returnFocus={returnFocus}

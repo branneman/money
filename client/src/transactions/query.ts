@@ -95,7 +95,15 @@ const compare =
 export const query = (rows: readonly Row[], filters: Filters, sort: Sort): Row[] =>
   rows.filter(keeps(filters, fold(filters.search))).sort(compare(sort));
 
-export type Group = { key: string; count: number; total: number; rows: Row[] };
+// `currency` is the one currency every row of the group shares, or null when they differ:
+// the total is money only when it is not null.
+export type Group = {
+  key: string;
+  count: number;
+  total: number;
+  currency: string | null;
+  rows: Row[];
+};
 
 const keyOf = (by: GroupBy, row: Row): string => {
   const t = row.transaction;
@@ -119,7 +127,9 @@ export const groupRows = (rows: readonly Row[], by: GroupBy): Group[] => {
   const groups = new Map<string, Group>();
   for (const row of rows) {
     const key = keyOf(by, row);
-    const group = groups.get(key) ?? { key, count: 0, total: 0, rows: [] };
+    const { currency } = row.transaction;
+    const group = groups.get(key) ?? { key, count: 0, total: 0, currency, rows: [] };
+    if (group.currency !== currency) group.currency = null;
     group.count += 1;
     group.total += row.transaction.amount;
     group.rows.push(row);

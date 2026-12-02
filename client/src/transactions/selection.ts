@@ -14,6 +14,13 @@ export const refOf = (t: Transaction): TransactionRef => ({
 export const selectedRows = (result: readonly Row[], chosen: ReadonlySet<string>): Row[] =>
   result.filter((r) => chosen.has(identityOf(r.transaction)));
 
+export const toggled = (chosen: ReadonlySet<string>, identity: string): Set<string> => {
+  const next = new Set(chosen);
+  if (next.has(identity)) next.delete(identity);
+  else next.add(identity);
+  return next;
+};
+
 export const totalOf = (rows: readonly Row[]): number =>
   rows.reduce((sum, r) => sum + r.transaction.amount, 0);
 

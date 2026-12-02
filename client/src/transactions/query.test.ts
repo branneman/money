@@ -189,6 +189,22 @@ test("groups: keys, totals, and order", () => {
   }
 });
 
+test("a group carries the one currency of all its rows, or null when they differ", () => {
+  const rows = [
+    row("a", "2025-07-01", -100, { currency: "EUR" }),
+    row("b", "2025-07-02", -200, { currency: "EUR" }),
+    row("c", "2025-06-01", -300, { currency: "EUR" }),
+    row("d", "2025-06-02", -400, { currency: "GBP" }),
+  ];
+  assert.deepEqual(
+    groupRows(rows, "month").map((g) => [g.key, g.currency]),
+    [
+      ["2025-07", "EUR"],
+      ["2025-06", null],
+    ],
+  );
+});
+
 test("shownCount pages", () => {
   assert.equal(PAGE, 200);
   assert.equal(shownCount(0, 450), 200);

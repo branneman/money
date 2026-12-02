@@ -13,6 +13,7 @@ const group = (key: string, rows: Row[]): Group => ({
   key,
   count: rows.length,
   total: rows.reduce((sum, r) => sum + r.transaction.amount, 0),
+  currency: "EUR",
   rows,
 });
 const ids = (groups: readonly Group[]) => groups.map((g) => g.rows.map((r) => r.transaction.id));
@@ -36,6 +37,13 @@ test("a group drawn in part keeps the count and total of the whole group", () =>
   assert.equal(second?.count, 2);
   assert.equal(second?.total, -30);
   assert.equal(second?.key, "b");
+});
+
+test("a group drawn in part keeps the currency of the whole group", () => {
+  const mixed: Group = { ...a, currency: null };
+  const [drawn] = drawnGroups([mixed], 1);
+  assert.equal(drawn?.currency, null);
+  assert.equal(drawnGroups([a], 1)[0]?.currency, "EUR");
 });
 
 test("the groups it was given are left alone", () => {
