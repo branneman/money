@@ -66,6 +66,53 @@ export const retryMessage = (seconds: number | null): string => {
   return `Too many attempts. Try again in ${Math.ceil(seconds / 60)} minutes.`;
 };
 
+// What a save that did not succeed says.
+export const saveCopy = {
+  stale: "The other person saved at the same time.",
+  invalid: "That could not be saved. Reload the page and try again.",
+  gone: "Your view has changed since this page loaded. Reload to see the current one.",
+  signedOut: "You were logged out.",
+  unavailable: "The app can't be reached right now. Nothing was saved.",
+  reload: "Reload",
+  logInAgain: "Log in again",
+} as const;
+
+// The inbox.
+export const inboxCopy = {
+  left: (n: number) => (n === 1 ? "1 left" : `${n} left`),
+  empty: "Nothing left to categorise.",
+  skipped: (n: number) => `${n} skipped. Reload to see them again.`,
+  account: "Account",
+  noCounterparty: "No counterparty",
+  noDescription: "No description",
+  suggestion: (category: string, count: number, how: "hand" | "rule") =>
+    `${category}, like ${count} earlier ${count === 1 ? "one" : "ones"} from this shop ${
+      how === "hand" ? "you set by hand" : "a rule set"
+    }`,
+  choose: "Choose a category",
+  search: "Search all categories",
+  noMatch: "No category matches.",
+  noCategories: "No categories yet. Add some under Categories.",
+  chosen: (category: string) => `Set to ${category}`,
+  always: "Always",
+  alwaysHelp: "A new rule at the end of your rules, for this shop.",
+  phrase: "Shop name contains",
+  takes: (n: number) => (n === 1 ? "Would take 1 uncategorised" : `Would take ${n} uncategorised`),
+  phraseEmpty: "The phrase needs some letters.",
+  phraseNotInName: "The phrase has to be part of this shop's name.",
+  once: "Just this one",
+  onceHelp: "Only this transaction.",
+  skip: "Skip",
+  back: "Choose again",
+  saving: "Saving",
+  setTo: (category: string) => `Set to ${category}.`,
+  ruleMade: (category: string, others: number) =>
+    others === 0 ? `Set to ${category}. No others matched.` : `${others} more set to ${category}.`,
+  applyAgain: "Apply again",
+  conflict: "The other person had already changed this one, so it was left as they set it.",
+  nothingToApply: "That rule is already there.",
+} as const;
+
 // The message under the login form, or null for none.
 export const messageOf = (state: FormState): string | null => {
   switch (state.status) {

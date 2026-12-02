@@ -1,0 +1,103 @@
+@layer components {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-inline-size: 40rem;
+  }
+
+  .left {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+
+  .amount {
+    margin: 0;
+    font-size: var(--text-2xl);
+    line-height: var(--leading-2xl);
+    font-weight: 600;
+  }
+
+  .counterparty,
+  .meta,
+  .description,
+  .suggestion,
+  .hint,
+  .problem {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .counterparty {
+    font-weight: 600;
+  }
+
+  .meta,
+  .description,
+  .hint {
+    color: var(--color-text-muted);
+  }
+
+  .problem {
+    color: var(--color-danger);
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .legend {
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .choices {
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .reach {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  .option {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--space-2);
+  }
+}

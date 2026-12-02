@@ -1,0 +1,166 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { counterpartyKey, identityOf } from "@money/shared";
+import type { Categorised, Category } from "@money/shared";
+import type { Row } from "../transactions/query.ts";
+import {
+  alwaysRule,
+  categoryChoices,
+  phraseProblem,
+  uncategorisedCount,
+  uncategorisedQueue,
+  wouldTake,
+} from "./queue.ts";
+
+const none: Categorised = { category: null, why: { kind: "none" } };
+const by = (category: string): Categorised => ({
+  category,
+  why: { kind: "hand", by: "ana", at: "2026-01-01T00:00:00Z" },
+});
+const row = (
+  id: string,
+  date: string,
+  name: string | null,
+  categorised: Categorised = none,
+): Row => ({
+  transaction: {
+    account: "NL00A",
+    source: "api",
+    id,
+    date,
+    value_date: null,
+    amount: -1000,
+    currency: "EUR",
+    counterparty_name: name,
+    counterparty_account: null,
+    description: "",
+    code: null,
+    original_amount: null,
+    original_currency: null,
+    first_seen: date,
+    revised: false,
+  },
+  categorised,
+});
+const ids = (rows: readonly Row[]) => rows.map((r) => r.transaction.id);
+
+test("the queue is the uncategorised rows, newest first", () => {
+  const rows = [
+    row("a", "2026-01-01", "Shop"),
+    row("b", "2026-03-01", "Shop"),
+    row("c", "2026-02-01", "Shop", by("c-groceries")),
+    row("d", "2026-02-15", "Shop"),
+  ];
+  assert.deepEqual(ids(uncategorisedQueue(rows, new Set())), ["b", "d", "a"]);
+});
+
+test("the queue leaves out what was skipped", () => {
+  const rows = [row("a", "2026-01-01", "Shop"), row("b", "2026-03-01", "Shop")];
+  const skipped = new Set([identityOf(rows[1].transaction)]);
+  assert.deepEqual(ids(uncategorisedQueue(rows, skipped)), ["a"]);
+});
+
+test("the same date keeps a stable order", () => {
+  const rows = [row("b", "2026-01-01", "Shop"), row("a", "2026-01-01", "Shop")];
+  assert.deepEqual(ids(uncategorisedQueue(rows, new Set())), ["a", "b"]);
+});
+
+test("uncategorisedCount", () => {
+  assert.equal(
+    uncategorisedCount([row("a", "2026-01-01", "S"), row("b", "2026-01-01", "S", by("c-x"))]),
+    1,
+  );
+});
+
+test("alwaysRule: one phrase, no direction, the category", () => {
+  const rule = alwaysRule({ id: "r-abcdefgh", phrase: "shop", category: "c-groceries" });
+  assert.deepEqual(rule, {
+    id: "r-abcdefgh",
+    category: "c-groceries",
+    match: { counterparty_contains: ["shop"] },
+  });
+  assert.equal("direction" in rule.match, false);
+});
+
+test("wouldTake counts uncategorised rows whose name holds the phrase as whole words", () => {
+  const rows = [
+    row("a", "2026-01-01", "Coffee Shop Central"),
+    row("b", "2026-01-01", "SHOP-8563, Utrecht"),
+    row("c", "2026-01-01", "Shop 1411", by("c-x")),
+    row("d", "2026-01-01", "Workshop"),
+    row("e", "2026-01-01", null),
+  ];
+  assert.equal(wouldTake("shop", rows), 2);
+  assert.equal(wouldTake("shop utrecht", rows), 1);
+  assert.equal(wouldTake("1234", rows), 0);
+  assert.equal(wouldTake("", rows), 0);
+});
+
+test("a counterparty that cleans to nothing has no key, so no phrase", () => {
+  const t = row("a", "2026-01-01", "1234 / 56").transaction;
+  assert.equal(counterpartyKey(t), null);
+  assert.equal(phraseProblem("", t), "empty");
+  assert.equal(phraseProblem("12 34", t), "empty");
+});
+
+test("phraseProblem: a phrase has to be in this transaction's own name", () => {
+  const t = row("a", "2026-01-01", "Shop 1411 Utrecht").transaction;
+  assert.equal(phraseProblem("shop", t), null);
+  assert.equal(phraseProblem("Shop Utrecht", t), null);
+  assert.equal(phraseProblem("bakery", t), "not-in-name");
+  assert.equal(phraseProblem("hop", t), "not-in-name");
+});
+
+const cat = (id: string, name: string, extra: object = {}): Category => ({
+  id,
+  name,
+  description: "",
+  group: "day-to-day",
+  ...extra,
+});
+
+test("choices: the suggestion, then the most used, never twice, at most six", () => {
+  const names = "abcdefghij".split("");
+  const categories = names.map((n) => cat(`c-${n}`, n.toUpperCase()));
+  const rows: Row[] = [];
+  names.forEach((n, i) => {
+    for (let k = 0; k <= i; k += 1) rows.push(row(`${n}${k}`, "2026-01-01", "S", by(`c-${n}`)));
+  });
+  const got = categoryChoices(rows, categories, "c-a", "").map((c) => c.id);
+  assert.deepEqual(got, ["c-a", "c-j", "c-i", "c-h", "c-g", "c-f", "c-e"]);
+  const same = categoryChoices(rows, categories, "c-j", "").map((c) => c.id);
+  assert.deepEqual(same, ["c-j", "c-i", "c-h", "c-g", "c-f", "c-e", "c-d"]);
+});
+
+test("choices: deleted and merged categories are never offered", () => {
+  const categories = [
+    cat("c-a", "Alpha"),
+    cat("c-b", "Beta", { deleted: true }),
+    cat("c-c", "Gamma", { merged_into: "c-a" }),
+  ];
+  const rows = [row("1", "2026-01-01", "S", by("c-a")), row("2", "2026-01-01", "S", by("c-b"))];
+  assert.deepEqual(
+    categoryChoices(rows, categories, "c-b", "").map((c) => c.id),
+    ["c-a"],
+  );
+  assert.deepEqual(
+    categoryChoices(rows, categories, null, "a").map((c) => c.id),
+    ["c-a"],
+  );
+});
+
+test("choices: a search looks through every category in use, by name, ignoring case", () => {
+  const categories = [cat("c-a", "Groceries"), cat("c-b", "Eating out"), cat("c-c", "Gifts")];
+  assert.deepEqual(
+    categoryChoices([], categories, null, "GI").map((c) => c.id),
+    ["c-c"],
+  );
+  assert.deepEqual(
+    categoryChoices([], categories, null, "  eat ").map((c) => c.id),
+    ["c-b"],
+  );
+});
+
+test("choices: with nothing used and no suggestion, the list is empty until a search", () => {
+  assert.deepEqual(categoryChoices([], [cat("c-a", "A")], null, ""), []);
+});
