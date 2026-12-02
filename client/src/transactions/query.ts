@@ -1,0 +1,133 @@
+import { UNCATEGORISED, identityOf } from "@money/shared";
+import type { Categorised, Transaction } from "@money/shared";
+import { LOCALE } from "../format.ts";
+
+export type Row = { transaction: Transaction; categorised: Categorised };
+
+export type Filters = {
+  search: string;
+  accounts: string[];
+  categories: (string | null)[];
+  how: ("hand" | "rule" | "none")[];
+  direction: "in" | "out" | null;
+  from: string | null;
+  to: string | null;
+  amountMin: number | null;
+  amountMax: number | null;
+};
+
+export const EMPTY_FILTERS: Filters = {
+  search: "",
+  accounts: [],
+  categories: [],
+  how: [],
+  direction: null,
+  from: null,
+  to: null,
+  amountMin: null,
+  amountMax: null,
+};
+
+export type Sort = { by: "date" | "amount" | "counterparty"; descending: boolean };
+export type GroupBy = "none" | "month" | "year" | "category" | "counterparty" | "account";
+
+export const PAGE = 200;
+
+export const shownCount = (previous: number, total: number): number =>
+  Math.min(previous + PAGE, total);
+
+const fold = (text: string): string => text.normalize("NFKC").toLowerCase();
+
+const keeps =
+  (filters: Filters, needle: string) =>
+  (row: Row): boolean => {
+    const { transaction: t, categorised: c } = row;
+    if (needle !== "") {
+      const found =
+        (t.counterparty_name !== null && fold(t.counterparty_name).includes(needle)) ||
+        fold(t.description).includes(needle);
+      if (!found) return false;
+    }
+    if (filters.accounts.length > 0 && !filters.accounts.includes(t.account)) return false;
+    if (filters.categories.length > 0 && !filters.categories.includes(c.category)) return false;
+    if (filters.how.length > 0 && !filters.how.includes(c.why.kind)) return false;
+    if (filters.direction === "in" && !(t.amount > 0)) return false;
+    if (filters.direction === "out" && !(t.amount < 0)) return false;
+    if (filters.from !== null && t.date < filters.from) return false;
+    if (filters.to !== null && t.date > filters.to) return false;
+    const size = Math.abs(t.amount);
+    if (filters.amountMin !== null && size < filters.amountMin) return false;
+    if (filters.amountMax !== null && size > filters.amountMax) return false;
+    return true;
+  };
+
+const collator = new Intl.Collator(LOCALE);
+
+const primary = (by: Sort["by"], a: Transaction, b: Transaction): number => {
+  switch (by) {
+    case "date":
+      return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+    case "amount":
+      return a.amount - b.amount;
+    case "counterparty":
+      return collator.compare(a.counterparty_name ?? "", b.counterparty_name ?? "");
+  }
+};
+
+// Nulls sort last whichever way the primary key runs.
+const compare =
+  (sort: Sort) =>
+  (a: Row, b: Row): number => {
+    const x = a.transaction;
+    const y = b.transaction;
+    if (
+      sort.by === "counterparty" &&
+      (x.counterparty_name === null) !== (y.counterparty_name === null)
+    )
+      return x.counterparty_name === null ? 1 : -1;
+    const main = primary(sort.by, x, y);
+    if (main !== 0) return sort.descending ? -main : main;
+    const ix = identityOf(x);
+    const iy = identityOf(y);
+    return ix < iy ? -1 : ix > iy ? 1 : 0;
+  };
+
+export const query = (rows: readonly Row[], filters: Filters, sort: Sort): Row[] =>
+  rows.filter(keeps(filters, fold(filters.search))).sort(compare(sort));
+
+export type Group = { key: string; count: number; total: number; rows: Row[] };
+
+const keyOf = (by: GroupBy, row: Row): string => {
+  const t = row.transaction;
+  switch (by) {
+    case "none":
+      return "";
+    case "month":
+      return t.date.slice(0, 7);
+    case "year":
+      return t.date.slice(0, 4);
+    case "category":
+      return row.categorised.category ?? UNCATEGORISED;
+    case "counterparty":
+      return t.counterparty_name ?? "";
+    case "account":
+      return t.account;
+  }
+};
+
+export const groupRows = (rows: readonly Row[], by: GroupBy): Group[] => {
+  const groups = new Map<string, Group>();
+  for (const row of rows) {
+    const key = keyOf(by, row);
+    const group = groups.get(key) ?? { key, count: 0, total: 0, rows: [] };
+    group.count += 1;
+    group.total += row.transaction.amount;
+    group.rows.push(row);
+    groups.set(key, group);
+  }
+  const list = [...groups.values()];
+  const byKey = (a: Group, b: Group) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+  return by === "month" || by === "year"
+    ? list.sort((a, b) => byKey(b, a))
+    : list.sort((a, b) => Math.abs(b.total) - Math.abs(a.total) || byKey(a, b));
+};
