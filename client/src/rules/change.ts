@@ -75,3 +75,10 @@ export const byCategory = (
     nameOf(a.state).localeCompare(nameOf(b.state), "nl-NL", { sensitivity: "base" }),
   );
 };
+
+// The rule as it is now, when the other person changed it since `start`; null when it is the
+// same, or gone (then the edit no longer applies, which is said on its own).
+export const changedMeanwhile = (start: Rule, rules: readonly Rule[]): Rule | null => {
+  const now = rules.find((r) => r.id === start.id);
+  return now === undefined || deepEqual(now, start) ? null : now;
+};

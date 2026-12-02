@@ -74,6 +74,16 @@
     border-block-start: var(--border-width) solid var(--color-border);
   }
 
+  /* The other person's version of the rule being edited, set off from the fields. */
+  .meanwhile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-danger);
+    border-radius: var(--radius-md);
+  }
+
   .preview {
     display: flex;
     flex-direction: column;

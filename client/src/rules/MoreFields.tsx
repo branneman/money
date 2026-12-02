@@ -9,7 +9,7 @@ import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
 import { categoryState } from "./change.ts";
-import type { Field, Problems, RuleForm } from "./form.ts";
+import type { Field, HeldAsIs, Problems, RuleForm } from "./form.ts";
 import { categoryLabel } from "./RuleItem.tsx";
 import { FieldProblem } from "./RuleFields.tsx";
 import type { Update } from "./RuleFields.tsx";
@@ -34,7 +34,8 @@ export const usesMore = (form: RuleForm): boolean =>
   form.dateFrom !== "" ||
   form.dateTo !== "" ||
   form.counterpartyAccounts !== "" ||
-  form.name !== "";
+  form.name !== "" ||
+  form.takesFrom.length > 0;
 
 const withOrWithout = (list: readonly string[], item: string, on: boolean): string[] =>
   on ? [...list, item] : list.filter((x) => x !== item);
@@ -93,6 +94,8 @@ export function MoreFields({
   form,
   problems,
   accounts,
+  held,
+  takesOffered,
   categories,
   nameOf,
   open,
@@ -104,6 +107,10 @@ export function MoreFields({
   problems: Problems;
   // The view's accounts.
   accounts: readonly string[];
+  // Null for a new rule.
+  held: HeldAsIs | null;
+  // Whether the categories it takes over are shown: once the rule is dated, or had some.
+  takesOffered: boolean;
   categories: readonly Category[];
   nameOf: (category: string | null) => string;
   open: boolean;
@@ -123,7 +130,6 @@ export function MoreFields({
     const state = categoryState(option, categories);
     return state.kind === "live" ? state.name : categoryLabel(state);
   };
-  const dated = form.dateFrom !== "" || form.dateTo !== "";
 
   return (
     <details
@@ -198,7 +204,7 @@ export function MoreFields({
           />
         </div>
 
-        {dated ? (
+        {takesOffered ? (
           <fieldset className={sheet.group}>
             <legend className={sheet.legend}>{rulesCopy.takesOver}</legend>
             <p className={sheet.hint}>{rulesCopy.takesOverHint}</p>
@@ -230,7 +236,11 @@ export function MoreFields({
         <Text
           id={`${id}-counterparty-accounts`}
           label={rulesCopy.counterpartyAccounts}
-          hint={rulesCopy.counterpartyAccountsHint}
+          hint={
+            held?.counterpartyAccounts === true
+              ? `${rulesCopy.counterpartyAccountsHint} ${rulesCopy.heldAccounts}`
+              : rulesCopy.counterpartyAccountsHint
+          }
           value={form.counterpartyAccounts}
           problem={problems.counterpartyAccounts}
           onChange={(counterpartyAccounts) => onChange({ counterpartyAccounts })}

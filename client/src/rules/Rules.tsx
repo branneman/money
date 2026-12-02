@@ -116,9 +116,12 @@ export function Rules(props: ScreenProps) {
         setNotice(outcome.notice);
         return;
       case "gone":
-      case "same":
         setPending(null);
         setNotice(told(rulesCopy.noLonger));
+        return;
+      case "same":
+        setPending(null);
+        setNotice(told(rulesCopy.unchanged));
         return;
       case "failed":
         setNotice(outcome.notice);
@@ -238,7 +241,7 @@ export function Rules(props: ScreenProps) {
       {editor === null ? null : (
         <RuleEditor
           editing={editing}
-          words={editing === null ? null : wordsOf(editing.rule)}
+          wordsOf={wordsOf}
           store={store}
           lens={lens}
           api={props.api}

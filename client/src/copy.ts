@@ -303,6 +303,7 @@ export const rulesCopy = {
   deleted: (name: string) => `${name} (deleted, so this rule is skipped)`,
   merged: (name: string, into: string) => `${name} (merged into ${into})`,
   unknown: "a category that is not there, so this rule is skipped",
+  unknownGroup: "A category that is not there, so these rules are skipped",
   takes: (n: number) => (n === 1 ? "Takes 1 transaction" : `Takes ${n} transactions`),
   byHand: (n: number) => (n === 1 ? "1 set by hand instead" : `${n} set by hand instead`),
   shadowed: (position: number) =>
@@ -373,7 +374,14 @@ export const rulesCopy = {
   saved: (n: number) => (n === 1 ? "Saved. 1 moved." : `Saved. ${n} moved.`),
   added: (n: number) => (n === 1 ? "Rule added. 1 moved." : `Rule added. ${n} moved.`),
   deletedRule: (n: number) => (n === 1 ? "Deleted. 1 moved." : `Deleted. ${n} moved.`),
-  unchanged: "Nothing changed, so nothing was saved.",
+  unchanged: "The rules are already like this; there is nothing to save.",
+  meanwhile: "The other person changed this rule since you opened it. It now reads:",
+  meanwhileReplace: "Applying your change replaces their version.",
+  meanwhileDelete: "Deleting it deletes their version.",
+  heldPhrases:
+    "A phrase here holds a |, so the phrases are kept exactly as they are unless you change this field.",
+  heldAccounts:
+    "An account here holds a comma, so the accounts are kept exactly as they are unless you change this field.",
   noLonger: "The other person's change means this one no longer applies. Nothing was saved.",
   problems: {
     category: "Choose a category.",

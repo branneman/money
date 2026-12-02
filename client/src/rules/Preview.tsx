@@ -1,8 +1,8 @@
 // What a change to the rules moves, from which category to which, with counts; each move opens
-// onto its transactions. The one-line summary is read out each time it changes.
+// onto its transactions. The one-line summary is read out once it settles after a change.
 import { identityOf } from "@money/shared";
 import type { Move } from "@money/shared";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { rulesCopy, tableCopy } from "../copy.ts";
 import { formatAmount } from "../format.ts";
@@ -12,6 +12,8 @@ import styles from "./Rules.module.css";
 
 // The transactions of one move shown at most, when it is opened.
 const SHOWN = 50;
+// How long the summary must stand still before it is read out.
+const SETTLE_MS = 600;
 
 const moveKey = (move: Move): string => JSON.stringify([move.from, move.to]);
 
@@ -26,11 +28,21 @@ export function Preview({
   nameOf: (category: string | null) => string;
 }) {
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  // What a screen reader hears: the summary once it has stood still for a moment, so typing
+  // is not read out keystroke by keystroke. Empty at first, so the first summary is heard too.
+  const [heard, setHeard] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setHeard(summary), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [summary]);
   return (
     <section className={styles.preview}>
       <h3 className={styles.previewHeading}>{rulesCopy.preview}</h3>
-      <p className={styles.hint} aria-live="polite">
+      <p className={styles.hint} aria-hidden="true">
         {summary}
+      </p>
+      <p className="visually-hidden" aria-live="polite">
+        {heard}
       </p>
       {moves === null || moves.length === 0 ? null : (
         <ul className={styles.moves}>

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
-import { amountText, emptyForm, formOf, phrasesOf, phraseText, ruleOf } from "./form.ts";
+import { amountText, emptyForm, formOf, heldAsIs, phrasesOf, phraseText, ruleOf } from "./form.ts";
 import type { RuleForm } from "./form.ts";
 
 const ACCOUNTS = ["bnka-joint", "bnka-savings"];
@@ -103,10 +103,11 @@ test("direction, accounts, amounts, dates, counterparty accounts and a name", ()
   );
 });
 
-test("takes_from is written only when the rule has a date", () => {
+test("takes_from is written whenever categories are ticked, dated or not, so none is lost", () => {
   const takesFrom = ["c-groceries1", "uncategorised"];
-  assert.equal(made(form({ takesFrom })).match.takes_from, undefined);
   assert.deepEqual(made(form({ takesFrom, dateTo: "2025-07-20" })).match.takes_from, takesFrom);
+  // A rule that held takes_from without dates, or whose dates were cleared, keeps it.
+  assert.deepEqual(made(form({ takesFrom })).match.takes_from, takesFrom);
   assert.equal(made(form({ takesFrom: [], dateFrom: "2025-07-12" })).match.takes_from, undefined);
 });
 
@@ -174,4 +175,43 @@ test("a phrase or pattern longer than 500 characters is refused", () => {
   assert.deepEqual(problems(form({ counterparty: { text: "a".repeat(501), regex: true } })), {
     counterparty: rulesCopy.problems.pattern,
   });
+});
+
+test("a stored phrase holding | or an account holding a comma is kept as it is", () => {
+  const base: Rule = {
+    id: ID,
+    category: "c-groceries1",
+    match: {
+      counterparty_contains: ["a|b", "c"],
+      description_contains: ["rent"],
+      counterparty_accounts: ["acct, one", "NL00BNKA0000000001"],
+    },
+  };
+  const f = formOf(base);
+  if (f === null) throw new Error("not editable");
+  assert.deepEqual(heldAsIs(base), {
+    counterparty: true,
+    description: false,
+    counterpartyAccounts: true,
+  });
+  const unchanged = ruleOf({ ...f, direction: "out" }, ID, ACCOUNTS, base);
+  assert.ok(unchanged.ok);
+  assert.deepEqual(unchanged.rule.match, { ...base.match, direction: "out" });
+  // Once the field is changed, it is read as typed.
+  const edited = ruleOf(
+    { ...f, counterparty: { text: "a|b | c | d", regex: false }, counterpartyAccounts: "x, y" },
+    ID,
+    ACCOUNTS,
+    base,
+  );
+  assert.ok(edited.ok);
+  assert.deepEqual(edited.rule.match.counterparty_contains, ["a", "b", "c", "d"]);
+  assert.deepEqual(edited.rule.match.counterparty_accounts, ["x", "y"]);
+});
+
+test("heldAsIs is all false for a rule without separators in its values", () => {
+  assert.deepEqual(
+    heldAsIs({ id: ID, category: "c-groceries1", match: { counterparty_contains: ["shop"] } }),
+    { counterparty: false, description: false, counterpartyAccounts: false },
+  );
 });

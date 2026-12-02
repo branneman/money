@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { categoriseAll } from "@money/shared";
 import type { Category, Override, Rule, Transaction } from "@money/shared";
-import { byCategory, categoryState, movedCount, rulePreview } from "./change.ts";
+import { byCategory, categoryState, changedMeanwhile, movedCount, rulePreview } from "./change.ts";
 
 const cat = (id: string, name: string, extra: Partial<Category> = {}): Category => ({
   id,
@@ -138,4 +138,12 @@ test("byCategory groups the rules by the category they resolve to, by name, keep
       ["c-shop0001", "live", [["r-1", 1]]],
     ],
   );
+});
+
+test("changedMeanwhile is the other person's version of the rule, when it differs", () => {
+  const theirs = { ...food, match: { counterparty_contains: ["market"] } };
+  assert.deepEqual(changedMeanwhile(food, [everything, theirs]), theirs);
+  assert.equal(changedMeanwhile(food, [{ ...food }, everything]), null);
+  // Gone is said elsewhere: the edit no longer applies.
+  assert.equal(changedMeanwhile(food, [everything]), null);
 });

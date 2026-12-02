@@ -8,7 +8,7 @@ import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
 import { categoryState } from "./change.ts";
-import type { Direction, Problems, RuleForm, TextField } from "./form.ts";
+import type { Direction, HeldAsIs, Problems, RuleForm, TextField } from "./form.ts";
 import { categoryLabel } from "./RuleItem.tsx";
 import styles from "./Rules.module.css";
 
@@ -30,6 +30,7 @@ function TextCondition({
   label,
   patternLabel,
   value,
+  held,
   problem,
   onChange,
 }: {
@@ -37,6 +38,8 @@ function TextCondition({
   label: string;
   patternLabel: string;
   value: TextField;
+  // A stored phrase holds the separator, so the stored phrases stand until this is changed.
+  held: boolean;
   problem: string | undefined;
   onChange: (value: TextField) => void;
 }) {
@@ -56,6 +59,7 @@ function TextCondition({
       />
       <p id={`${id}-hint`} className={sheet.hint}>
         {value.regex ? rulesCopy.patternHint : rulesCopy.phrasesHint}
+        {held ? ` ${rulesCopy.heldPhrases}` : null}
       </p>
       <FieldProblem id={`${id}-problem`} text={problem} />
       <label className={sheet.tick}>
@@ -81,12 +85,15 @@ export function RuleFields({
   id,
   form,
   problems,
+  held,
   categories,
   onChange,
 }: {
   id: string;
   form: RuleForm;
   problems: Problems;
+  // Null for a new rule.
+  held: HeldAsIs | null;
   categories: readonly Category[];
   onChange: Update;
 }) {
@@ -100,6 +107,7 @@ export function RuleFields({
         label={rulesCopy.counterparty}
         patternLabel={rulesCopy.counterpartyPattern}
         value={form.counterparty}
+        held={held?.counterparty === true}
         problem={problems.counterparty}
         onChange={(counterparty) => onChange({ counterparty })}
       />
@@ -108,6 +116,7 @@ export function RuleFields({
         label={rulesCopy.description}
         patternLabel={rulesCopy.descriptionPattern}
         value={form.description}
+        held={held?.description === true}
         problem={problems.description}
         onChange={(description) => onChange({ description })}
       />

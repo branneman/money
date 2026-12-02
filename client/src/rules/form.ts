@@ -70,6 +70,21 @@ export const amountText = (minor: number): string => {
   return cents === 0 ? String(whole) : `${whole},${String(cents).padStart(2, "0")}`;
 };
 
+// Which fields hold a stored value the field's own separator would split: a phrase with a |,
+// a counterparty account with a comma. Such a field keeps the stored value while it is left
+// as it was, and says so.
+export type HeldAsIs = {
+  counterparty: boolean;
+  description: boolean;
+  counterpartyAccounts: boolean;
+};
+
+export const heldAsIs = (rule: Rule): HeldAsIs => ({
+  counterparty: (rule.match.counterparty_contains ?? []).some((p) => p.includes("|")),
+  description: (rule.match.description_contains ?? []).some((p) => p.includes("|")),
+  counterpartyAccounts: (rule.match.counterparty_accounts ?? []).some((a) => a.includes(",")),
+});
+
 const accountsOf = (text: string): string[] =>
   text
     .split(",")
@@ -138,16 +153,25 @@ const textCondition = (
   field: TextField,
   phrasesKey: "counterparty_contains" | "description_contains",
   patternKey: "counterparty_name" | "description",
+  // The phrases the rule held, kept exactly while the field reads as they were shown.
+  stored: string[] | undefined,
 ): Match => {
   if (field.regex) return field.text.trim() === "" ? {} : { [patternKey]: field.text };
+  if (stored !== undefined && field.text === phraseText(stored)) return { [phrasesKey]: stored };
   const phrases = phrasesOf(field.text);
   return phrases.length === 0 ? {} : { [phrasesKey]: phrases };
 };
 
 export type Made = { ok: true; rule: Rule } | { ok: false; problems: Problems };
 
-// The rule the form makes, checked as the server will check it. `accounts` are the view's.
-export const ruleOf = (form: RuleForm, id: string, accounts: readonly string[]): Made => {
+// The rule the form makes, checked as the server will check it. `accounts` are the view's;
+// `base` is the rule the form was opened on, whose values a field left as it was keeps exactly.
+export const ruleOf = (
+  form: RuleForm,
+  id: string,
+  accounts: readonly string[],
+  base: Rule | null = null,
+): Made => {
   const problems: Problems = {};
   const min = parseAmountText(form.amountFrom);
   const max = parseAmountText(form.amountTo);
@@ -156,19 +180,34 @@ export const ruleOf = (form: RuleForm, id: string, accounts: readonly string[]):
   if (form.accounts.some((account) => !accounts.includes(account)))
     problems.accounts = rulesCopy.problems.accounts;
 
-  const dated = form.dateFrom !== "" || form.dateTo !== "";
-  const counterpartyAccounts = accountsOf(form.counterpartyAccounts);
+  const storedAccounts = base?.match.counterparty_accounts;
+  const counterpartyAccounts =
+    storedAccounts !== undefined && form.counterpartyAccounts === storedAccounts.join(", ")
+      ? storedAccounts
+      : accountsOf(form.counterpartyAccounts);
   const match: Match = {
     ...(form.accounts.length === 0 ? {} : { accounts: form.accounts }),
     ...(form.direction === "both" ? {} : { direction: form.direction }),
-    ...textCondition(form.counterparty, "counterparty_contains", "counterparty_name"),
-    ...textCondition(form.description, "description_contains", "description"),
+    ...textCondition(
+      form.counterparty,
+      "counterparty_contains",
+      "counterparty_name",
+      base?.match.counterparty_contains,
+    ),
+    ...textCondition(
+      form.description,
+      "description_contains",
+      "description",
+      base?.match.description_contains,
+    ),
     ...(counterpartyAccounts.length === 0 ? {} : { counterparty_accounts: counterpartyAccounts }),
     ...(typeof min === "number" ? { amount_min: min } : {}),
     ...(typeof max === "number" ? { amount_max: max } : {}),
     ...(form.dateFrom === "" ? {} : { date_from: form.dateFrom }),
     ...(form.dateTo === "" ? {} : { date_to: form.dateTo }),
-    ...(dated && form.takesFrom.length > 0 ? { takes_from: form.takesFrom } : {}),
+    // Ticked boxes are offered only for a rule that is or was dated, or already had them, and
+    // stay written when its dates are cleared, so nothing it held is dropped unseen.
+    ...(form.takesFrom.length > 0 ? { takes_from: form.takesFrom } : {}),
   };
   const name = form.name.trim();
   const rule: Rule = { id, ...(name === "" ? {} : { name }), category: form.category, match };

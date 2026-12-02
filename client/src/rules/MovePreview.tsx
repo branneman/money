@@ -36,7 +36,9 @@ export function MovePreview({
       {change.kind === "change" ? (
         <Preview moves={change.moves} summary={summaryOf(change.moves)} nameOf={nameOf} />
       ) : (
-        <p className={styles.line}>{rulesCopy.noLonger}</p>
+        <p className={styles.line}>
+          {change.kind === "gone" ? rulesCopy.noLonger : rulesCopy.unchanged}
+        </p>
       )}
       <div className={styles.actions}>
         {change.kind === "change" ? (

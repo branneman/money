@@ -17,10 +17,12 @@ import type { Notice } from "../transactions/use-override-save.ts";
 import controls from "../ui/controls.module.css";
 import { Sheet } from "../ui/Sheet.tsx";
 import sheet from "../ui/Sheet.module.css";
-import { movedCount } from "./change.ts";
+import { changedMeanwhile, movedCount } from "./change.ts";
 import type { RulePreview } from "./change.ts";
-import { emptyForm, formOf, ruleOf } from "./form.ts";
+import { emptyForm, formOf, heldAsIs, ruleOf } from "./form.ts";
 import type { RuleForm } from "./form.ts";
+import { FieldProblem } from "./RuleFields.tsx";
+import { Meanwhile } from "./Meanwhile.tsx";
 import { MORE_FIELDS, MoreFields, usesMore } from "./MoreFields.tsx";
 import { Preview } from "./Preview.tsx";
 import { RuleFields } from "./RuleFields.tsx";
@@ -42,7 +44,7 @@ const summaryOf = (change: RulePreview | null): string => {
 
 export function RuleEditor({
   editing,
-  words,
+  wordsOf,
   store,
   lens,
   api,
@@ -54,8 +56,8 @@ export function RuleEditor({
   returnFocus,
 }: {
   editing: Editing;
-  // The rule's conditions in words, for a rule the fields cannot show.
-  words: string | null;
+  // A rule's conditions in words.
+  wordsOf: (rule: Rule) => string;
   store: Store;
   lens: OwnerSet;
   api: Api;
@@ -82,7 +84,16 @@ export function RuleEditor({
   const [again, setAgain] = useState(false);
   // Counts the tries of a Save that found problems; each moves focus to the first of them.
   const [refused, setRefused] = useState(0);
-  const { saving, previewOf, save } = useRuleSave({ store, lens, api, csrf, onStore });
+  const { saving, rules, previewOf, save } = useRuleSave({ store, lens, api, csrf, onStore });
+  const base = editing?.rule ?? null;
+  const held = base === null ? null : heldAsIs(base);
+  // The categories a rule takes over are offered once it is dated, or when it had some, and
+  // stay offered, so ticked ones never go out of sight.
+  const dated = form.dateFrom !== "" || form.dateTo !== "";
+  const [takesOffered, setTakesOffered] = useState(() => (base?.match.takes_from ?? []).length > 0);
+  if (dated && !takesOffered) setTakesOffered(true);
+  // The other person's version of this rule, when they changed it since it was opened.
+  const theirs = base === null ? null : changedMeanwhile(base, rules);
 
   const isNew = editing === null;
   const editOf = (rule: Rule): RuleEdit =>
@@ -90,12 +101,12 @@ export function RuleEditor({
 
   // The fields say their problems as they are typed, once Save has been tried; the preview
   // follows the typing as soon as it can.
-  const now = ruleOf(form, ruleId, lens.accounts);
+  const now = ruleOf(form, ruleId, lens.accounts, base);
   const problems = tried && !now.ok ? now.problems : {};
   const deferred = useDeferredValue(form);
   const made = useMemo(
-    () => ruleOf(deferred, ruleId, lens.accounts),
-    [deferred, ruleId, lens.accounts],
+    () => ruleOf(deferred, ruleId, lens.accounts, base),
+    [deferred, ruleId, lens.accounts, base],
   );
   const change = useMemo((): RulePreview | null => {
     if (mode === "delete") return previewOf({ kind: "remove", id: ruleId });
@@ -153,17 +164,28 @@ export function RuleEditor({
   };
 
   const update = (changes: Partial<RuleForm>): void => setForm((f) => ({ ...f, ...changes }));
-  const title = isNew ? rulesCopy.newTitle : rulesCopy.rule(editing.position, editing.rule.name);
+  // Its number now, which a save by the other person may have changed.
+  const found = rules.findIndex((r) => r.id === ruleId);
+  const position = found === -1 ? (editing?.position ?? 0) : found + 1;
+  const title = isNew ? rulesCopy.newTitle : rulesCopy.rule(position, editing.rule.name);
   const blocked = change?.kind === "gone";
 
   return (
     <Sheet title={title} onClose={onClose} returnFocus={returnFocus}>
       {isNew ? <p className={sheet.hint}>{rulesCopy.newHelp}</p> : null}
+      {theirs === null ? null : (
+        <Meanwhile
+          rule={theirs}
+          deleting={mode === "delete"}
+          categories={store.data.categories.categories}
+          wordsOf={wordsOf}
+        />
+      )}
       {mode === "delete" ? (
         <p className={sheet.line}>{rulesCopy.deleteHelp}</p>
       ) : initial === null ? (
         <>
-          <p className={sheet.line}>{words}</p>
+          <p className={sheet.line}>{base === null ? null : wordsOf(base)}</p>
           <p className={sheet.hint}>{rulesCopy.cannotEdit}</p>
         </>
       ) : (
@@ -172,6 +194,7 @@ export function RuleEditor({
             id={id}
             form={form}
             problems={problems}
+            held={held}
             categories={store.data.categories.categories}
             onChange={update}
           />
@@ -180,6 +203,8 @@ export function RuleEditor({
             form={form}
             problems={problems}
             accounts={lens.accounts}
+            held={held}
+            takesOffered={takesOffered}
             categories={store.data.categories.categories}
             nameOf={nameOf}
             open={moreOpen}
@@ -209,7 +234,12 @@ export function RuleEditor({
           </button>
         ) : null}
         {mode === "edit" && !isNew ? (
-          <button type="button" className={controls.button} onClick={() => switchTo("delete")}>
+          <button
+            type="button"
+            className={controls.button}
+            disabled={saving}
+            onClick={() => switchTo("delete")}
+          >
             {rulesCopy.delete}
           </button>
         ) : null}
@@ -224,7 +254,12 @@ export function RuleEditor({
               {again ? rulesCopy.applyAgain : rulesCopy.deleteConfirm}
             </button>
             {initial === null ? null : (
-              <button type="button" className={controls.button} onClick={() => switchTo("edit")}>
+              <button
+                type="button"
+                className={controls.button}
+                disabled={saving}
+                onClick={() => switchTo("edit")}
+              >
                 {rulesCopy.keep}
               </button>
             )}
@@ -232,6 +267,8 @@ export function RuleEditor({
         ) : null}
       </div>
 
+      {/* A problem no field owns, beside the save's own words. */}
+      <FieldProblem id={`${id}-rule-problem`} text={problems.rule} />
       <SaveStatus
         message={
           saving

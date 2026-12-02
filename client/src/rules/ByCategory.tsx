@@ -22,7 +22,7 @@ export function ByCategory({
       {byCategory(rules, categories).map((group) => (
         <section key={group.key} className={styles.categoryGroup}>
           <h2 className={group.state.kind === "live" ? styles.groupHeading : styles.problem}>
-            {categoryLabel(group.state)}
+            {group.state.kind === "unknown" ? rulesCopy.unknownGroup : categoryLabel(group.state)}
           </h2>
           <ul className={styles.plain}>
             {group.entries.map(({ rule, position }) => (
