@@ -9,7 +9,7 @@ import { formatAmount } from "../format.ts";
 import type { Row } from "../transactions/query.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./Inbox.module.css";
-import { categoryChoices, phraseProblem, wouldTake } from "./queue.ts";
+import { categoryChoices, inUse, phraseProblem, wouldTake } from "./queue.ts";
 
 export function InboxCard({
   row,
@@ -37,7 +37,7 @@ export function InboxCard({
   const [search, setSearch] = useState("");
   const [phrase, setPhrase] = useState(key ?? "");
 
-  const suggestedName = categories.find((c) => c.id === suggestion?.category)?.name;
+  const suggestedName = categories.find((c) => c.id === suggestion?.category && inUse(c))?.name;
   const choices = categoryChoices(rows, categories, suggestion?.category ?? null, search);
   const problem = phraseProblem(phrase, t);
   const primary = `${controls.button} ${controls.primary}`;
@@ -46,9 +46,7 @@ export function InboxCard({
     <article className={styles.card}>
       <p className={`${styles.amount} tabular`}>{formatAmount(t.amount, t.currency)}</p>
       <p className={styles.counterparty}>{t.counterparty_name ?? inboxCopy.noCounterparty}</p>
-      <p className={styles.meta}>
-        {t.date} · {t.account}
-      </p>
+      <p className={styles.meta}>{inboxCopy.dateAndAccount(t.date, t.account)}</p>
       <p className={styles.description}>
         {t.description === "" ? inboxCopy.noDescription : t.description}
       </p>
@@ -77,9 +75,11 @@ export function InboxCard({
         </ul>
         {choices.length === 0 ? (
           <p className={styles.hint}>
-            {search.trim() === "" && categories.length === 0
-              ? inboxCopy.noCategories
-              : inboxCopy.noMatch}
+            {search.trim() !== ""
+              ? inboxCopy.noMatch
+              : categories.some(inUse)
+                ? inboxCopy.searchPrompt
+                : inboxCopy.noCategories}
           </p>
         ) : null}
         <label className={styles.label}>
@@ -95,7 +95,7 @@ export function InboxCard({
 
       {chosen === null ? null : (
         <div className={styles.reach}>
-          <p className={styles.counterparty}>{inboxCopy.chosen(chosen.name)}</p>
+          <p className={styles.counterparty}>{inboxCopy.reach(chosen.name)}</p>
           {key === null ? null : (
             <div className={styles.option}>
               <label className={styles.label}>

@@ -3,8 +3,8 @@
 // lens's ruleset that also takes every similar one ("Always"). A skip lives in this
 // component only, so a reload brings the card back.
 import { EMPTY_OVERRIDES, identityOf, suggest } from "@money/shared";
-import type { Rule, RulesDocument } from "@money/shared";
-import { useMemo, useState } from "react";
+import type { OwnerSet, Rule, RulesDocument } from "@money/shared";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { SaveResult } from "../api.ts";
 import type { ScreenProps } from "../app/screen.ts";
@@ -22,19 +22,23 @@ import { alwaysRule, uncategorisedCount, uncategorisedQueue } from "./queue.ts";
 type Notice = {
   text: string;
   reloadLabel: string | null;
-  // The rule to save again, against what the other person saved.
-  again: { rule: Rule; name: string; current: RulesDocument } | null;
+  // The rule to save again, against what the other person saved, and the lens it is for.
+  again: { rule: Rule; name: string; current: RulesDocument; lens: OwnerSet } | null;
 };
 
-const failed = (result: SaveResult<unknown>): Notice => ({
-  text: outcomeMessage(result) ?? "",
-  reloadLabel: needsReload(result)
-    ? result.kind === "signed-out"
-      ? saveCopy.logInAgain
-      : saveCopy.reload
-    : null,
-  again: null,
-});
+const failed = (result: SaveResult<unknown>): Notice => {
+  const text = outcomeMessage(result);
+  if (text === null) throw new Error("a save that worked has nothing to report as failed");
+  return {
+    text,
+    reloadLabel: needsReload(result)
+      ? result.kind === "signed-out"
+        ? saveCopy.logInAgain
+        : saveCopy.reload
+      : null,
+    again: null,
+  };
+};
 
 const told = (text: string): Notice => ({ text, reloadLabel: null, again: null });
 
@@ -54,7 +58,19 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
   );
   const categories = store.data.categories.categories;
 
+  // After a save or a skip removes the card, focus goes to the next card, or to the heading.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const moveFocus = useRef(false);
+  const currentId = current === undefined ? null : identityOf(current.transaction);
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    if (currentId === null) headingRef.current?.focus();
+    else cardRef.current?.querySelector<HTMLElement>("button, input")?.focus();
+  }, [currentId, headingRef]);
+
   const saveRule = async (
+    target: OwnerSet,
     rule: Rule,
     name: string,
     base: readonly Rule[],
@@ -66,21 +82,27 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
       return;
     }
     setSaving(true);
-    const result = await api.saveRules(csrf, lens.key, version, next);
-    setSaving(false);
-    if (result.kind === "ok") {
-      const after = withRules(store, lens, result.document);
-      const others = uncategorisedCount(rows) - uncategorisedCount(rowsOf(after, lens)) - 1;
-      setNotice(told(inboxCopy.ruleMade(name, Math.max(0, others))));
-      onStore(after);
-    } else if (result.kind === "stale") {
-      setNotice({
-        text: saveCopy.stale,
-        reloadLabel: null,
-        again: { rule, name, current: result.current },
-      });
-    } else {
-      setNotice(failed(result));
+    try {
+      const result = await api.saveRules(csrf, target.key, version, next);
+      if (result.kind === "ok") {
+        const after = withRules(store, target, result.document);
+        const others = uncategorisedCount(rows) - uncategorisedCount(rowsOf(after, target)) - 1;
+        setNotice(told(inboxCopy.ruleMade(name, Math.max(0, others))));
+        moveFocus.current = true;
+        onStore(after);
+      } else if (result.kind === "stale") {
+        // Show the other person's rules at once; "Apply again" saves ours on top of them.
+        setNotice({
+          text: saveCopy.stale,
+          reloadLabel: null,
+          again: { rule, name, current: result.current, lens: target },
+        });
+        onStore(withRules(store, target, result.current));
+      } else {
+        setNotice(failed(result));
+      }
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -91,7 +113,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
       category: categoryId,
     });
     const doc = store.data.rules[lens.key];
-    void saveRule(rule, name, doc?.rules ?? [], doc?.version ?? 0);
+    void saveRule(lens, rule, name, doc?.rules ?? [], doc?.version ?? 0);
   };
 
   const once = async (categoryId: string, name: string): Promise<void> => {
@@ -104,31 +126,36 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
       clear: [],
     };
     setSaving(true);
-    let result = await api.saveOverrides(csrf, lens.key, change);
-    if (result.kind === "stale") {
-      const latest = result.current;
-      const rebased = rebaseOverrideChange(change, base, latest);
-      if (rebased.conflicts.length > 0) {
-        // The other person set this very one: theirs stands, and nothing more is sent.
-        setSaving(false);
-        setNotice(told(inboxCopy.conflict));
-        onStore(withOverrides(store, lens, latest));
-        return;
+    try {
+      let result = await api.saveOverrides(csrf, lens.key, change);
+      if (result.kind === "stale") {
+        const latest = result.current;
+        const rebased = rebaseOverrideChange(change, base, latest);
+        if (rebased.conflicts.length > 0) {
+          // The other person set this very one: theirs stands, and nothing more is sent.
+          setNotice(told(inboxCopy.conflict));
+          moveFocus.current = true;
+          onStore(withOverrides(store, lens, latest));
+          return;
+        }
+        result = await api.saveOverrides(csrf, lens.key, rebased.change);
       }
-      result = await api.saveOverrides(csrf, lens.key, rebased.change);
-    }
-    setSaving(false);
-    if (result.kind === "ok") {
-      setNotice(told(inboxCopy.setTo(name)));
-      onStore(withOverrides(store, lens, result.document));
-    } else {
-      setNotice(failed(result));
+      if (result.kind === "ok") {
+        setNotice(told(inboxCopy.setTo(name)));
+        moveFocus.current = true;
+        onStore(withOverrides(store, lens, result.document));
+      } else {
+        setNotice(failed(result));
+      }
+    } finally {
+      setSaving(false);
     }
   };
 
   const skip = (): void => {
     if (current === undefined) return;
     setNotice(null);
+    moveFocus.current = true;
     setSkipped(new Set([...skipped, identityOf(current.transaction)]));
   };
 
@@ -145,33 +172,43 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
           {inboxCopy.empty} {skipped.size > 0 ? inboxCopy.skipped(skipped.size) : null}
         </p>
       ) : (
-        <InboxCard
-          key={identityOf(current.transaction)}
-          row={current}
-          rows={rows}
-          categories={categories}
-          suggestion={suggestion}
-          saving={saving}
-          onAlways={(phrase, category) => always(phrase, category.id, category.name)}
-          onOnce={(category) => void once(category.id, category.name)}
-          onSkip={skip}
-        />
+        <div ref={cardRef}>
+          <InboxCard
+            key={identityOf(current.transaction)}
+            row={current}
+            rows={rows}
+            categories={categories}
+            suggestion={suggestion}
+            saving={saving}
+            onAlways={(phrase, category) => always(phrase, category.id, category.name)}
+            onOnce={(category) => void once(category.id, category.name)}
+            onSkip={skip}
+          />
+        </div>
       )}
-      <SaveStatus message={notice?.text ?? null} reloadLabel={notice?.reloadLabel ?? null}>
-        {again === null ? null : (
+      <SaveStatus
+        message={saving ? inboxCopy.saving : (notice?.text ?? null)}
+        reloadLabel={saving ? null : (notice?.reloadLabel ?? null)}
+      >
+        {again === null || saving ? null : (
           <button
             type="button"
             className={controls.button}
             disabled={saving}
             onClick={() => {
-              void saveRule(again.rule, again.name, again.current.rules, again.current.version);
+              void saveRule(
+                again.lens,
+                again.rule,
+                again.name,
+                again.current.rules,
+                again.current.version,
+              );
             }}
           >
             {inboxCopy.applyAgain}
           </button>
         )}
       </SaveStatus>
-      {saving ? <p className="visually-hidden">{inboxCopy.saving}</p> : null}
     </div>
   );
 }

@@ -82,7 +82,6 @@ export const inboxCopy = {
   left: (n: number) => (n === 1 ? "1 left" : `${n} left`),
   empty: "Nothing left to categorise.",
   skipped: (n: number) => `${n} skipped. Reload to see them again.`,
-  account: "Account",
   noCounterparty: "No counterparty",
   noDescription: "No description",
   suggestion: (category: string, count: number, how: "hand" | "rule") =>
@@ -93,7 +92,9 @@ export const inboxCopy = {
   search: "Search all categories",
   noMatch: "No category matches.",
   noCategories: "No categories yet. Add some under Categories.",
-  chosen: (category: string) => `Set to ${category}`,
+  reach: (category: string) => `${category}: how far should this reach?`,
+  searchPrompt: "Search to find a category.",
+  dateAndAccount: (date: string, account: string) => `${date} · ${account}`,
   always: "Always",
   alwaysHelp: "A new rule at the end of your rules, for this shop.",
   phrase: "Shop name contains",

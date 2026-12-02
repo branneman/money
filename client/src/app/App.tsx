@@ -170,6 +170,7 @@ export function App({
       />
       <main className={styles.main}>
         <Current
+          key={lens.key}
           store={store}
           lens={lens}
           person={session.person}

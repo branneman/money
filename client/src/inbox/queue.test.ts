@@ -6,6 +6,7 @@ import type { Row } from "../transactions/query.ts";
 import {
   alwaysRule,
   categoryChoices,
+  inUse,
   phraseProblem,
   uncategorisedCount,
   uncategorisedQueue,
@@ -163,4 +164,10 @@ test("choices: a search looks through every category in use, by name, ignoring c
 
 test("choices: with nothing used and no suggestion, the list is empty until a search", () => {
   assert.deepEqual(categoryChoices([], [cat("c-a", "A")], null, ""), []);
+});
+
+test("inUse: not deleted and not merged", () => {
+  assert.equal(inUse(cat("c-a", "A")), true);
+  assert.equal(inUse(cat("c-b", "B", { deleted: true })), false);
+  assert.equal(inUse(cat("c-c", "C", { merged_into: "c-a" })), false);
 });

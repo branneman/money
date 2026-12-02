@@ -50,7 +50,7 @@ export const phraseProblem = (
   return null;
 };
 
-const inUse = (c: Category): boolean => c.deleted !== true && c.merged_into === undefined;
+export const inUse = (c: Category): boolean => c.deleted !== true && c.merged_into === undefined;
 
 const byName = (a: Category, b: Category): number =>
   a.name.localeCompare(b.name, "nl-NL", { sensitivity: "base" });
