@@ -4,6 +4,7 @@ import { setsOfPerson } from "@money/shared";
 
 import { withSession } from "./api.ts";
 import type { Context } from "./api.ts";
+import type { Read } from "./app-data.ts";
 import { transactionsOf } from "./archive.ts";
 import { acceptsGzip, gzipReply, VARY } from "./http/compress.ts";
 import { json, UNAVAILABLE } from "./reply.ts";
@@ -15,18 +16,19 @@ export const data = (context: Context): Promise<Reply> =>
     const { config } = files.serverConfig;
     const lenses = setsOfPerson(config, person.key);
     const accounts = [...new Set(lenses.flatMap((lens) => lens.accounts))];
-    const transactions = await transactionsOf(deps.settings.dataDir, config, accounts);
     const categories = await deps.appData.categories();
     const rules = await Promise.all(lenses.map((lens) => deps.appData.rules(lens.key)));
     const overrides = await Promise.all(lenses.map((lens) => deps.appData.overrides(lens.key)));
-    if (categories.state !== "ok") return UNAVAILABLE;
-    const documents = <T>(reads: { state: string; document?: T }[]): T[] | null => {
-      const found = reads.flatMap((read) => (read.state === "ok" ? [read.document as T] : []));
+    const documents = <T>(reads: Read<T>[]): T[] | null => {
+      const found = reads.flatMap((read) => (read.state === "ok" ? [read.document] : []));
       return found.length === reads.length ? found : null;
     };
     const ruleDocs = documents(rules);
     const overrideDocs = documents(overrides);
-    if (ruleDocs === null || overrideDocs === null) return UNAVAILABLE;
+    if (categories.state !== "ok" || ruleDocs === null || overrideDocs === null) {
+      return UNAVAILABLE;
+    }
+    const transactions = await transactionsOf(deps.settings.dataDir, config, accounts);
     const keyed = <T>(docs: T[]): Record<string, T> =>
       Object.fromEntries(lenses.map((lens, index) => [lens.key, docs[index]]));
     const reply = json(
