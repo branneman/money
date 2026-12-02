@@ -109,7 +109,7 @@ Each story has an identifier, a priority and a source.
 ### E. Categorising and trust
 
 - **E1. Seconds on a phone.** Categorising a transaction takes a few taps on a phone, and keeping up takes a few minutes a week. Both of us do it. _First; both._
-- **E2. Learning, with its working shown.** Correcting a category creates a rule or extends one. A suggested category says why it was suggested, so trust can grow over time. _First; both, research._
+- **E2. Learning, with its working shown.** Correcting a category sets it by hand, or makes a rule at the end of the ruleset. Extending an existing rule is not offered yet. A suggested category says why it was suggested, so trust can grow over time. _First; both, research._
 - **E3. Every number opens.** Any total, estimate or derived number opens onto what it is made of, down to the transactions and the rule that categorised each one. _First; both._
 - **E4. Categories with descriptions.** We see all categories with a description of what belongs in each, and can rename or merge them in bulk. Each category belongs to a group: fixed costs, day-to-day, irregular, not spending, or income. The year plan and the monthly set-aside amount are built on those groups. _First; one._
 - **E5. Trips and projects.** A trip groups everything it cost across categories, and we can see the total per trip and per year, back over several years. _First; both. Proposal: a trip is a rule limited to the trip's dates, so the rule itself is the label._

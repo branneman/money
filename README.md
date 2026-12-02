@@ -20,7 +20,7 @@ Out of scope: payments.
 
 ## Status
 
-Built: the archive format, the synthetic archive, the sync, with its commands `auth <bank>`, `sync`, `status` and `banks <country>`, and the import, `import <format> <file>`, and the image, which CI publishes from `main`. Of the app, the server: login, sessions, each person kept to their own accounts, strict headers, and its commands; and the client's shell: a login page and an empty page, themed light and dark. Not built yet: the app's screens, and categories. [docs/architecture.md](docs/architecture.md) has the build order.
+Built: the archive format, the synthetic archive, the sync, with its commands `auth <bank>`, `sync`, `status` and `banks <country>`, and the import, `import <format> <file>`, and the image, which CI publishes from `main`. Of the app, the server: login, sessions, each person kept to their own accounts, strict headers, and its commands; the client's shell: a login page, themed light and dark; and categorising, with its four screens (the inbox, the transactions, the rules and the categories). Not built yet: totals and charts, pots, budgets and the year plan. [docs/architecture.md](docs/architecture.md) has the build order.
 
 ## Tech stack
 
@@ -70,7 +70,7 @@ node --env-file=.env.sandbox sync/src/cli.ts import <format> <file>   # check an
 npm run dev
 ```
 
-The client, rebuilt whenever its source changes, and the real server over the synthetic archive and configuration, on `http://localhost:8080`, with its own data and a session secret, made on the first run, under `tmp/dev/`. There is no hot reload: after a change, reload the page. There are no screens yet, so after logging in the page holds only its top bar; the server's routes can also be tried with requests: `/health`, `/version`, `POST /api/login`, `/api/session`, `/api/accounts`. The two invented people log in with:
+The client, rebuilt whenever its source changes, and the real server over the synthetic archive and configuration, on `http://localhost:8080`, with its own data and a session secret, made on the first run, under `tmp/dev/`. There is no hot reload: after a change, reload the page. The first run copies a synthetic set of categories and rules into `tmp/dev/`, for the inbox to work through. The two invented people log in with:
 
 | Person | Username           | Password                |
 | ------ | ------------------ | ----------------------- |

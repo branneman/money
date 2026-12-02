@@ -60,12 +60,19 @@ npm workspaces, each a package named `@money/<name>`. The reasoning is in docs/a
 
 ```text
 shared/            pure core: archive format, merge, normalised view,
-                   configuration, categorising
+                   configuration
+  src/categories/  categorising: the documents, owner sets, the
+                   category of a transaction, the preview, the
+                   suggestion, text cleanup, validators
 sync/              the command line: auth, sync, status, import
-server/            the app's server: login, sessions, lenses, routes
+server/            the app's server: login, sessions, lenses, routes,
+                   the documents people write
   testing/         the test world: a real server over temporary files
 client/            the app's interface, in the browser: React, bundled
                    by esbuild through build.ts
+  src/             one folder per screen: inbox, transactions, rules,
+                   categories; app (the frame and menu), data (the
+                   store and its edits), shell, ui, theme
 fixtures/
   household.ts     what the invented household did
   world.ts         its accounts, and how each reaches the archive
@@ -75,6 +82,8 @@ fixtures/
   generate.ts      feeds it through the real merge
   archive/         generated
   config.json      generated
+  app-data/        hand-written synthetic categories and rulesets;
+                   npm run dev copies them into tmp/dev/
 bin/money          the command the image puts on the path
 Dockerfile         the image; .dockerignore lets in only what it needs
 scripts/           repository checks, and the image check

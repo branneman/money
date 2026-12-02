@@ -4,13 +4,13 @@ A web app over the archive, for the people it belongs to: tables and charts with
 
 It is two workspaces: `server`, which runs in the web container, and `client`, the interface that runs in the browser. Both use `shared` for the normalised view and for categorising, so the server and the browser can never disagree about a category.
 
-Built: the server, with its configuration, login, sessions, lenses, headers and commands, and one placeholder route over the archive; and the client's shell, a login page and an empty page behind it. Not built yet: the screens and the categories. [architecture.md](architecture.md) has the build order.
+Built: the server, with its configuration, login, sessions, lenses, headers and commands, and the documents people write; the client's shell, with a login page; and categorising, with its four screens: the inbox, the transactions, the rules and the categories. Not built yet: totals and charts, pots, budgets and the year plan. [architecture.md](architecture.md) has the build order.
 
 ## Boundaries
 
 - **It never writes bank data.** The archive is mounted read-only into its container, so this is enforced by the mount and not by the code.
 - **It never talks to a bank.** It has no bank credentials and no session, and refuses to start beside either. See "Kept apart from the sync".
-- **It writes in one directory, `APP_DATA_DIR`,** and nowhere else. The session secret lives there; the rules join it with the categories, and what people write in the app after that. The sync never mounts it.
+- **It writes in one directory, `APP_DATA_DIR`,** and nowhere else. The session secret lives there, with the categories, the rules and the overrides, and what people write in the app after that. The sync never mounts it.
 - **Nothing in this project can move money.** Account information only.
 - **It reads the normalised view only**, never `raw`. See [archive-format.md](archive-format.md).
 
@@ -44,22 +44,38 @@ For the server both are required. `people` must name at least one person, and ev
 
 ## Routes
 
-| Route                     | Who       | Answers                                                                                              |
-| ------------------------- | --------- | ---------------------------------------------------------------------------------------------------- |
-| `GET /health`             | anyone    | `{"status":"ok"}`; `503` `{"error":"unavailable"}` while the configuration or the secret is invalid. |
-| `GET /version`            | anyone    | `{"revision":"<commit>"}`.                                                                           |
-| `POST /api/login`         | anyone    | `204` and a session cookie; `401`; `429` with `Retry-After`; `503` while the queue is full.          |
-| `POST /api/logout`        | logged in | `204`, and the cookie cleared.                                                                       |
-| `GET /api/session`        | logged in | The person's name, the account keys they may see, and their CSRF token. `401` otherwise.             |
-| `GET /api/accounts`       | logged in | The placeholder: each visible account's key, bank and number of transactions in the view.            |
-| `GET /api/accounts/<key>` | logged in | The same for one account; `404` when it is unknown **or** not theirs, alike.                         |
-| `GET` anything else       | anyone    | A file from `CLIENT_DIR`, or `index.html` for a path without an extension.                           |
+| Route                       | Who       | Answers                                                                                              |
+| --------------------------- | --------- | ---------------------------------------------------------------------------------------------------- |
+| `GET /health`               | anyone    | `{"status":"ok"}`; `503` `{"error":"unavailable"}` while the configuration or the secret is invalid. |
+| `GET /version`              | anyone    | `{"revision":"<commit>"}`.                                                                           |
+| `POST /api/login`           | anyone    | `204` and a session cookie; `401`; `429` with `Retry-After`; `503` while the queue is full.          |
+| `POST /api/logout`          | logged in | `204`, and the cookie cleared.                                                                       |
+| `GET /api/session`          | logged in | The person's name, the account keys they may see, and their CSRF token. `401` otherwise.             |
+| `GET /api/data`             | logged in | Everything the browser needs for the person, below. `503` while a document it needs is unreadable.   |
+| `PUT /api/categories`       | logged in | Replaces the categories, given the version it was based on.                                          |
+| `PUT /api/rules/<set>`      | a member  | Replaces the owner set's rules, given the version.                                                   |
+| `POST /api/overrides/<set>` | a member  | Sets and clears overrides in one change, given the version.                                          |
+| `GET` anything else         | anyone    | A file from `CLIENT_DIR`, or `index.html` for a path without an extension.                           |
 
 - **Anything under `/api/` that is not a route is `404`**, never the client's `index.html`. Any method a route does not take is `405`, with `Allow`.
-- **Request bodies are JSON, and small.** A `POST` without `Content-Type: application/json` is `415`; a body over 4 KiB is `413`. Both close the connection, as a cross-site `403` does: the body was never read, so nothing more on that connection can be trusted.
+- **Request bodies are JSON, and small.** A `POST` or `PUT` without `Content-Type: application/json` is `415`; a body over 4 KiB is `413`, and over 512 KiB for the three writes of documents. Both close the connection, as a cross-site `403` does: the body was never read, so nothing more on that connection can be trusted.
 - **A request Node cannot parse** is answered `400`, one that took too long to arrive `408`, and one whose headers overflow `431`, each with the security headers, and logged by its own fixed line only. A client's own reset is neither answered nor logged.
 - **A failure nobody expected** is a `500` with `{"error":"failed"}`, logged as `failed <ErrorClass>` and nothing else. The server keeps serving.
-- **The placeholder exists to prove the lens on real data.** It reads the archive through `@money/shared/node`, cut to the person's accounts before anything is counted. Its shape is thrown away when the screens come.
+
+### The person's data
+
+`GET /api/data` answers with the person's key, their lenses (each owner set they are a member of and that has an account: its key, its members and its accounts), the normalised transactions of those accounts, the categories, and for each lens its rules and its overrides, each document with its version. The archive is read through `@money/shared/node`, cut to the person's accounts before anything is sent.
+
+- **It is compressed with gzip** when the request accepts it, with `Vary: Accept-Encoding`, and is `no-store` like every API answer. No secret travels in it: the CSRF token stays in `/api/session`, since anyone can put text of their choosing into a transaction's description by sending a cent.
+- **A document that is unreadable makes it `503`**, whole, rather than leave a lens without its rules.
+
+### Writing documents
+
+In order, a write is checked for: same origin and a JSON body within the limit; a session; the CSRF token; the set; the categories being readable (`503`); the shape of what was sent (`400` with the list of problems); and then the save.
+
+- **The set** is the path's key, URL-decoded. It must be well formed and be a set of the person's with accounts. Any other, one that exists or not, is `404`, exactly as an unknown path is.
+- **A save answers** `200` with the document as now stored; `409` with the current document when the version was stale; `400` with the problems when it does not validate; `503` when the stored document is unreadable.
+- **The server sets `by` and `at`** of an override, and the new version of every document.
 
 ### Static files
 
@@ -114,11 +130,11 @@ Prints a hash for a password read from the terminal without echo, asked twice. T
 - **`money rotate-session-secret`** writes a new one, by a temporary file and a rename. A stale temporary file is removed first, so the file is always created with its mode. It needs only `APP_DATA_DIR`. The `docker exec` around it names the container, and lives in infra's runbook.
 - **The server re-reads it when it changes**, so a rotation logs everyone out at once without a restart.
 - **No file, or one that is not 32 bytes of base64, stops the server at start** with a message that names `money rotate-session-secret`. The server never makes one up. A file that goes bad while it runs makes `/health` and every request that needs a session answer `503`, until it is fixed: it fails closed.
-- **Backed up with `APP_DATA_DIR`.** That backup will hold the rules, and the archive's backup holds every transaction, so a secret in it adds nothing an attacker with the backup lacks. Restoring an old secret revives only sessions younger than seven days.
+- **Backed up with `APP_DATA_DIR`.** That backup holds the categories, rules and overrides, and the archive's backup holds every transaction, so a secret in it adds nothing an attacker with the backup lacks. Restoring an old secret revives only sessions younger than seven days.
 
 ## Cross-site requests
 
-Anything that changes state is a `POST` with a JSON body, and is refused with `403` unless:
+Anything that changes state is a `POST` or a `PUT` with a JSON body, and is refused with `403` unless:
 
 - the `Origin` header is in canonical form, as `new URL(origin).origin` would write it, over `http` or `https`, with a host, and names the request's own `Host`. Userinfo, a path, uppercase and `null` are refused;
 - `Sec-Fetch-Site`, when the browser sends it, is `same-origin`;
@@ -130,8 +146,9 @@ The host check relies on the front door passing the original `Host` through ([in
 
 ## Lenses
 
-- **A person may see the accounts that name them in `owners`.** That set is worked out on every request from the configuration in use, so taking an account away needs no restart and no logout.
-- **The server cuts the view before it leaves the server.** Nothing outside a person's set is ever sent to their browser, so whatever the browser later filters or groups is already only theirs. The client may offer lenses within the set ("mine", "ours", "everything I may see"); which ones is decided with the screens.
+- **A person may see the accounts that name them in `owners`.** Their sets are worked out on every request from the configuration in use, so taking an account away needs no restart and no logout.
+- **A lens is an owner set** the person is a member of that has at least one account (see Categories). A set with only the person in it is "Mine", and a set with others in it is "Ours". With one lens, the switch is not shown. The client keeps the chosen lens on the device.
+- **The server cuts the view before it leaves the server.** Nothing outside a person's sets is ever sent to their browser, so whatever the browser later filters or groups is already only theirs. Rules and overrides are cut the same way: a person never receives a set's documents unless they are a member.
 - **Reading a partner's private accounts is decided, not built.** In 5d, an account gains readers besides its owners, and a reader's view includes it. See F2 in [user-stories.md](user-stories.md).
 - **Asking for an account outside the set is `404`**, the same answer as for an account that does not exist, so a person cannot learn which keys exist.
 
@@ -163,9 +180,10 @@ And on every `/api/` response, `/health` and `/version`, `Cache-Control: no-stor
 
 ## Logging
 
-- **One line per request**: `request method=<method> route=<pattern> status=<n> ms=<n>`. The route's pattern, such as `/api/accounts/:key`, never its path.
-- **Events are fixed texts** from the server's own code: `login ok`, `login refused`, `login limited`, `login queue full`, `configuration invalid, refusing requests`, `session secret invalid, refusing requests`, `malformed request refused`, `request timeout`, `headers too large`, `failed <ErrorClass>`.
+- **One line per request**: `request method=<method> route=<pattern> status=<n> ms=<n>`. The route's pattern, such as `/api/rules/:set`, never its path.
+- **Events are fixed texts** from the server's own code: `login ok`, `login refused`, `login limited`, `login queue full`, `document kind=<kind> unreadable`, `document kind=<kind> outcome=<outcome> version=<n>`, `configuration invalid, refusing requests`, `session secret invalid, refusing requests`, `malformed request refused`, `request timeout`, `headers too large`, `failed <ErrorClass>`.
 - **The startup line** is `serving port=<n> revision=<commit> people=<n> accounts=<n>`.
+- **A document's line names its kind** (`categories`, `rules` or `overrides`), its outcome (`saved`, `stale` or `invalid`) and its version, and never the set's key, which is made of first names, nor anything from the document.
 - **Never** a username, a person's key, a password, a hash, a cookie, a token, a request body or anything from the archive, here as everywhere. The leak test holds the server to this ([testing.md](testing.md)).
 
 ## Kept apart from the sync
@@ -200,93 +218,190 @@ The server must never be able to reach a bank, and the sync must never be reacha
 
 ## Storing what people write
 
-Budgets, pots, a year plan, ownership of transactions and per-person settings are coming, with two people editing at once. The mechanics of concurrency are settled: the server is the only writer, puts its writes in one queue and writes by temporary file and rename, and every save names the version it was based on and is refused when it is stale. The store is not settled. The lean is small JSON documents, each with its own version, so that two people editing different budgets never conflict. What would change it to SQLite, which Node ships as `node:sqlite`, is a model that turns out relational, ownership of transactions being the likely first case, or a change that must save several things together. It is decided with the screens.
+What people write in the app is kept as small JSON documents in `APP_DATA_DIR`, each with its own version, so that two people editing different documents never conflict. Budgets, pots and a year plan will join them as documents of their own. What would change this to SQLite, which Node ships as `node:sqlite`, is a model that turns out relational, or a change that must save several things together. Nothing in categorising needs either.
+
+- **The server is the only writer.** It puts every write in one queue, and writes by temporary file and rename.
+- **Every save is the whole document and names the version it was based on.** It is written as the next version, or refused as stale, and then nothing is lost. Two people editing at once is the normal case, not an edge case.
+- **Files are `0600`, and the directories made for them `0700`.** `rules/` and `overrides/` are created on the first write that needs them. `APP_DATA_DIR` itself is never created.
+- **A missing file is the empty document at version 0.** A file that exists but fails its checks, or cannot be read, answers `503` to every request that needs it, is logged once per change of the file, and is never repaired or overwritten.
+- **The store never writes a file it would refuse to read.** It runs what it is about to write through the same parser that reads files.
+- **All of it is private data.** The documents hold names of people, shops and employers. They are backed up with `APP_DATA_DIR` ([infra.md](infra.md)) and never belong in this repository.
+
+The documents are `categories.json`, and per owner set `rules/<set>.json` and `overrides/<set>.json`. They are described below.
 
 ## Categories
 
-Every transaction has exactly one category, so the totals per category add up to the whole. The category is not stored anywhere. It is computed from the rules, every time.
+Every transaction has exactly one category, so the totals per category add up to the whole. The category is not stored on the transaction. It is worked out from the overrides and the rules, every time.
 
 ```text
-category = first rule, in order, whose conditions all match
+category = the override for the transaction, if there is one
+           otherwise the category of the first rule, in the ruleset of the
+           transaction's account, that matches it
            otherwise "uncategorised"
+           where a rule or an override whose category is deleted is skipped,
+           as if it were not there
+           then, if that category is merged, the one it was merged into
 ```
 
 - **Rules are an ordered list**, and the order is the user's to set. The first match wins. A specific rule placed above a general one is how exceptions are made.
-- **Uncategorised is a first-class category**, shown prominently. It is the to-do list for writing rules.
+- **An override beats every rule.** A category set by hand on one transaction stays, whatever happens to the rules later.
+- **Uncategorised is a first-class category**, shown prominently, but it is not in the list of categories. It is what a transaction has when nothing sets one, and it is the to-do list.
 - **Nothing is built in.** A transfer between two of the user's own accounts is not special to this app. It is a rule like any other: "counterparty account is one of these, category `transfer`". Categorising has no idea which accounts are whose.
-- **Every assignment can be explained.** Next to a transaction's category, the app shows the rule that gave it.
+- **Every assignment can be explained.** Categorising returns, with the category, why: by hand (who, and when), by which rule, or nothing matched. The screens show it.
+
+### Owner sets
+
+- **An owner set is the `owners` list of an account, as a set.** Its key is the person keys sorted and joined by `+`: `mila`, `mila+tom`. Person keys match `^[a-z][a-z0-9-]*$`, so a set key is safe as a file name.
+- **Every account belongs to exactly one owner set**, and so to exactly one ruleset and one list of overrides. With two people that makes three sets, worked out from `owners` in the configuration, with no setting of their own.
+- **A person reads and writes the documents of the sets they are a member of**, and no others. A set they are not in does not exist for them, as an account outside their lens does not: `404`. A private set is seen only by its owner.
+- **The categories are one list for the household**, so the totals add up per category whoever's rule set them. Either person may change it.
+- **When the configuration moves an account to another set**, its transactions follow the new set's rules from the next request. Rules and overrides in the old set that name it are kept and do nothing: a rule's `accounts` entry for an account outside its set never matches, and an override for a transaction outside its set is never applied. They work again if the account returns. The same holds when a person is added to or removed from an account, which changes its set's key: the old set's files stay, untouched.
+
+### The categories
+
+```json
+{
+  "version": 12,
+  "categories": [
+    {
+      "id": "c-7f3k2q9m",
+      "name": "Groceries",
+      "description": "Supermarket, market, bakery. Not toiletries.",
+      "group": "day-to-day"
+    },
+    {
+      "id": "c-9d1m4x2k",
+      "name": "Food",
+      "description": "",
+      "group": "day-to-day",
+      "merged_into": "c-7f3k2q9m"
+    }
+  ]
+}
+```
+
+- **A category has an `id`**, `c-` and 8 to 16 lower-case letters and digits. Rules and overrides refer to a category by it, never by name, so a rename changes nothing anywhere else.
+- **`group`** is one of `fixed-costs`, `day-to-day`, `irregular`, `not-spending` and `income`. The list is fixed in code. The year plan and the monthly set-aside amount are built on the groups.
+- **A name is required**, and unique among the categories in use (neither deleted nor merged), ignoring case and surrounding spaces. A description may be empty.
+- **Any category can be renamed, regrouped, deleted or merged, and a deletion or a merge can be undone.** None is ever removed from the document: a save that drops an id is refused, and "deleted" is a mark.
+- **Deleting and merging mark the category; they never rewrite what refers to it.** A person's private rules and overrides may refer to any category, and only their owner may see or write them.
+  - **Deleting A** sets `deleted: true`. A rule whose category is A stops matching, so its transactions fall through to the rules below, or to uncategorised. An override to A stops applying, so its transaction goes back to the rules. **Restoring A** clears the mark and everything that referred to it works again.
+  - **Merging A into B** sets A's `merged_into` to B. Wherever A is referred to, B is meant. **Undoing the merge** clears it.
+- **`merged_into` always names a category in use.** Merging A into B also points whatever was merged into A at B, in the same save, so no chain or cycle can form. Deleting B deletes whatever was merged into it, in the same save. Restoring a category whose name has since been taken is refused until one of the two is renamed.
+- **A deleted or merged category is gone from every list and picker**, except a folded section at the bottom of the categories screen, where it can be restored.
 
 ### A rule
 
 ```json
 {
-  "id": "r-0042",
-  "name": "Groceries",
-  "category": "groceries",
+  "id": "r-2b8w1c4d",
+  "name": "Summer 2025",
+  "category": "c-4h6t0p8s",
   "match": {
-    "accounts": ["bnka-joint"],
-    "direction": "out",
-    "counterparty_name": "albert heijn|jumbo|lidl",
-    "amount_max": 30000
+    "date_from": "2025-07-12",
+    "date_to": "2025-07-20",
+    "takes_from": ["c-7f3k2q9m", "c-1e5r8y3w", "uncategorised"]
   }
 }
 ```
 
-All conditions in `match` must hold. An empty `match` matches everything, which makes a useful last rule.
+A ruleset is `{"version": 41, "rules": [...]}`, in order, at most 2,000 rules. A rule's `id` is `r-` and 8 to 16 lower-case letters and digits; its `category` is a category's id; its `name` is optional, up to 100 characters, and is what a trip is called (a rule limited to the trip's dates is the trip). All conditions in `match` must hold. An empty `match` matches everything, which makes a useful last rule.
 
-| Condition               | Matches when                                               |
-| ----------------------- | ---------------------------------------------------------- |
-| `accounts`              | the account key is in the list                             |
-| `direction`             | `"in"` or `"out"`, by the sign of the amount               |
-| `counterparty_name`     | the regular expression matches, ignoring case              |
-| `counterparty_accounts` | the counterparty account is in the list, exactly           |
-| `description`           | the regular expression matches, ignoring case              |
-| `amount_min`            | the absolute amount is at least this, in the smallest unit |
-| `amount_max`            | the absolute amount is at most this                        |
-| `date_from`, `date_to`  | the booking date is in the range, inclusive                |
-| `transactions`          | the identity is in the list                                |
+| Condition               | Matches when                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `accounts`              | the account key is in the list. Only accounts of the rule's own owner set may be named.                       |
+| `direction`             | `"in"` or `"out"`, by the sign of the amount                                                                  |
+| `counterparty_contains` | any phrase in the list appears, as whole words, in the counterparty name after cleaning up (below)            |
+| `description_contains`  | the same, in the description                                                                                  |
+| `counterparty_name`     | the regular expression matches the counterparty name as it is, ignoring case                                  |
+| `counterparty_accounts` | the counterparty account is in the list, exactly                                                              |
+| `description`           | the regular expression matches the description as it is, ignoring case                                        |
+| `amount_min`            | the absolute amount is at least this, in the smallest unit                                                    |
+| `amount_max`            | the absolute amount is at most this                                                                           |
+| `date_from`, `date_to`  | the booking date is in the range, inclusive                                                                   |
+| `takes_from`            | the rules after this one, in the same ruleset, would give the transaction one of these categories (see below) |
 
-`transactions` is what makes bulk tagging by hand work without a second mechanism: selecting rows in a table and giving them a category creates one rule that lists them.
+- **The `_contains` conditions are what the editor's plain fields write**, and what the inbox writes. The regular expressions are for whoever switches a field to one. A pattern is at most 500 characters.
+- **`takes_from` is a list of category ids and `"uncategorised"`.** The rule holds only if the rules below it would give the transaction one of them, merges followed. This is what makes a holiday rule take the groceries, eating out, fuel and uncategorised of those days, and leave the salary and the mortgage where they were. An entry that resolves to nothing never holds.
+- **An unknown condition is refused**, and so is a phrase that cleans up to nothing, a date that is not a date, `date_from` after `date_to`, `amount_min` above `amount_max`, and a pattern that does not compile.
 
-### Storing rules
+### Cleaning up text
 
-- One file, `APP_DATA_DIR/rules.json`: the ordered list and a version number.
-- Written to a temporary file and renamed, like the archive.
-- A save names the version it was based on. If someone else saved in between, it is refused and nothing is lost. Two people editing at once is the normal case here, not an edge case.
-- A rule with an invalid regular expression is refused on save.
-- The file is backed up with `APP_DATA_DIR`. See [infra.md](infra.md).
+One pure function, used by the `_contains` conditions, the counterparty key and the suggestion alike, so the counts the inbox shows and the rules it writes always agree. It normalises to NFKC, makes the text lower case, removes digits, makes every run of anything that is not a letter (in any script) or a combining mark into one space, and trims. "Shop 1411 Utrecht" and "SHOP-8563, Utrecht" both become `shop utrecht`.
 
-Rules hold names of people and employers. They are private data and never belong in this repository.
+A phrase matches when its cleaned-up form appears in the cleaned-up text with a word boundary on both sides: `shop` matches `coffee shop central`, and `hop` does not.
+
+The **counterparty key** is the cleaned-up counterparty name, so branches of one shop share a key. A transaction with no counterparty name, or one that cleans up to nothing, has none.
+
+### Overrides
+
+```json
+{
+  "version": 7,
+  "overrides": [
+    {
+      "transaction": { "account": "bnka-joint", "source": "api", "id": "20250714-00001234" },
+      "category": "c-4h6t0p8s",
+      "by": "mila",
+      "at": "2026-12-02T20:14:05Z"
+    }
+  ]
+}
+```
+
+- **A list**, not an object keyed by identity, so no identity can ever be read as a property name.
+- **At most one per transaction.** Setting one replaces it. Clearing one removes it, and the transaction goes back to its rules.
+- **`by` and `at` are set by the server**, from the session and its clock, and say who set it and when. `by` is a person key and never reaches a log.
+- **A transaction may be overridden only in the set of its own account.**
+- **An override is saved as a change**, not as a whole document: `{"version": 7, "set": [{"transaction": …, "category": …}], "clear": [{…}]}`, an empty change refused. A change touches only the transactions it names.
+
+### Validation
+
+Checks in `shared`, split in two so that an ordinary change to the configuration can never lock anyone out of their own rules:
+
+- **The shape of a document** is checked every time a file is read and every time a save arrives: keys, types, ids, groups, names, conditions, patterns that compile, dates that are dates. Anything not explicitly allowed is refused, and a problem names a position, never a value.
+- **The configuration** is checked only for what a save adds or changes: a rule whose id is new or whose content differs from the stored version must name only accounts of its set, and an override a save sets must name a transaction of its set. Clearing an override is not checked against the configuration. What was valid when it was saved stays saved, and stays inert while it no longer fits.
+- **Against the categories**, on every save: each rule's `category` and `takes_from`, and each override's category, must be an id in the document, deleted and merged ones included. A save of the categories may never lose an id.
+- **The server never runs a rule.** It only checks that each pattern compiles. Running a person's patterns on the server brings a pattern's cost with it, which 5d has to bound before the server categorises for a reader.
 
 ### Computing categories
 
-Categorising is a pure function of the rules and the normalised view. The server keeps the result in memory and recomputes it when either input changes:
+Categorising is a pure function of the rules, the overrides, the categories and the normalised view, in `shared/src/categories/`. In 5c it runs in the browser: the server sends a person their transactions with their documents, and the browser categorises them once at load and again after every change. So a rule change takes effect on save, and the nightly sync needs no hook into the app. Nothing is cached on disk. In 5d the server categorises too, for the accounts a reader may see but whose rules they may not.
 
-- at start;
-- when a year file has changed, checked cheaply by modification time;
-- when rules are saved.
-
-So a rule change takes effect on save, and the nightly sync needs no hook into the app. Nothing is cached on disk. At the size this archive can reach, the whole computation takes about as long as a page load. If that stops being true, a cache is added then.
-
-Before saving, the editor previews the change: how many transactions move, and from which category to which. With ordered rules, the effect of moving one is otherwise hard to predict.
+The same package holds the **preview**: given a set's transactions and their categorisation before and after a change, the transactions whose category would change, grouped by from and to, largest first. A rule edit, a new rule, a move, a deletion and a merge are all previewed this way before they are saved. And the **suggestion** for the inbox: among the other transactions of the set with the same counterparty key that have a category, the one most of them have, how many, and whether most were set by hand or by rule, ties going to the most recent.
 
 ## Screens
 
-What the screens show, and why, is decided in [user-stories.md](user-stories.md) and [ux-principles.md](ux-principles.md). They replace the first sketch below, which is kept until the screens' slice settles them.
+What the screens show, and why, is decided in [user-stories.md](user-stories.md) and [ux-principles.md](ux-principles.md). Every word is placeholder copy in `client/src/copy.ts`, and the look is black and white until the visual design.
 
-- A transaction table with filter, sort and group by account, category, counterparty, month and year.
-- Totals and charts over time, per category and per account.
-- The rules editor, with reordering and the preview.
+There are four, at `/inbox`, `/transactions`, `/rules` and `/categories`, reached from the menu under the top bar. Any other path is the inbox. Inbox, Transactions and Rules show the lens; Categories is the household's and does not.
+
+- **Inbox.** The uncategorised transactions of the lens, one at a time, newest first. A card shows the date, account, counterparty, amount and description, the suggestion with how it was set, and then the categories to choose from: the suggestion, the most used, and a search. Choosing one asks how far it reaches. **Always** adds a rule at the end of the ruleset, with the counterparty key as its one phrase and no direction, so refunds follow; the card shows how many uncategorised transactions the phrase would take, and the phrase can be edited first. A rule at the end takes only what nothing earlier took, so it needs no preview. **Just this one** is an override. A transaction with no key is offered only the second. Skipping is not stored. The top says how many are left.
+- **Transactions.** The table over the lens. Search in the counterparty and the description; filters on account, category (uncategorised included), how it was set, money in or out, dates and amount, each shown and cleared in one tap; sort by date, amount or counterparty; group by month, year, category, counterparty or account, each group's header with its count and total over the whole result. Rows are selected one at a time or as "all that match", and the bar offers a category by hand (overrides), back to the rules (clears them), and, when dates are filtered, a dated rule: a name, a category and the categories it takes over, with the day-to-day group and uncategorised ticked, placed above every other rule. Tapping a row opens it with every field and why it has its category. The table draws 200 rows at a time and more as the end nears. Rows are only added, never recycled, so they stay plain HTML. Totals and selections cover the whole result.
+- **Rules.** The lens's ruleset, numbered and in order, each rule in words with its category, how many transactions it takes and how many of those are set by hand instead. A rule that takes none because earlier rules catch all it matches says which. Moving is with ▲ and ▼, never dragging. A second view groups by category, read-only. Every edit, move, new rule and deletion shows its preview before it is saved. A new rule goes at the end. Arriving with a rule's id as the address's hash puts focus on that rule.
+- **Categories.** The list by group, each with its description and this calendar year's total over what the person sees. Add, edit, delete and merge, the last two after a preview of what happens to the person's own transactions. The other person's private transactions cannot be counted, and the confirmation says they may be affected. Deleted and merged categories are folded away at the bottom, to restore.
+
+When two people save at once:
+
+- **A save names its version.** When the other person saved first, the save is refused and the client has their document.
+- **An override change is applied again** on top of it, except for transactions the other person changed in between, which keep theirs and are reported.
+- **A rule or category change is not applied again silently.** The screen says the other person saved meanwhile and shows the newer version.
+- **A selection too large for one save** (512 KiB) is refused with a message before it is sent.
+- **Amounts are formatted in one place**, with `Intl.NumberFormat` and the transaction's currency.
 
 ## The client
 
-- **React 19, bundled by esbuild.** `react` and `react-dom` are its runtime dependencies, pinned exactly in `client/package.json`, and the only ones it may have until another is added on purpose ([architecture.md](architecture.md)). React was chosen over Preact because the screens are expected to want headless widgets, which need React proper. Libraries for tables, charts and the editor are chosen with the screens.
+- **React 19, bundled by esbuild.** `react` and `react-dom` are its runtime dependencies, pinned exactly in `client/package.json`, and the only ones it may have until another is added on purpose ([architecture.md](architecture.md)). React was chosen over Preact because the screens are expected to want headless widgets, which need React proper. The four screens of 5c needed no more: the router, the table and the sheets are the client's own, on React and the platform. Libraries for charts are chosen with the screens that need them.
 - **Bundled at build time into static files**, which the server serves from `CLIENT_DIR`. This is the only part of the project with a build step.
 - **Confined by the Content Security Policy** the server sends: scripts, styles and requests from and to its own origin only, with no inline script and no inline style. No component uses the `style` prop or `dangerouslySetInnerHTML`.
 - **Browser code imports no `node:` module, uses no `process` and logs nothing.** ESLint enforces all three in `client/src/`, tests excepted.
 - **No linter checks the rules of hooks.** Review keeps them, with React's own warnings in development: `npm run dev` builds React in development mode, which warns in the browser's console.
-- **Categorising can run here too**, because `shared` does. That is what lets the rules editor preview a change without saving it.
-- **Filtering, sorting and grouping run in the browser.** The app must feel instant, and a round trip per filter does not. The server sends a person their whole view, already cut to their lens, and the browser filters, sorts and groups it. That is safe only because the server never sends anything outside the lens (see Lenses). The functions themselves come with the screens.
+- **Categorising runs here**, because `shared` does. That is what lets the rules editor preview a change without saving it, and the inbox count what a rule would take.
+- **Filtering, sorting and grouping run in the browser.** The app must feel instant, and a round trip per filter does not. The server sends a person their transactions in one request, already cut to their lenses, and the browser filters, sorts and groups them. That is safe only because the server never sends anything outside them (see Lenses). The functions are pure and tested in Node: `client/src/transactions/query.ts` and its neighbours.
+- **Everything is in memory.** `GET /api/data` is asked for once, after login, and a save sends one document and takes back what was stored. Store updates are updaters, applied to the store as it is when the save returns, not as it was when it began.
+- **Nothing but the theme and the lens reaches the device's storage.** No transaction, rule or category goes into `localStorage`, IndexedDB or a cache, and there is no service worker, so a lost phone holds no bank data.
+- **Each screen starts again when the lens changes**, so nothing typed or selected for one lens is carried into another.
+- **Sheets are the native `<dialog>`**, opened as modal, so the page behind is inert. Focus moves to the sheet's heading, and back when it closes.
 
 ### The shell
 
@@ -294,13 +409,13 @@ What the screens show, and why, is decided in [user-stories.md](user-stories.md)
 - **Unavailable never falls back to the login page**, because a login against a server that cannot serve would only fail. It says so in one line, with a button to try again.
 - **The login page** has a username and a password, labelled, with `autocomplete="username"` and `autocomplete="current-password"`, so a password manager fills them. A wrong password and an unknown username show the same message. A `429` says when to try again, from `Retry-After`. Submitting is a `fetch` with a JSON body, not a form post.
 - **After a login the shell asks for the session again**, since the cookie is the server's to read. If that finds no session, the browser did not keep the cookie, and the login page says so and asks for cookies to be allowed for the site.
-- **The page behind the login** has a top bar holding, from left to right, the lens slot, the person's name, the theme control and logout. Below it, one line says the screens are coming.
+- **The page behind the login** has a top bar holding, from left to right, the lens slot, the person's name, the theme control and logout. Below it, the menu of the four screens: links, each with its own address, behind a disclosure button on a narrow bar. Under them the current screen.
 - **The name is the session's `person`**, the configuration key, which is a first name. CSS capitalises it.
-- **The lens slot** has its place and its size in the top bar and nothing in it, so the bar does not move when the lens switcher arrives.
+- **The lens slot** holds the lens switch, a native `<select>` like the theme control, labelled "Lens". With one lens the slot keeps its size and the switch is not drawn, so the bar does not move. The choice is kept under the `localStorage` key `money.lens`, and storage that fails falls back to the first lens.
 - **Logout** posts `{}` with the session's CSRF token in `X-CSRF-Token`, and returns to the login page, as a `401` does. A logout that cannot reach the server leaves the person signed in, and the top bar shows the unavailable line.
 - **The theme control is a native `<select>`**, labelled "Theme", with System, Light and Dark. It is accessible and works by touch, with no widget library.
-- **Every page has an `<h1>`**: "Log in" on the login page, the unavailable line itself on the unavailable page, and on the page behind the login a heading only a screen reader hears. After a login, a logout or a retry, the control that had focus is gone, so focus moves to the new page's heading, which a screen reader then reads. The first page of a load is left alone. `focusesHeading` in `client/src/shell/state.ts` decides it.
-- **No router.** One URL. Routes come with the screens.
+- **Every page has an `<h1>`**: "Log in" on the login page, the unavailable line itself on the unavailable page, and on the page behind the login the screen's own heading. After a login, a logout, a retry or a move to another screen, the control that had focus is gone or has done its work, so focus moves to the new page's heading, which a screen reader then reads. The first page of a load is left alone, and so is a screen reached with a hash, which focuses what the hash names. `focusesHeading` in `client/src/shell/state.ts` decides it.
+- **A small router of the client's own, on the History API.** The screen is the address: `/inbox`, `/transactions`, `/rules` and `/categories`, and any other path is the inbox. The server already answers a path without an extension with `index.html`. Back and forward work. Navigating to a screen with a hash can put focus on something there: `/rules#<rule id>` focuses that rule.
 - **Every request** goes to the same origin with `credentials: "same-origin"`, through `client/src/api.ts`, which takes `fetch` as a parameter so Node can test it.
 - **Every word the app shows is placeholder copy**, written once in `client/src/copy.ts`, for the UX work to replace.
 
@@ -342,14 +457,14 @@ It is careful with what it writes:
 
 ## Development
 
-`npm run dev` runs the client's build in watch mode and the real server under `node --watch`, over the synthetic archive and configuration in `fixtures/`, with `APP_DATA_DIR` and `CLIENT_DIR` under `tmp/dev/`, on `http://localhost:8080`, with `REVISION=dev`. The session secret is made on the first run, through `rotate-session-secret`, and it says so. It passes the server only its own variables, so a bank credential in the developer's shell never reaches it. There is no hot reload: after a change the client is rebuilt, and the page is reloaded by hand. The fixture configuration's two invented people log in with:
+`npm run dev` runs the client's build in watch mode and the real server under `node --watch`, over the synthetic archive and configuration in `fixtures/`, with `APP_DATA_DIR` and `CLIENT_DIR` under `tmp/dev/`, on `http://localhost:8080`, with `REVISION=dev`. The session secret is made on the first run, through `rotate-session-secret`, and it says so. So are the categories and rules: when `APP_DATA_DIR` holds no `categories.json`, `fixtures/app-data/` is copied into it, a synthetic list and a ruleset for each of the fixture's owner sets, over the counterparties of `fixtures/counterparties.ts`, with plenty left uncategorised for the inbox. It is never copied over what is there, so what is edited while developing is kept. It passes the server only its own variables, so a bank credential in the developer's shell never reaches it. There is no hot reload: after a change the client is rebuilt, and the page is reloaded by hand. The fixture configuration's two invented people log in with:
 
 | Person | Username           | Password                |
 | ------ | ------------------ | ----------------------- |
 | `mila` | `fx-mila-Qp2w9Lz7` | `fixture password mila` |
 | `tom`  | `fx-tom-Hk4r8Vn2`  | `fixture password tom`  |
 
-`mila` owns every account; `tom` owns the joint accounts and the cards. Real data is never needed and never available.
+`mila` owns every account; `tom` owns the joint accounts and the cards. So `mila` has two lenses, `mila` and `mila+tom`, and `tom` has one. Real data is never needed and never available.
 
 - **Firefox or Chrome, not Safari.** The session cookie is `Secure` and `__Host-`. Firefox and Chrome keep it over `http://localhost`; Safari does not, and the login page says the session was not kept.
 - **A phone logs in only through `localhost`**, for example with `adb reverse tcp:8080 tcp:8080` on Android. Over the computer's LAN address it shows the pages, but a LAN address over plain http is not a secure origin, so the cookie is not kept.

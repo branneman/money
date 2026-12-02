@@ -41,7 +41,7 @@ browser
 Two phases:
 
 1. **Sync and backup.** One container that writes the archive into its data directory, triggered nightly, with the data backed up offsite.
-2. **The app.** A second container serving a web app over the same files, with data of its own: a session secret, and later the category rules.
+2. **The app.** A second container serving a web app over the same files, with data of its own: a session secret, and the categories, rules and overrides people write.
 
 What the parts do is in [architecture.md](architecture.md). This document covers only how they are hosted.
 
@@ -107,17 +107,17 @@ And for how the commands are run:
 
 Production data lives in three Docker volumes on the host, and nowhere in this repository. All are created by hand before the first deploy and declared as pre-existing, so a missing volume is a hard error rather than a silently empty archive.
 
-| Volume   | Holds                                                    | Sync container | Web container | Backed up |
-| -------- | -------------------------------------------------------- | -------------- | ------------- | --------- |
-| data     | The archive: `<account>/<source>/<year>.json`            | read-write     | read-only     | yes       |
-| state    | Sessions, consent expiry, last successful sync           | read-write     | not mounted   | no        |
-| app data | What the app writes: the session secret, later the rules | not mounted    | read-write    | yes       |
+| Volume   | Holds                                                                        | Sync container | Web container | Backed up |
+| -------- | ---------------------------------------------------------------------------- | -------------- | ------------- | --------- |
+| data     | The archive: `<account>/<source>/<year>.json`                                | read-write     | read-only     | yes       |
+| state    | Sessions, consent expiry, last successful sync                               | read-write     | not mounted   | no        |
+| app data | What the app writes: the session secret, the categories, rules and overrides | not mounted    | read-write    | yes       |
 
 What losing each one costs:
 
 - **data:** whatever the banks no longer serve is gone for good. Unattended access can reach back as little as 90 days, and a bank's one-time deep history may not be fetchable twice. This is what the backup exists for.
 - **state:** nothing permanent. Run `auth` again for each bank; every account is then fetched as far back as the bank gives, and merged into the existing data.
-- **app data:** the session secret is gone, so the server refuses to start until `money rotate-session-secret` is run, and everyone logs in again. Once rules exist, every category disappears from the app until they are restored or rewritten. No bank data is affected.
+- **app data:** the session secret is gone, so the server refuses to start until `money rotate-session-secret` is run, and everyone logs in again. Without the categories and rules, every transaction is uncategorised until they are restored or rewritten. No bank data is affected.
 
 How the app finds them:
 
@@ -147,7 +147,7 @@ The data and app data volumes are backed up the same way as the host's other per
 - **Weekly:** a restore check downloads the newest _offsite_ archive, the one a real recovery would use, and proves it is usable. It fails if the archive is missing, older than two days, corrupt, or does not hold up against the live data.
 - Both jobs run through the same alerting wrapper as `sync`.
 
-What makes the restore check cheap here is that the archive is append-only: nothing is ever deleted, so record counts only grow. The check can assert that the restore holds the same year files as live, that each parses as a JSON array, and that the restored record count is at least a fixed fraction of the live count. For the app data volume it asserts that `session-secret` is present, and, once rules exist, that the rules file is present and parses. A session secret in the backup adds nothing an attacker with the archive's backup lacks, and restoring an old one revives only sessions younger than seven days.
+What makes the restore check cheap here is that the archive is append-only: nothing is ever deleted, so record counts only grow. The check can assert that the restore holds the same year files as live, that each parses as a JSON array, and that the restored record count is at least a fixed fraction of the live count. For the app data volume it asserts that `session-secret` is present, and that `categories.json`, when present, parses. A session secret in the backup adds nothing an attacker with the archive's backup lacks, and restoring an old one revives only sessions younger than seven days.
 
 Each archive is a complete copy of every transaction, so it is as sensitive as the data itself: readable by its owner only, at every step.
 
@@ -168,7 +168,7 @@ The web app described in [app.md](app.md). What matters for hosting:
 - **Behind the host's front door.** The front door terminates TLS, sets HSTS, passes the original `Host` through, and proxies to the container, which then publishes no port of its own. The server refuses every login whose `Origin` does not name the `Host` it receives, so a rewritten `Host` shows at the first login. Content headers are this app's job, because they track what its pages do.
 - **Logins are configuration.** Each person's username and password hash are in the configuration file, in `people`, beside the accounts they own ([sync.md](sync.md)). They are not in the environment: they are structured, they belong beside the accounts they unlock, and the real file is already in infra's vault. Changing one is a new configuration, deployed as usual; the server sees it without a restart ([app.md](app.md)).
 - **The session secret is a file in the app data volume,** made once by `money rotate-session-secret`, run inside the container, before the server's first start succeeds. Until then the server refuses to start, and says why. Running it again logs everyone out, without a restart.
-- **It keeps everything else in memory.** It reads the year files, recomputes when a file or the rules change, and caches nothing on disk. The nightly sync needs no hook into it.
+- **It keeps everything else in memory.** It reads the year files and the documents on request, and caches nothing on disk; the browser does the categorising. The nightly sync needs no hook into it.
 
 The logging rule is unchanged: the web app shows amounts and names to the logged-in person, and still never logs them.
 

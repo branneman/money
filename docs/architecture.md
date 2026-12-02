@@ -2,7 +2,7 @@
 
 The whole picture on one page. Each part has its own document; this one says how they fit.
 
-> **Status.** Built: the `shared` workspace (the archive format, merge, the normalised view, configuration), the synthetic archive, and the `sync` workspace (`auth`, `sync`, `status`, `banks`, tested against a fake bank and run once against the sandbox, and `import`, tested with made-up export files), the image CI publishes from `main`, the app's `server` (login, sessions, lenses on a placeholder route, headers, its commands, run by the image), and the app's `client` (its shell, a login page and an empty page, bundled in the image's first stage). Both run in production, and the app is reachable through the host's front door. Not built yet: the app's screens, and categories.
+> **Status.** Built: the `shared` workspace (the archive format, merge, the normalised view, configuration), the synthetic archive, and the `sync` workspace (`auth`, `sync`, `status`, `banks`, tested against a fake bank and run once against the sandbox, and `import`, tested with made-up export files), the image CI publishes from `main`, the app's `server` (login, sessions, lenses, headers, its commands, run by the image), and the app's `client` (its shell and a login page, bundled in the image's first stage). Both run in production, and the app is reachable through the host's front door. Categorising is built (5c): the categories, a ruleset and a list of overrides per owner set, and the first four screens, the inbox, the transactions, the rules and the categories. Not built yet: looking back, pots and goals, and daily use.
 
 ## Parts
 
@@ -23,8 +23,8 @@ banks                      bank websites
                 | read-only
                 v
          +------------+
-         | app server | <----> app data: session secret, rules
-         +------------+
+         | app server | <----> app data: session secret,
+         +------------+         categories, rules, overrides
                 ^
                 |
          app client, in the browser
@@ -45,21 +45,23 @@ Hosting is in [infra.md](infra.md), testing in [testing.md](testing.md).
 
 Every piece of stored data has exactly one writer.
 
-| Data                   | Written by | Read by              | Backed up     |
-| ---------------------- | ---------- | -------------------- | ------------- |
-| `<account>/api/`       | sync       | server               | yes           |
-| `<account>/import/`    | import     | server               | yes           |
-| Session and sync state | sync       | sync                 | no            |
-| Session secret         | server     | server               | yes           |
-| Rules                  | server     | server               | yes           |
-| Configuration          | the host   | sync, import, server | with the host |
+| Data                     | Written by | Read by              | Backed up     |
+| ------------------------ | ---------- | -------------------- | ------------- |
+| `<account>/api/`         | sync       | server               | yes           |
+| `<account>/import/`      | import     | server               | yes           |
+| Session and sync state   | sync       | sync                 | no            |
+| Session secret           | server     | server               | yes           |
+| Categories               | server     | server               | yes           |
+| Rules, per owner set     | server     | server               | yes           |
+| Overrides, per owner set | server     | server               | yes           |
+| Configuration            | the host   | sync, import, server | with the host |
 
-The session secret and the rules live in `APP_DATA_DIR`, the one directory the app writes ([app.md](app.md)). The secret is written by the server's command `rotate-session-secret`, never by the server as it runs.
+The session secret, the categories, the rules and the overrides live in `APP_DATA_DIR`, the one directory the app writes ([app.md](app.md)). The secret is written by the server's command `rotate-session-secret`, never by the server as it runs; the rest are written by the server as people save. Rules and overrides belong to an owner set, the people who own an account together, and a person reads and writes only the sets they are in. The categories are the household's, and either person may change them.
 
 Two consequences:
 
 - **The app cannot damage bank data**, and the sync cannot damage what the app writes. Neither can reach the other's files for writing.
-- **Everything derived is recomputed, never stored.** The normalised view comes from `raw`; categories come from rules. Fixing a rule or an import format changes what is shown and rewrites nothing.
+- **Everything derived is recomputed, never stored.** The normalised view comes from `raw`; categories come from the overrides and the rules. Fixing a rule or an import format changes what is shown and rewrites nothing.
 
 ## Principles
 
@@ -128,7 +130,7 @@ Each slice gets a spec in `docs/specs/`, dated, before it is built. Once the sli
 
    On 2026-12-02 the screens and categories became four slices, in the order [user-stories.md](user-stories.md) sets: the household's first decisions wait on knowing what the past cost, so the first screens look back, and looking back needs categories first.
 
-   - **5c. Categorising.** Rules and the categories computed from them, the editor and the preview; categories as a list, each with a description and a group; the transaction table with filter, sort, group and search; catching up on uncategorised history; and how the app stores what people write. Shipped on its own, so the household can catch up on its history while 5d is built.
+   - **5c. Categorising.** Rules and the categories computed from them, the editor and the preview; categories as a list, each with a description and a group; the transaction table with filter, sort, group and search; catching up on uncategorised history; and how the app stores what people write (JSON documents). Built. Shipped on its own, so the household can catch up on its history while 5d is built.
    - **5d. Looking back.** Totals per category and period with averages per month, one-off marks, trip totals, irregular costs and what to set aside for them, and income per person over time. Also how complete each account's history is, and what a person may read of their partner's private accounts. It ends in a security review, since a person then reads accounts they do not own.
    - **5e. Pots and goals.** Pots, goals, the twelve months ahead, and the balances they need.
    - **5f. Daily use.** The period plan, headroom, budgets and the source of each cost, the money date, and periods from payday to payday. Its visual design is settled before it starts.
