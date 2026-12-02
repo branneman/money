@@ -271,7 +271,7 @@ Before saving, the editor previews the change: how many transactions move, and f
 
 ## Screens
 
-What the screens show is decided with the UX work. Planned so far:
+What the screens show, and why, is decided in [user-stories.md](user-stories.md) and [ux-principles.md](ux-principles.md). They replace the first sketch below, which is kept until the screens' slice settles them.
 
 - A transaction table with filter, sort and group by account, category, counterparty, month and year.
 - Totals and charts over time, per category and per account.
