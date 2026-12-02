@@ -125,5 +125,10 @@ Each slice gets a spec in `docs/specs/`, dated, before it is built. Once the sli
 5. **The app**, split in three on 2026-11-27, so the parts with the most risk are built and reviewed before any screen depends on them. Each of 5a and 5b ends in a security review.
    - **5a. App server.** `server`, login, sessions, lenses on a placeholder route, headers, the image running it, and the infra changes written down.
    - **5b. App client.** `client`, the bundler, the shell, theming and fonts, the image's build stage, `npm run dev`. [Its spec](specs/2026-11-27-app-client.md).
-   - **5c. App screens.** Waits for the UX work. The real screens, the browser libraries for them, and the data the app stores beside the rules.
-6. **Categories.** Rules, the editor and the preview.
+
+   On 2026-12-02 the screens and categories became four slices, in the order [user-stories.md](user-stories.md) sets: the household's first decisions wait on knowing what the past cost, so the first screens look back, and looking back needs categories first.
+
+   - **5c. Categorising.** Rules and the categories computed from them, the editor and the preview; categories as a list, each with a description and a group; the transaction table with filter, sort, group and search; catching up on uncategorised history; and how the app stores what people write. Shipped on its own, so the household can catch up on its history while 5d is built.
+   - **5d. Looking back.** Totals per category and period with averages per month, one-off marks, trip totals, irregular costs and what to set aside for them, and income per person over time. Also how complete each account's history is, and what a person may read of their partner's private accounts. It ends in a security review, since a person then reads accounts they do not own.
+   - **5e. Pots and goals.** Pots, goals, the twelve months ahead, and the balances they need.
+   - **5f. Daily use.** The period plan, headroom, budgets and the source of each cost, the money date, and periods from payday to payday. Its visual design is settled before it starts.

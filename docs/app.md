@@ -132,6 +132,7 @@ The host check relies on the front door passing the original `Host` through ([in
 
 - **A person may see the accounts that name them in `owners`.** That set is worked out on every request from the configuration in use, so taking an account away needs no restart and no logout.
 - **The server cuts the view before it leaves the server.** Nothing outside a person's set is ever sent to their browser, so whatever the browser later filters or groups is already only theirs. The client may offer lenses within the set ("mine", "ours", "everything I may see"); which ones is decided with the screens.
+- **Reading a partner's private accounts is decided, not built.** In 5d, an account gains readers besides its owners, and a reader's view includes it. See F2 in [user-stories.md](user-stories.md).
 - **Asking for an account outside the set is `404`**, the same answer as for an account that does not exist, so a person cannot learn which keys exist.
 
 ## Reloading

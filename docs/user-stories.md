@@ -123,7 +123,7 @@ Each story has an identifier, a priority and a source.
 ### F. Lenses and privacy
 
 - **F1. Lens switch.** At the top of every screen I switch between the lenses I may see, and the whole screen follows. _First; both._
-- **F2. Personal is private unless shared.** My personal lens is visible to me. I decide whether my partner may see it. _Now; one. Open: see the last section._
+- **F2. The other's accounts, at arm's length.** I see the totals and insights from my partner's private accounts: per category, per month, per trip, their income over time. Their transactions are one deliberate step further: before showing them, the app explains that this is possible but not what the view is for, so a present can be bought from one's own money without showing up the same day. _First; both._
 - **F3. My own start page.** Each of us chooses what our start page shows. _Next; one._
 - **F4. Summary across lenses.** One screen summarises the lenses I can see. Any detail needs a lens. _Later; one._
 - **F5. Logging in.** Logging in is a password manager's job: the login screen is built for autofill, not for typing. A login lasts a week, so on a phone it is rare. _First; settled by the server._
@@ -147,19 +147,20 @@ Each story has an identifier, a priority and a source.
 
 ## What this asks of the architecture
 
-What the server and the client's foundation already settle, and what is left for the screens' slice.
+What the server and the client's foundation already settle, and what is left for the screens' slices.
 
 Already settled, and the stories fit it:
+
+- **Categorising comes first.** Nearly all of the first version needs categories, over a year or more of history, so the build order in [architecture.md](architecture.md) has categorising as the first of the screens' slices.
 
 - **What the app writes.** [app.md](app.md) expects budgets, pots, a year plan and per-person settings, written by the server alone, with stale saves refused. The stories add a few more of the same kind: plans with estimates and expected income, notes, one-off marks, paid marks and the source of a cost. Whether they are small JSON documents or SQLite is decided with the screens.
 - **Lenses.** A person sees only the accounts that name them as an owner. One owner makes an account private, two make it shared. That is principle 12.
 - **Instant.** Filtering, sorting and grouping run in the browser, over a view the server has already cut to the person's lens. That is principle 9.
 
-Still open, for the screens' slice:
+Still open, for the screens' slices:
 
-- **Categorising comes first.** Nearly all of the first version needs categories, over a year or more of history. In the build order, categorising by rules comes after the screens; the first version needs it alongside them, or before.
-- **History.** The homework looks back at least a year, and holiday totals several years, so that much history has to be in the archive, through the import where the sync can't reach back.
-- **Opening a personal lens (F2).** In the configuration, seeing an account and owning it are the same thing, and a second owner makes an account shared. Letting a partner see a private account without making it shared would need a separate idea of a viewer. Alternatively, F2 is dropped and opening up means making the account shared.
+- **History, as far back as there is data.** Accounts' histories start at different dates: one person may have exports going back years, the other not. A total over several accounts is then only complete for the months every one of them covers. The proposal is one mechanism for all of it. Each account covers the months from its first transaction to its last fetch or its closing; an optional date the account opened marks the months before its data as a gap, not as an account that didn't exist yet. A month an insight can't fully cover shows as incomplete, with the account that's missing, never as a number, and an average uses complete months only and says how many.
+- **Reading the other's accounts (F2).** Decided: a person may read their partner's private accounts. Today, seeing an account and owning it are the same thing in the configuration, so an account needs readers besides its owners, and the server sends a reader the account's transactions as it does an owner's. The step before the transactions is the screens' courtesy, not a lock.
 - **Balances.** Headroom, A3 and the pots' balances need current balances, and the archive holds transactions only. Either the sync also stores balances, or a starting balance is entered by hand, or the app shows only what is still to come and leaves the balance to the bank app.
 - **Freshness.** The sync runs nightly, so today's spending is missing until tomorrow. Marking items paid by hand bridges the day, and screens say which night their data is from. This matters for daily use, not for the homework.
 - **Where a period starts.** Each lens has its own start, either configured or found by a rule matching the salary or the contribution. The homework can begin with calendar months for yearly totals, but per-month averages should follow the same periods as daily use.
