@@ -89,7 +89,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
         const others = uncategorisedCount(rows) - uncategorisedCount(rowsOf(after, target)) - 1;
         setNotice(told(inboxCopy.ruleMade(name, Math.max(0, others))));
         moveFocus.current = true;
-        onStore(after);
+        onStore((s) => withRules(s, target, result.document));
       } else if (result.kind === "stale") {
         // Show the other person's rules at once; "Apply again" saves ours on top of them.
         setNotice({
@@ -97,7 +97,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
           reloadLabel: null,
           again: { rule, name, current: result.current, lens: target },
         });
-        onStore(withRules(store, target, result.current));
+        onStore((s) => withRules(s, target, result.current));
       } else {
         setNotice(failed(result));
       }
@@ -135,7 +135,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
           // The other person set this very one: theirs stands, and nothing more is sent.
           setNotice(told(inboxCopy.conflict));
           moveFocus.current = true;
-          onStore(withOverrides(store, lens, latest));
+          onStore((s) => withOverrides(s, lens, latest));
           return;
         }
         result = await api.saveOverrides(csrf, lens.key, rebased.change);
@@ -143,7 +143,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
       if (result.kind === "ok") {
         setNotice(told(inboxCopy.setTo(name)));
         moveFocus.current = true;
-        onStore(withOverrides(store, lens, result.document));
+        onStore((s) => withOverrides(s, lens, result.document));
       } else {
         setNotice(failed(result));
       }

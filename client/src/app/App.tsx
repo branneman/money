@@ -28,7 +28,7 @@ type Event =
   | { kind: "loading" }
   | { kind: "unavailable" }
   | { kind: "loaded"; data: Data }
-  | { kind: "store"; store: Store };
+  | { kind: "store"; update: (current: Store) => Store };
 
 const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   inbox: Inbox,
@@ -37,7 +37,7 @@ const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   categories: Categories,
 };
 
-const reducer = (_: Phase, event: Event): Phase => {
+const reducer = (phase: Phase, event: Event): Phase => {
   switch (event.kind) {
     case "loading":
       return { kind: "loading" };
@@ -46,7 +46,9 @@ const reducer = (_: Phase, event: Event): Phase => {
     case "loaded":
       return { kind: "ready", store: storeOf(event.data) };
     case "store":
-      return { kind: "ready", store: event.store };
+      // Applied to the store as it is now, not as it was when the save began.
+      if (phase.kind !== "ready") throw new Error("a store update arrived before the data");
+      return { kind: "ready", store: event.update(phase.store) };
   }
 };
 
@@ -110,9 +112,9 @@ export function App({
     shown.current = true;
   }, [phase.kind, screen, focusOnReady, headingRef]);
 
-  const navigate = (next: Screen): void => {
-    if (next === screen) return;
-    history.pushState({}, "", pathOf(next));
+  const navigate = (next: Screen, hash?: string): void => {
+    if (next === screen && hash === undefined) return;
+    history.pushState({}, "", pathOf(next) + (hash === undefined ? "" : `#${hash}`));
     setScreen(next);
   };
 
@@ -176,9 +178,10 @@ export function App({
           person={session.person}
           api={api}
           csrf={session.csrf}
-          onStore={(next) => {
-            dispatch({ kind: "store", store: next });
+          onStore={(update) => {
+            dispatch({ kind: "store", update });
           }}
+          navigate={navigate}
           headingRef={headingRef}
         />
       </main>

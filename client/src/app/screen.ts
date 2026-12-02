@@ -4,6 +4,7 @@ import type { RefObject } from "react";
 
 import type { Api } from "../api.ts";
 import type { Store } from "../data/store.ts";
+import type { Screen } from "../router.ts";
 
 export type ScreenProps = {
   store: Store;
@@ -11,6 +12,10 @@ export type ScreenProps = {
   person: string;
   api: Api;
   csrf: string;
-  onStore: (store: Store) => void;
+  // A save's outcome, as a change to whatever the store is by then, so a late answer never
+  // overwrites a newer store.
+  onStore: (update: (current: Store) => Store) => void;
+  // Another screen, as a menu click goes there; the hash names something on it.
+  navigate: (screen: Screen, hash?: string) => void;
   headingRef: RefObject<HTMLHeadingElement | null>;
 };
