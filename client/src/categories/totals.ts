@@ -1,0 +1,52 @@
+// What the categories screen lists: the categories in use by group, this year's total in each,
+// and the ones put away.
+import { GROUPS, identityOf } from "@money/shared";
+import type { Categorised, Category, Group, Transaction } from "@money/shared";
+import { inUse } from "../inbox/queue.ts";
+
+// The year of a moment, as the text of its ISO date. Dates elsewhere stay strings.
+export const thisYear = (now: Date): string => now.toISOString().slice(0, 4);
+
+// The sum of signed amounts, and its currency; null when the sum mixes currencies.
+export type Total = { amount: number; currency: string | null };
+
+// For each category that has some, the total of this year's transactions categorised as it.
+export const yearTotals = (
+  transactions: readonly Transaction[],
+  categorised: ReadonlyMap<string, Categorised>,
+  year: string,
+): Map<string, Total> => {
+  const totals = new Map<string, Total>();
+  for (const t of transactions) {
+    if (t.date.slice(0, 4) !== year) continue;
+    const category = categorised.get(identityOf(t))?.category ?? null;
+    if (category === null) continue;
+    const so_far = totals.get(category);
+    totals.set(
+      category,
+      so_far === undefined
+        ? { amount: t.amount, currency: t.currency }
+        : {
+            amount: so_far.amount + t.amount,
+            currency: so_far.currency === t.currency ? t.currency : null,
+          },
+    );
+  }
+  return totals;
+};
+
+const byName = (a: Category, b: Category): number =>
+  a.name.localeCompare(b.name, "nl-NL", { sensitivity: "base" });
+
+export type GroupOfCategories = { group: Group; categories: Category[] };
+
+// The groups that have a category in use, in the fixed order; each by name.
+export const groupsOf = (categories: readonly Category[]): GroupOfCategories[] =>
+  GROUPS.map((group) => ({
+    group,
+    categories: categories.filter((c) => inUse(c) && c.group === group).sort(byName),
+  })).filter((g) => g.categories.length > 0);
+
+// Deleted and merged categories, by name.
+export const retiredOf = (categories: readonly Category[]): Category[] =>
+  categories.filter((c) => !inUse(c)).sort(byName);

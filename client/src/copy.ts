@@ -415,3 +415,71 @@ export const messageOf = (state: FormState): string | null => {
       return copy.notKept;
   }
 };
+
+// The categories: the household's list, its editor and the folded deleted and merged ones.
+export const categoriesCopy = {
+  groupNames: {
+    "fixed-costs": "Fixed costs",
+    "day-to-day": "Day to day",
+    irregular: "Irregular",
+    "not-spending": "Not spending",
+    income: "Income",
+  },
+  intro: "The same list for both of you. Totals are over the transactions you can see.",
+  empty: "No categories yet.",
+  add: "Add a category",
+  edit: "Edit",
+  editCategory: (name: string) => `Edit ${name}`,
+  total: (year: string, amount: string) => `${year}: ${amount}`,
+  noTotal: (year: string) => `${year}: no transactions`,
+  noDescription: "No description",
+  newTitle: "A new category",
+  name: "Name",
+  description: "Description",
+  group: "Group",
+  save: "Save",
+  applyAgain: "Apply again",
+  nameRequired: "Give it a name.",
+  merge: "Merge into another",
+  mergeInto: "Merge into",
+  chooseTarget: "Choose a category",
+  mergeHelp: "Its transactions, and everything that used it, count as the other one afterwards.",
+  mergePreviewWait: "Choose a category to see what changes.",
+  delete: "Delete this category",
+  deleteHelp:
+    "Its transactions go to the rules after the ones that named it, or to uncategorised. Restoring it brings them back.",
+  confirmMerge: "Merge",
+  confirmDelete: "Delete",
+  keep: "Keep it",
+  partnerPrivate:
+    "The other person's private rules and choices may use this category too. They can't be counted here, so more may change for them.",
+  previewNone: "None of your transactions changes category.",
+  summary: (n: number) =>
+    n === 1
+      ? "1 of your transactions changes category."
+      : `${n} of your transactions change category.`,
+  added: "Category added.",
+  saved: "Saved.",
+  deleted: (name: string) => `${name} deleted.`,
+  merged: (name: string, into: string) => `${name} merged into ${into}.`,
+  restored: (name: string) => `${name} restored.`,
+  unmerged: (name: string) => `${name} is a category of its own again.`,
+  retired: "Deleted and merged",
+  retiredEmpty: "Nothing deleted or merged.",
+  deletedMark: "Deleted",
+  mergedInto: (into: string) => `Merged into ${into}`,
+  restore: "Restore",
+  unmerge: "Unmerge",
+  restoreNamed: (name: string) => `Restore ${name}`,
+  unmergeNamed: (name: string) => `Unmerge ${name}`,
+  nameTaken: (name: string) =>
+    `Another category is already called ${name}. Rename that one first, then try again.`,
+  gone: "This category is not there any more. Nothing was saved.",
+  notInUse:
+    "This category has been deleted or merged meanwhile, so this no longer applies. Nothing was saved.",
+  meanwhile: "The other person changed this category since you opened it. It now reads:",
+  theirs: (name: string, group: string) => `${name}, in ${group}`,
+  stateDeleted: "It is deleted.",
+  stateMerged: (into: string) => `It is merged into ${into}.`,
+  meanwhileApply: "Applying your change goes on top of theirs.",
+} as const;

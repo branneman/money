@@ -1,0 +1,108 @@
+@layer components {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-inline-size: 40rem;
+  }
+
+  .line,
+  .hint,
+  .problem {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hint {
+    color: var(--color-text-muted);
+  }
+
+  .problem {
+    color: var(--color-danger);
+  }
+
+  .actions {
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--space-2);
+  }
+
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .groupHeading {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* One category a card; its name and button share a line when the card has room. */
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    container-type: inline-size;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  @container (width >= 28em) {
+    .head {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  .name {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+    overflow-wrap: anywhere;
+  }
+
+  /* The whole line is the hit area. */
+  .summary {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--touch-aim);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .fold {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-start: var(--space-2);
+  }
+
+  /* The other person's version of the category being edited, set off from the fields. */
+  .meanwhile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-danger);
+    border-radius: var(--radius-md);
+  }
+}
