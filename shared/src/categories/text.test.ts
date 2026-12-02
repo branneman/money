@@ -34,7 +34,22 @@ test("phraseMatches matches whole words only", () => {
 });
 
 test("phraseMatches keeps accented letters", () => {
+  assert.equal(phraseMatches("cafe\u0301", "CAFÉ DE HOEK"), true);
+  assert.equal(phraseMatches("café", "CAFE\u0301 DE HOEK"), true);
   assert.equal(phraseMatches("café", "CAFÉ DE HOEK"), true);
+});
+
+test("combining marks stay inside their word", () => {
+  assert.equal(cleanText("İstanbul"), "i\u0307stanbul");
+  assert.equal(cleanText("x\u0323\u0301y z"), "x\u0323\u0301y z");
+});
+
+test("phrases match at the start, the end and across words", () => {
+  assert.equal(phraseMatches("coffee", "Coffee Shop Central"), true);
+  assert.equal(phraseMatches("central", "Coffee Shop Central"), true);
+  assert.equal(phraseMatches("coffee shop", "Coffee Shop Central"), true);
+  assert.equal(phraseMatches("shop central", "Coffee Shop Central"), true);
+  assert.equal(phraseMatches("coffee central", "Coffee Shop Central"), false);
 });
 
 test("a phrase that cleans to nothing never matches", () => {
@@ -49,8 +64,9 @@ test("counterpartyKey is null when nothing is left", () => {
 });
 
 test("every fixture counterparty has a key that matches its own name", () => {
-  for (const name of KNOWN_COUNTERPARTIES) {
-    if (typeof name !== "string") continue;
+  const names = KNOWN_COUNTERPARTIES.filter((x): x is string => typeof x === "string");
+  assert.notEqual(names.length, 0);
+  for (const name of names) {
     const key = counterpartyKey(named(name));
     assert.notEqual(key, null, name);
     assert.equal(phraseMatches(key ?? "", name), true, name);
