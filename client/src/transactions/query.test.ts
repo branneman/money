@@ -42,6 +42,40 @@ test("search finds the counterparty name", () => {
   assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, search: "LID" }, sort)), ["a"]);
 });
 
+test("search folds NFKC forms", () => {
+  const rows = [
+    row("a", "2025-07-01", -1, { description: "CAFE\u0301 stop" }),
+    row("b", "2025-07-02", -1, { description: "other" }),
+  ];
+  const q = (search: string) => ids(query(rows, { ...EMPTY_FILTERS, search }, sort));
+  assert.deepEqual(q("caf\u00e9"), ["a"]);
+  assert.deepEqual(q("\uff53\uff54\uff4f\uff50"), ["a"]);
+});
+
+test("counterparty sort puts nulls last, descending too", () => {
+  const rows = [
+    row("n", "2025-07-01", -1, { counterparty_name: null }),
+    row("a", "2025-07-01", -1, { counterparty_name: "alpha" }),
+    row("z", "2025-07-01", -1, { counterparty_name: "Zed" }),
+  ];
+  assert.deepEqual(ids(query(rows, EMPTY_FILTERS, { by: "counterparty", descending: true })), [
+    "z",
+    "a",
+    "n",
+  ]);
+});
+
+test("groups with equal absolute totals are ordered by key", () => {
+  const rows = [
+    row("a", "2025-07-01", -100, { account: "b-acc" }),
+    row("b", "2025-07-01", 100, { account: "a-acc" }),
+  ];
+  assert.deepEqual(
+    groupRows(rows, "account").map((g) => g.key),
+    ["a-acc", "b-acc"],
+  );
+});
+
 test("date filter is inclusive and independent of the timezone", () => {
   const rows = [
     row("jun30", "2025-06-30", -1),

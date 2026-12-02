@@ -50,3 +50,20 @@ test("a rule that matches nothing is not shadowed", () => {
   const rows = [row("a", "shop", byRule("r-1", "c-1", 0))];
   assert.equal(ruleStats(rules, rows, cats)[1]?.shadowedBy, null);
 });
+
+test("a dated takes_from rule above an ordinary rule", () => {
+  const dated: Rule = {
+    id: "r-d",
+    category: "c-2",
+    match: { date_from: "2025-07-01", date_to: "2025-07-31", takes_from: ["c-1"] },
+  };
+  const rules = [dated, rule("r-1", "c-1", "shop")];
+  const rows = [
+    row("a", "shop", byRule("r-d", "c-2", 0)),
+    row("b", "bar", { category: null, why: { kind: "none" } }),
+  ];
+  assert.deepEqual(ruleStats(rules, rows, cats), [
+    { id: "r-d", takes: 1, byHand: 0, shadowedBy: null },
+    { id: "r-1", takes: 0, byHand: 0, shadowedBy: "r-d" },
+  ]);
+});

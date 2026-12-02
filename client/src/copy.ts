@@ -19,6 +19,9 @@ export const copy = {
 // A rule's match, in words. The phrases are joined with "; ".
 export const matchWords = {
   or: " or ",
+  list: ", ",
+  phrases: "; ",
+  quote: (phrase: string) => `"${phrase}"`,
   account: (names: string) => `account ${names}`,
   moneyIn: "money in",
   moneyOut: "money out",
@@ -27,8 +30,8 @@ export const matchWords = {
   counterpartyAccounts: (accounts: string) => `counterparty account ${accounts}`,
   descriptionContains: (phrases: string) => `description contains ${phrases}`,
   descriptionMatches: (pattern: string) => `description matches "${pattern}"`,
-  amountAtLeast: (amount: number) => `amount at least ${amount}`,
-  amountAtMost: (amount: number) => `amount at most ${amount}`,
+  amountAtLeast: (amount: string) => `amount at least ${amount}`,
+  amountAtMost: (amount: string) => `amount at most ${amount}`,
   fromTo: (from: string, to: string) => `from ${from} to ${to}`,
   from: (from: string) => `from ${from}`,
   to: (to: string) => `up to ${to}`,
