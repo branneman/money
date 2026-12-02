@@ -73,6 +73,8 @@ export function App({
     readLens(() => globalThis.localStorage),
   );
   const shown = useRef(false);
+  // Set when a screen is reached with a hash: the screen puts focus on what the hash names.
+  const hashArrival = useRef(false);
 
   // Loading asks for the data: on the first render, and after every retry. An answer that
   // arrives after the app has moved on is dropped.
@@ -102,10 +104,12 @@ export function App({
   }, []);
 
   // After a change of page or screen, focus goes to the new heading, as in the shell. Not
-  // for the first page of a load, unless a login brought us here.
+  // for the first page of a load, unless a login brought us here, and not for a screen reached
+  // with a hash, which puts focus on what the hash names itself.
   useEffect(() => {
     if (phase.kind === "loading") return;
-    if (shown.current || focusOnReady) {
+    if (hashArrival.current) hashArrival.current = false;
+    else if (shown.current || focusOnReady) {
       if (headingRef.current === null) throw new Error(`the ${phase.kind} page has no heading`);
       headingRef.current.focus();
     }
@@ -115,6 +119,7 @@ export function App({
   const navigate = (next: Screen, hash?: string): void => {
     if (next === screen && hash === undefined) return;
     history.pushState({}, "", pathOf(next) + (hash === undefined ? "" : `#${hash}`));
+    hashArrival.current = hash !== undefined && next !== screen;
     setScreen(next);
   };
 

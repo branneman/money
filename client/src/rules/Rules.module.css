@@ -1,0 +1,171 @@
+@layer components {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-inline-size: 48rem;
+  }
+
+  .line,
+  .hint,
+  .problem,
+  .words {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hint {
+    color: var(--color-text-muted);
+  }
+
+  .problem {
+    color: var(--color-danger);
+  }
+
+  /* Buttons side by side, wrapping when they do not fit. */
+  .actions {
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--space-2);
+  }
+
+  /* The ordered list: one rule a card, its number in its heading. */
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rule {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    container-type: inline-size;
+    scroll-margin-block-start: var(--space-4);
+  }
+
+  .ruleHeading,
+  .groupHeading,
+  .previewHeading {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+    overflow-wrap: anywhere;
+  }
+
+  /* Reached from "Open the rule that set it": the ring shows which rule, even after a click. */
+  .ruleHeading:focus {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  /* A move waiting for Save, set off from the rule it belongs to. */
+  .pending {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  .preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .moves {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .move {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .moved {
+    inline-size: 100%;
+    margin: 0;
+    padding-inline-start: var(--space-4);
+    color: var(--color-text-muted);
+  }
+
+  /* Grouped by category. */
+  .categoryGroup {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .plain {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .entry {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .entryName {
+    font-weight: 600;
+  }
+
+  /* The editor: radio buttons in a row when they fit, the folded fields, and pairs of fields
+     (from and to) side by side when the sheet has room. */
+  .choices {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 0 var(--space-4);
+  }
+
+  .more {
+    container-type: inline-size;
+  }
+
+  /* The whole line is the hit area. */
+  .summary {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--touch-aim);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .fold {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block-start: var(--space-2);
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  @container (width >= 28em) {
+    .pair {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}
