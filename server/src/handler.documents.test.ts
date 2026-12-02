@@ -1,0 +1,342 @@
+import assert from "node:assert/strict";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { describe, test } from "node:test";
+
+import { makeServerWorld, PEOPLE, worldConfig } from "../testing/world.ts";
+import type { ServerWorld, WorldResponse } from "../testing/world.ts";
+
+const withWorld = async (run: (world: ServerWorld) => Promise<void>): Promise<void> => {
+  const world = await makeServerWorld();
+  try {
+    await run(world);
+  } finally {
+    await world.close();
+  }
+};
+
+type Who = { world: ServerWorld; cookie: string; csrf: string };
+
+const signIn = async (world: ServerWorld, person: "ana" | "ben"): Promise<Who> => {
+  const { status, cookie } = await world.login(PEOPLE[person].username, PEOPLE[person].password);
+  assert.equal(status, 204);
+  assert.ok(cookie !== null);
+  return { world, cookie, csrf: (await world.session(cookie)).csrf };
+};
+
+const send = (
+  who: Who,
+  method: string,
+  path: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+): Promise<WorldResponse> =>
+  who.world.request(method, path, {
+    headers: {
+      Origin: who.world.url,
+      "Content-Type": "application/json",
+      Cookie: who.cookie,
+      "X-CSRF-Token": who.csrf,
+      ...headers,
+    },
+    body: typeof body === "string" ? body : JSON.stringify(body),
+  });
+
+const CATEGORIES = [
+  { id: "c-aaaaaaaa", name: "Food", description: "", group: "day-to-day" },
+  { id: "c-bbbbbbbb", name: "Rent", description: "", group: "fixed-costs" },
+];
+const rule = (id: string, category = "c-aaaaaaaa", match: object = { direction: "out" }) => ({
+  id,
+  category,
+  match,
+});
+const ref = (account: string, id: string) => ({ account, source: "api", id });
+
+const putCategories = async (who: Who): Promise<void> => {
+  const response = await send(who, "PUT", "/api/categories", {
+    version: 0,
+    categories: CATEGORIES,
+  });
+  assert.equal(response.status, 200);
+};
+
+const dataOf = async (who: Who) => {
+  const response = await who.world.request("GET", "/api/data", {
+    headers: { Cookie: who.cookie },
+  });
+  assert.equal(response.status, 200);
+  return JSON.parse(response.body) as {
+    categories: { version: number };
+    rules: Record<string, { version: number; rules: { id: string }[] }>;
+    overrides: Record<
+      string,
+      { version: number; overrides: { by: string; at: string; transaction: { id: string } }[] }
+    >;
+  };
+};
+
+describe("saving documents", { concurrency: true }, () => {
+  test("ana saves categories and her rules, and reads them back at version 1", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const saved = await send(ana, "PUT", "/api/rules/ana", {
+        version: 0,
+        rules: [rule("r-11111111")],
+      });
+      assert.equal(saved.status, 200);
+      assert.equal((JSON.parse(saved.body) as { version: number }).version, 1);
+      const data = await dataOf(ana);
+      assert.equal(data.categories.version, 1);
+      assert.equal(data.rules.ana.version, 1);
+      assert.equal(data.rules.ana.rules[0].id, "r-11111111");
+    });
+  });
+
+  test("sets a person is not in, does not exist or is not a key are all 404", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const ben = await signIn(world, "ben");
+      const body = { version: 0, rules: [rule("r-11111111")] };
+      assert.equal((await send(ben, "PUT", "/api/rules/ana", body)).status, 404);
+      assert.equal((await send(ben, "PUT", "/api/rules/zed", body)).status, 404);
+      assert.equal((await send(ben, "PUT", "/api/rules/..%2Fsecret", body)).status, 404);
+      assert.equal((await send(ben, "PUT", "/api/rules/%E0%A4%A", body)).status, 404);
+      assert.equal((await send(ben, "PUT", "/api/rules/", body)).status, 404);
+      const change = { version: 0, set: [], clear: [] };
+      assert.equal((await send(ben, "POST", "/api/overrides/ana", change)).status, 404);
+      assert.equal((await dataOf(ana)).rules.ana.version, 0);
+    });
+  });
+
+  test("a save on an old version is 409 with the current document", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      await send(ana, "PUT", "/api/rules/ana", { version: 0, rules: [rule("r-11111111")] });
+      const stale = await send(ana, "PUT", "/api/rules/ana", {
+        version: 0,
+        rules: [rule("r-22222222")],
+      });
+      assert.equal(stale.status, 409);
+      const { error, current } = JSON.parse(stale.body) as {
+        error: string;
+        current: { version: number; rules: { id: string }[] };
+      };
+      assert.equal(error, "stale");
+      assert.equal(current.version, 1);
+      assert.equal(current.rules[0].id, "r-11111111");
+    });
+  });
+
+  test("an invalid save is 400, and its problems hold nothing from the body", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const shape = await send(ana, "PUT", "/api/rules/ana", {
+        version: 0,
+        rules: [{ id: "zq-secret-id" }],
+      });
+      const unknown = await send(ana, "PUT", "/api/rules/ana", {
+        version: 0,
+        rules: [rule("r-11111111", "c-zzzzzzzz")],
+      });
+      const outside = await send(ana, "PUT", "/api/rules/ana+ben", {
+        version: 0,
+        rules: [rule("r-11111111", "c-aaaaaaaa", { accounts: ["bnka-solo"] })],
+      });
+      for (const response of [shape, unknown, outside]) {
+        assert.equal(response.status, 400);
+        const parsed = JSON.parse(response.body) as { error: string; problems: string[] };
+        assert.equal(parsed.error, "invalid");
+        assert.ok(parsed.problems.length > 0);
+        assert.equal(response.body.includes("zq-secret-id"), false);
+        assert.equal(response.body.includes("c-zzzzzzzz"), false);
+        assert.equal(response.body.includes("bnka-solo"), false);
+      }
+      const removed = await send(ana, "PUT", "/api/categories", { version: 1, categories: [] });
+      assert.equal(removed.status, 400);
+    });
+  });
+
+  test("a 500 KiB body reaches the validators, a 513 KiB one is 413, other routes keep 4 KiB", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const padded = (bytes: number): string => {
+        const head = '{"version":0,"rules":[],"x":"';
+        return `${head}${"a".repeat(bytes - head.length - 2)}"}`;
+      };
+      assert.equal((await send(ana, "PUT", "/api/rules/ana", padded(500 * 1024))).status, 400);
+      assert.equal((await send(ana, "PUT", "/api/rules/ana", padded(513 * 1024))).status, 413);
+      const big = await send(ana, "POST", "/api/logout", `{"x":"${"a".repeat(5 * 1024)}"}`);
+      assert.equal(big.status, 413);
+    });
+  });
+
+  test("a large valid rules body is saved", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const rules = Array.from({ length: 1500 }, (_, index) =>
+        rule(`r-${String(index).padStart(8, "0")}`, "c-aaaaaaaa", {
+          direction: "out",
+          description_contains: ["x".repeat(150)],
+        }),
+      );
+      const body = JSON.stringify({ version: 0, rules });
+      assert.ok(body.length > 200 * 1024 && body.length < 500 * 1024, String(body.length));
+      assert.equal((await send(ana, "PUT", "/api/rules/ana", body)).status, 200);
+    });
+  });
+
+  test("an override carries the person and the clock, and cannot reach another set's account", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const ben = await signIn(world, "ben");
+      world.clock.advance(1500);
+      const set = await send(ben, "POST", "/api/overrides/ana+ben", {
+        version: 0,
+        set: [{ transaction: ref("bnka-shared", "shared-1"), category: "c-aaaaaaaa" }],
+        clear: [],
+      });
+      assert.equal(set.status, 200);
+      const [entry] = (await dataOf(ben)).overrides["ana+ben"].overrides;
+      assert.equal(entry.by, "ben");
+      assert.equal(entry.at, "2026-11-02T09:00:01Z");
+      assert.equal(entry.transaction.id, "shared-1");
+      const solo = await send(ana, "POST", "/api/overrides/ana+ben", {
+        version: 1,
+        set: [{ transaction: ref("bnka-solo", "solo-1"), category: "c-aaaaaaaa" }],
+        clear: [],
+      });
+      assert.equal(solo.status, 400);
+      const cleared = await send(ana, "POST", "/api/overrides/ana+ben", {
+        version: 1,
+        set: [],
+        clear: [ref("bnka-shared", "shared-1")],
+      });
+      assert.equal(cleared.status, 200);
+      assert.deepEqual((await dataOf(ana)).overrides["ana+ben"].overrides, []);
+    });
+  });
+
+  test("a write without the token, with a wrong one, or cross-site is 403", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      const body = { version: 0, categories: CATEGORIES };
+      const noToken = await world.request("PUT", "/api/categories", {
+        headers: { Origin: world.url, "Content-Type": "application/json", Cookie: ana.cookie },
+        body: JSON.stringify(body),
+      });
+      assert.equal(noToken.status, 403);
+      const wrong = await send(ana, "PUT", "/api/categories", body, { "X-CSRF-Token": "nope" });
+      assert.equal(wrong.status, 403);
+      const cross = await send(ana, "PUT", "/api/categories", body, {
+        Origin: "http://evil.example",
+      });
+      assert.equal(cross.status, 403);
+      const anon = await world.request("PUT", "/api/categories", {
+        headers: { Origin: world.url, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      assert.equal(anon.status, 401);
+      assert.equal((await dataOf(ana)).categories.version, 0);
+    });
+  });
+
+  test("wrong methods are 405, a bad body is 400", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      assert.equal((await send(ana, "POST", "/api/categories", {})).status, 405);
+      assert.equal((await send(ana, "PUT", "/api/overrides/ana", {})).status, 405);
+      assert.equal((await send(ana, "PUT", "/api/categories", "{ nope")).status, 400);
+    });
+  });
+
+  test("a set whose account changed hands can still be saved when the old rule is unchanged", async () => {
+    await withWorld(async (world) => {
+      const base = await worldConfig();
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const old = rule("r-11111111", "c-aaaaaaaa", { accounts: ["bnka-solo"] });
+      const first = await send(ana, "PUT", "/api/rules/ana", { version: 0, rules: [old] });
+      assert.equal(first.status, 200);
+      const config = structuredClone(base);
+      config.accounts["bnka-solo"].owners = ["ana", "ben"];
+      config.accounts["bnka-other"] = { bank: "bnka", iban: "NL00BNKA0000000003", owners: ["ana"] };
+      await world.writeConfig(config);
+      await dataOf(ana);
+      const added = await send(ana, "PUT", "/api/rules/ana", {
+        version: 1,
+        rules: [old, rule("r-22222222")],
+      });
+      assert.equal(added.status, 200);
+      const fresh = await send(ana, "PUT", "/api/rules/ana", {
+        version: 2,
+        rules: [
+          old,
+          rule("r-22222222"),
+          rule("r-33333333", "c-aaaaaaaa", { accounts: ["bnka-solo"] }),
+        ],
+      });
+      assert.equal(fresh.status, 400);
+    });
+  });
+
+  test("a person taken off the set's accounts gets 404 on their next write", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const ben = await signIn(world, "ben");
+      const body = { version: 0, rules: [rule("r-11111111")] };
+      assert.equal((await send(ben, "PUT", "/api/rules/ana+ben", body)).status, 200);
+      const config = structuredClone(await worldConfig());
+      config.accounts["bnka-shared"].owners = ["ana"];
+      await world.writeConfig(config);
+      const after = await send(ben, "PUT", "/api/rules/ana+ben", { ...body, version: 1 });
+      assert.equal(after.status, 404);
+    });
+  });
+
+  test("an unreadable document is 503 and the file is left as it was", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      await mkdir(join(world.appDataDir, "rules"));
+      const path = join(world.appDataDir, "rules", "ana.json");
+      await writeFile(path, "{ not json");
+      const response = await send(ana, "PUT", "/api/rules/ana", { version: 0, rules: [] });
+      assert.equal(response.status, 503);
+      assert.equal(await readFile(path, "utf8"), "{ not json");
+    });
+  });
+
+  test("unreadable categories make a rules save 503", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await writeFile(join(world.appDataDir, "categories.json"), "{ not json");
+      const response = await send(ana, "PUT", "/api/rules/ana", { version: 0, rules: [] });
+      assert.equal(response.status, 503);
+    });
+  });
+
+  test("the log names the outcome and no person, set or body", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      await send(ana, "PUT", "/api/rules/ana", { version: 0, rules: [rule("r-zqzqzqzq")] });
+      await send(ana, "PUT", "/api/rules/ana", { version: 0, rules: [] });
+      const text = world.output.join("\n");
+      assert.ok(text.includes("document kind=rules outcome=saved version=1"));
+      assert.ok(text.includes("document kind=rules outcome=stale"));
+      assert.ok(text.includes("request method=PUT route=/api/rules/:set status=200"));
+      for (const secret of ["ana", "ben", "zqzqzqzq", "Food", "bnka"]) {
+        assert.equal(text.includes(secret), false, secret);
+      }
+    });
+  });
+});

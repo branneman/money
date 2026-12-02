@@ -10,6 +10,7 @@ import type { makeLimiter } from "./auth/limiter.ts";
 import type { makeQueue } from "./auth/queue.ts";
 import type { AppData } from "./app-data.ts";
 import { data } from "./data.ts";
+import { postOverrides, putCategories, putRules } from "./documents.ts";
 import { NO_STORE, SECURITY_HEADERS } from "./http/headers.ts";
 import { cacheControlOf, contentTypeOf, resolveStatic } from "./http/static.ts";
 import { makeLive } from "./live.ts";
@@ -117,6 +118,28 @@ const routeOf = (url: string): Route => {
       return { pattern: path, method: "GET", run: session };
     case "/api/data":
       return { pattern: path, method: "GET", run: data };
+    case "/api/categories":
+      return { pattern: path, method: "PUT", run: putCategories };
+  }
+  const setRoute = (prefix: string): string | null =>
+    path.startsWith(prefix) && !path.slice(prefix.length).includes("/")
+      ? path.slice(prefix.length)
+      : null;
+  const rulesOf = setRoute("/api/rules/");
+  if (rulesOf !== null) {
+    return {
+      pattern: "/api/rules/:set",
+      method: "PUT",
+      run: (context) => putRules(context, rulesOf),
+    };
+  }
+  const overridesOf = setRoute("/api/overrides/");
+  if (overridesOf !== null) {
+    return {
+      pattern: "/api/overrides/:set",
+      method: "POST",
+      run: (context) => postOverrides(context, overridesOf),
+    };
   }
   // Never the client's index.html: an API path that does not exist says so.
   if (path === "/api" || path.startsWith("/api/")) {

@@ -128,6 +128,58 @@ describe("lenses", { concurrency: true }, () => {
     });
   });
 
+  test("what ana wrote in her own set is nowhere in ben's data, and bad categories are 503", async () => {
+    await withWorld(async (world) => {
+      const ana = await loggedIn(world, "ana");
+      const { csrf } = await world.session(ana);
+      const write = async (method: string, path: string, body: unknown): Promise<void> => {
+        const response = await world.request(method, path, {
+          headers: {
+            Origin: world.url,
+            "Content-Type": "application/json",
+            Cookie: ana,
+            "X-CSRF-Token": csrf,
+          },
+          body: JSON.stringify(body),
+        });
+        assert.equal(response.status, 200);
+      };
+      await write("PUT", "/api/categories", {
+        version: 0,
+        categories: [{ id: "c-aaaaaaaa", name: "Food", description: "", group: "day-to-day" }],
+      });
+      await write("PUT", "/api/rules/ana", {
+        version: 0,
+        rules: [
+          {
+            id: "r-zqleak01",
+            category: "c-aaaaaaaa",
+            match: { description_contains: ["zqleakphrase"] },
+          },
+        ],
+      });
+      await write("POST", "/api/overrides/ana", {
+        version: 0,
+        set: [
+          {
+            transaction: { account: "bnka-solo", source: "api", id: "solo-1" },
+            category: "c-aaaaaaaa",
+          },
+        ],
+        clear: [],
+      });
+      const own = (await get(world, ana, "/api/data")).body;
+      assert.ok(own.includes("r-zqleak01") && own.includes("zqleakphrase"));
+      const ben = await loggedIn(world, "ben");
+      const body = (await get(world, ben, "/api/data")).body;
+      for (const planted of ["r-zqleak01", "zqleakphrase", "solo-1", "bnka-solo"]) {
+        assert.equal(body.includes(planted), false, planted);
+      }
+      await writeFile(join(world.appDataDir, "categories.json"), "{ not json");
+      assert.equal((await get(world, ben, "/api/data")).status, 503);
+    });
+  });
+
   test("a person taken off an account loses it on the next request, without a new login", async () => {
     await withWorld(async (world) => {
       const ben = await loggedIn(world, "ben");

@@ -84,6 +84,8 @@ const PEOPLE: Planted[] = [
   ["a username nobody has", UNKNOWN_USERNAME],
   ["a username tried in a burst", BURST],
   ["a person the configuration does not know", CARA],
+  ["a set nobody has", "zq-nobody-set"],
+  ["a set that tried to escape", "zq-escape"],
   ["a CSRF token the test made up", WRONG_CSRF],
 ];
 
@@ -273,6 +275,22 @@ test("nothing a person typed, no session and nothing the archive holds is printe
     assert.equal(await get("/api/data", ana), 200);
     assert.equal(await get("/api/data", ben), 200);
 
+    // Writing: a set that is not yours, one nobody has, and one that is no key at all.
+    const { csrf: benToken } = await world.session(ben);
+    const put = (path: string) =>
+      world.request("PUT", path, {
+        headers: {
+          Origin: world.url,
+          "Content-Type": "application/json",
+          Cookie: ben,
+          "X-CSRF-Token": benToken,
+        },
+        body: JSON.stringify({ version: 0, rules: [] }),
+      });
+    assert.equal((await put(`/api/rules/${ANA.key}`)).status, 404);
+    assert.equal((await put("/api/rules/zq-nobody-set")).status, 404);
+    assert.equal((await put("/api/rules/..%2Fzq-escape")).status, 404);
+
     // A cookie that was tampered with, and one that is nothing like a cookie.
     const [name, value] = ana.split("=");
     const tampered = `${name}=${value.slice(0, -2)}${value.endsWith("AA") ? "BB" : "AA"}`;
@@ -336,6 +354,7 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       "request method=GET route=/api/session status=401",
       "request method=GET route=/api/data status=200",
       "request method=GET route=/api/data status=500",
+      "request method=PUT route=/api/rules/:set status=404",
       "request method=POST route=/api/logout status=403",
       "request method=POST route=/api/logout status=204",
       "request method=GET route=/health status=503",
