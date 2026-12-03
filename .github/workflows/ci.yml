@@ -59,6 +59,8 @@ jobs:
     permissions:
       contents: read
       packages: write
+      # cosign signs keyless, with this job's OIDC token: there is no signing key to leak.
+      id-token: write
     # A group serialises runs, it does not order them: if the older commit's tests finish
     # last, its publish runs last. So the group stops two pushes interleaving, and the check
     # before :latest stops an older commit taking the tag back.
@@ -71,8 +73,14 @@ jobs:
           persist-credentials: false
       - run: docker build --build-arg "REVISION=$GITHUB_SHA" -t money:checked .
       - run: scripts/check-image.sh money:checked
-      # The commit's tag first, so :latest never names an image whose own tag is missing.
-      - name: Push as :<commit> and, from main's head, as :latest
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+      # The commit's tag first, so :latest never names an image whose own tag is missing. It is
+      # signed before :latest moves, so :latest never names an unsigned image either. The
+      # signature's certificate names this repository, this workflow and the ref; the commit
+      # and the signing time go into the signed payload, so a verifier can tell old from new.
+      - name: Push as :<commit>, sign it, and, from main's head, push as :latest
         env:
           TOKEN: ${{ github.token }}
         run: |
@@ -80,6 +88,16 @@ jobs:
           echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker tag money:checked "$image:$GITHUB_SHA"
           docker push "$image:$GITHUB_SHA"
+          digest=$(docker buildx imagetools inspect "$image:$GITHUB_SHA" \
+            --format '{{json .Manifest}}' | jq -r .digest)
+          # Checked, not trusted: the step has no pipefail, so a failed inspect leaves "null".
+          if ! [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::could not read the pushed digest back from the registry"
+            exit 1
+          fi
+          cosign sign --yes \
+            -a commit="$GITHUB_SHA" -a signed_at="$(date +%s)" \
+            "$image@$digest"
           # Not piped: the step has no pipefail, so a failing ls-remote would pass unseen.
           answer=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" refs/heads/main)
           head=${answer%%[[:space:]]*}
@@ -88,8 +106,13 @@ jobs:
             exit 1
           fi
           if [ "$head" = "$GITHUB_SHA" ]; then
-            docker tag money:checked "$image:latest"
-            docker push "$image:latest"
+            docker buildx imagetools create --tag "$image:latest" "$image@$digest"
+            got=$(docker buildx imagetools inspect "$image:latest" \
+              --format '{{json .Manifest}}' | jq -r .digest)
+            if [ "$got" != "$digest" ]; then
+              echo "::error:::latest names $got, not the signed $digest"
+              exit 1
+            fi
           else
             echo ":latest is left to the newer commit on main"
           fi
