@@ -248,6 +248,104 @@ describe("saving documents", { concurrency: true }, () => {
     });
   });
 
+  test("a write is checked in order: cross-site, session, body, token, set", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      const huge = `{"x":"${"a".repeat(600 * 1024)}"}`;
+      const body = JSON.stringify({ version: 0, rules: [] });
+      const anon = (headers: Record<string, string>, sent = huge) =>
+        world.request("PUT", "/api/rules/ana", {
+          headers: { Origin: world.url, "Content-Type": "application/json", ...headers },
+          body: sent,
+        });
+      // Cross-site comes first, even before the session.
+      const cross = await anon({ Origin: "http://evil.example" });
+      assert.equal(cross.status, 403);
+      // No session: 401, before a byte of the body is read, so the connection is closed.
+      const tooLarge = await anon({});
+      assert.equal(tooLarge.status, 401);
+      assert.equal(tooLarge.headers.connection, "close");
+      assert.equal((await anon({ "Content-Type": "text/plain" }, body)).status, 401);
+      assert.equal((await anon({ Cookie: `${ana.cookie}x` })).status, 401);
+      // A session: the body is next, then the token, then the set.
+      const noToken = { "X-CSRF-Token": "nope" };
+      assert.equal((await send(ana, "PUT", "/api/rules/ana", huge, noToken)).status, 413);
+      assert.equal((await send(ana, "PUT", "/api/rules/ana", "{ nope", noToken)).status, 400);
+      assert.equal((await send(ana, "PUT", "/api/rules/zed", body, noToken)).status, 403);
+      assert.equal((await send(ana, "PUT", "/api/rules/zed", body)).status, 404);
+    });
+  });
+
+  test("a shared set is saved through its encoded key, as the client sends it", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const saved = await send(ana, "PUT", "/api/rules/ana%2Bben", {
+        version: 0,
+        rules: [rule("r-11111111")],
+      });
+      assert.equal(saved.status, 200);
+      assert.equal((await dataOf(ana)).rules["ana+ben"].version, 1);
+    });
+  });
+
+  test("the 404 for a set of others is the 404 for a set nobody has, headers and all", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const ben = await signIn(world, "ben");
+      const body = { version: 0, rules: [rule("r-11111111")] };
+      const foreign = await send(ben, "PUT", "/api/rules/ana", body);
+      const unknown = await send(ben, "PUT", "/api/rules/zed", body);
+      assert.equal(foreign.status, 404);
+      // Every header but the date, which is the clock's, not the answer's.
+      const comparable = (response: WorldResponse) => ({
+        status: response.status,
+        body: response.body,
+        headers: Object.entries(response.headers).filter(([name]) => name !== "date"),
+      });
+      assert.deepEqual(comparable(foreign), comparable(unknown));
+    });
+  });
+
+  test("an override change that names who made it is refused", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const response = await send(ana, "POST", "/api/overrides/ana+ben", {
+        version: 0,
+        set: [{ transaction: ref("bnka-shared", "shared-1"), category: "c-aaaaaaaa", by: "ben" }],
+        clear: [],
+      });
+      assert.equal(response.status, 400);
+      assert.deepEqual((await dataOf(ana)).overrides["ana+ben"].overrides, []);
+    });
+  });
+
+  test("a refused shape logs one invalid line with the stored version, as the queue does", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      await send(ana, "PUT", "/api/rules/ana", { version: 0, rules: [rule("r-11111111")] });
+      const lines = (kind: string) =>
+        world.output.filter((line) => line.includes(`document kind=${kind} outcome=invalid`));
+      // The shape, refused at the route: rules, overrides and categories.
+      assert.equal((await send(ana, "PUT", "/api/rules/ana", { version: 1 })).status, 400);
+      assert.equal((await send(ana, "POST", "/api/overrides/ana", { set: [] })).status, 400);
+      assert.equal((await send(ana, "PUT", "/api/categories", { version: 1 })).status, 400);
+      assert.deepEqual(lines("rules"), ["document kind=rules outcome=invalid version=1"]);
+      assert.deepEqual(lines("overrides"), ["document kind=overrides outcome=invalid version=0"]);
+      assert.deepEqual(lines("categories"), ["document kind=categories outcome=invalid version=1"]);
+      // Refused inside the queue, against the categories: still one line.
+      const unknown = await send(ana, "PUT", "/api/rules/ana", {
+        version: 1,
+        rules: [rule("r-11111111", "c-zzzzzzzz")],
+      });
+      assert.equal(unknown.status, 400);
+      assert.equal(lines("rules").length, 2);
+    });
+  });
+
   test("wrong methods are 405, a bad body is 400", async () => {
     await withWorld(async (world) => {
       const ana = await signIn(world, "ana");

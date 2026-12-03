@@ -71,9 +71,11 @@ For the server both are required. `people` must name at least one person, and ev
 
 ### Writing documents
 
-In order, a write is checked for: same origin and a JSON body within the limit; a session; the CSRF token; the set; the categories being readable (`503`); the shape of what was sent (`400` with the list of problems); and then the save.
+In order, a write is checked for: same origin (`403`); a session (`401`); a JSON body within the limit (`415`, `413`, `400`); the CSRF token (`403`); the set (`404`); the categories being readable (`503`); the shape of what was sent (`400` with the list of problems); and then the save.
 
+- **The session comes before the body**, so nobody who is signed out can make the server read up to 512 KiB. That `401` is given before the body is read, so it closes the connection, as a cross-site `403` does.
 - **The set** is the path's key, URL-decoded. It must be well formed and be a set of the person's with accounts. Any other, one that exists or not, is `404`, exactly as an unknown path is.
+- **Every save attempt that gets past the categories logs one line**, `document kind=<kind> outcome=<saved|stale|invalid> version=<n>`, never two: a shape refused at the route logs `invalid` with the version stored now (0 when there is none, or it cannot be read), just as a refusal inside the queue does.
 - **A save answers** `200` with the document as now stored; `409` with the current document when the version was stale; `400` with the problems when it does not validate; `503` when the stored document is unreadable.
 - **The server sets `by` and `at`** of an override, and the new version of every document.
 

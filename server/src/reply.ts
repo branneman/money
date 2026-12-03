@@ -32,6 +32,12 @@ export const LOGIN_REFUSED = json(401, { error: "login refused" });
 export const NOT_FOUND = json(404, { error: "not found" });
 export const REFUSED = json(403, { error: "refused" });
 export const CROSS_SITE = json(403, { error: "refused" }, CLOSE);
+
+// A reply given before the request's body was read.
+export const closing = (reply: Reply): Reply => ({
+  ...reply,
+  headers: { ...reply.headers, ...CLOSE },
+});
 export const UNAVAILABLE = json(503, { error: "unavailable" });
 export const FAILED = json(500, { error: "failed" });
 

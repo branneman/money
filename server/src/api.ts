@@ -67,14 +67,24 @@ const signedIn = (request: IncomingMessage, files: Files, now: number): Signed |
   return { person, key: signingKey(files.secret, person), cookie };
 };
 
+// The session and both files, or the reply that refuses the request: 503 when a file is
+// invalid, 401 when nobody is signed in.
+export const sessionOf = async ({
+  request,
+  deps,
+}: Context): Promise<{ ok: true; signed: Signed; files: Files } | { ok: false; reply: Reply }> => {
+  const files = await currentFiles(deps);
+  if (files === null) return { ok: false, reply: UNAVAILABLE };
+  const signed = signedIn(request, files, deps.clock().getTime());
+  return signed === null ? { ok: false, reply: LOGIN_REFUSED } : { ok: true, signed, files };
+};
+
 export const withSession = async (
-  { request, deps }: Context,
+  context: Context,
   run: (signed: Signed, files: Files) => Promise<Reply>,
 ): Promise<Reply> => {
-  const files = await currentFiles(deps);
-  if (files === null) return UNAVAILABLE;
-  const signed = signedIn(request, files, deps.clock().getTime());
-  return signed === null ? LOGIN_REFUSED : run(signed, files);
+  const session = await sessionOf(context);
+  return session.ok ? run(session.signed, session.files) : session.reply;
 };
 
 // A state-changing request: same-origin, and a small JSON body. The body's value, or the
@@ -84,6 +94,14 @@ export const acceptPost = async (
   limit: number,
 ): Promise<{ ok: true; value: unknown } | { ok: false; reply: Reply }> => {
   if (crossSiteProblem(request.headers) !== null) return { ok: false, reply: CROSS_SITE };
+  return acceptBody(request, limit);
+};
+
+// The JSON body alone, for a request whose origin was already checked.
+export const acceptBody = async (
+  request: IncomingMessage,
+  limit: number,
+): Promise<{ ok: true; value: unknown } | { ok: false; reply: Reply }> => {
   const body = await readJson(request, limit);
   return body.ok ? body : { ok: false, reply: BODY_REFUSED[body.status] };
 };
