@@ -374,3 +374,50 @@ The slice ends in a review of what it adds: the owner sets as the line of access
 - How the server caches documents between requests, if at all.
 - The page size of the table beyond the first 200, and how the categories to choose from are ordered after the suggestion and the most used.
 - Which categories and rules the synthetic starting point holds.
+
+## What moved while it was built
+
+Everything below is written into the documents that own it. This section is only the record of where the build differed from the text above, or settled what it left open.
+
+- **A save can be refused inside the write queue.** `save`'s `next` returns a document or a list of problems, and the answer gains `{ outcome: "invalid", problems }`, logged as `outcome=invalid`. A change is checked against the stored document inside the queue, so two saves cannot race past the check.
+- **The store's types are tied to the kind of document.** `save` and `read` take `DocOf<K>`: categories, rules and overrides each have their own type, so no cast is needed.
+- **The store checks what it writes.** A document is parsed again before it is written, with the new version, and refused as invalid if the store itself would not read it back.
+- **The three writes check in a different order.** Cross-site, session, body, CSRF token, set, categories readable, shape, save. The spec read the body before the session; the session now comes first, so nobody signed out can make the server read up to 512 KiB, and that refusal closes the connection.
+- **The categories are read before the body's shape is parsed.** A `503` for unreadable categories comes before a `400` for a bad shape. Both come after the set check, so neither reveals anything about access.
+- **A set key is decoded before it is looked up.** The key may arrive percent-encoded (a `+` as `%2B`); it is decoded, then matched against the owner sets of the person. A set that is not theirs, or has no accounts, is `404`, the same answer either way.
+- **Shape refusals are logged,** like the queue's own, with the version stored at that moment: one line for every save attempt.
+- **The validators are strict about shape.** Unknown keys are refused, and a message names a position, never a value.
+- **Fields have limits.** A category's name is at most 100 characters and its description at most 1000; ids and accounts must match their patterns.
+- **A category cannot be both deleted and merged.** The validator refuses the pair, and deleting a category also un-merges those merged into it, so `merged_into` never names a deleted category.
+- **Clearing an override is not checked against the person's accounts.** It only removes an entry from the person's own document, and must stay possible for entries left over from an account that has since left.
+- **Text cleanup keeps combining marks inside words.** Marks that normalisation cannot compose would otherwise split a word, so a letter and its mark stay together.
+- **`takes_from` reads through merges.** An entry naming a merged category holds when the rule below resolves to the category it was merged into, and an entry that resolves to nothing never holds.
+- **Categorising cleans each text once per pass.** A transaction's name and description are cleaned the first time a rule asks, phrases are cleaned once per rule, and a chain of `takes_from` rules scans once. At 30,000 transactions and 150 rules this took a pass from 6.3 s to 0.43 s.
+- **The server builds each person's override lookup once,** and the client does the same, instead of searching the list per transaction.
+- **The Accept-Encoding `q=0` is honoured,** and both the compressed and the plain answer carry `Vary`.
+- **The rules and overrides maps in the data answer** are built only over the sets the person has.
+- **The development copy of the categories** is made only when `tmp/dev/app-data/categories.json` is absent.
+- **The inbox's "Always" phrase must match the card's own counterparty.** Otherwise the new rule would not take the card it was made from, and the card would stay in the inbox. The button is disabled until it does.
+- **"Always" shows what it would move, and asks first, when it moves a transaction that already had a category.** The spec said it needed no preview. That premise is false once a takes-over rule above lists Uncategorised: the new rule takes what the rules below leave uncategorised, so the takes-over rule lets go of something it held. Those moves start from a category and are shown before saving; a move with no such effect saves at once.
+- **Parked: the notice after "Always"** still says "Set to <chosen>" when a takes-over rule moved the card into its own category. It is wording only.
+- **Parked: the inbox compares a new rule against the store of the render,** not the plan's. This is safe today, since the card is disabled while confirming and a lens switch remounts the screen.
+- **Screens remount per lens.** A lens switch gives each screen a new key, so nothing held for one lens is applied to another.
+- **Store updates are updaters.** `onStore` takes a function from the current store to the next, applied as a functional state update, so a save that finishes after a lens switch or after another save cannot overwrite a newer store with a captured one.
+- **A screen can navigate with a hash.** `navigate(screen, hash)` opens the rules screen and focuses the rule with that id, then drops the hash.
+- **Sheets are native dialogs,** modal, so the page behind them is inert; Escape closes them and focus returns to what opened them.
+- **A category edit's result says why it was refused:** the category is gone, the name is taken, or it is not in use. The screens show the reason.
+- **Deleting a category previews across all the person's lenses,** and a stale save shows the category's newer state to apply again.
+- **Rule descriptions show amounts as money,** formatted in euros, the household's currency, rather than as minor units.
+- **Search is deferred while typing,** so the table keeps up with the keys; the selection is cleared when the query changes.
+- **The table's filters take a single value each,** and an amount filter is in euros; mixed-currency totals say so.
+- **A person with no lens sees an empty page with the top bar,** rather than a failure.
+- **The menu closes on Escape,** and on a narrow screen the navigation is a disclosure.
+- **The rules editor keeps conditions it cannot show.** Phrases containing `|`, accounts containing a comma and a takes-over rule without dates keep their stored value unless their own field is edited. Phrases are separated by `|` in one field, with a switch for a regular expression.
+- **A rule with phrases and a regular expression on the same text can be deleted in the editor, not changed.** The form cannot show both.
+- **The client checks a rule set with `parseRules` before saving,** so a refusal it can predict never costs a request.
+- **`docs/infra.md` calls the weekly restore check for the new documents an infra follow-up.** `categories.json`, `rules/` and `overrides/` should each parse as JSON in the restored volume. Infra's check does not do this yet, and this repository does not claim it does.
+
+Left for 5d:
+
+- Bounding the cost of running a person's patterns on the server.
+- Reading the other person's accounts.
