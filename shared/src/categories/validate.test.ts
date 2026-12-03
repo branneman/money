@@ -152,6 +152,18 @@ test("categories: merged_into names a category in use, and not itself", () => {
   );
 });
 
+test("categories: a category is deleted or merged, never both", () => {
+  refuses(
+    parseCategories(
+      categories(
+        cat("c-aaaaaaaa"),
+        cat("c-bbbbbbbb", { deleted: true, merged_into: "c-aaaaaaaa" }),
+      ),
+    ),
+    "categories, entry 2:",
+  );
+});
+
 test("a valid rules document passes, every condition once", () => {
   const doc = rules(
     rule(

@@ -88,6 +88,9 @@ const categoryShapeProblems = (entry: unknown): string[] => {
   if ("deleted" in entry && entry.deleted !== true) problems.push("deleted is not true");
   if ("merged_into" in entry && !isString(entry.merged_into))
     problems.push("merged_into is not text");
+  // Deleting a category that others were merged into deletes them and clears their merge.
+  if ("deleted" in entry && "merged_into" in entry)
+    problems.push("is both deleted and merged; it can be only one");
   return problems;
 };
 
