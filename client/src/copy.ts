@@ -110,6 +110,10 @@ export const inboxCopy = {
   ruleMade: (category: string, others: number) =>
     others === 0 ? `Set to ${category}. No others matched.` : `${others} more set to ${category}.`,
   applyAgain: "Apply again",
+  movesCategorised:
+    "This rule would also change transactions that already have a category. A rule above it takes over what is uncategorised on certain days, and this rule leaves less of it uncategorised. Check what changes before saving.",
+  saveAnyway: "Save the rule",
+  cancel: "Cancel",
   conflict: "The other person had already changed this one, so it was left as they set it.",
   nothingToApply: "That rule is already there.",
 } as const;
