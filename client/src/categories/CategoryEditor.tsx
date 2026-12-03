@@ -88,11 +88,14 @@ export function CategoryEditor({
   };
   const pending = edit();
 
-  // What delete and merge would move, over the categories as they are now.
+  // What delete and merge would move, over the categories as they are now. Memoised on
+  // what the edit is made of, not on `pending`, which is a new object every render.
   const change = useMemo((): CategoryPreview | null => {
-    if (mode === "edit" || pending === null) return null;
-    return categoryPreview(store, pending);
-  }, [mode, pending, store]);
+    if (mode === "delete") return categoryPreview(store, { kind: "delete", id: targetId });
+    if (mode === "merge" && into !== "")
+      return categoryPreview(store, { kind: "merge", id: targetId, into });
+    return null;
+  }, [mode, targetId, into, store]);
 
   // The other person's version of this category, when they changed it since it was opened.
   const current = editing === null ? null : categories.find((c) => c.id === editing.id);

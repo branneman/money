@@ -141,8 +141,8 @@ export const applyCategoryEdit = (
   }
 };
 
-const overrideOf = (doc: OverridesDocument, ref: TransactionRef) =>
-  doc.overrides.find((o) => identityOf(o.transaction) === identityOf(ref));
+const byIdentity = (doc: OverridesDocument) =>
+  new Map(doc.overrides.map((o) => [identityOf(o.transaction), o] as const));
 
 // An entry the other person touched since `base` is dropped and reported; the rest is sent
 // again against `current`.
@@ -151,8 +151,12 @@ export const rebaseOverrideChange = (
   base: OverridesDocument,
   current: OverridesDocument,
 ): { change: OverrideChange; conflicts: TransactionRef[] } => {
-  const touched = (ref: TransactionRef): boolean =>
-    !deepEqual(overrideOf(base, ref) ?? null, overrideOf(current, ref) ?? null);
+  const before = byIdentity(base);
+  const now = byIdentity(current);
+  const touched = (ref: TransactionRef): boolean => {
+    const key = identityOf(ref);
+    return !deepEqual(before.get(key) ?? null, now.get(key) ?? null);
+  };
   return {
     change: {
       version: current.version,

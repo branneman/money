@@ -19,7 +19,8 @@ export type RulePreview =
   | { kind: "gone" }
   // The rules would be just as they are.
   | { kind: "same" }
-  | { kind: "change"; rules: Rule[]; moves: Move[] };
+  // `after` is the lens's categorising under `rules`, kept so a save of them can reuse it.
+  | { kind: "change"; rules: Rule[]; moves: Move[]; after: Map<string, Categorised> };
 
 export const rulePreview = (lens: Lens, edit: RuleEdit): RulePreview => {
   const rules = applyRuleEdit(lens.rules, edit);
@@ -27,7 +28,7 @@ export const rulePreview = (lens: Lens, edit: RuleEdit): RulePreview => {
   if (deepEqual(rules, lens.rules)) return { kind: "same" };
   const { transactions, overrides, categories, before } = lens;
   const after = categoriseAll(transactions, rules, overrides, categories);
-  return { kind: "change", rules, moves: preview(transactions, before, after) };
+  return { kind: "change", rules, moves: preview(transactions, before, after), after };
 };
 
 export const movedCount = (moves: readonly Move[]): number =>

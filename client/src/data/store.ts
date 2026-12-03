@@ -1,9 +1,11 @@
 import {
   categoriseAll,
+  deepEqual,
   type CategoriesDocument,
   type Categorised,
   type OverridesDocument,
   type OwnerSet,
+  type Rule,
   type RulesDocument,
   type Transaction,
 } from "@money/shared";
@@ -47,6 +49,24 @@ export const withCategories = (store: Store, doc: CategoriesDocument): Store => 
 export const withRules = (store: Store, set: OwnerSet, doc: RulesDocument): Store => {
   const data = { ...store.data, rules: { ...store.data.rules, [set.key]: doc } };
   return { data, categorised: merged(store.categorised, [categoriseSet(data, set)]) };
+};
+
+// The categorising of one set's transactions under `rules`, worked out before a save (for its
+// preview) over the same store the saved document is then put into.
+export type PlannedRules = { rules: readonly Rule[]; categorised: Map<string, Categorised> };
+
+// withRules after a save: when the saved document holds exactly the planned rules (only the
+// version is new), the planned categorising is taken rather than worked out a second time.
+// `planned` must have been worked out over `store`; pass null when it was not.
+export const withSavedRules = (
+  store: Store,
+  set: OwnerSet,
+  doc: RulesDocument,
+  planned: PlannedRules | null,
+): Store => {
+  if (planned === null || !deepEqual(planned.rules, doc.rules)) return withRules(store, set, doc);
+  const data = { ...store.data, rules: { ...store.data.rules, [set.key]: doc } };
+  return { data, categorised: merged(store.categorised, [planned.categorised]) };
 };
 
 export const withOverrides = (store: Store, set: OwnerSet, doc: OverridesDocument): Store => {

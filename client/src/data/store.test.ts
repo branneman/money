@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CATEGORY_ID, RULE_ID, identityOf, type Transaction } from "@money/shared";
 import type { Data } from "../api.ts";
-import { newId, storeOf, withCategories, withOverrides, withRules } from "./store.ts";
+import {
+  newId,
+  storeOf,
+  withCategories,
+  withOverrides,
+  withRules,
+  withSavedRules,
+} from "./store.ts";
 
 const tx = (account: string, id: string, name: string): Transaction => ({
   account,
@@ -71,6 +78,41 @@ test("withRules recategorises only that set", () => {
   assert.equal(next.categorised.get(identityOf(first)), store.categorised.get(identityOf(first)));
   assert.equal(next.data.rules["ana+bo"]?.version, 1);
   assert.equal(store.data.rules["ana+bo"], undefined);
+});
+
+const shopRules = [
+  { id: "r-cccccccc", category: "c-bbbbbbbb", match: { counterparty_contains: ["shop"] } },
+];
+const planFor = (store: ReturnType<typeof storeOf>) => ({
+  rules: shopRules,
+  categorised: withRules(store, data.lenses[1], { version: 0, rules: shopRules }).categorised,
+});
+
+test("withSavedRules takes the planned categorising when the saved rules are the planned ones", () => {
+  const store = storeOf(data);
+  const planned = planFor(store);
+  const next = withSavedRules(
+    store,
+    data.lenses[1],
+    { version: 1, rules: [...shopRules] },
+    planned,
+  );
+  assert.equal(
+    next.categorised.get(identityOf(second)),
+    planned.categorised.get(identityOf(second)),
+  );
+  assert.equal(next.categorised.get(identityOf(second))?.category, "c-bbbbbbbb");
+  assert.equal(next.categorised.get(identityOf(first)), store.categorised.get(identityOf(first)));
+  assert.equal(next.data.rules["ana+bo"]?.version, 1);
+});
+
+test("withSavedRules works the set out again when the saved rules are not the planned ones", () => {
+  const store = storeOf(data);
+  const theirs = [{ ...shopRules[0], category: "c-aaaaaaaa" }];
+  const next = withSavedRules(store, data.lenses[1], { version: 2, rules: theirs }, planFor(store));
+  assert.equal(next.categorised.get(identityOf(second))?.category, "c-aaaaaaaa");
+  const unplanned = withSavedRules(store, data.lenses[1], { version: 2, rules: theirs }, null);
+  assert.equal(unplanned.categorised.get(identityOf(second))?.category, "c-aaaaaaaa");
 });
 
 test("withOverrides applies a hand choice to that set only", () => {

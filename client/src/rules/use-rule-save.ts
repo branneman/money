@@ -1,14 +1,14 @@
 // Previewing and saving one change to the lens's rules, against the rules the store holds now.
 // A stale save hands the store the other person's rules at once, so every preview on the
 // screen is worked out again over them, and the same edit can be applied again on top.
-import { EMPTY_OVERRIDES, EMPTY_RULES } from "@money/shared";
+import { EMPTY_OVERRIDES, EMPTY_RULES, deepEqual } from "@money/shared";
 import type { OwnerSet, Rule } from "@money/shared";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import type { Api } from "../api.ts";
 import { rowsOf } from "../data/rows.ts";
 import type { RuleEdit } from "../data/edits.ts";
-import { withRules } from "../data/store.ts";
+import { withSavedRules } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
 import { rulePreview } from "./change.ts";
 import type { Lens, RulePreview } from "./change.ts";
@@ -47,8 +47,18 @@ export const useRuleSave = ({
     [transactions, doc, overrides, categories, store.categorised],
   );
 
+  // The last preview, so the screen drawing it again, and the save that follows it, do not
+  // work the same edit out again over the same rules.
+  const last = useRef<{ lens: Lens; edit: RuleEdit; preview: RulePreview } | null>(null);
   const previewOf = useCallback(
-    (edit: RuleEdit): RulePreview => rulePreview(current, edit),
+    (edit: RuleEdit): RulePreview => {
+      const known = last.current;
+      if (known !== null && known.lens === current && deepEqual(known.edit, edit))
+        return known.preview;
+      const preview = rulePreview(current, edit);
+      last.current = { lens: current, edit, preview };
+      return preview;
+    },
     [current],
   );
 
@@ -57,8 +67,13 @@ export const useRuleSave = ({
     try {
       const send = (version: number, rules: Rule[]) =>
         api.saveRules(csrf, lens.key, version, rules);
-      const { outcome, document } = await saveRuleEdit(send, current, doc.version, edit);
-      if (document !== null) onStore((s) => withRules(s, lens, document));
+      const change = previewOf(edit);
+      const { outcome, document } = await saveRuleEdit(send, change, doc.version);
+      // The preview was worked out over this store; another change since means working it out.
+      const planned =
+        change.kind === "change" ? { rules: change.rules, categorised: change.after } : null;
+      if (document !== null)
+        onStore((s) => withSavedRules(s, lens, document, s === store ? planned : null));
       return outcome;
     } finally {
       setSaving(false);

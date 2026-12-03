@@ -62,6 +62,8 @@ test("a move previews what changes category, and the rules it would save", () =>
   assert.equal(result.moves[0]?.from, "c-food0001");
   assert.equal(result.moves[0]?.to, "c-shop0001");
   assert.equal(movedCount(result.moves), 2);
+  // What the lens is after the change, so a save of these very rules need not work it out again.
+  assert.deepEqual(result.after, categoriseAll(transactions, [everything, food], [], categories));
 });
 
 test("an override stands in the preview", () => {
