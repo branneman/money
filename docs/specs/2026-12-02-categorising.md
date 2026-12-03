@@ -353,6 +353,11 @@ The slice ends in a review of what it adds: the owner sets as the line of access
   - the routes, the placeholder's removal, and the larger body limit for three writes.
 - **[architecture.md](../architecture.md):** "Who writes what" gains the categories and the overrides beside the rules, and the diagram's app data says so.
 - **[user-stories.md](../user-stories.md):** E2 ("correcting a category creates a rule or extends one") becomes: correcting sets it by hand, or makes a rule at the end.
+- **After the final review**, written into [app.md](../app.md) and [infra.md](../infra.md):
+  - "a rule at the end can never move a transaction that already has a category" was wrong: under a takes-over rule that lists uncategorised it can. "Always" previews its moves, saves at once when all start from Uncategorised, and otherwise asks first;
+  - a write checks the session before reading the body, so the order is cross-site, session, body, token, set, categories, shape, save; a shape refused at the route logs its one `invalid` line too;
+  - a category is deleted or merged, never both, and the validators refuse both;
+  - the restore check's parsing of the three documents is an infra follow-up, not yet built.
 
 ## Not in this slice
 
