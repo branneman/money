@@ -148,7 +148,6 @@ export function App({
   const { store } = phase;
   const { lenses } = store.data;
   const lens = lenses.find((set) => set.key === chosenLens) ?? lenses[0];
-  if (lens === undefined) throw new Error("the person has no lens");
 
   const changeLens = (key: string): void => {
     // With storage blocked the choice lasts only for this page.
@@ -162,6 +161,28 @@ export function App({
     if (result.kind !== "unavailable") onSignedOut();
     return result;
   };
+
+  // A person none of whose accounts is in the configuration yet: nothing to show, but the
+  // top bar stays, so they can log out.
+  if (lens === undefined) {
+    return (
+      <>
+        <TopBar
+          person={session.person}
+          lensSwitch={null}
+          screen={screen}
+          onNavigate={navigate}
+          onLogOut={logOut}
+        />
+        <main className={styles.main}>
+          <h1 ref={headingRef} tabIndex={-1}>
+            {copy.noLens}
+          </h1>
+          <p>{copy.noLensHelp}</p>
+        </main>
+      </>
+    );
+  }
 
   const Current = SCREENS[screen];
   return (

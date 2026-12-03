@@ -10,6 +10,8 @@ export const copy = {
   notKept:
     "Logged in, but this browser didn't keep the session. Allow cookies for this site and try again.",
   screensComing: "The screens are coming.",
+  noLens: "Nothing to show yet.",
+  noLensHelp: "No accounts of yours are in the app yet. Once one is, it shows here.",
   noscript: "This app needs JavaScript.",
   lensMine: "Mine",
   lensOurs: "Ours",

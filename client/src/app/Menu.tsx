@@ -1,8 +1,9 @@
 // The menu of the four screens. Links, so each has its own address and opens in a new tab
 // when asked to; a plain click is the app's own. On a narrow bar the links sit behind a
-// disclosure button; wide enough, they are always shown.
-import { useId, useState } from "react";
-import type { MouseEvent } from "react";
+// disclosure button; wide enough, they are always shown. The open menu closes on Escape,
+// with focus back on its button, and on any change of screen, back and forward included.
+import { useId, useRef, useState } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 
 import { labels } from "../copy.ts";
 import { pathOf } from "../router.ts";
@@ -27,11 +28,26 @@ export function Menu({
   onNavigate: (screen: Screen) => void;
 }) {
   const [open, setOpen] = useState(false);
+  // A change of screen closes the menu, adjusted while rendering rather than in an effect.
+  const [shownFor, setShownFor] = useState(screen);
+  if (shownFor !== screen) {
+    setShownFor(screen);
+    setOpen(false);
+  }
   const navId = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== "Escape" || !open) return;
+    event.preventDefault();
+    setOpen(false);
+    toggle.current?.focus();
+  };
 
   return (
-    <div className={styles.menu}>
+    <div className={styles.menu} onKeyDown={onKeyDown}>
       <button
+        ref={toggle}
         type="button"
         className={styles.toggle}
         aria-expanded={open}
