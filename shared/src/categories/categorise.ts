@@ -2,7 +2,7 @@ import type { Transaction } from "../archive/normalise.ts";
 import { identityOf } from "../archive/record.ts";
 import { UNCATEGORISED } from "./documents.ts";
 import type { Category, Override, Rule } from "./documents.ts";
-import { phraseMatches } from "./text.ts";
+import { cleanText } from "./text.ts";
 
 export type Why =
   | { kind: "hand"; by: string; at: string }
@@ -28,9 +28,31 @@ type Resolved = ReadonlyMap<string, string | null>;
 const resolveAll = (categories: readonly Category[]): Resolved =>
   new Map(categories.map((c) => [c.id, resolveCategory(c.id, categories)] as const));
 
-type CompiledRule = { rule: Rule; counterpartyName: RegExp | null; description: RegExp | null };
+type Clean = (text: string) => string;
 
-const compile = (rule: Rule): CompiledRule => ({
+// Phrase conditions match exactly as phraseMatches (text.ts) does: the cleaned phrase,
+// padded with a space each side, is a substring of the cleaned text padded the same way.
+// Each phrase is cleaned once per compile, and each transaction's texts at most once per
+// call, rather than both once for every transaction and rule.
+const padded = (clean: Clean, text: string): string => ` ${clean(text)} `;
+
+// A phrase that cleans to nothing never matches, so it is dropped; a condition left with
+// no phrases holds for nothing.
+const compilePhrases = (
+  clean: Clean,
+  phrases: readonly string[] | undefined,
+): readonly string[] | null =>
+  phrases === undefined ? null : phrases.map((p) => padded(clean, p)).filter((p) => p !== "  ");
+
+type CompiledRule = {
+  rule: Rule;
+  counterpartyName: RegExp | null;
+  description: RegExp | null;
+  counterpartyPhrases: readonly string[] | null;
+  descriptionPhrases: readonly string[] | null;
+};
+
+const compile = (clean: Clean, rule: Rule): CompiledRule => ({
   rule,
   counterpartyName:
     rule.match.counterparty_name === undefined
@@ -38,12 +60,34 @@ const compile = (rule: Rule): CompiledRule => ({
       : new RegExp(rule.match.counterparty_name, "i"),
   description:
     rule.match.description === undefined ? null : new RegExp(rule.match.description, "i"),
+  counterpartyPhrases: compilePhrases(clean, rule.match.counterparty_contains),
+  descriptionPhrases: compilePhrases(clean, rule.match.description_contains),
 });
+
+// One transaction's cleaned, padded texts, each cleaned the first time a rule asks.
+type Texts = { name: () => string | null; description: () => string };
+
+const textsOf = (clean: Clean, t: Transaction): Texts => {
+  let name: string | null | undefined;
+  let description: string | undefined;
+  return {
+    name: () => {
+      if (name === undefined)
+        name = t.counterparty_name === null ? null : padded(clean, t.counterparty_name);
+      return name;
+    },
+    description: () => {
+      if (description === undefined) description = padded(clean, t.description);
+      return description;
+    },
+  };
+};
 
 // Every condition but takes_from.
 const compiledMatches = (
-  { rule, counterpartyName, description }: CompiledRule,
+  { rule, counterpartyName, description, counterpartyPhrases, descriptionPhrases }: CompiledRule,
   t: Transaction,
+  texts: Texts,
 ): boolean => {
   const m = rule.match;
   const name = t.counterparty_name;
@@ -62,21 +106,19 @@ const compiledMatches = (
   if (m.amount_max !== undefined && size > m.amount_max) return false;
   if (m.date_from !== undefined && t.date < m.date_from) return false;
   if (m.date_to !== undefined && t.date > m.date_to) return false;
-  if (
-    m.counterparty_contains !== undefined &&
-    !(name !== null && m.counterparty_contains.some((p) => phraseMatches(p, name)))
-  )
-    return false;
-  if (
-    m.description_contains !== undefined &&
-    !m.description_contains.some((p) => phraseMatches(p, t.description))
-  )
-    return false;
+  if (counterpartyPhrases !== null) {
+    const cleaned = texts.name();
+    if (cleaned === null || !counterpartyPhrases.some((p) => cleaned.includes(p))) return false;
+  }
+  if (descriptionPhrases !== null) {
+    const cleaned = texts.description();
+    if (!descriptionPhrases.some((p) => cleaned.includes(p))) return false;
+  }
   return true;
 };
 
 export const ruleMatches = (rule: Rule, transaction: Transaction): boolean =>
-  compiledMatches(compile(rule), transaction);
+  compiledMatches(compile(cleanText, rule), transaction, textsOf(cleanText, transaction));
 
 type Hit = { category: string; ruleId: string; index: number } | null;
 
@@ -85,6 +127,7 @@ type Hit = { category: string; ruleId: string; index: number } | null;
 // rules scans once rather than once per rule.
 const scan = (
   transaction: Transaction,
+  texts: Texts,
   rules: readonly CompiledRule[],
   resolved: Resolved,
   from: number,
@@ -96,10 +139,10 @@ const scan = (
   for (let index = from; index < rules.length && hit === null; index++) {
     const compiled = rules[index];
     const category = resolved.get(compiled.rule.category) ?? null;
-    if (category === null || !compiledMatches(compiled, transaction)) continue;
+    if (category === null || !compiledMatches(compiled, transaction, texts)) continue;
     const takesFrom = compiled.rule.match.takes_from;
     if (takesFrom !== undefined) {
-      const below = scan(transaction, rules, resolved, index + 1, memo);
+      const below = scan(transaction, texts, rules, resolved, index + 1, memo);
       // Entries are read through merges; one that resolves to nothing never holds.
       const holds = takesFrom.some((entry) =>
         entry === UNCATEGORISED
@@ -115,6 +158,7 @@ const scan = (
 };
 
 const categoriseCompiled = (
+  clean: Clean,
   transaction: Transaction,
   rules: readonly CompiledRule[],
   overrides: ReadonlyMap<string, Override>,
@@ -126,7 +170,8 @@ const categoriseCompiled = (
     if (category !== null)
       return { category, why: { kind: "hand", by: override.by, at: override.at } };
   }
-  const hit = scan(transaction, rules, resolved, 0, new Map());
+  const texts = textsOf(clean, transaction);
+  const hit = scan(transaction, texts, rules, resolved, 0, new Map());
   if (hit === null) return { category: null, why: { kind: "none" } };
   return { category: hit.category, why: { kind: "rule", ruleId: hit.ruleId, index: hit.index } };
 };
@@ -137,20 +182,32 @@ export const categoriseOne = (
   overrides: ReadonlyMap<string, Override>,
   categories: readonly Category[],
 ): Categorised =>
-  categoriseCompiled(transaction, rules.map(compile), overrides, resolveAll(categories));
-
-export const categoriseAll = (
-  transactions: readonly Transaction[],
-  rules: readonly Rule[],
-  overrides: readonly Override[],
-  categories: readonly Category[],
-): Map<string, Categorised> => {
-  const compiled = rules.map(compile);
-  const resolved = resolveAll(categories);
-  const byIdentity = new Map(overrides.map((o) => [identityOf(o.transaction), o] as const));
-  return new Map(
-    transactions.map(
-      (t) => [identityOf(t), categoriseCompiled(t, compiled, byIdentity, resolved)] as const,
-    ),
+  categoriseCompiled(
+    cleanText,
+    transaction,
+    rules.map((r) => compile(cleanText, r)),
+    overrides,
+    resolveAll(categories),
   );
-};
+
+// The cleanup is passed in only so a test can count it; the package exports categoriseAll.
+export const categoriseAllWith =
+  (clean: Clean) =>
+  (
+    transactions: readonly Transaction[],
+    rules: readonly Rule[],
+    overrides: readonly Override[],
+    categories: readonly Category[],
+  ): Map<string, Categorised> => {
+    const compiled = rules.map((r) => compile(clean, r));
+    const resolved = resolveAll(categories);
+    const byIdentity = new Map(overrides.map((o) => [identityOf(o.transaction), o] as const));
+    return new Map(
+      transactions.map(
+        (t) =>
+          [identityOf(t), categoriseCompiled(clean, t, compiled, byIdentity, resolved)] as const,
+      ),
+    );
+  };
+
+export const categoriseAll = categoriseAllWith(cleanText);

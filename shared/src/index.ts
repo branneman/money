@@ -15,7 +15,15 @@ export * from "./archive/recover.ts";
 export * from "./categories/documents.ts";
 export * from "./categories/owner-sets.ts";
 export * from "./categories/text.ts";
-export * from "./categories/categorise.ts";
+// Named, so categoriseAllWith (a test seam) stays inside the package.
+export {
+  categoriseAll,
+  categoriseOne,
+  resolveCategory,
+  ruleMatches,
+  type Categorised,
+  type Why,
+} from "./categories/categorise.ts";
 export * from "./categories/preview.ts";
 export * from "./categories/suggest.ts";
 export * from "./categories/validate.ts";

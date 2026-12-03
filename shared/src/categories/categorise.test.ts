@@ -4,8 +4,15 @@ import { test } from "node:test";
 import { aTransaction } from "../../testing/index.ts";
 import type { Transaction } from "../archive/normalise.ts";
 import { identityOf } from "../archive/record.ts";
-import { categoriseAll, categoriseOne, resolveCategory, ruleMatches } from "./categorise.ts";
+import {
+  categoriseAll,
+  categoriseAllWith,
+  categoriseOne,
+  resolveCategory,
+  ruleMatches,
+} from "./categorise.ts";
 import type { Category, Match, Override, Rule } from "./documents.ts";
+import { cleanText, phraseMatches } from "./text.ts";
 
 const cat = (id: string, extra: Partial<Category> = {}): Category => ({
   id,
@@ -269,4 +276,45 @@ test("restoring a category brings its rules and overrides back", () => {
     category: "gone",
     why: { kind: "hand", by: "alex", at: "2026-02-01T10:00:00Z" },
   });
+});
+
+test("categoriseAll cleans each phrase once and each transaction's texts at most once", () => {
+  let cleanups = 0;
+  const counting = (text: string): string => {
+    cleanups++;
+    return cleanText(text);
+  };
+  const transactions = Array.from({ length: 300 }, (_, i) =>
+    aTransaction({ id: `t${i}`, counterparty_name: `Shop ${i} Utrecht`, description: `Card ${i}` }),
+  );
+  // None match, so every transaction is tried against every rule: the worst case.
+  const rules = Array.from({ length: 200 }, (_, i) =>
+    rule(`r${i}`, "groceries", {
+      counterparty_contains: [`bakery x${i}`, `garage y${i}`],
+      description_contains: [`fuel z${i}`],
+    }),
+  );
+  const result = categoriseAllWith(counting)(transactions, rules, [], categories);
+  assert.equal(result.size, 300);
+  assert.ok([...result.values()].every((c) => c.category === null));
+  // 600 phrases, and two texts for each of 300 transactions.
+  assert.ok(cleanups <= 600 + 2 * 300, `${cleanups} cleanups`);
+});
+
+test("categoriseAll matches phrases exactly as phraseMatches does", () => {
+  const names = ["Coffee Shop Central", "CAFÉ DE HOEK", "Shop-8563, Utrecht", "x"];
+  const phrases = ["shop", "hop", "café", "coffee central", "shop central", "123", "de hoek"];
+  const transactions = names.map((name, i) =>
+    aTransaction({ id: `t${i}`, counterparty_name: name, description: name }),
+  );
+  for (const phrase of phrases) {
+    for (const field of ["counterparty_contains", "description_contains"] as const) {
+      const rules = [rule("r1", "groceries", { [field]: [phrase] })];
+      const result = categoriseAll(transactions, rules, [], categories);
+      for (const t of transactions) {
+        const expected = phraseMatches(phrase, t.description) ? "groceries" : null;
+        assert.equal(result.get(identityOf(t))?.category, expected, `${phrase} ${t.description}`);
+      }
+    }
+  }
 });
