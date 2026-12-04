@@ -17,6 +17,8 @@ COPY client/package.json client/package.json
 # holds for every platform, so the install scripts are not needed. Only the manifests are
 # in place yet, so an edit to the client's source does not reinstall everything.
 RUN npm ci --ignore-scripts --no-audit --no-fund
+# The client imports @money/shared, which esbuild bundles from its source.
+COPY shared shared
 COPY client client
 RUN npm run build:client
 
