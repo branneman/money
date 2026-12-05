@@ -17,7 +17,7 @@
     "test": "TZ=Europe/Amsterdam node --test 'shared/**/*.test.ts' 'sync/**/*.test.ts' 'server/**/*.test.ts' 'fixtures/**/*.test.ts' 'scripts/**/*.test.ts' 'client/**/*.test.ts'",
     "dev": "node scripts/dev.ts",
     "fixtures": "node fixtures/generate.ts",
-    "lint": "eslint .",
+    "lint": "git ls-files -z --cached --others --exclude-standard -- '*.ts' '*.tsx' '*.js' | xargs -0 eslint --no-error-on-unmatched-pattern",
     "format": "git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --write --ignore-unknown --no-error-on-unmatched-pattern",
     "format:check": "git ls-files -z --cached --others --exclude-standard | xargs -0 prettier --check --ignore-unknown --no-error-on-unmatched-pattern",
     "prepare": "git config core.hooksPath .githooks",
