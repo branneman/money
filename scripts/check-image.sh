@@ -94,8 +94,8 @@ openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$WORK/key.pem
 mkdir "$WORK/import"
 cat >"$WORK/import/config.json" <<'JSON'
 {
-  "banks": { "bnka": { "aspsp": { "name": "Example Bank", "country": "NL" } } },
-  "accounts": { "bnka-current": { "bank": "bnka", "iban": "NL00BNKA0000000001" } },
+  "banks": { "bnka": { "aspsp": { "name": "Example Bank", "country": "NL" }, "consents": ["alex"] } },
+  "accounts": { "bnka-current": { "bank": "bnka", "iban": "NL00BNKA0000000001", "consent": "alex" } },
   "imports": {
     "example-export": {
       "delimiter": ";",
@@ -148,8 +148,8 @@ hash=$(printf '%s\n' "$password" | docker run -i --rm --pull=never --network non
 mkdir "$WORK/serve" "$WORK/serve/archive"
 cat >"$WORK/serve/config.json" <<JSON
 {
-  "banks": { "bnka": { "aspsp": { "name": "Example Bank", "country": "NL" } } },
-  "accounts": { "bnka-current": { "bank": "bnka", "iban": "NL00BNKA0000000001", "owners": ["ana"] } },
+  "banks": { "bnka": { "aspsp": { "name": "Example Bank", "country": "NL" }, "consents": ["alex"] } },
+  "accounts": { "bnka-current": { "bank": "bnka", "iban": "NL00BNKA0000000001", "consent": "alex", "owners": ["ana"] } },
   "imports": {},
   "people": { "ana": { "username": "check-user-1", "password": "$hash" } }
 }
