@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { normalise } from "@money/shared";
+import { merge, normalise } from "@money/shared";
 import type { Config, ImportRaw } from "@money/shared";
 import { aFormat, anImportRaw, anImportRecord } from "@money/shared/testing";
 
 import type { Table } from "./delimited.ts";
 import { ImportError } from "./error.ts";
+import { hashIdentifier } from "./identifier.ts";
 import { readRows } from "./rows.ts";
 
 const ACCOUNTS: Config["accounts"] = {
@@ -232,4 +233,92 @@ test("fifty thousand rows become one batch without trouble", () => {
   const rows = Array.from({ length: 50_000 }, (_, index) => row({ Sequence: String(index) }));
   const batches = readRows(table(...rows), aFormat(), ACCOUNTS);
   assert.equal(batches[0].incoming.length, 50_000);
+});
+
+// A format whose export has no identifier column: the identifier is a hash of three columns.
+const HASHED = aFormat({ id: { hash: ["Booked", "Counterparty", "Amount"] } });
+
+test("a hashed identifier is the hash of the listed cells, and raw is the row, untouched", () => {
+  const raw = anImportRaw();
+  const [batch] = readRows(table(Object.values(raw)), HASHED, ACCOUNTS);
+  assert.deepEqual(batch.incoming, [
+    { id: hashIdentifier(["2025-01-02", "Example Shop", "-12,34"]), date: "2025-01-02", raw },
+  ]);
+});
+
+test("two rows of one account identical in the hashed columns are a repeated identifier", () => {
+  const message = refusal(() =>
+    readRows(table(row({ Sequence: "1" }), row({ Sequence: "2" })), HASHED, ACCOUNTS),
+  );
+  assert.equal(message, "row 3 repeats the identifier of row 2");
+});
+
+test("rows identical in the hashed columns may belong to two accounts", () => {
+  const batches = readRows(table(row(), row({ Account: "1001" })), HASHED, ACCOUNTS);
+  assert.deepEqual(
+    batches.map((batch) => batch.account),
+    ["bnka-card", "bnka-current"],
+  );
+});
+
+test("a hashed column or a sign column the header lacks is named by its field", () => {
+  const header = HEADER.filter((name) => name !== "Counterparty");
+  const signed = aFormat({
+    id: HASHED.id,
+    sign: { column: "Direction", negative: "Debit", positive: "Credit" },
+  });
+  const lines = refusal(() =>
+    readRows({ header, rows: [header.map(() => "x")] }, signed, ACCOUNTS),
+  ).split("\n");
+  assert.ok(lines.includes("the header lacks the column that the format names as id, column 2"));
+  assert.ok(lines.includes("the header lacks the column that the format names as sign"));
+});
+
+test("a row whose sign cell is neither value is refused, so it is never stored", () => {
+  const format = aFormat({
+    currency: { value: "EUR" },
+    sign: { column: "Direction", negative: "Debit", positive: "Credit" },
+  });
+  const header = [...HEADER, "Direction"];
+  const cells = (sequence: string, direction: string) => [
+    ...row({ Sequence: sequence, Amount: "12,34" }),
+    direction,
+  ];
+  const message = refusal(() =>
+    readRows({ header, rows: [cells("1", "Debit"), cells("2", "debit")] }, format, ACCOUNTS),
+  );
+  assert.equal(message, "row 3 has a sign that cannot be read");
+});
+
+test("under a hashed identifier, a refusal never repeats a cell or a header name", () => {
+  const message = refusal(() =>
+    readRows(
+      table(
+        row({ Account: "Zqxaccount" }),
+        row({ Amount: "Zqxamount", Booked: "Zqxdate" }),
+        row({ Counterparty: "Zqxname" }),
+        row({ Counterparty: "Zqxname" }),
+      ),
+      HASHED,
+      ACCOUNTS,
+    ),
+  );
+  assert.ok(!message.includes("Zqx"));
+  assert.ok(!HEADER.some((name) => message.includes(name)));
+});
+
+test("under a hashed identifier, another column's change is a revision, and a repeat is nothing", () => {
+  const target = { account: "bnka-current", source: "import", format: "example-export" } as const;
+  const [first] = readRows(table(row()), HASHED, ACCOUNTS);
+  const [reworded] = readRows(table(row({ "Text 1": "Line one, reworded" })), HASHED, ACCOUNTS);
+  const stored = merge([], first.incoming, target, "2025-01-03T03:00:00Z").records;
+
+  const again = merge(stored, first.incoming, target, "2025-01-04T03:00:00Z");
+  assert.deepEqual(again.records, stored);
+  assert.equal(again.unchanged, 1);
+
+  const revised = merge(stored, reworded.incoming, target, "2025-01-04T03:00:00Z");
+  assert.equal(revised.records.length, 1);
+  assert.equal(revised.records[0].revisions.length, 1);
+  assert.deepEqual(revised.added, []);
 });

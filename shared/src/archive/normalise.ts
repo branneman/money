@@ -1,4 +1,4 @@
-import type { Config, CounterpartyFallback, ImportFormat } from "../config/config.ts";
+import type { Config, CounterpartyFallback, ImportFormat, SignColumn } from "../config/config.ts";
 import { fromDescription } from "./counterparty.ts";
 import { CURRENCY_CODE, parseAmount } from "../util/amounts.ts";
 import { isIsoDate, parseDate } from "../util/dates.ts";
@@ -140,16 +140,32 @@ const normaliseImport = (record: ImportRecord, format: ImportFormat): Transactio
     return trimmed === "" ? null : trimmed;
   };
 
-  const currency = cell(format.currency);
+  // With a sign column, the direction is that column's, so an amount with a sign of its own
+  // could contradict it and is refused.
+  const unsigned = (value: string | null): string | null =>
+    format.sign !== undefined && value !== null && /^[+-]/.test(value) ? null : value;
+
+  const currency = "value" in format.currency ? format.currency.value : cell(format.currency);
   if (currency === null) throw failure(record, "has no currency");
   if (!CURRENCY_CODE.test(currency)) throw failure(record, "has a currency that cannot be read");
-  const amount = parseAmount(
-    cell(format.amount) ?? "",
+  const parsed = parseAmount(
+    unsigned(cell(format.amount)) ?? "",
     format.amount.decimal,
     currency,
     format.amount.thousands,
   );
-  if (amount === null) throw failure(record, "has an amount that cannot be read");
+  if (parsed === null) throw failure(record, "has an amount that cannot be read");
+  // The sign cell is matched exactly: a padded or differently cased one is not read.
+  const direction = (sign: SignColumn): -1 | 1 => {
+    const value = cell(sign);
+    if (value === sign.negative) return -1;
+    if (value === sign.positive) return 1;
+    throw failure(record, "has a sign that cannot be read");
+  };
+  // The sign the original amount takes: the sign column's own, so a zero amount does not
+  // lose it, or else the amount's.
+  const sign = format.sign === undefined ? parsed : direction(format.sign);
+  const amount = withSign(parsed, sign);
 
   const valueDateText = cell(format.value_date);
   const valueDate =
@@ -170,7 +186,7 @@ const normaliseImport = (record: ImportRecord, format: ImportFormat): Transactio
     originalCurrency === null || originalText === null || format.original_amount === undefined
       ? null
       : parseAmount(
-          originalText,
+          unsigned(originalText) ?? "",
           format.original_amount.decimal,
           originalCurrency,
           format.original_amount.thousands,
@@ -197,7 +213,7 @@ const normaliseImport = (record: ImportRecord, format: ImportFormat): Transactio
     counterparty_account: shown(cell(format.counterparty_account)),
     description,
     code: shown(cell(format.code)),
-    original_amount: original === null ? null : withSign(original, amount),
+    original_amount: original === null ? null : withSign(original, sign),
     original_currency: original === null ? null : originalCurrency,
     first_seen: record.first_seen,
     revised: record.revisions.length > 0,

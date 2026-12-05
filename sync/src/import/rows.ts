@@ -14,6 +14,7 @@ import type { Config, ImportFormat, ImportRaw, ImportRecord, Incoming } from "@m
 
 import type { Table } from "./delimited.ts";
 import { reject } from "./error.ts";
+import { identifierReader } from "./identifier.ts";
 
 export type Batch = { account: string; incoming: Incoming[] };
 
@@ -66,9 +67,9 @@ export const readRows = (
 
   const at = {
     account: header.indexOf(format.account.column),
-    id: header.indexOf(format.id.column),
     date: header.indexOf(format.date.column),
   };
+  const identify = identifierReader(format.id, header);
   const find = accountFinder(accounts);
   const problems: string[] = [];
   const batches = new Map<string, Incoming[]>();
@@ -80,7 +81,7 @@ export const readRows = (
     const before = problems.length;
     const account = find(cells[at.account]);
     if (account === undefined) problems.push(`${row} is for an account that is not configured`);
-    const id = cells[at.id];
+    const id = identify(cells);
     if (id === "") problems.push(`${row} has no identifier`);
     const date = parseDate(cells[at.date], format.date.format);
     if (date === null) problems.push(`${row} has a date that cannot be read`);

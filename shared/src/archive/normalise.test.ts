@@ -230,7 +230,82 @@ test("without a thousands separator in the format, a grouped amount is still an 
   assert.throws(() => normalise(anImportRecord({ raw }), SOURCES), /amount that cannot be read/);
 });
 
+// A format whose amount is unsigned, its direction in a column of its own, and whose
+// currency is the same on every row.
+const SIGNED: Sources = aConfig({
+  imports: {
+    "example-export": aFormat({
+      currency: { value: "EUR" },
+      sign: { column: "Direction", negative: "Debit", positive: "Credit" },
+    }),
+  },
+});
+const signedRaw = (overrides: Record<string, string> = {}) =>
+  anImportRaw({ Amount: "12,34", Currency: "", Direction: "Debit", ...overrides });
+
+test("a sign column makes a debit negative and a credit positive", () => {
+  const debit = normalise(anImportRecord({ raw: signedRaw() }), SIGNED);
+  assert.equal(debit.amount, -1234);
+  assert.equal(debit.currency, "EUR");
+  const credit = normalise(anImportRecord({ raw: signedRaw({ Direction: "Credit" }) }), SIGNED);
+  assert.equal(credit.amount, 1234);
+});
+
+test("a zero amount marked negative is zero, not negative zero", () => {
+  const result = normalise(anImportRecord({ raw: signedRaw({ Amount: "0,00" }) }), SIGNED);
+  assert.ok(Object.is(result.amount, 0));
+});
+
+test("under a sign column, the original amount takes the amount's sign", () => {
+  const raw = signedRaw({ "Original amount": "10,00", "Original currency": "USD" });
+  const result = normalise(anImportRecord({ raw }), SIGNED);
+  assert.equal(result.original_amount, -1000);
+  assert.equal(result.original_currency, "USD");
+});
+
+test("under a sign column, a zero amount does not lose the original amount's sign", () => {
+  const raw = signedRaw({ Amount: "0,00", "Original amount": "10,00", "Original currency": "USD" });
+  const result = normalise(anImportRecord({ raw }), SIGNED);
+  assert.ok(Object.is(result.amount, 0));
+  assert.equal(result.original_amount, -1000);
+});
+
+test("a fixed currency is used whatever the currency cell holds", () => {
+  const sources = aConfig({
+    imports: { "example-export": aFormat({ currency: { value: "DKK" } }) },
+  });
+  const result = normalise(anImportRecord({ raw: anImportRaw({ Currency: "x" }) }), sources);
+  assert.equal(result.amount, -1234);
+  assert.equal(result.currency, "DKK");
+});
+
 const unreadable: [string, () => unknown, RegExp][] = [
+  [
+    "an import row with a signed amount under a sign column",
+    () => normalise(anImportRecord({ raw: signedRaw({ Amount: "-12,34" }) }), SIGNED),
+    /has an amount that cannot be read$/,
+  ],
+  [
+    "an import row with a plus-signed amount under a sign column",
+    () => normalise(anImportRecord({ raw: signedRaw({ Amount: "+12,34" }) }), SIGNED),
+    /has an amount that cannot be read$/,
+  ],
+  [
+    "an import row with a signed original amount under a sign column",
+    () =>
+      normalise(
+        anImportRecord({
+          raw: signedRaw({ "Original amount": "-10,00", "Original currency": "USD" }),
+        }),
+        SIGNED,
+      ),
+    /has an original amount that cannot be read$/,
+  ],
+  ...["Debit ", "debit", "", "Other"].map((direction): [string, () => unknown, RegExp] => [
+    `an import row whose sign cell is ${JSON.stringify(direction)}`,
+    () => normalise(anImportRecord({ raw: signedRaw({ Direction: direction }) }), SIGNED),
+    /has a sign that cannot be read$/,
+  ]),
   [
     "an API record without a currency",
     () =>

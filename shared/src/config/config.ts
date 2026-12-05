@@ -1,5 +1,6 @@
 import { patternProblem } from "../archive/counterparty.ts";
 import { ACCOUNT_KEY } from "../archive/record.ts";
+import { CURRENCY_CODE } from "../util/amounts.ts";
 import { DATE_FORMATS } from "../util/dates.ts";
 import type { DateFormat } from "../util/dates.ts";
 import { isObject, isText } from "../util/guards.ts";
@@ -10,6 +11,12 @@ export const ENCODINGS = ["utf-8", "windows-1252", "iso-8859-15"] as const;
 export type Column = { column: string };
 export type DateColumn = { column: string; format: DateFormat };
 export type AmountColumn = { column: string; decimal: "." | ","; thousands?: "." | "," };
+// The identifier is a column's cell, or a hash of the listed columns' cells.
+export type IdField = Column | { hash: string[] };
+// The currency is a column's cell, or one value for every row.
+export type CurrencyField = Column | { value: string };
+// An unsigned amount takes its sign from this column, which holds one of the two values.
+export type SignColumn = { column: string; negative: string; positive: string };
 
 // Where a source that gives no counterparty may read one from the description: `true` for
 // the default pattern, or a pattern of its own with one capturing group.
@@ -19,10 +26,11 @@ export type ImportFormat = {
   delimiter: string;
   encoding: (typeof ENCODINGS)[number];
   account: Column;
-  id: Column;
+  id: IdField;
   date: DateColumn;
   amount: AmountColumn;
-  currency: Column;
+  currency: CurrencyField;
+  sign?: SignColumn;
   value_date?: DateColumn;
   counterparty_name?: Column;
   counterparty_account?: Column;
@@ -109,6 +117,7 @@ const FORMAT_FIELDS = [
   "delimiter",
   "encoding",
   ...SINGLE_COLUMNS,
+  "sign",
   "description",
   "counterparty_from_description",
 ];
@@ -127,12 +136,29 @@ const fallbackProblems = (value: unknown): string[] => {
   return problems;
 };
 
-// Every column a format reads, with the field that reads it.
+// The columns one field reads: none for a fixed currency, one for each hashed column.
+const columnsOf = (
+  field: string,
+  named: ImportFormat[(typeof SINGLE_COLUMNS)[number]],
+): [string, string][] => {
+  if (named === undefined || "value" in named) return [];
+  if ("hash" in named) {
+    return named.hash.map((column, index): [string, string] => [
+      `${field}, column ${index + 1}`,
+      column,
+    ]);
+  }
+  return [[field, named.column]];
+};
+
+// Every column a format reads, with the field that reads it. The sign follows the amount.
 export const namedColumns = (format: ImportFormat): [field: string, column: string][] => [
-  ...SINGLE_COLUMNS.flatMap((field): [string, string][] => {
-    const named = format[field];
-    return named === undefined ? [] : [[field, named.column]];
-  }),
+  ...SINGLE_COLUMNS.flatMap((field): [string, string][] => [
+    ...columnsOf(field, format[field]),
+    ...(field === "amount" && format.sign !== undefined
+      ? [["sign", format.sign.column] as [string, string]]
+      : []),
+  ]),
   ...(format.description?.columns ?? []).map((column, index): [string, string] => [
     `description, column ${index + 1}`,
     column,
@@ -189,11 +215,54 @@ const formatProblems = (format: unknown): string[] => {
   if (!ENCODINGS.includes(format.encoding as (typeof ENCODINGS)[number])) {
     problems.push(`encoding must be one of ${ENCODINGS.join(", ")}`);
   }
+  // Exactly one of two keys: `column`, or the other shape's key.
+  const oneOf = (value: unknown, other: string): value is Record<string, unknown> =>
+    isObject(value) && Object.hasOwn(value, "column") !== Object.hasOwn(value, other);
+  const id = (): void => {
+    const value = format.id;
+    if (!oneOf(value, "hash")) problems.push("id must name a column or list columns to hash");
+    else if (Object.hasOwn(value, "column")) column("id", true);
+    else {
+      within("id", value, ["hash"]);
+      if (!Array.isArray(value.hash) || value.hash.length === 0 || !value.hash.every(isText)) {
+        problems.push("id.hash must list at least one column");
+      } else if (new Set(value.hash).size !== value.hash.length) {
+        problems.push("id.hash names a column twice");
+      }
+    }
+  };
+  const currency = (): void => {
+    const value = format.currency;
+    if (!oneOf(value, "value")) problems.push("currency must name a column or a value");
+    else if (Object.hasOwn(value, "column")) column("currency", true);
+    else {
+      within("currency", value, ["value"]);
+      if (typeof value.value !== "string" || !CURRENCY_CODE.test(value.value)) {
+        problems.push("currency.value must be three capital letters");
+      }
+    }
+  };
+  const sign = (): void => {
+    const value = format.sign;
+    if (value === undefined) return;
+    if (!isObject(value)) {
+      problems.push("sign must name a column, a negative and a positive value");
+      return;
+    }
+    within("sign", value, ["column", "negative", "positive"]);
+    if (!isText(value.column) || !isText(value.negative) || !isText(value.positive)) {
+      problems.push("sign must name a column, a negative and a positive value");
+    } else if (value.negative === value.positive) {
+      problems.push("sign.negative must differ from sign.positive");
+    }
+  };
+
   column("account", true);
-  column("id", true);
+  id();
   dated("date", true);
   amount("amount", true);
-  column("currency", true);
+  sign();
+  currency();
   dated("value_date", false);
   column("counterparty_name", false);
   column("counterparty_account", false);
@@ -212,9 +281,12 @@ const formatProblems = (format: unknown): string[] => {
   if (problems.length > 0) return problems;
 
   // Identifiers appear in messages, so the identifier may be nothing else the format reads.
+  // A hash repeats none of its cells, so a hashed identifier may share its columns.
   const sound = format as unknown as ImportFormat;
+  if (!("column" in sound.id)) return [];
+  const idColumn = sound.id.column;
   return namedColumns(sound)
-    .filter(([field, name]) => field !== "id" && name === sound.id.column)
+    .filter(([field, name]) => field !== "id" && name === idColumn)
     .map(([field]) => `id names the same column as ${field}`);
 };
 

@@ -30,6 +30,52 @@ test("an amount column may declare a thousands separator", () => {
   assert.deepEqual(result.ok && result.config, config);
 });
 
+test("a format may hash its identifier, fix its currency and read its sign from a column", () => {
+  const config = aConfig({
+    imports: {
+      x: aFormat({
+        id: { hash: ["Booked", "Counterparty", "Amount"] },
+        currency: { value: "EUR" },
+        sign: { column: "Direction", negative: "Debit", positive: "Credit" },
+      }),
+    },
+  });
+  const result = validateConfig(structuredClone(config));
+  assert.ok(result.ok, result.ok ? "" : result.problems.join(" | "));
+  assert.deepEqual(result.ok && result.config, config);
+});
+
+test("an unknown key in a new shape is reported beside its other problems", () => {
+  const problems = problemsOf(
+    aConfig({
+      imports: {
+        x: aFormat({
+          id: { hash: [], extra: 1 } as never,
+          currency: { value: "eur", extra: 1 } as never,
+          sign: { column: "Direction", negative: "", positive: "C", extra: 1 } as never,
+        }),
+      },
+    }),
+  );
+  for (const expected of [
+    "imports.x: id.hash must list at least one column",
+    "imports.x: id: extra is not a field the configuration knows",
+    "imports.x: currency.value must be three capital letters",
+    "imports.x: currency: extra is not a field the configuration knows",
+    "imports.x: sign must name a column, a negative and a positive value",
+    "imports.x: sign: extra is not a field the configuration knows",
+  ]) {
+    assert.ok(problems.includes(expected), `${expected} | ${problems.join(" | ")}`);
+  }
+});
+
+test("a hashed identifier may share its columns with any other field", () => {
+  const config = aConfig({
+    imports: { x: aFormat({ id: { hash: ["Account", "Amount", "Text 2"] } }) },
+  });
+  assert.deepEqual(problemsOf(config), []);
+});
+
 test("an open account with an iban may be left unfetched, and import still knows it", () => {
   const config = aConfig({
     accounts: { "bnka-savings": { bank: "bnka", iban: "NL00BNKA0000000009", fetch: false } },
@@ -316,6 +362,94 @@ const wrong: [string, unknown, RegExp][] = [
     /imports\.example-export: id names the same column as description, column 2/,
   ],
   [
+    "an id with both a column and a hash",
+    aConfig({
+      imports: { x: aFormat({ id: { column: "Sequence", hash: ["Booked"] } as never }) },
+    }),
+    /imports\.x: id must name a column or list columns to hash/,
+  ],
+  [
+    "an id with neither a column nor a hash",
+    aConfig({ imports: { x: aFormat({ id: {} as never }) } }),
+    /imports\.x: id must name a column or list columns to hash/,
+  ],
+  [
+    "an empty hash",
+    aConfig({ imports: { x: aFormat({ id: { hash: [] } }) } }),
+    /imports\.x: id\.hash must list at least one column/,
+  ],
+  [
+    "a hash listing something that is not a column name",
+    aConfig({ imports: { x: aFormat({ id: { hash: ["Booked", 3 as never] } }) } }),
+    /imports\.x: id\.hash must list at least one column/,
+  ],
+  [
+    "a hash naming a column twice",
+    aConfig({ imports: { x: aFormat({ id: { hash: ["Booked", "Booked"] } }) } }),
+    /imports\.x: id\.hash names a column twice/,
+  ],
+  [
+    "a hashed id with a field it does not have",
+    aConfig({ imports: { x: aFormat({ id: { hash: ["Booked"], length: 8 } as never }) } }),
+    /imports\.x: id: length is not a field the configuration knows/,
+  ],
+  [
+    "a currency with both a column and a value",
+    aConfig({
+      imports: { x: aFormat({ currency: { column: "Currency", value: "EUR" } as never }) },
+    }),
+    /imports\.x: currency must name a column or a value/,
+  ],
+  [
+    "a currency with neither a column nor a value",
+    aConfig({ imports: { x: aFormat({ currency: {} as never }) } }),
+    /imports\.x: currency must name a column or a value/,
+  ],
+  [
+    "a fixed currency that is not three capital letters",
+    aConfig({ imports: { x: aFormat({ currency: { value: "eur" } }) } }),
+    /imports\.x: currency\.value must be three capital letters/,
+  ],
+  [
+    "a sign without its positive value",
+    aConfig({
+      imports: { x: aFormat({ sign: { column: "Direction", negative: "Debit" } as never }) },
+    }),
+    /imports\.x: sign must name a column, a negative and a positive value/,
+  ],
+  [
+    "a sign with an empty value",
+    aConfig({
+      imports: { x: aFormat({ sign: { column: "Direction", negative: "", positive: "Credit" } }) },
+    }),
+    /imports\.x: sign must name a column, a negative and a positive value/,
+  ],
+  [
+    "a sign whose two values are the same",
+    aConfig({
+      imports: { x: aFormat({ sign: { column: "Direction", negative: "D", positive: "D" } }) },
+    }),
+    /imports\.x: sign\.negative must differ from sign\.positive/,
+  ],
+  [
+    "a sign with a field it does not have",
+    aConfig({
+      imports: {
+        x: aFormat({
+          sign: { column: "Direction", negative: "D", positive: "C", trim: true } as never,
+        }),
+      },
+    }),
+    /imports\.x: sign: trim is not a field the configuration knows/,
+  ],
+  [
+    "a sign column that is also the id column",
+    aConfig({
+      imports: { x: aFormat({ sign: { column: "Sequence", negative: "D", positive: "C" } }) },
+    }),
+    /imports\.x: id names the same column as sign/,
+  ],
+  [
     "a double quote as the delimiter",
     aConfig({ imports: { "example-export": aFormat({ delimiter: '"' }) } }),
     /imports\.example-export: delimiter may not be a double quote or a line ending/,
@@ -408,6 +542,29 @@ test("namedColumns lists every column a format reads, by the field that reads it
     ["description, column 1", "Text 1"],
     ["description, column 2", "Text 2"],
     ["description, column 3", "Text 3"],
+  ]);
+});
+
+test("namedColumns lists each hashed column and the sign column, and no fixed currency", () => {
+  const format = aFormat({
+    id: { hash: ["Booked", "Counterparty"] },
+    currency: { value: "EUR" },
+    sign: { column: "Direction", negative: "Debit", positive: "Credit" },
+    value_date: undefined,
+    description: undefined,
+    original_amount: undefined,
+    original_currency: undefined,
+  });
+  assert.deepEqual(namedColumns(format), [
+    ["account", "Account"],
+    ["id, column 1", "Booked"],
+    ["id, column 2", "Counterparty"],
+    ["date", "Booked"],
+    ["amount", "Amount"],
+    ["sign", "Direction"],
+    ["counterparty_name", "Counterparty"],
+    ["counterparty_account", "Counterparty account"],
+    ["code", "Type"],
   ]);
 });
 
