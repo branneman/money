@@ -77,6 +77,22 @@ export const worldAspsps = (): FakeAspsp[] => [
   aspsp("Other Example Bank", ["NL00BNKB0000000001"]),
 ];
 
+// Two people at the first bank: alex holds bnka-current, sam holds bnka-sam, and both see
+// the joint account, which the configuration fetches through alex's consent.
+export const SAM_IBAN = "NL00BNKA0000000004";
+export const twoConsentConfig = (): Config => {
+  const config = worldConfig();
+  config.banks.bnka.consents = ["alex", "sam"];
+  config.accounts["bnka-sam"] = { bank: "bnka", iban: SAM_IBAN, consent: "sam" };
+  return config;
+};
+
+export const twoConsentAspsps = (): FakeAspsp[] => {
+  const aspsps = worldAspsps();
+  aspsps[0].accounts.push({ iban: SAM_IBAN, transactions: [] });
+  return aspsps;
+};
+
 export type World = {
   dataDir: string;
   stateDir: string;
