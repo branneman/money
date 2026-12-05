@@ -29,6 +29,7 @@ The production system handles real bank data. That data must stay in the EU, so 
 - `npm run build:client`: the client's production build, into `client/dist/`.
 - `node server/src/cli.ts hash-password`: a password hash for the configuration. `rotate-session-secret` and `serve` are the server's other commands.
 - `docker build -t money:local . && scripts/check-image.sh money:local`: build the image and check it by running it.
+- `node scripts/archive-coverage.ts <data dir>`: per account, how many records, how far back, empty months and where the import and the API overlap. It imports only Node's modules, so it also runs piped into a container's `node --input-type=module-typescript - <data dir>`.
 - `node --env-file=.env.sandbox sync/src/cli.ts <auth <bank> <consent> | sync | status | banks <country> | import <format> <file> [--write]>`, against the sandbox only. docs/sandbox.md has the setup.
 
 ## Code conventions
