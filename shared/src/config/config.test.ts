@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { aConfig, aFormat } from "../../testing/factories.ts";
 import { namedColumns, validateConfig } from "./config.ts";
+import type { Config } from "./config.ts";
 
 const problemsOf = (value: unknown): string[] => {
   const result = validateConfig(value);
@@ -518,5 +519,74 @@ test("no problem message repeats a username or a person's key", () => {
   assert.ok(
     problems.every((problem) => !problem.includes("zq")),
     problems.join(" | "),
+  );
+});
+
+const twoConsents = (accounts: Config["accounts"]): Config =>
+  aConfig({
+    banks: {
+      bnka: { aspsp: { name: "Example Bank", country: "NL" }, consents: ["alex", "sam"] },
+      bnkb: { aspsp: { name: "Other Example Bank", country: "NL" }, consents: ["kim"] },
+    },
+    accounts,
+  });
+
+test("a bank's consents and an account's consent are accepted", () => {
+  const config = twoConsents({
+    "bnka-alex": { bank: "bnka", iban: "NL00BNKA0000000001", consent: "alex" },
+    "bnka-joint": { bank: "bnka", iban: "NL00BNKA0000000002", consent: "alex" },
+    "bnka-sam": { bank: "bnka", iban: "NL00BNKA0000000004", consent: "sam" },
+  });
+  const result = validateConfig(structuredClone(config));
+  assert.ok(result.ok);
+  assert.deepEqual(result.ok && result.config, config);
+});
+
+test("consents must be a non-empty list of keys, none twice", async (t) => {
+  for (const consents of [[], ["Alex"], ["alex", "alex"], "alex", [3]]) {
+    await t.test(JSON.stringify(consents), () => {
+      const problems = problemsOf({
+        ...aConfig(),
+        banks: { bnka: { aspsp: { name: "Example Bank", country: "NL" }, consents } },
+      });
+      assert.equal(problems.length, 1, problems.join("; "));
+      assert.match(problems[0], /^banks\.bnka: consents /);
+    });
+  }
+});
+
+test("an account's consent must be one its bank lists", async (t) => {
+  const cases: [string, Config][] = [
+    [
+      "a consent its bank does not list, though another bank does",
+      twoConsents({ x: { bank: "bnka", iban: "NL00BNKA0000000001", consent: "kim" } }),
+    ],
+    [
+      "a consent on a bank that lists none",
+      aConfig({
+        accounts: { x: { bank: "bnka", iban: "NL00BNKA0000000001", consent: "alex" } },
+      }),
+    ],
+  ];
+  for (const [name, config] of cases) {
+    await t.test(name, () => {
+      assert.deepEqual(problemsOf(config), ["accounts.x: its consent is not one its bank lists"]);
+    });
+  }
+});
+
+test("a consent that is not a key is refused without being repeated", () => {
+  const problems = problemsOf(
+    twoConsents({ x: { bank: "bnka", iban: "NL00BNKA0000000001", consent: "NL00 1234" } }),
+  );
+  assert.deepEqual(problems, ["accounts.x: consent must be a key of a-z, 0-9 and -"]);
+  const listed = problemsOf({
+    ...aConfig(),
+    banks: { bnka: { aspsp: { name: "Example Bank", country: "NL" }, consents: ["NL00 1234"] } },
+  });
+  assert.ok(listed.length > 0);
+  assert.ok(
+    listed.every((problem) => !problem.includes("1234")),
+    listed.join("; "),
   );
 });

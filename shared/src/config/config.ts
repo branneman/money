@@ -33,8 +33,10 @@ export type ImportFormat = {
   counterparty_from_description?: CounterpartyFallback;
 };
 
+// A bank, and the consents given at it: one per person who logs in there.
 export type Bank = {
   aspsp: { name: string; country: string };
+  consents?: string[];
   counterparty_from_description?: CounterpartyFallback;
 };
 
@@ -44,6 +46,8 @@ export type Account = {
   import_id?: string;
   closed?: boolean;
   fetch?: boolean;
+  // The consent of its bank that the account is fetched through.
+  consent?: string;
   owners?: string[];
 };
 
@@ -259,6 +263,26 @@ const ownersProblems = (at: string, owners: unknown, people: Record<string, unkn
   return problems;
 };
 
+// A bank's consents: keys, at least one, none twice. A key is never repeated in a message:
+// one that is malformed may be anything a person pasted.
+const consentsProblems = (consents: unknown): string[] => {
+  if (!Array.isArray(consents)) return ["consents must be a list of keys"];
+  if (consents.length === 0) return ["consents must name at least one consent"];
+  if (!consents.every((item) => typeof item === "string" && ACCOUNT_KEY.test(item))) {
+    return ["consents may hold only keys of a-z, 0-9 and -"];
+  }
+  if (new Set(consents).size !== consents.length) return ["consents names a consent twice"];
+  return [];
+};
+
+// The consents a bank lists, or none when the bank or its list is not what it should be:
+// that is reported on the bank itself.
+const listedConsents = (banks: Record<string, unknown>, bank: unknown): unknown[] => {
+  if (typeof bank !== "string" || !Object.hasOwn(banks, bank)) return [];
+  const entry = banks[bank];
+  return isObject(entry) && Array.isArray(entry.consents) ? entry.consents : [];
+};
+
 // Returns every problem, each as a sentence a person can act on. Messages name keys and
 // fields, never the values of account numbers.
 export const validateConfig = (value: unknown): ConfigResult => {
@@ -288,8 +312,9 @@ export const validateConfig = (value: unknown): ConfigResult => {
     if (isObject(bank)) {
       problems.push(
         ...[
-          ...unknownFields(bank, ["aspsp", "counterparty_from_description"]),
+          ...unknownFields(bank, ["aspsp", "consents", "counterparty_from_description"]),
           ...fallbackProblems(bank.counterparty_from_description),
+          ...(bank.consents === undefined ? [] : consentsProblems(bank.consents)),
         ].map((problem) => `${at}: ${problem}`),
       );
     }
@@ -312,13 +337,26 @@ export const validateConfig = (value: unknown): ConfigResult => {
       continue;
     }
     problems.push(
-      ...unknownFields(account, ["bank", "iban", "import_id", "closed", "fetch", "owners"]).map(
-        (problem) => `${at}: ${problem}`,
-      ),
+      ...unknownFields(account, [
+        "bank",
+        "iban",
+        "import_id",
+        "closed",
+        "fetch",
+        "consent",
+        "owners",
+      ]).map((problem) => `${at}: ${problem}`),
     );
     if (!isText(account.bank)) problems.push(`${at}: bank is missing`);
     else if (!Object.hasOwn(banks, account.bank)) {
       problems.push(`${at}: its bank is not configured`);
+    }
+    if (account.consent !== undefined) {
+      if (typeof account.consent !== "string" || !ACCOUNT_KEY.test(account.consent)) {
+        problems.push(`${at}: consent must be a key of a-z, 0-9 and -`);
+      } else if (!listedConsents(banks, account.bank).includes(account.consent)) {
+        problems.push(`${at}: its consent is not one its bank lists`);
+      }
     }
     if (account.owners !== undefined) problems.push(...ownersProblems(at, account.owners, people));
     if (!isText(account.iban) && !isText(account.import_id)) {
