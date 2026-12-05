@@ -1,3 +1,4 @@
+import { patternProblem } from "../archive/counterparty.ts";
 import { ACCOUNT_KEY } from "../archive/record.ts";
 import { DATE_FORMATS } from "../util/dates.ts";
 import type { DateFormat } from "../util/dates.ts";
@@ -9,6 +10,10 @@ export const ENCODINGS = ["utf-8", "windows-1252", "iso-8859-15"] as const;
 export type Column = { column: string };
 export type DateColumn = { column: string; format: DateFormat };
 export type AmountColumn = { column: string; decimal: "." | ","; thousands?: "." | "," };
+
+// Where a source that gives no counterparty may read one from the description: `true` for
+// the default pattern, or a pattern of its own with one capturing group.
+export type CounterpartyFallback = true | { pattern: string };
 
 export type ImportFormat = {
   delimiter: string;
@@ -25,6 +30,12 @@ export type ImportFormat = {
   code?: Column;
   original_amount?: AmountColumn;
   original_currency?: Column;
+  counterparty_from_description?: CounterpartyFallback;
+};
+
+export type Bank = {
+  aspsp: { name: string; country: string };
+  counterparty_from_description?: CounterpartyFallback;
 };
 
 export type Account = {
@@ -39,7 +50,7 @@ export type Account = {
 export type PersonEntry = { username: string; password: string };
 
 export type Config = {
-  banks: Record<string, { aspsp: { name: string; country: string } }>;
+  banks: Record<string, Bank>;
   accounts: Record<string, Account>;
   people?: Record<string, PersonEntry>;
   imports: Record<string, ImportFormat>;
@@ -82,7 +93,27 @@ const SINGLE_COLUMNS = [
   "original_currency",
 ] as const;
 
-const FORMAT_FIELDS = ["delimiter", "encoding", ...SINGLE_COLUMNS, "description"];
+const FORMAT_FIELDS = [
+  "delimiter",
+  "encoding",
+  ...SINGLE_COLUMNS,
+  "description",
+  "counterparty_from_description",
+];
+
+// counterparty_from_description, on a bank or a format: absent, true, or one pattern. A
+// problem never repeats the pattern, which could hold anything.
+const fallbackProblems = (value: unknown): string[] => {
+  const field = "counterparty_from_description";
+  if (value === undefined || value === true) return [];
+  if (!isObject(value) || typeof value.pattern !== "string") {
+    return [`${field} must be true or name a pattern`];
+  }
+  const problems = unknownFields(value, ["pattern"]).map((problem) => `${field}: ${problem}`);
+  const problem = patternProblem(value.pattern);
+  if (problem !== null) problems.push(`${field}.pattern ${problem}`);
+  return problems;
+};
 
 // Every column a format reads, with the field that reads it.
 export const namedColumns = (format: ImportFormat): [field: string, column: string][] => [
@@ -165,6 +196,7 @@ const formatProblems = (format: unknown): string[] => {
       within("description", format.description, ["columns"]);
     }
   }
+  problems.push(...fallbackProblems(format.counterparty_from_description));
   if (problems.length > 0) return problems;
 
   // Identifiers appear in messages, so the identifier may be nothing else the format reads.
@@ -254,7 +286,12 @@ export const validateConfig = (value: unknown): ConfigResult => {
     problems.push(...keyProblem(at, key));
     const aspsp = isObject(bank) && isObject(bank.aspsp) ? bank.aspsp : {};
     if (isObject(bank)) {
-      problems.push(...unknownFields(bank, ["aspsp"]).map((problem) => `${at}: ${problem}`));
+      problems.push(
+        ...[
+          ...unknownFields(bank, ["aspsp", "counterparty_from_description"]),
+          ...fallbackProblems(bank.counterparty_from_description),
+        ].map((problem) => `${at}: ${problem}`),
+      );
     }
     problems.push(
       ...unknownFields(aspsp, ["name", "country"]).map((problem) => `${at}: aspsp: ${problem}`),

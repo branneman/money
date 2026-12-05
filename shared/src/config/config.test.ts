@@ -42,6 +42,60 @@ test("a configuration with only the three sections, all empty, is valid", () => 
   assert.ok(validateConfig({ banks: {}, accounts: {}, imports: {} }).ok);
 });
 
+const BANK = { aspsp: { name: "Example Bank", country: "NL" } };
+
+const withFallback = (fallback: unknown): unknown =>
+  aConfig({
+    banks: { bnka: { ...BANK, counterparty_from_description: fallback } as never },
+    imports: { x: aFormat({ counterparty_from_description: fallback as never }) },
+  });
+
+test("a bank and an import format may read a missing counterparty from the description", () => {
+  for (const fallback of [true, { pattern: "^(.+?)\\s{2,}" }]) {
+    const config = withFallback(fallback);
+    const result = validateConfig(structuredClone(config));
+    assert.ok(result.ok, JSON.stringify(fallback));
+    assert.deepEqual(result.ok && result.config, config);
+  }
+});
+
+test("counterparty_from_description refuses", async (t) => {
+  // Each problem as it follows the field's name.
+  const cases: [string, unknown, string][] = [
+    ["false", false, " must be true or name a pattern"],
+    ["a text", "yes", " must be true or name a pattern"],
+    ["an object without a pattern", {}, " must be true or name a pattern"],
+    ["a pattern that is not text", { pattern: 3 }, " must be true or name a pattern"],
+    ["a pattern that does not compile", { pattern: "(" }, ".pattern does not compile"],
+    [
+      "a pattern without a group",
+      { pattern: "^.+$" },
+      ".pattern must have exactly one capturing group",
+    ],
+    [
+      "a field it does not have",
+      { pattern: "^(a)", flags: "i" },
+      ": flags is not a field the configuration knows",
+    ],
+  ];
+  for (const [name, fallback, problem] of cases) {
+    await t.test(name, () => {
+      assert.deepEqual(problemsOf(withFallback(fallback)), [
+        `banks.bnka: counterparty_from_description${problem}`,
+        `imports.x: counterparty_from_description${problem}`,
+      ]);
+    });
+  }
+});
+
+test("a problem with a pattern never repeats the pattern", () => {
+  for (const pattern of ["(planted", "planted"]) {
+    for (const problem of problemsOf(withFallback({ pattern }))) {
+      assert.doesNotMatch(problem, /planted/);
+    }
+  }
+});
+
 const wrong: [string, unknown, RegExp][] = [
   ["something that is not an object", [], /not a JSON object/],
   ["no banks section", { accounts: {}, imports: {} }, /banks is missing/],
