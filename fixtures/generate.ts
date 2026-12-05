@@ -78,6 +78,16 @@ const apiRaw = ({ day, account, event }: Posting, entryReference: string): ApiRa
   };
 };
 
+// The made-up card export pads the merchant to a fixed width, as some exports do, so its
+// text is the merchant, a run of spaces, then the place. The card export has no
+// counterparty column; its format reads the merchant from this text. A line that does not
+// start with the merchant, such as the settlement, is left as it is.
+const cardText = (line: string, party: string | null | undefined): string => {
+  if (!party || !line.toUpperCase().startsWith(`${party.toUpperCase()} `)) return line;
+  const merchant = line.slice(0, party.length);
+  return `${merchant}${" ".repeat(Math.max(2, 25 - merchant.length))}${line.slice(party.length + 1)}`;
+};
+
 // One row of a made-up export file. Every cell is text, in the file's own notation.
 const importRow = ({ day, account, event }: Posting, id: string): ImportRaw => {
   const own = ACCOUNTS[account];
@@ -93,7 +103,7 @@ const importRow = ({ day, account, event }: Posting, id: string): ImportRaw => {
       Reference: id,
       Booked: iso(day),
       Amount: signedComma(event.cents),
-      Text: event.remittance[0] ?? event.party ?? "",
+      Text: cardText(event.remittance[0] ?? event.party ?? "", event.party),
       ...foreign,
     };
   }

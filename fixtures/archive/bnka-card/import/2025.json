@@ -13,7 +13,7 @@
       "Reference": "P000101290797",
       "Booked": "2025-01-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -32,7 +32,7 @@
       "Reference": "P000101298716",
       "Booked": "2025-01-17",
       "Amount": "-14,99",
-      "Text": "SPOTIFY P35A397A9 STOCKHOLM SWE",
+      "Text": "SPOTIFY P35A397A9        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -70,7 +70,7 @@
       "Reference": "P000101314554",
       "Booked": "2025-02-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -89,7 +89,7 @@
       "Reference": "P000101322473",
       "Booked": "2025-02-17",
       "Amount": "-14,99",
-      "Text": "SPOTIFY P34A1577F STOCKHOLM SWE",
+      "Text": "SPOTIFY P34A1577F        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -127,7 +127,7 @@
       "Reference": "P000101338311",
       "Booked": "2025-03-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -146,7 +146,7 @@
       "Reference": "P000101346230",
       "Booked": "2025-03-17",
       "Amount": "-14,99",
-      "Text": "SPOTIFY PC0A8EFA8 STOCKHOLM SWE",
+      "Text": "SPOTIFY PC0A8EFA8        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -184,7 +184,7 @@
       "Reference": "P000101362068",
       "Booked": "2025-04-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -203,7 +203,7 @@
       "Reference": "P000101369987",
       "Booked": "2025-04-17",
       "Amount": "-14,99",
-      "Text": "SPOTIFY PB1BA212C STOCKHOLM SWE",
+      "Text": "SPOTIFY PB1BA212C        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -241,7 +241,7 @@
       "Reference": "P000101385825",
       "Booked": "2025-05-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -260,7 +260,7 @@
       "Reference": "P000101393744",
       "Booked": "2025-05-17",
       "Amount": "-14,99",
-      "Text": "SPOTIFY P4956B906 STOCKHOLM SWE",
+      "Text": "SPOTIFY P4956B906        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -298,7 +298,7 @@
       "Reference": "P000101409582",
       "Booked": "2025-06-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -317,7 +317,7 @@
       "Reference": "P000101417501",
       "Booked": "2025-06-17",
       "Amount": "-14,99",
-      "Text": "SPOTIFY PD64F4838 STOCKHOLM SWE",
+      "Text": "SPOTIFY PD64F4838        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -355,7 +355,7 @@
       "Reference": "P000101433339",
       "Booked": "2025-07-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -374,7 +374,7 @@
       "Reference": "P000101441258",
       "Booked": "2025-07-13",
       "Amount": "-14,13",
-      "Text": "NATIONAL TRUST KESWICK GBR",
+      "Text": "NATIONAL TRUST           KESWICK GBR",
       "Original amount": "12,05",
       "Original currency": "GBP"
     }
@@ -393,7 +393,7 @@
       "Reference": "P000101449177",
       "Booked": "2025-07-15",
       "Amount": "-69,77",
-      "Text": "THE DOG AND GUN KESWICK GBR",
+      "Text": "THE DOG AND GUN          KESWICK GBR",
       "Original amount": "59,52",
       "Original currency": "GBP"
     }
@@ -412,7 +412,7 @@
       "Reference": "P000101457096",
       "Booked": "2025-07-17",
       "Amount": "-14,99",
-      "Text": "SPOTIFY P4847ACE9 STOCKHOLM SWE",
+      "Text": "SPOTIFY P4847ACE9        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -431,7 +431,7 @@
       "Reference": "P000101465015",
       "Booked": "2025-07-17",
       "Amount": "-45,86",
-      "Text": "SHELL KESWICK KESWICK GBR",
+      "Text": "SHELL KESWICK            KESWICK GBR",
       "Original amount": "39,12",
       "Original currency": "GBP"
     }
@@ -450,7 +450,7 @@
       "Reference": "P000101472934",
       "Booked": "2025-07-19",
       "Amount": "-10,20",
-      "Text": "NATIONAL TRUST KESWICK GBR",
+      "Text": "NATIONAL TRUST           KESWICK GBR",
       "Original amount": "8,70",
       "Original currency": "GBP"
     }
@@ -469,7 +469,7 @@
       "Reference": "P000101480853",
       "Booked": "2025-07-22",
       "Amount": "-32,77",
-      "Text": "NATIONAL TRUST KESWICK GBR",
+      "Text": "NATIONAL TRUST           KESWICK GBR",
       "Original amount": "27,96",
       "Original currency": "GBP"
     }
@@ -507,7 +507,7 @@
       "Reference": "P000101496691",
       "Booked": "2025-08-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -526,7 +526,7 @@
       "Reference": "P000101504610",
       "Booked": "2025-08-17",
       "Amount": "-16,99",
-      "Text": "SPOTIFY P5AC6F150 STOCKHOLM SWE",
+      "Text": "SPOTIFY P5AC6F150        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -564,7 +564,7 @@
       "Reference": "P000101520448",
       "Booked": "2025-09-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -583,7 +583,7 @@
       "Reference": "P000101528367",
       "Booked": "2025-09-17",
       "Amount": "-16,99",
-      "Text": "SPOTIFY P5BBA26F0 STOCKHOLM SWE",
+      "Text": "SPOTIFY P5BBA26F0        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -621,7 +621,7 @@
       "Reference": "P000101544205",
       "Booked": "2025-10-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -640,7 +640,7 @@
       "Reference": "P000101552124",
       "Booked": "2025-10-17",
       "Amount": "-16,99",
-      "Text": "SPOTIFY PDDC1AF5B STOCKHOLM SWE",
+      "Text": "SPOTIFY PDDC1AF5B        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -678,7 +678,7 @@
       "Reference": "P000101567962",
       "Booked": "2025-11-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -697,7 +697,7 @@
       "Reference": "P000101575881",
       "Booked": "2025-11-17",
       "Amount": "-16,99",
-      "Text": "SPOTIFY P72EF7456 STOCKHOLM SWE",
+      "Text": "SPOTIFY P72EF7456        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }
@@ -735,7 +735,7 @@
       "Reference": "P000101591719",
       "Booked": "2025-12-09",
       "Amount": "-15,99",
-      "Text": "NETFLIX.COM AMSTERDAM NLD",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
       "Original amount": "",
       "Original currency": ""
     }
@@ -754,7 +754,7 @@
       "Reference": "P000101599638",
       "Booked": "2025-12-17",
       "Amount": "-16,99",
-      "Text": "SPOTIFY P7AF1BF85 STOCKHOLM SWE",
+      "Text": "SPOTIFY P7AF1BF85        STOCKHOLM SWE",
       "Original amount": "",
       "Original currency": ""
     }

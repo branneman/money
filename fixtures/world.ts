@@ -186,6 +186,8 @@ export const FORMATS: Record<FormatKey, ImportFormat> = {
     description: { columns: ["Text"] },
     original_amount: { column: "Original amount", decimal: "," },
     original_currency: { column: "Original currency" },
+    // No counterparty column: the merchant is read from the padded text.
+    counterparty_from_description: true,
   },
 };
 

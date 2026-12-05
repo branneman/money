@@ -171,12 +171,11 @@ export const KNOWN_COUNTERPARTIES: readonly (string | RegExp)[] = [
   "SMOGENS FISKAUKTION",
   "KAFFEDOPPET",
 
-  // Subscriptions charged to the card. The card export has no counterparty column, so
-  // these reach the view only as card texts, below; they are patterns so that the list is
-  // complete without claiming they are seen as counterparties. The second one's reference
+  // Subscriptions charged to the card. The card export has no counterparty column; its
+  // format reads the merchant from the padded card text, below. The second one's reference
   // changes every month.
-  /^NETFLIX\.COM$/,
-  /^Spotify P[0-9A-F]{8}$/,
+  "NETFLIX.COM",
+  /^SPOTIFY P[0-9A-F]{8}$/,
 ];
 
 // A card-export row has no counterparty column. What identifies the other side is the
@@ -185,16 +184,17 @@ export const KNOWN_CARD_TEXTS: readonly (string | RegExp)[] = [
   // The monthly settlement from the joint account
   "Afrekening creditcard",
 
-  // Subscriptions
-  "NETFLIX.COM AMSTERDAM NLD",
-  /^SPOTIFY P[0-9A-F]{8} STOCKHOLM SWE$/,
+  // Subscriptions: the merchant, padded, then the place and the country
+  /^NETFLIX\.COM {2,}AMSTERDAM NLD$/,
+  /^SPOTIFY P[0-9A-F]{8} {2,}STOCKHOLM SWE$/,
 
-  // Card purchases on holiday: a merchant, the place and the country. Which merchants the
-  // card happens to visit is the generator's draw, so each holiday is one pattern.
-  /^(Jumbo De Koog|Strandpaviljoen Paal 17|TESO Bootdienst|Fietsverhuur Kikkert|IJssalon Labora) DE KOOG NLD$/,
-  /^(CARREFOUR MARKET|E\.LECLERC|BOULANGERIE DU PONT|RESTAURANT LE CHARABIA|TOTALENERGIES|APRR AUTOROUTE) VALLON PONT D ARC FRA$/,
-  /^(SUPERBRUGSEN|NETTO|SKAGEN FISKERESTAURANT|CIRCLE K|BAGERIET) SKAGEN DNK$/,
-  /^(COOP CANNOBIO|ESSELUNGA|GELATERIA DEL LAGO|TRATTORIA LA STREPPA|AUTOSTRADE PER L ITALIA|ENI STATION) CANNOBIO ITA$/,
-  /^(BOOTHS|CO-OP FOOD|THE DOG AND GUN|NATIONAL TRUST|SHELL KESWICK) KESWICK GBR$/,
-  /^(ICA NARA|COOP SMOGEN|SMOGENS FISKAUKTION|CIRCLE K|KAFFEDOPPET) SMOGEN SWE$/,
+  // Card purchases on holiday: a merchant, padded, the place and the country. Which
+  // merchants the card happens to visit is the generator's draw, so each holiday is one
+  // pattern.
+  /^(Jumbo De Koog|Strandpaviljoen Paal 17|TESO Bootdienst|Fietsverhuur Kikkert|IJssalon Labora) {2,}DE KOOG NLD$/,
+  /^(CARREFOUR MARKET|E\.LECLERC|BOULANGERIE DU PONT|RESTAURANT LE CHARABIA|TOTALENERGIES|APRR AUTOROUTE) {2,}VALLON PONT D ARC FRA$/,
+  /^(SUPERBRUGSEN|NETTO|SKAGEN FISKERESTAURANT|CIRCLE K|BAGERIET) {2,}SKAGEN DNK$/,
+  /^(COOP CANNOBIO|ESSELUNGA|GELATERIA DEL LAGO|TRATTORIA LA STREPPA|AUTOSTRADE PER L ITALIA|ENI STATION) {2,}CANNOBIO ITA$/,
+  /^(BOOTHS|CO-OP FOOD|THE DOG AND GUN|NATIONAL TRUST|SHELL KESWICK) {2,}KESWICK GBR$/,
+  /^(ICA NARA|COOP SMOGEN|SMOGENS FISKAUKTION|CIRCLE K|KAFFEDOPPET) {2,}SMOGEN SWE$/,
 ];

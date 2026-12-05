@@ -188,7 +188,8 @@
       },
       "original_currency": {
         "column": "Original currency"
-      }
+      },
+      "counterparty_from_description": true
     }
   }
 }

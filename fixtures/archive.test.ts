@@ -266,7 +266,14 @@ test("every card row's first line of text is one the committed list knows", () =
     (item) => ACCOUNTS[item.account as AccountKey].format === "card-export",
   );
   assert.ok(cardRows.length > 100, `only ${cardRows.length} card rows`);
-  assert.ok(cardRows.every((item) => item.counterparty_name === null));
+  // The format has no counterparty column, so a row's counterparty is the merchant its padded
+  // text starts with; the settlement, which is not padded, has none.
+  for (const item of cardRows) {
+    const merchant = /^(.+?) {2,}/.exec(item.description)?.[1] ?? null;
+    assert.equal(item.counterparty_name, merchant, item.description);
+  }
+  assert.ok(cardRows.some((item) => item.counterparty_name === null));
+  assert.ok(cardRows.some((item) => item.counterparty_name !== null));
   const texts = new Set(cardRows.map((item) => item.description.split("\n")[0]));
   heldTo(texts, KNOWN_CARD_TEXTS, "card text");
 });
