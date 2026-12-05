@@ -155,3 +155,13 @@ Two things outside this repository, for the user:
 - How `fetchable`'s return type is shaped, for example a list of `{ bank, consent, accounts }`.
 - Whether push 1 and push 3 are separate branches or one branch landed in two fast-forwards. Either way the suite runs on `main` before each push, and the run is watched.
 - Where the old-state check lives, as long as `auth`, `sync` and `status` all hit it before they read the consent's own state.
+
+## What moved while building
+
+Written when the slice was built. The durable description is [sync.md](../sync.md).
+
+- **Messages.** A consent is named `<bank> <consent>` everywhere, as planned. `Enable Banking lists no bank under the configured name and country` stays prefixed by the bank alone, since it is about the bank's listing, not a consent. Log lines `authorised`, `previous-closed` and `consent-expiring` gain `consent=<key>` after `bank=<key>`.
+- **Validation messages** for the two fields never repeat a consent key, like every other message of the validator: `consents must name at least one consent`, `consents may hold only keys of a-z, 0-9 and -`, `consents names a consent twice`, `consent must be a key of a-z, 0-9 and -`, `its consent is not one its bank lists`, `a fetched account needs a consent`.
+- **`isFetched`** moved into `shared`, so the validator's requirement and the sync's choice of accounts are one rule.
+- **The convergence property test** was not extended to two consents. Its invariants are per account, and grouping does not touch them; the two-consent tests in `sync/src/commands/consents.test.ts` cover what grouping can break: one fetch of a joint account per night, and consents failing separately.
+- **Push 1** is the commit `feat(shared): the configuration accepts consents on a bank and an account`, with the spec and plan before it. Everything after it is push 3.

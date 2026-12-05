@@ -65,7 +65,7 @@ The image is built in two stages, both from the official Node 24 image, pinned b
 
 What the image gives the host:
 
-- **The command `money`**, on the path. `money auth bnka` is `auth bnka`; the image's own paths need not be remembered. `money serve`, `money hash-password` and `money rotate-session-secret` go to the server, and every other command to the sync.
+- **The command `money`**, on the path. `money auth bnka alex` is `auth bnka alex`; the image's own paths need not be remembered. `money serve`, `money hash-password` and `money rotate-session-secret` go to the server, and every other command to the sync.
 - **`/data` and `/state`**, owned by the image's user (`node`). The image does not set `DATA_DIR` or `STATE_DIR`: `money` sets them to `/data` and `/state` for the sync's commands, when they are unset. The server's commands get neither, so the web container holds no `STATE_DIR` for the server's tripwire to refuse ([app.md](app.md)). Infra runs every sync command through `money`, so the sync container sees what it always did. The web container sets `DATA_DIR` itself. A volume mounted over either directory takes its ownership. `CONFIG_PATH` is not set: where the file is mounted is the host's choice.
 - **`/app-data`**, owned by the image's user with mode `0700`, and `APP_DATA_DIR` set to it. A volume mounted over it takes that ownership.
 - **`/app/client`**, holding the built client and nothing else, owned by root so the image's user cannot change it, and `CLIENT_DIR` set to it. The server refuses to start without its `index.html` ([app.md](app.md)).
@@ -116,7 +116,7 @@ Production data lives in three Docker volumes on the host, and nowhere in this r
 What losing each one costs:
 
 - **data:** whatever the banks no longer serve is gone for good. Unattended access can reach back as little as 90 days, and a bank's one-time deep history may not be fetchable twice. This is what the backup exists for.
-- **state:** nothing permanent. Run `auth` again for each bank; every account is then fetched as far back as the bank gives, and merged into the existing data.
+- **state:** nothing permanent. Run `auth` again for each consent; every account is then fetched as far back as the bank gives, and merged into the existing data.
 - **app data:** the session secret is gone, so the server refuses to start until `money rotate-session-secret` is run, and everyone logs in again. Without the categories and rules, every transaction is uncategorised until they are restored or rewritten. No bank data is affected.
 
 How the app finds them:
@@ -129,7 +129,7 @@ How the app finds them:
 
 ### Consent renewal
 
-`auth <bank>` is interactive and runs at most every 180 days per bank. The user runs it by hand inside the running container, over SSH, and pastes the redirected URL back as usual. That includes the very first authorisation: there is no local production setup to do it from. The exact command is documented in the infra repo, because it names the host.
+`auth <bank> <consent>` is interactive and runs at most every 180 days per consent, by the person whose consent it is. The user runs it by hand inside the running container, over SSH, and pastes the redirected URL back as usual. That includes the very first authorisation: there is no local production setup to do it from. The exact command is documented in the infra repo, because it names the host.
 
 `auth` also fetches each new account's history before it returns, and that fetch may not be repeatable ([sync.md](sync.md)). The data volume and its backup must be in place before the first authorisation at any bank, and the volume must be writable by the container's user. What `auth` and `sync` check of that, before any request, is that they can write where a fetch writes first, the inbox under `DATA_DIR`; they do not prove the rest of the volume writable. `auth` also reads each account's archive and inbox before it sends the user to the bank.
 

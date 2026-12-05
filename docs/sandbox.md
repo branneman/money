@@ -54,18 +54,21 @@ It prints one name per line, in quotes. Pick a sandbox bank and copy its line, q
 ```json
 {
   "banks": {
-    "sbxa": { "aspsp": { "name": "<the line, as printed>", "country": "NL" } }
+    "sbxa": {
+      "aspsp": { "name": "<the line, as printed>", "country": "NL" },
+      "consents": ["me"]
+    }
   },
   "accounts": {
-    "sbxa-one": { "bank": "sbxa", "iban": "<a test account's IBAN>" }
+    "sbxa-one": { "bank": "sbxa", "iban": "<a test account's IBAN>", "consent": "me" }
   },
   "imports": {}
 }
 ```
 
-- **The bank key** (`sbxa`) is yours to choose, from `[a-z0-9-]`. It is what you pass to `auth`.
+- **The bank key** (`sbxa`) and **the consent key** (`me`) are yours to choose, from `[a-z0-9-]`. They are what you pass to `auth`. A bank lists one consent per person who logs in there; in the sandbox that is you.
 - **The account's IBAN** is that of a test account of the sandbox bank. The bank's sandbox documentation gives its test users and their accounts, and the bank's approval page shows the accounts while you approve. `auth` stores nothing if a configured account is not in the consent, so a wrong IBAN costs one more run and nothing else.
-- **If the IBAN is published nowhere**, configure any IBAN and run `auth sbxa --show-ibans`. It fails, since the account is not in the consent, but first prints the IBANs the consent does hold. Copy one into the file and run `auth sbxa` again, without the option.
+- **If the IBAN is published nowhere**, configure any IBAN and run `auth sbxa me --show-ibans`. It fails, since the account is not in the consent, but first prints the IBANs the consent does hold. Copy one into the file and run `auth sbxa me` again, without the option.
 - One account is enough. A second one shows that accounts are kept apart.
 
 [sync.md](sync.md) describes every field of the file.
@@ -73,7 +76,7 @@ It prints one name per line, in quotes. Pick a sandbox bank and copy its line, q
 ## 5. Authorise
 
 ```sh
-node --env-file=.env.sandbox sync/src/cli.ts auth sbxa
+node --env-file=.env.sandbox sync/src/cli.ts auth sbxa me
 ```
 
 1. The command prints the PSU headers the bank lists as required, then an address. Open the address in a browser.

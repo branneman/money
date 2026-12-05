@@ -20,7 +20,7 @@ Out of scope: payments.
 
 ## Status
 
-Built: the archive format, the synthetic archive, the sync, with its commands `auth <bank>`, `sync`, `status` and `banks <country>`, and the import, `import <format> <file>`, and the image, which CI publishes from `main`. Of the app, the server: login, sessions, each person kept to their own accounts, strict headers, and its commands; the client's shell: a login page, themed light and dark; and categorising, with its four screens (the inbox, the transactions, the rules and the categories). Not built yet: totals and charts, pots, budgets and the year plan. [docs/architecture.md](docs/architecture.md) has the build order.
+Built: the archive format, the synthetic archive, the sync, with its commands `auth <bank> <consent>`, `sync`, `status` and `banks <country>`, and the import, `import <format> <file>`, and the image, which CI publishes from `main`. Of the app, the server: login, sessions, each person kept to their own accounts, strict headers, and its commands; the client's shell: a login page, themed light and dark; and categorising, with its four screens (the inbox, the transactions, the rules and the categories). Not built yet: totals and charts, pots, budgets and the year plan. [docs/architecture.md](docs/architecture.md) has the build order.
 
 ## Tech stack
 
@@ -56,13 +56,13 @@ The commands run against Enable Banking's sandbox, never against production, fro
 
 ```sh
 node --env-file=.env.sandbox sync/src/cli.ts banks <country>   # the bank names to configure
-node --env-file=.env.sandbox sync/src/cli.ts auth <bank>       # approve at the bank, paste the address back
-node --env-file=.env.sandbox sync/src/cli.ts sync              # fetch and merge, for every bank and account
+node --env-file=.env.sandbox sync/src/cli.ts auth <bank> <consent>   # approve at the bank, paste the address back
+node --env-file=.env.sandbox sync/src/cli.ts sync              # fetch and merge, for every consent and account
 node --env-file=.env.sandbox sync/src/cli.ts status            # consent expiry and last full fetch
 node --env-file=.env.sandbox sync/src/cli.ts import <format> <file>   # check an exported file; --write imports it
 ```
 
-`<bank>` is the bank's key in the configuration file. Each command exits 0, or 1 with a message that says what to do.
+`<bank>` is the bank's key in the configuration file, and `<consent>` one of the consents it lists, one per person who logs in there. Each command exits 0, or 1 with a message that says what to do.
 
 ## Running the app
 

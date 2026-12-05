@@ -8,8 +8,8 @@ How transactions get into the archive. Two writers, each with its own subdirecto
 What they write is defined in [archive-format.md](archive-format.md).
 
 ```text
-Bank  <--------- consent via `auth <bank>`
-  |              (manual, at most every 180 days)
+Bank  <--------- consent via `auth <bank> <consent>`
+  |              (manual, per person, at most every 180 days)
   | PSD2
   v
 Enable Banking              bank's website
@@ -24,13 +24,13 @@ sync (nightly)              import (by hand)
 
 ## Commands
 
-| Command                  | Run by      | Does                                                    |
-| ------------------------ | ----------- | ------------------------------------------------------- |
-| `auth <bank>`            | the user    | Starts or renews consent for one bank, then backfills.  |
-| `sync`                   | the nightly | Fetches, merges and writes, for every bank and account. |
-| `status`                 | either      | Consent expiry and last successful sync, per bank.      |
-| `banks <country>`        | the user    | The bank names Enable Banking lists for one country.    |
-| `import <format> <file>` | the user    | Checks an exported file; with `--write`, merges it too. |
+| Command                  | Run by      | Does                                                       |
+| ------------------------ | ----------- | ---------------------------------------------------------- |
+| `auth <bank> <consent>`  | the user    | Starts or renews one consent at a bank, then backfills.    |
+| `sync`                   | the nightly | Fetches, merges and writes, for every consent and account. |
+| `status`                 | either      | Consent expiry and last successful sync, per consent.      |
+| `banks <country>`        | the user    | The bank names Enable Banking lists for one country.       |
+| `import <format> <file>` | the user    | Checks an exported file; with `--write`, merges it too.    |
 
 `money` also takes the server's three commands, `serve`, `hash-password` and `rotate-session-secret`, which the sync does not know: with no command, `money` prints the sync's usage line and then the server's ([app.md](app.md)).
 
@@ -53,11 +53,27 @@ Every command checks all of this at startup, in two stages, and stops at the fir
 ```json
 {
   "banks": {
-    "bnka": { "aspsp": { "name": "Example Bank", "country": "NL" } }
+    "bnka": { "aspsp": { "name": "Example Bank", "country": "NL" }, "consents": ["alex", "sam"] }
   },
   "accounts": {
-    "bnka-current": { "bank": "bnka", "iban": "NL00BNKA0000000001", "owners": ["alex"] },
-    "bnka-joint": { "bank": "bnka", "iban": "NL00BNKA0000000002", "owners": ["alex", "sam"] },
+    "bnka-current": {
+      "bank": "bnka",
+      "iban": "NL00BNKA0000000001",
+      "consent": "alex",
+      "owners": ["alex"]
+    },
+    "bnka-joint": {
+      "bank": "bnka",
+      "iban": "NL00BNKA0000000002",
+      "consent": "alex",
+      "owners": ["alex", "sam"]
+    },
+    "bnka-sam": {
+      "bank": "bnka",
+      "iban": "NL00BNKA0000000004",
+      "consent": "sam",
+      "owners": ["sam"]
+    },
     "bnka-card": { "bank": "bnka", "import_id": "1234", "owners": ["alex", "sam"] },
     "bnka-savings": {
       "bank": "bnka",
@@ -84,6 +100,8 @@ Every command checks all of this at startup, in two stages, and stops at the fir
 
 - **`banks`**: one entry per bank, with the exact name and country Enable Banking lists it under. Read the name from `banks <country>`, which prints what `GET /aspsps` lists; never guess it.
 - **`counterparty_from_description`**: optional, on a bank and on an import format. Set it when the source often gives no counterparty, such as a card payment with no creditor and only a description line that starts with the shop's name. When a transaction from that source has no counterparty name, or one of whitespace alone, the view reads one from the first line of its description ([archive-format.md](archive-format.md)). The source's own name always comes first. `true` uses the default: the text up to the first run of two or more whitespace characters, `^(.+?)\s{2,}`. `{ "pattern": "<regular expression>" }` uses a pattern of its own, which must compile (with the `u` flag) and have exactly one capturing group; a problem with it names the field, never the pattern. Left out, the source behaves as before. **Deploy the image before adding it to the production configuration:** an older image refuses a field it does not know, and every command then stops.
+- **`consents`**, on a bank: the consents given at it, one for each person who logs in there, by key (`[a-z0-9-]+`). A consent is given by one person and covers only the accounts that person can see, so two people who share a joint account and each hold one of their own need two consents at that bank, and both cover the joint account. The list may not be empty, and names no consent twice. A key belongs to its bank: `bnka`'s `alex` and `bnkb`'s `alex` are two consents. Consent keys are not `people` keys, though the same short names will usually do, and they appear in output as account keys do. A bank with no account to fetch needs no `consents`.
+- **`consent`**, on an account: the one consent of its bank that fetches it, which must be one the bank lists. Every fetched account names one, a joint account included: it is fetched through that consent only, and the other consent that covers it ignores it. When that consent lapses, the joint account stops with it, and `status` has said so for `CONSENT_WARN_DAYS` before. An account that is not fetched may keep its `consent`, held to the same check, so a closed account keeps the record of how it was fetched. A listed consent that no fetched account names is passed over by `auth`, `sync` and `status`, as a bank with nothing to fetch is.
 - **`accounts`**: one entry per account key. `iban` is how the account is recognised in a consent, and in an export file. `import_id` is what an export file calls the account when that is not an IBAN. An account with only an `import_id` is never fetched.
 - **`closed`**: the account is kept and shown, and never fetched again.
 - **`fetch`**: `false` for an open account that the API cannot reach, or is not asked to. A bank may keep a savings account behind a current account and leave it out of every consent; each of its movements also appears on the current account it is linked to. Such an account keeps its `iban`, so `import` still finds its rows, but `auth` does not require the consent to cover it, `sync` never fetches it, and `status` leaves it out. It is `closed` without the claim that it is closed: what waits for it in the inbox is swept, as for a closed account. Left out, it is `true`.
@@ -100,25 +118,27 @@ The file is validated at startup, and anything wrong with it stops the command. 
 
 One Enable Banking application serves all banks. It is registered once, in production mode, with every account linked to it in the Control Panel. Linking whitelists an account; it does not authorise anything.
 
-## Authorising: `auth <bank>`
+## Authorising: `auth <bank> <consent>`
 
-Interactive, run by the user in production, at most every 180 days per bank.
+Interactive, run by the user in production, at most every 180 days per consent, by the person whose consent it is. Each consent is authorised, renewed and stored on its own: a second person's `auth` at a bank leaves the first person's consent as it was.
+
+`auth <bank>` without a consent lists the consents the bank's entry names, as `auth needs a consent: auth <bank> <consent>, where <consent> is one of: ...`, and exits 1. It takes no lock and makes no request. An unknown bank or consent is refused without repeating what was typed, and a consent through which no account is fetched has nothing to authorise.
 
 1. Read the bank's entry from `GET /aspsps` by its exact configured name and country. It gives `maximum_consent_validity`, in seconds, and the PSU headers the bank lists as required, which are printed. Start an authorisation (`POST /auth`) for a personal consent, for transactions only, lasting that long, and print the URL.
 2. The user approves with the bank. The browser lands on the redirect URL; the page does not load, which is expected. The user pastes the full URL back. If the input ends without an answer, as it does without a terminal, the command fails with "no address was given", exits 1 and releases the lock.
 3. Verify `state` and exchange the code for a session (`POST /sessions`). The session's `valid_until` must be an RFC 3339 time, with `Z` or a numeric offset and a real calendar date. Anything else stops the command. It is stored as a UTC timestamp in whole seconds.
-4. Match the session's accounts to the configured ones by IBAN, ignoring spaces and case. A configured account that is fetched (open, with an `iban`, and not `fetch: false`) that the consent does not cover, or covers without a `uid`, is an error that names it, and nothing is stored. So is a configured account whose IBAN matches more than one account in the consent: `auth` never picks one. Accounts in the consent that are not configured are counted and ignored. The session exists at the bank by now, with access to transactions until it lapses, so `auth` closes it (`DELETE /sessions/{id}`) before it stops, rather than leave one more open for every retry. After the error's lines it prints `The consent just given was closed again.`, or, when the bank will not close it, `The consent just given was not closed, and ends by itself on <date>: <reason>.`, where `<reason>` is the error's own message. A session that is the one already stored is not closed, and neither line is printed: the bank gave nothing new, and closing it would end the consent the nightly sync still fetches through. Either way the command exits 1 with its error.
-5. Store the session, its expiry and the account mapping under `STATE_DIR`.
-6. **Fetch at once**, before returning. See below. If a fetch fails here the session is already stored, and the command exits non-zero and names the accounts not fetched in full. It says to run `auth` again now, and why: see "When the first fetch is not whole", below. An error the code did not expect stops the command as it does anywhere, but the same line is printed first, naming every account of the bank, since the user has been to the bank and must learn that the consent is kept.
-7. **Close the previous session**, after the fetch and whatever its outcome among the failures the code expects. It is closed only if the bank had stored state before, that session's id differs from the new one, and its `valid_until` is still in the future: an expired session has nothing left to close. It comes after the fetch because a bank may serve older history only while the user has just been there, and that time is not spent waiting on an answer about the old session. A close that works prints `previous-closed bank=<bank>`. A close that does not, an `ApiError` or no answer from Enable Banking, is a note and not a failure: `The previous consent was not closed, and ends by itself on <date>: <reason>.` Some banks may close the old consent themselves when a new one is given, and then the close fails on every renewal while nothing is wrong. Neither changes the exit code, which is what the fetch decided. If the fetch stopped on an error nobody expected, nothing is closed.
+4. Match the session's accounts to the configured ones by IBAN, ignoring spaces and case. Only the consent's own accounts are matched: the fetched ones (open, with an `iban`, and not `fetch: false`) that name it as their `consent`. One of them that the consent does not cover, or covers without a `uid`, is an error that names it, and nothing is stored. So is a configured account whose IBAN matches more than one account in the consent: `auth` never picks one. Accounts in the consent that are not its own, being unconfigured or set to the bank's other consent, are counted as `ignored` and left alone. The session exists at the bank by now, with access to transactions until it lapses, so `auth` closes it (`DELETE /sessions/{id}`) before it stops, rather than leave one more open for every retry. After the error's lines it prints `The consent just given was closed again.`, or, when the bank will not close it, `The consent just given was not closed, and ends by itself on <date>: <reason>.`, where `<reason>` is the error's own message. A session that is the one already stored is not closed, and neither line is printed: the bank gave nothing new, and closing it would end the consent the nightly sync still fetches through. Either way the command exits 1 with its error.
+5. Store the session, its expiry and the account mapping under `STATE_DIR`, in the consent's own file.
+6. **Fetch at once**, before returning. See below. If a fetch fails here the session is already stored, and the command exits non-zero and names the accounts not fetched in full. It says to run `auth` again now, and why: see "When the first fetch is not whole", below. An error the code did not expect stops the command as it does anywhere, but the same line is printed first, naming every account of the consent, since the user has been to the bank and must learn that the consent is kept.
+7. **Close the previous session** of this consent, after the fetch and whatever its outcome among the failures the code expects. It is closed only if the consent had stored state before, that session's id differs from the new one, and its `valid_until` is still in the future: an expired session has nothing left to close. It comes after the fetch because a bank may serve older history only while the user has just been there, and that time is not spent waiting on an answer about the old session. A close that works prints `previous-closed bank=<bank> consent=<consent>`. A close that does not, an `ApiError` or no answer from Enable Banking, is a note and not a failure: `The previous consent was not closed, and ends by itself on <date>: <reason>.` Some banks may close the old consent themselves when a new one is given, and then the close fails on every renewal while nothing is wrong. Neither changes the exit code, which is what the fetch decided. If the fetch stopped on an error nobody expected, nothing is closed.
 
 **A known risk, accepted.** If a bank hands back the same underlying consent on a renewal, closing the old session revokes the new one too. `auth` still exits 0, the next `sync` says the consent is gone, and every later renewal does the same. Neither the fake bank nor the sandbox can show whether any bank behaves so, and asking Enable Banking whether the new session is still authorised may not reflect what the bank did, so no guard is built. If it happens the nightly failure is loud, and the answer is a code change, such as a way to renew without closing.
 
-**`auth <bank> --show-ibans`** prints, after step 3, the IBAN of every account in the consent, each as JSON on a line of its own. It is the only place any command prints an IBAN, and only when asked. It exists for the sandbox, where a test account's IBAN cannot be known beforehand and the configuration needs it. Never use it where output is collected.
+**`auth <bank> <consent> --show-ibans`** prints, after step 3, the IBAN of every account in the consent, each as JSON on a line of its own. It is the only place any command prints an IBAN, and only when asked. It exists for the sandbox, where a test account's IBAN cannot be known beforehand and the configuration needs it. Never use it where output is collected.
 
 A renewing `auth`, like `sync`, exits 1 when a stored record is newly missing from a window that should hold it.
 
-**What can be found out before the bank visit is.** Before step 1, `auth` reads the state that is already there for the bank, and for each account it is about to fetch does what the fetch does first anyway: repairs a record left in two year files, reads the account's API records, and lists the runs in its inbox. State the sync cannot use, a year file it cannot read, or an inbox run that is not what the sync wrote, therefore stops the command before the user goes to the bank, with the message the fetch would have given. Nothing is merged at this point, and nothing is written unless a record needed repair.
+**What can be found out before the bank visit is.** Before step 1, `auth` reads the state that is already there for the consent, and refuses old state for the bank (see State), and for each account it is about to fetch does what the fetch does first anyway: repairs a record left in two year files, reads the account's API records, and lists the runs in its inbox. State the sync cannot use, a year file it cannot read, or an inbox run that is not what the sync wrote, therefore stops the command before the user goes to the bank, with the message the fetch would have given. Nothing is merged at this point, and nothing is written unless a record needed repair.
 
 **A token per request.** The user may take longer at the bank than a token lasts, and a deep backfill may too, so no token is kept: each request carries one minted for it.
 
@@ -126,7 +146,7 @@ A renewing `auth`, like `sync`, exits 1 when a stored record is newly missing fr
 
 Under PSD2, a bank may serve older history only while the user has just authenticated, and afterwards only the most recent 90 days. Some banks go further and allow the full history to be fetched once. So the fetch that follows an authorisation can reach further back than any later one, and may not be repeatable.
 
-- An account with **no recorded success** is fetched over the longest period the bank will give (`strategy=longest`, no dates), by whichever command reaches it first. `auth` fetches every account immediately, so for a new account that is the fetch with the user present. Only a fetch with the user present, which is `auth`'s, may record that first success. One by `sync` is merged and kept, records nothing, and fails the account with `<account>: fetched without a first success, so the bank gave only what it serves unattended. Run: auth <bank>`, every night until `auth` has been run.
+- An account with **no recorded success** is fetched over the longest period the bank will give (`strategy=longest`, no dates), by whichever command reaches it first. `auth` fetches every account immediately, so for a new account that is the fetch with the user present. Only a fetch with the user present, which is `auth`'s, may record that first success. One by `sync` is merged and kept, records nothing, and fails the account with `<account>: fetched without a first success, so the bank gave only what it serves unattended. Run: auth <bank> <consent>`, every night until `auth` has been run.
 - "No recorded success" rather than "no records": a backfill that died halfway, or a lost state volume, must get the deep fetch again. A renewal for an account that has a success fetches from it, like a nightly run.
 - `auth` decides this from the state as it finds it. An account that had no recorded success then is asked for the longest period, even when a completed run left in the inbox has just recorded one. So after lost state, `auth` always reaches as far back as the bank gives.
 - The first authorisation at a bank is not a test run. Do it only when the sync is finished and tested.
@@ -135,10 +155,10 @@ Whether a deep backfill needs the PSU headers that mark the user as present is n
 
 ### When the first fetch is not whole
 
-If `auth` ends with an account not fetched in full, **run `auth <bank>` again, at once, before the nightly job runs.** The command says so:
+If `auth` ends with an account not fetched in full, **run `auth <bank> <consent>` again, at once, before the nightly job runs.** The command says so:
 
 ```text
-The consent is stored. Not fetched in full: bnka-current. Run auth bnka again now: only then can the bank be asked for the whole history. Until then the nightly sync stores only what the bank serves unattended, and fails.
+The consent is stored. Not fetched in full: bnka-current. Run auth bnka alex again now: only then can the bank be asked for the whole history. Until then the nightly sync stores only what the bank serves unattended, and fails.
 ```
 
 The reason is what the nightly `sync` does with such an account. It has no recorded success, so `sync` asks for the longest period, but by then the bank no longer treats the user as present and gives only what it serves unattended. That is merged, so nothing the bank sent is lost, but it is not recorded as a success: if it were, every later `auth` would be a renewal with a dated window, and the older history would never be asked for again. So the account fails every night, with a line that says to run `auth`, until a fetch with the user present completes. A run's marker says whether the user was present.
@@ -168,7 +188,7 @@ Before fetching, whatever the inbox already holds for the account is merged firs
 - **An incomplete run is merged too.** Each page present is whole and is what the bank sent, and a partial batch cannot do harm, because the merge never deletes. No success is recorded for it and no missing-record check is made. A half-finished backfill's pages therefore reach the archive.
 - **A run the code cannot read stays, and stops its account**, every night, until the code is taught to read it or the user removes it by hand. Fetching past it could put revisions in the wrong order; removing it would discard something a bank sent. The account's failure is followed by a line that names the way out: the run's name, that it stays in `.inbox/<account>/<run>` and stops the account until it can be read, and that nothing has been removed. That holds for a page that fails validation, a page the merge refuses, and a run whose pages or marker are not what the sync wrote.
 - **A page the merge refuses is reported by run and page, never by identifier.** The one thing the merge can still refuse on a validated page is a transaction that appears on it twice with different contents. The message says that, and names the account, the run and the page number. It does not name the transaction: the identifier has come from a response and is stored nowhere yet, and the line is printed every night for as long as the run stays.
-- **What waits for an account that is not fetched is swept by `sync`, after the banks.** That is the inbox of every configured account whose fetch the run did not begin: one that is closed, has no `iban`, or has `fetch: false`; every account of a bank whose consent has expired, or that has no stored state or state the sync cannot use; one the stored consent does not cover; and those passed over after an error that says the consent is gone. An account whose fetch began has had its inbox merged already, or has failed before its inbox could be merged, and is left alone.
+- **What waits for an account that is not fetched is swept by `sync`, after the consents.** That is the inbox of every configured account whose fetch the run did not begin: one that is closed, has no `iban`, or has `fetch: false`; every account of a consent that has expired, or has no stored state or state the sync cannot use, and of a bank with old state; one the stored consent does not cover; and those passed over after an error that says the consent is gone. An account whose fetch began has had its inbox merged already, or has failed before its inbox could be merged, and is left alone.
   - **A sweep merges and removes, and touches no state.** A record left in two year files is repaired first, as before a fetch. Then every run is merged, oldest first and page by page, and removed once its data is written, exactly as the drain before a fetch does it, with the same `merged` line. No success is recorded and no missing-record check is made, even for a completed run. The account's state may be gone, since a renewal keeps only the accounts it covers, and a success recorded for an account nobody fetches would mean nothing. An account that is fetched again later loses nothing by it: its window starts from the success before, or it is backfilled.
   - **An account with nothing waiting is not read**, so files of a closed account that the code can no longer read do not fail it.
   - **What the sweep cannot merge fails as a drain's does.** A run the code cannot read, or a page the merge refuses, stays where it is, the same two lines are printed, and the account is added to `failed:`, so the run exits non-zero. An account that failed earlier in the run, as one the consent does not cover, is still named there once. A sweep never stops another account.
@@ -184,19 +204,19 @@ Details that matter when something goes wrong:
 
 ## The nightly run: `sync`
 
-The run first proves that `DATA_DIR` can be written (see Commands). If no account is fetched (open, with an `iban`, and not `fetch: false`), it sweeps the inbox (see Fetching: the inbox) and then stops, printing the line `status` prints in that case (below) and exiting non-zero. A configuration in which no account is fetched is the one where waiting pages would otherwise never be merged. Anything the sweep failed is named after that line, as `failed: <names>`. Every request carries a JWT minted for it. Then, for each bank, and each of its accounts that is fetched:
+The run first proves that `DATA_DIR` can be written (see Commands). If no account is fetched (open, with an `iban`, and not `fetch: false`), it sweeps the inbox (see Fetching: the inbox) and then stops, printing the line `status` prints in that case (below) and exiting non-zero. A configuration in which no account is fetched is the one where waiting pages would otherwise never be merged. Anything the sweep failed is named after that line, as `failed: <names>`. Every request carries a JWT minted for it. Then, for each consent, ordered by bank and then consent key, and each account that is fetched through it:
 
 1. Repair a record that an interrupted write left in two year files ([archive-format.md](archive-format.md)), and merge whatever the inbox holds.
 2. Fetch booked transactions from _last successful sync minus `LOOKBACK_DAYS`_ through today, following `continuation_key` until it is absent. Because the window is anchored on the last success, missed nights catch up on their own. An account with no recorded success is asked for the longest period instead.
 3. Send no PSU headers. The run is unattended.
 4. Merge, as defined in [archive-format.md](archive-format.md). Record the success in `STATE_DIR` only after the data is written. The success is the run's **start** time, so a transaction booked while the run was in progress falls inside the next window.
 
-**Last, after every bank, the sweep.** The run merges what waits in the inbox for each configured account it did not fetch, touching no state, and reports what waits under a name the configuration does not hold. What it fails is added to `failed:`. See Fetching: the inbox.
+**Last, after every consent, the sweep.** The run merges what waits in the inbox for each configured account it did not fetch, touching no state, and reports what waits under a name the configuration does not hold. What it fails is added to `failed:`. See Fetching: the inbox.
 
 Then:
 
-- **Banks fail separately, and so do accounts.** An expired consent at one bank, or an error on one account, does not stop the others. The run finishes them, then exits non-zero and names what failed. A consent known to have expired makes no request at all. An error that says the consent is gone stops the rest of that bank's accounts.
-- **That holds for failures the code expects:** an API error, an expired or absent consent, a response that fails validation, state the sync did not write. An error it did not anticipate, such as a filesystem error or a bug, stops the whole run, later banks included, and exits non-zero.
+- **Consents fail separately, and so do accounts.** An expired consent, or an error on one account, does not stop the others, including another consent at the same bank. The run finishes them, then exits non-zero and names what failed: an account by its key, and a consent as `<bank> <consent>`, as it is typed after `auth`. A consent known to have expired makes no request at all. An error that says the consent is gone stops the rest of that consent's accounts.
+- **That holds for failures the code expects:** an API error, an expired or absent consent, a response that fails validation, state the sync did not write. An error it did not anticipate, such as a filesystem error or a bug, stops the whole run, later consents included, and exits non-zero.
 - **Missing records.** A stored record whose date lies inside a completed window and that the fetch did not return is kept, and makes the run exit non-zero, **once**: the account's state remembers which ids are missing, and only a newly missing one alerts. It means a bank withdrew a booking or changed an identifier. The line that reports it is printed before the state is written, so a run that dies between the two has said it, and the next run, which finds the ids not yet remembered, says it again. A backfill makes no such check, since its reach is not known.
 - **No clamp.** If a bank refuses a window that reaches further back than it serves unattended, the account fails with a message that says to run `auth`.
 - **A consent near its end** is logged by `sync` when it expires within `CONSENT_WARN_DAYS`, and that does not change the exit code. In production a line nobody reads is useless, so it is `status` that exits non-zero inside that window. See below, and [infra.md](infra.md).
@@ -204,7 +224,7 @@ Then:
 
 ## State
 
-One file per bank, `$STATE_DIR/<bank key>.json`, written by temporary file and rename, and validated when read.
+One file per consent, `$STATE_DIR/<bank key>.<consent key>.json`, written by temporary file and rename, and validated when read. Neither key can hold a dot, so the name is never ambiguous.
 
 ```json
 {
@@ -224,7 +244,20 @@ One file per bank, `$STATE_DIR/<bank key>.json`, written by temporary file and r
 - `last_success` is absent until the account's first completed fetch has been written.
 - **State is written after the data it describes.** A run that dies between the two leaves a completed run in the inbox, and the next run records the success without asking the bank.
 - **Losing it loses nothing permanent.** After a new `auth`, every account is fetched as far back as the bank gives, into the existing archive.
-- A file that is not what the sync wrote fails its bank, with a message that says to remove it and run `auth`.
+- A file that is not what the sync wrote fails its consent, with a message that says to remove it and run `auth`.
+- An account's `last_success` and `missing` live in the file of the consent that fetches it. Moving an account to another consent in the configuration means the new consent's next `auth` finds no success for it and fetches its whole history, with the user present. An entry for it left in the old consent's file is ignored, and dropped at that consent's next renewal. An entry for any account that does not name the file's consent is ignored the same way.
+
+### State from before consents were per person
+
+Until 2026-12 a bank had one consent, stored as `$STATE_DIR/<bank key>.json`. That file, for a bank that has an account to fetch, is **old state**: `auth`, `sync` and `status` each refuse the bank on finding it, before reading anything else of it, with one line that names the file by its key and gives the fix:
+
+```text
+bnka: state from before consents were per person is stored for this bank. Rename bnka.json to bnka.<consent>.json, for the consent it was given under, and run auth for the bank's other consents.
+```
+
+`sync` fails every consent of that bank, names each in `failed:`, and sweeps its accounts; `status` exits non-zero; `auth` stops before the bank visit. The fix is the rename, not a delete: the old file is the session of whoever last ran `auth`, with that person's `uid`s and `last_success`, so under the new name it is valid state for their consent, which goes on working without a bank visit and without repeating the full-history fetch. The check stays: it costs one look per fetching bank, and a stale session can then never sit unnoticed beside the files that replaced it.
+
+A bank with nothing to fetch is not checked. It needs no `consents`, so there is nothing to rename its file to, and nothing reads its state. Its old file is left alone and may be removed by hand.
 
 ### The lock
 
@@ -240,9 +273,9 @@ One limit, stated plainly: **the lock only excludes runs that share a process-id
 
 ## Checking: `status`
 
-Makes no request and takes no lock. For each bank it prints the date the consent ends and the days left, and for each account it fetches the date of its last full fetch. An account that is closed, has no `iban` or has `fetch: false` is not listed.
+Makes no request and takes no lock. For each consent, as `<bank> <consent>`, it prints the date the consent ends and the days left, and for each account fetched through it the date of its last full fetch. An account that is closed, has no `iban` or has `fetch: false` is not listed.
 
-It exits non-zero when a bank that has an account to fetch has no stored consent, or its consent has expired or expires within `CONSENT_WARN_DAYS`. The exit code is the warning.
+It exits non-zero when a consent that has an account to fetch is not stored, has expired or expires within `CONSENT_WARN_DAYS`, and when old state is found for a fetching bank. The exit code is the warning.
 
 It also exits non-zero when no account is fetched through the API at all, because each account is closed, has no `iban`, or has `fetch: false`, and says so: `no account is fetched through the API: each is closed, has no iban, or has fetch set to false`. `sync` does the same, before any request, once it has swept the inbox. Without that, a configuration that reaches no account would print nothing and pass every night, which is how a production configuration with its accounts left out first looked.
 
