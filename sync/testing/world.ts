@@ -48,15 +48,15 @@ export const booked = (
 // is closed: neither is ever fetched.
 export const worldConfig = (): Config => ({
   banks: {
-    bnka: { aspsp: { name: "Example Bank", country: "NL" } },
-    bnkb: { aspsp: { name: "Other Example Bank", country: "NL" } },
+    bnka: { aspsp: { name: "Example Bank", country: "NL" }, consents: ["alex"] },
+    bnkb: { aspsp: { name: "Other Example Bank", country: "NL" }, consents: ["sam"] },
   },
   accounts: {
-    "bnka-current": { bank: "bnka", iban: "NL00BNKA0000000001" },
-    "bnka-joint": { bank: "bnka", iban: "NL00BNKA0000000002" },
+    "bnka-current": { bank: "bnka", iban: "NL00BNKA0000000001", consent: "alex" },
+    "bnka-joint": { bank: "bnka", iban: "NL00BNKA0000000002", consent: "alex" },
     "bnka-card": { bank: "bnka", import_id: "1001" },
     "bnka-old": { bank: "bnka", iban: "NL00BNKA0000000003", closed: true },
-    "bnkb-current": { bank: "bnkb", iban: "NL00BNKB0000000001" },
+    "bnkb-current": { bank: "bnkb", iban: "NL00BNKB0000000001", consent: "sam" },
   },
   imports: {},
 });

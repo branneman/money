@@ -51,6 +51,14 @@ export type Account = {
   owners?: string[];
 };
 
+// Whether the sync asks the API for the account: open, known by an IBAN, and not left out
+// with `fetch: false`, as an account the API cannot reach is.
+export const isFetched = (account: {
+  iban?: unknown;
+  closed?: unknown;
+  fetch?: unknown;
+}): boolean => account.iban !== undefined && account.closed !== true && account.fetch !== false;
+
 export type PersonEntry = { username: string; password: string };
 
 export type Config = {
@@ -351,7 +359,9 @@ export const validateConfig = (value: unknown): ConfigResult => {
     else if (!Object.hasOwn(banks, account.bank)) {
       problems.push(`${at}: its bank is not configured`);
     }
-    if (account.consent !== undefined) {
+    if (account.consent === undefined) {
+      if (isFetched(account)) problems.push(`${at}: a fetched account needs a consent`);
+    } else {
       if (typeof account.consent !== "string" || !ACCOUNT_KEY.test(account.consent)) {
         problems.push(`${at}: consent must be a key of a-z, 0-9 and -`);
       } else if (!listedConsents(banks, account.bank).includes(account.consent)) {

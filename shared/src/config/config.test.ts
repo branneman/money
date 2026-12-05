@@ -43,7 +43,8 @@ test("a configuration with only the three sections, all empty, is valid", () => 
   assert.ok(validateConfig({ banks: {}, accounts: {}, imports: {} }).ok);
 });
 
-const BANK = { aspsp: { name: "Example Bank", country: "NL" } };
+// The factory's bank, with the consent its account names.
+const BANK = aConfig().banks.bnka;
 
 const withFallback = (fallback: unknown): unknown =>
   aConfig({
@@ -383,7 +384,9 @@ test("an IBAN pasted into a bank or used as a key is never repeated", () => {
 test("an unknown field that could be an account number is never repeated", () => {
   const problems = problemsOf(
     aConfig({
-      accounts: { a: { bank: "bnka", iban: "NL00BNKA0000000001", "1001": "x" } as never },
+      accounts: {
+        a: { bank: "bnka", iban: "NL00BNKA0000000001", consent: "alex", "1001": "x" } as never,
+      },
     }),
   );
   assert.deepEqual(problems, ["accounts.a: holds a field the configuration does not know"]);
@@ -439,7 +442,9 @@ test("a configuration without people or owners is valid, as before", () => {
 test("people and owners are valid when well formed", () => {
   const config = withPeople({
     people: PEOPLE,
-    accounts: { a: { bank: "bnka", iban: "NL00BNKA0000000001", owners: ["mila", "tom"] } },
+    accounts: {
+      a: { bank: "bnka", iban: "NL00BNKA0000000001", consent: "alex", owners: ["mila", "tom"] },
+    },
   });
   assert.deepEqual(problemsOf(config), []);
 });
@@ -486,7 +491,7 @@ test("owners refuses", async (t) => {
   const owned = (owners: unknown) =>
     withPeople({
       people: PEOPLE,
-      accounts: { a: { bank: "bnka", iban: "NL00BNKA0000000001", owners } },
+      accounts: { a: { bank: "bnka", iban: "NL00BNKA0000000001", consent: "alex", owners } },
     });
   const cases: Record<string, [unknown, string]> = {
     "an empty list": [[], "accounts.a: owners must be a non-empty list of names"],
@@ -546,7 +551,7 @@ test("consents must be a non-empty list of keys, none twice", async (t) => {
   for (const consents of [[], ["Alex"], ["alex", "alex"], "alex", [3]]) {
     await t.test(JSON.stringify(consents), () => {
       const problems = problemsOf({
-        ...aConfig(),
+        ...aConfig({ accounts: {} }),
         banks: { bnka: { aspsp: { name: "Example Bank", country: "NL" }, consents } },
       });
       assert.equal(problems.length, 1, problems.join("; "));
@@ -564,6 +569,7 @@ test("an account's consent must be one its bank lists", async (t) => {
     [
       "a consent on a bank that lists none",
       aConfig({
+        banks: { bnka: { aspsp: { name: "Example Bank", country: "NL" } } },
         accounts: { x: { bank: "bnka", iban: "NL00BNKA0000000001", consent: "alex" } },
       }),
     ],
@@ -575,13 +581,30 @@ test("an account's consent must be one its bank lists", async (t) => {
   }
 });
 
+test("a fetched account must name its consent", () => {
+  assert.deepEqual(problemsOf(twoConsents({ x: { bank: "bnka", iban: "NL00BNKA0000000001" } })), [
+    "accounts.x: a fetched account needs a consent",
+  ]);
+});
+
+test("an account that is not fetched needs no consent", () => {
+  const config = aConfig({
+    accounts: {
+      closed: { bank: "bnka", iban: "NL00BNKA0000000001", closed: true },
+      unfetched: { bank: "bnka", iban: "NL00BNKA0000000002", fetch: false },
+      card: { bank: "bnka", import_id: "1001" },
+    },
+  });
+  assert.deepEqual(problemsOf(config), []);
+});
+
 test("a consent that is not a key is refused without being repeated", () => {
   const problems = problemsOf(
     twoConsents({ x: { bank: "bnka", iban: "NL00BNKA0000000001", consent: "NL00 1234" } }),
   );
   assert.deepEqual(problems, ["accounts.x: consent must be a key of a-z, 0-9 and -"]);
   const listed = problemsOf({
-    ...aConfig(),
+    ...aConfig({ accounts: {} }),
     banks: { bnka: { aspsp: { name: "Example Bank", country: "NL" }, consents: ["NL00 1234"] } },
   });
   assert.ok(listed.length > 0);

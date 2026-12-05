@@ -212,12 +212,16 @@ const hashedPeople: Record<string, PersonEntry> = Object.fromEntries(
   ),
 );
 
+// Everything the API fetches is fetched through the consent of the one person who holds
+// every account.
+const CONSENT = "mila";
+
 const ownersOf = (holder: string): string[] => (holder === SOLO ? ["mila"] : ["mila", "tom"]);
 
 export const CONFIG: Config = {
   banks: {
-    bnka: { aspsp: { name: "Example Bank A", country: "NL" } },
-    bnkb: { aspsp: { name: "Example Bank B", country: "NL" } },
+    bnka: { aspsp: { name: "Example Bank A", country: "NL" }, consents: [CONSENT] },
+    bnkb: { aspsp: { name: "Example Bank B", country: "NL" }, consents: [CONSENT] },
   },
   people: hashedPeople,
   accounts: Object.fromEntries(
@@ -231,6 +235,11 @@ export const CONFIG: Config = {
         ...(account.closed === undefined ? {} : { closed: true }),
         // Known by an IBAN, so import finds it, but only exports reach it.
         ...(account.iban !== undefined && account.reach.api === undefined ? { fetch: false } : {}),
+        ...(account.iban !== undefined &&
+        account.closed === undefined &&
+        account.reach.api !== undefined
+          ? { consent: CONSENT }
+          : {}),
       },
     ]),
   ),

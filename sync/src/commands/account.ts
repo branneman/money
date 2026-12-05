@@ -1,7 +1,7 @@
 // One account's fetch, shared by auth and sync. Two phases joined only by the inbox:
 // receive writes pages to disk, and the merge reads them from disk. A fresh fetch and one
 // left behind by a run that died therefore take the same path.
-import { merge, MergeError, renderYearFiles } from "@money/shared";
+import { isFetched, merge, MergeError, renderYearFiles } from "@money/shared";
 import type { Config, MergeResult } from "@money/shared";
 import { readAccountSource, recoverAccountSource, writeYearFiles } from "@money/shared/node";
 
@@ -26,7 +26,7 @@ import type { Window } from "../window.ts";
 export const fetchable = (config: Config): Map<string, string[]> => {
   const byBank = new Map<string, string[]>();
   for (const [key, account] of Object.entries(config.accounts)) {
-    if (account.iban === undefined || account.closed === true || account.fetch === false) continue;
+    if (!isFetched(account)) continue;
     byBank.set(account.bank, [...(byBank.get(account.bank) ?? []), key]);
   }
   return byBank;

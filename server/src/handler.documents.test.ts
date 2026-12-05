@@ -365,7 +365,12 @@ describe("saving documents", { concurrency: true }, () => {
       assert.equal(first.status, 200);
       const config = structuredClone(base);
       config.accounts["bnka-solo"].owners = ["ana", "ben"];
-      config.accounts["bnka-other"] = { bank: "bnka", iban: "NL00BNKA0000000003", owners: ["ana"] };
+      config.accounts["bnka-other"] = {
+        bank: "bnka",
+        iban: "NL00BNKA0000000003",
+        consent: "alex",
+        owners: ["ana"],
+      };
       await world.writeConfig(config);
       await dataOf(ana);
       const added = await send(ana, "PUT", "/api/rules/ana", {

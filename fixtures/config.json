@@ -4,13 +4,19 @@
       "aspsp": {
         "name": "Example Bank A",
         "country": "NL"
-      }
+      },
+      "consents": [
+        "mila"
+      ]
     },
     "bnkb": {
       "aspsp": {
         "name": "Example Bank B",
         "country": "NL"
-      }
+      },
+      "consents": [
+        "mila"
+      ]
     }
   },
   "people": {
@@ -29,7 +35,8 @@
       "iban": "NL00BNKA0000000001",
       "owners": [
         "mila"
-      ]
+      ],
+      "consent": "mila"
     },
     "bnka-joint": {
       "bank": "bnka",
@@ -72,7 +79,8 @@
       "iban": "NL00BNKB0000000001",
       "owners": [
         "mila"
-      ]
+      ],
+      "consent": "mila"
     },
     "bnkb-joint": {
       "bank": "bnkb",
@@ -80,7 +88,8 @@
       "owners": [
         "mila",
         "tom"
-      ]
+      ],
+      "consent": "mila"
     },
     "bnkb-personal-savings": {
       "bank": "bnkb",

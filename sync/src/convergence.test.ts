@@ -53,8 +53,10 @@ type Raw = Record<string, unknown>;
 // Closed in the configuration, the account is never fetched, and only the sweep merges what
 // waits for it.
 const configWith = (closed: boolean): Config => ({
-  banks: { bnka: { aspsp: { name: "Example Bank", country: "NL" } } },
-  accounts: { [ACCOUNT]: { bank: "bnka", iban: IBAN, ...(closed ? { closed } : {}) } },
+  banks: { bnka: { aspsp: { name: "Example Bank", country: "NL" }, consents: ["alex"] } },
+  accounts: {
+    [ACCOUNT]: { bank: "bnka", iban: IBAN, consent: "alex", ...(closed ? { closed } : {}) },
+  },
   imports: {},
 });
 const config = configWith(false);

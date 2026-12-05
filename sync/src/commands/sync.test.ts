@@ -273,8 +273,8 @@ test("a closed account's waiting runs are merged and removed, and its state is l
   const withOld = (closed: boolean): Config => ({
     ...worldConfig(),
     accounts: {
-      "bnka-old": { bank: "bnka", iban: OLD, ...(closed ? { closed } : {}) },
-      "bnkb-current": { bank: "bnkb", iban: B },
+      "bnka-old": { bank: "bnka", iban: OLD, consent: "alex", ...(closed ? { closed } : {}) },
+      "bnkb-current": { bank: "bnkb", iban: B, consent: "sam" },
     },
   });
   const world = await makeWorld({ config: withOld(false) });

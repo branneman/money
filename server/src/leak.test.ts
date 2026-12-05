@@ -148,8 +148,8 @@ const HASH_PARTS: Planted[] = Object.values(HASHES).flatMap((hash): Planted[] =>
 const plantedConfig = (): Config =>
   aConfig({
     accounts: {
-      [SOLO]: { bank: "bnka", iban: SOLO_IBAN, owners: [ANA.key] },
-      [SHARED]: { bank: "bnka", iban: SHARED_IBAN, owners: [ANA.key, BEN.key] },
+      [SOLO]: { bank: "bnka", iban: SOLO_IBAN, consent: "alex", owners: [ANA.key] },
+      [SHARED]: { bank: "bnka", iban: SHARED_IBAN, consent: "alex", owners: [ANA.key, BEN.key] },
     },
     people: {
       [ANA.key]: { username: ANA.username, password: HASHES.ana },

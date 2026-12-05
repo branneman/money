@@ -51,8 +51,13 @@ const hashedPeopleOf = (): Promise<Record<string, PersonEntry>> => {
 export const worldConfig = async (): Promise<Config> =>
   aConfig({
     accounts: {
-      "bnka-solo": { bank: "bnka", iban: "NL00BNKA0000000001", owners: ["ana"] },
-      "bnka-shared": { bank: "bnka", iban: "NL00BNKA0000000002", owners: ["ana", "ben"] },
+      "bnka-solo": { bank: "bnka", iban: "NL00BNKA0000000001", consent: "alex", owners: ["ana"] },
+      "bnka-shared": {
+        bank: "bnka",
+        iban: "NL00BNKA0000000002",
+        consent: "alex",
+        owners: ["ana", "ben"],
+      },
     },
     people: await hashedPeopleOf(),
   });

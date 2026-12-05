@@ -102,7 +102,11 @@ test("the headers a bank lists as required are printed by name", async (t) => {
 
 test("an IBAN written with spaces or in lower case still finds its account", async (t) => {
   const config = worldConfig();
-  config.accounts["bnka-current"] = { bank: "bnka", iban: "nl00 bnka 0000 0000 01" };
+  config.accounts["bnka-current"] = {
+    bank: "bnka",
+    iban: "nl00 bnka 0000 0000 01",
+    consent: "alex",
+  };
   const world = await start(t, { config });
   assert.equal(await world.run("auth", "bnka"), 0);
   assert.ok((await world.state("bnka"))?.accounts["bnka-current"].uid);
@@ -256,7 +260,7 @@ test("a refused renewal that returns the stored session closes nothing, and sync
   // The closed account is opened again, and the bank hands back the consent it holds, which
   // does not cover it. Nothing new was given, so there is nothing to close.
   const config = worldConfig();
-  config.accounts["bnka-old"] = { bank: "bnka", iban: "NL00BNKA0000000003" };
+  config.accounts["bnka-old"] = { bank: "bnka", iban: "NL00BNKA0000000003", consent: "alex" };
   await writeFile(world.env.CONFIG_PATH, JSON.stringify(config));
   world.at("2026-03-02T03:00:00Z");
   world.paste = (url) => world.bank.approve(url, { same: true });

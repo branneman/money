@@ -89,9 +89,9 @@ export const aFormat = (overrides: Partial<ImportFormat> = {}): ImportFormat => 
 });
 
 export const aConfig = (overrides: Partial<Config> = {}): Config => ({
-  banks: { bnka: { aspsp: { name: "Example Bank", country: "NL" } } },
+  banks: { bnka: { aspsp: { name: "Example Bank", country: "NL" }, consents: ["alex"] } },
   accounts: {
-    "bnka-current": { bank: "bnka", iban: "NL00BNKA0000000001" },
+    "bnka-current": { bank: "bnka", iban: "NL00BNKA0000000001", consent: "alex" },
     "bnka-card": { bank: "bnka", import_id: "1001" },
   },
   imports: { "example-export": aFormat() },
