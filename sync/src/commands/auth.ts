@@ -34,6 +34,19 @@ const closeSession = async (context: Context, sessionId: string): Promise<string
   }
 };
 
+// The session ids the other consents of the bank have stored. Their state is read as the
+// sync reads it, so state it cannot use stops auth before the user goes to the bank.
+const sessionsOfOtherConsents = async (context: Context, ref: ConsentRef): Promise<Set<string>> => {
+  const { settings, config } = context;
+  const ids = new Set<string>();
+  for (const other of config.banks[ref.bank].consents ?? []) {
+    if (other === ref.consent) continue;
+    const state = await readState(settings.stateDir, { bank: ref.bank, consent: other });
+    if (state !== null) ids.add(state.session_id);
+  }
+  return ids;
+};
+
 // What `auth <bank>` says when no consent was given: the consents the bank lists, which are
 // keys of the configuration. What was typed is not repeated: it may be anything.
 export const missingConsent = (config: Config, bank: string): SyncError => {
@@ -80,6 +93,10 @@ export const runAuth = async (
   // Read first, so that state the sync cannot use is found before the user goes to the bank.
   if (await hasOldState(settings.stateDir, bank)) throw new SyncError(oldStateMessage(bank));
   const previous = await readState(settings.stateDir, ref);
+  // The sessions the bank's other consents fetch through. A bank that hands back the session
+  // it already holds may hand back another person's, and no session one of them stores is
+  // ever closed here: that would end their consent.
+  const heldByOthers = await sessionsOfOtherConsents(context, ref);
   // And so is an archive or an inbox the fetch could not read.
   for (const account of accounts) await readAhead(context, account);
 
@@ -141,9 +158,9 @@ export const runAuth = async (
     );
     // The session was made before the accounts could be matched, and nothing records it. Left
     // open, every retry after ticking the wrong accounts would leave one more. A bank that
-    // hands back the session already stored gave nothing new, and closing it would end the
-    // consent the nightly sync still fetches through.
-    if (previous?.session_id !== session.sessionId) {
+    // hands back a session already stored, for this consent or another of the bank, gave
+    // nothing new, and closing it would end a consent the nightly sync still fetches through.
+    if (previous?.session_id !== session.sessionId && !heldByOthers.has(session.sessionId)) {
       const refused = await closeSession(context, session.sessionId);
       problems.push(
         refused === null
@@ -168,6 +185,7 @@ export const runAuth = async (
   const closePrevious = async (): Promise<void> => {
     // An expired session has nothing left to close, and the same id is the same session.
     if (previous === null || previous.session_id === session.sessionId) return;
+    if (heldByOthers.has(previous.session_id)) return;
     if (previous.valid_until <= timestampOf(deps.clock())) return;
     const refused = await closeSession(context, previous.session_id);
     if (refused === null) log("previous-closed", { bank, consent });

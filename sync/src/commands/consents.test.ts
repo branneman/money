@@ -258,6 +258,52 @@ test("an entry for an account set to another consent is ignored", async (t) => {
   assert.ok(world.bank.requests.every((request) => !request.path.includes("older-consent")));
 });
 
+const deletes = (world: World): number =>
+  world.bank.requests.filter((request) => request.method === "DELETE").length;
+
+test("a refused auth handed back the other consent's session leaves it open", async (t) => {
+  const world = await start(t);
+  asAlex(world);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
+  world.paste = (url) => world.bank.approve(url);
+  assert.equal(await world.run("auth", "bnkb", "sam"), 0);
+
+  // The bank still has alex logged in, and hands back his session to sam, which does not
+  // cover her account.
+  world.paste = (url) => world.bank.approve(url, { same: true });
+  world.lines.length = 0;
+  assert.equal(await world.run("auth", "bnka", "sam"), 1);
+  assert.match(printed(world), /^bnka-sam: the consent does not cover it$/m);
+  assert.doesNotMatch(printed(world), /closed again|was not closed/);
+  assert.equal(deletes(world), 0);
+
+  // Alex's consent still fetches.
+  world.at("2026-03-02T03:00:00Z");
+  world.lines.length = 0;
+  assert.equal(await world.run("sync"), 1);
+  assert.doesNotMatch(printed(world), /consent is gone/);
+  assert.deepEqual(fetchedAccounts(world), ["bnka-current", "bnka-joint", "bnkb-current"]);
+});
+
+test("a renewal does not close a session another consent of the bank still stores", async (t) => {
+  const world = await start(t);
+  // Alex's consent covers every account, and the bank hands it to sam as well.
+  world.paste = (url) => world.bank.approve(url);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
+  world.paste = (url) => world.bank.approve(url, { same: true });
+  assert.equal(await world.run("auth", "bnka", "sam"), 0);
+  const shared = (await world.state("bnka", "sam"))?.session_id;
+  assert.equal(shared, (await world.state("bnka", "alex"))?.session_id);
+
+  // Alex renews with a new session; sam's consent still fetches through the old one.
+  world.at("2026-03-01T12:00:00Z");
+  world.paste = (url) => world.bank.approve(url);
+  world.bank.requests.length = 0;
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
+  assert.equal(deletes(world), 0);
+  assert.equal((await world.state("bnka", "sam"))?.session_id, shared);
+});
+
 test("auth with a bank and no consent lists the consents, and takes no lock", async (t) => {
   const world = await start(t);
   // A live run holds the lock; asking which consents there are does not wait for it.
