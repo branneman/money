@@ -5,6 +5,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promis
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { isFetched } from "@money/shared";
 import type { ArchiveRecord, Config } from "@money/shared";
 import { readAccountSource } from "@money/shared/node";
 import { anApiRaw } from "@money/shared/testing";
@@ -19,7 +20,7 @@ import { mintToken } from "../src/jwt.ts";
 import { makeLog } from "../src/log.ts";
 import { main } from "../src/main.ts";
 import { readState, renewed, writeState } from "../src/state.ts";
-import type { BankState } from "../src/state.ts";
+import type { ConsentState } from "../src/state.ts";
 import { timestampOf } from "../src/time.ts";
 import { makeFakeBank } from "./fake-bank.ts";
 import type { FakeAspsp, FakeBank, FakeVersion } from "./fake-bank.ts";
@@ -99,10 +100,11 @@ export type World = {
   // Runs a command the way cli.ts does. Returns CRASHED when a checkpoint stopped the run,
   // and otherwise the exit code, with any error described into `lines`.
   run: (...argv: string[]) => Promise<number>;
-  // Authorises at the fake bank without the auth command, and stores the state.
-  openSession: (bank: string) => Promise<Record<string, string>>;
+  // Authorises one consent at the fake bank without the auth command, and stores the state.
+  // The consent covers every account of the bank; the state maps only the consent's own.
+  openSession: (bank: string, consent: string) => Promise<Record<string, string>>;
   records: (account: string) => Promise<ArchiveRecord[]>;
-  state: (bank: string) => Promise<BankState | null>;
+  state: (bank: string, consent: string) => Promise<ConsentState | null>;
   inbox: (account: string) => Promise<InboxRun[]>;
   // Every file of the archive, path to text, without the inbox.
   files: () => Promise<Map<string, string>>;
@@ -207,7 +209,7 @@ export const makeWorld = async (
         return 1;
       }
     },
-    openSession: async (bankKey) => {
+    openSession: async (bankKey, consent) => {
       const { client } = world.context();
       const { url } = await client.startAuth({
         aspsp: config.banks[bankKey].aspsp,
@@ -219,19 +221,20 @@ export const makeWorld = async (
       const session = await client.createSession(code);
       const uids: Record<string, string> = {};
       for (const [key, account] of Object.entries(config.accounts)) {
-        if (account.bank !== bankKey || account.iban === undefined || account.closed === true) {
+        if (account.bank !== bankKey || account.consent !== consent || !isFetched(account)) {
           continue;
         }
         const uid = session.accounts.find((item) => item.iban === account.iban)?.uid;
         if (uid === undefined || uid === null) throw new Error("the fake consent lacks an account");
         uids[key] = uid;
       }
-      const previous = await readState(stateDir, bankKey);
-      await writeState(stateDir, bankKey, renewed(previous, session, uids));
+      const ref = { bank: bankKey, consent };
+      const previous = await readState(stateDir, ref);
+      await writeState(stateDir, ref, renewed(previous, session, uids));
       return uids;
     },
     records: (account) => readAccountSource(dataDir, account, "api"),
-    state: (bankKey) => readState(stateDir, bankKey),
+    state: (bankKey, consent) => readState(stateDir, { bank: bankKey, consent }),
     inbox: (account) => listRuns(dataDir, account),
     files: async () => {
       const found = new Map<string, string>();

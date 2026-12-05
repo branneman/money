@@ -6,7 +6,7 @@ import { afterEach, beforeEach, test } from "node:test";
 
 import { SyncError } from "./errors.ts";
 import { readState, renewed, withSuccess, writeState } from "./state.ts";
-import type { BankState } from "./state.ts";
+import type { ConsentState } from "./state.ts";
 
 let dir = "";
 beforeEach(async () => {
@@ -16,7 +16,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-const state = (): BankState => ({
+const state = (): ConsentState => ({
   session_id: "00000000-0000-4000-8000-000000000001",
   valid_until: "2027-04-09T10:00:00Z",
   accounts: {
@@ -30,14 +30,14 @@ const state = (): BankState => ({
 });
 
 test("a bank that was never authorised has no state", async () => {
-  assert.equal(await readState(dir, "bnka"), null);
+  assert.equal(await readState(dir, { bank: "bnka", consent: "alex" }), null);
 });
 
 test("what is written can be read back, and no temporary file is left", async () => {
-  await writeState(dir, "bnka", state());
-  assert.deepEqual(await readState(dir, "bnka"), state());
-  assert.deepEqual(await readdir(dir), ["bnka.json"]);
-  assert.ok((await readFile(join(dir, "bnka.json"), "utf8")).endsWith("}\n"));
+  await writeState(dir, { bank: "bnka", consent: "alex" }, state());
+  assert.deepEqual(await readState(dir, { bank: "bnka", consent: "alex" }), state());
+  assert.deepEqual(await readdir(dir), ["bnka.alex.json"]);
+  assert.ok((await readFile(join(dir, "bnka.alex.json"), "utf8")).endsWith("}\n"));
 });
 
 const broken: [string, unknown][] = [
@@ -66,12 +66,12 @@ const broken: [string, unknown][] = [
 
 for (const [name, value] of broken) {
   test(`stored state with ${name} is refused`, async () => {
-    await writeFile(join(dir, "bnka.json"), JSON.stringify(value));
-    await assert.rejects(readState(dir, "bnka"), (error: unknown) => {
+    await writeFile(join(dir, "bnka.alex.json"), JSON.stringify(value));
+    await assert.rejects(readState(dir, { bank: "bnka", consent: "alex" }), (error: unknown) => {
       assert.ok(error instanceof SyncError);
       assert.equal(
         error.message,
-        "the stored state of bnka is not what the sync wrote. Remove it and run: auth bnka",
+        "the stored state of bnka alex is not what the sync wrote. Remove it and run: auth bnka alex",
       );
       return true;
     });
@@ -79,8 +79,8 @@ for (const [name, value] of broken) {
 }
 
 test("stored state that is not JSON is refused the same way", async () => {
-  await writeFile(join(dir, "bnka.json"), "{ half a fi");
-  await assert.rejects(readState(dir, "bnka"), SyncError);
+  await writeFile(join(dir, "bnka.alex.json"), "{ half a fi");
+  await assert.rejects(readState(dir, { bank: "bnka", consent: "alex" }), SyncError);
 });
 
 test("a first authorisation gives each account its uid and nothing else", () => {

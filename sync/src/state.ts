@@ -1,5 +1,5 @@
-// What the sync remembers between runs: per bank, the session and what each account has
-// reached. Rebuildable by running auth again, and never backed up, since it holds a live
+// What the sync remembers between runs: per consent, the session and what each account it
+// fetches has reached. Rebuildable by running auth again, and never backed up, since it holds a live
 // session id.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -7,6 +7,8 @@ import { join } from "node:path";
 import { ACCOUNT_KEY, isObject, isText, isTimestamp } from "@money/shared";
 import { writeAtomic } from "@money/shared/node";
 
+import { consentName } from "./consent.ts";
+import type { ConsentRef } from "./consent.ts";
 import { isJson } from "./enablebanking/responses.ts";
 import { SyncError } from "./errors.ts";
 
@@ -19,7 +21,7 @@ export type AccountState = {
   missing: string[];
 };
 
-export type BankState = {
+export type ConsentState = {
   session_id: string;
   valid_until: string;
   accounts: Record<string, AccountState>;
@@ -33,7 +35,7 @@ const isAccountState = (value: unknown): value is AccountState =>
   Array.isArray(value.missing) &&
   value.missing.every(isText);
 
-const isBankState = (value: unknown): value is BankState =>
+const isConsentState = (value: unknown): value is ConsentState =>
   isObject(value) &&
   isText(value.session_id) &&
   typeof value.valid_until === "string" &&
@@ -43,37 +45,43 @@ const isBankState = (value: unknown): value is BankState =>
     ([key, account]) => ACCOUNT_KEY.test(key) && isAccountState(account),
   );
 
-const pathOf = (stateDir: string, bank: string): string => join(stateDir, `${bank}.json`);
+// Neither key can hold a dot, so the name is never ambiguous.
+const pathOf = (stateDir: string, ref: ConsentRef): string =>
+  join(stateDir, `${ref.bank}.${ref.consent}.json`);
 
-export const readState = async (stateDir: string, bank: string): Promise<BankState | null> => {
+export const readState = async (
+  stateDir: string,
+  ref: ConsentRef,
+): Promise<ConsentState | null> => {
   let text: string;
   try {
-    text = await readFile(pathOf(stateDir, bank), "utf8");
+    text = await readFile(pathOf(stateDir, ref), "utf8");
   } catch (error) {
     if (error instanceof Error && (error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
   }
   // Text that is not JSON gets the same refusal as any other state the sync did not write.
   const parsed: unknown = isJson(text) ? JSON.parse(text) : null;
-  if (!isBankState(parsed)) {
+  if (!isConsentState(parsed)) {
+    const name = consentName(ref);
     throw new SyncError(
-      `the stored state of ${bank} is not what the sync wrote. Remove it and run: auth ${bank}`,
+      `the stored state of ${name} is not what the sync wrote. Remove it and run: auth ${name}`,
     );
   }
   return parsed;
 };
 
-export const writeState = (stateDir: string, bank: string, state: BankState): Promise<void> =>
-  writeAtomic(pathOf(stateDir, bank), `${JSON.stringify(state, null, 2)}\n`);
+export const writeState = (stateDir: string, ref: ConsentRef, state: ConsentState): Promise<void> =>
+  writeAtomic(pathOf(stateDir, ref), `${JSON.stringify(state, null, 2)}\n`);
 
 // The state after an authorisation. The session and every uid are new. What an account had
 // already reached is kept, so a renewal continues from the last success instead of asking
 // for the whole history again.
 export const renewed = (
-  previous: BankState | null,
+  previous: ConsentState | null,
   session: { sessionId: string; validUntil: string },
   uids: Readonly<Record<string, string>>,
-): BankState => ({
+): ConsentState => ({
   session_id: session.sessionId,
   valid_until: session.validUntil,
   accounts: Object.fromEntries(
@@ -94,11 +102,11 @@ export const renewed = (
 });
 
 export const withSuccess = (
-  state: BankState,
+  state: ConsentState,
   account: string,
   started: string,
   missing: readonly string[],
-): BankState => ({
+): ConsentState => ({
   ...state,
   accounts: {
     ...state.accounts,

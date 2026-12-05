@@ -27,8 +27,8 @@ const authorised = async (
   t.after(world.cleanup);
   world.add(A, booked("a1", "2026-02-20"));
   world.add(B, booked("b1", "2026-02-20"));
-  assert.equal(await world.run("auth", "bnka"), 0);
-  assert.equal(await world.run("auth", "bnkb"), 0);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
+  assert.equal(await world.run("auth", "bnkb", "sam"), 0);
   world.bank.requests.length = 0;
   world.lines.length = 0;
   world.at("2026-03-02T03:00:00Z");
@@ -113,7 +113,7 @@ test("new transactions at every bank are stored", async (t) => {
   assert.deepEqual(await idsOf(world, "bnka-joint"), ["j1"]);
   assert.deepEqual(await idsOf(world, "bnkb-current"), ["b1", "b2"]);
   assert.equal(
-    (await world.state("bnkb"))?.accounts["bnkb-current"].last_success,
+    (await world.state("bnkb", "sam"))?.accounts["bnkb-current"].last_success,
     "2026-03-02T03:00:00Z",
   );
 });
@@ -135,7 +135,7 @@ test("the success recorded is the moment the fetch began, however long it took",
   assert.equal(await world.run("sync"), 0);
   assert.ok(moved);
   // The first account began before the clock moved, the second after it.
-  const state = await world.state("bnka");
+  const state = await world.state("bnka", "alex");
   assert.equal(state?.accounts["bnka-current"].last_success, "2026-03-02T03:00:00Z");
   assert.equal(state?.accounts["bnka-joint"].last_success, "2026-03-02T03:30:00Z");
   // What the first fetch stored was first seen when it was merged, after the answer.
@@ -145,11 +145,11 @@ test("the success recorded is the moment the fetch began, however long it took",
 test("a bank that was never authorised fails, and the others are synced", async (t) => {
   const world = await makeWorld();
   t.after(world.cleanup);
-  assert.equal(await world.run("auth", "bnka"), 0);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
   world.at("2026-03-02T03:00:00Z");
   world.add(A, booked("a2", "2026-03-01"));
   assert.equal(await world.run("sync"), 1);
-  assert.match(printed(world), /bnkb: no consent is stored\. Run: auth bnkb/);
+  assert.match(printed(world), /bnkb sam: no consent is stored\. Run: auth bnkb sam/);
   assert.match(printed(world), /failed: bnkb/);
   assert.deepEqual(await idsOf(world, "bnka-current"), ["a2"]);
 });
@@ -158,14 +158,14 @@ test("an expired consent makes no request, says to run auth, and does not stop t
   const aspsps = worldAspsps();
   aspsps[1].maximumConsentValidity = 10 * 86_400;
   const world = await authorised(t, { aspsps });
-  const uid = (await world.state("bnkb"))?.accounts["bnkb-current"].uid ?? "";
+  const uid = (await world.state("bnkb", "sam"))?.accounts["bnkb-current"].uid ?? "";
   const before = await world.files();
 
   world.at("2026-03-12T03:00:00Z");
   world.add(A, booked("a2", "2026-03-11"));
   world.add(B, booked("b2", "2026-03-11"));
   assert.equal(await world.run("sync"), 1);
-  assert.match(printed(world), /bnkb: the consent has expired\. Run: auth bnkb/);
+  assert.match(printed(world), /bnkb sam: the consent has expired\. Run: auth bnkb sam/);
   assert.ok(world.transactionRequests().every((request) => !request.path.includes(uid)));
   assert.deepEqual(await idsOf(world, "bnka-current"), ["a1", "a2"]);
   assert.equal(
@@ -180,7 +180,7 @@ test("a consent revoked at the bank fails that bank and says to run auth", async
   world.add(A, booked("a2", "2026-03-01"));
   assert.equal(await world.run("sync"), 1);
   assert.match(printed(world), /bnkb-current: Enable Banking answered 401 REVOKED_SESSION/);
-  assert.match(printed(world), /bnkb: the consent is gone\. Run: auth bnkb/);
+  assert.match(printed(world), /bnkb sam: the consent is gone\. Run: auth bnkb sam/);
   assert.deepEqual(await idsOf(world, "bnka-current"), ["a1", "a2"]);
 });
 
@@ -209,7 +209,7 @@ test("accounts fail separately: one account's error leaves the rest synced", asy
   assert.match(printed(world), /failed: bnka-current$/m);
   assert.deepEqual(await idsOf(world, "bnka-joint"), ["j1"]);
   assert.deepEqual(await idsOf(world, "bnkb-current"), ["b1", "b2"]);
-  const state = await world.state("bnka");
+  const state = await world.state("bnka", "alex");
   assert.equal(state?.accounts["bnka-current"].last_success, "2026-03-01T03:00:00Z");
   assert.equal(state?.accounts["bnka-joint"].last_success, "2026-03-02T03:00:00Z");
 });
@@ -218,10 +218,10 @@ test("a backfill that died during auth is continued by sync, which asks for the 
   const world = await makeWorld();
   t.after(world.cleanup);
   for (const id of ["a", "b", "c"]) world.add(A, booked(id, "2026-02-20"));
-  assert.equal(await world.run("auth", "bnkb"), 0);
+  assert.equal(await world.run("auth", "bnkb", "sam"), 0);
   world.bank.pageSize = 2;
   world.bank.failRequest(5, { status: 500, error: "ASPSP_ERROR" });
-  assert.equal(await world.run("auth", "bnka"), 1);
+  assert.equal(await world.run("auth", "bnka", "alex"), 1);
   assert.deepEqual(await idsOf(world, "bnka-current"), []);
 
   world.at("2026-03-02T03:00:00Z");
@@ -233,39 +233,42 @@ test("a backfill that died during auth is continued by sync, which asks for the 
   assert.equal(world.transactionRequests()[0].query.strategy, "longest");
   assert.match(
     printed(world),
-    /^bnka-current: fetched without a first success, so the bank gave only what it serves unattended\. Run: auth bnka$/m,
+    /^bnka-current: fetched without a first success, so the bank gave only what it serves unattended\. Run: auth bnka alex$/m,
   );
 });
 
 test("an account the stored consent does not cover fails, and says to run auth", async (t) => {
   const world = await authorised(t);
-  const state = await world.state("bnka");
+  const state = await world.state("bnka", "alex");
   assert.ok(state);
   const kept = Object.fromEntries(
     Object.entries(state.accounts).filter(([key]) => key !== "bnka-joint"),
   );
-  await writeState(world.stateDir, "bnka", { ...state, accounts: kept });
+  await writeState(world.stateDir, { bank: "bnka", consent: "alex" }, { ...state, accounts: kept });
   world.add(A, booked("a2", "2026-03-01"));
   assert.equal(await world.run("sync"), 1);
-  assert.match(printed(world), /bnka-joint: the stored consent does not cover it\. Run: auth bnka/);
+  assert.match(
+    printed(world),
+    /bnka-joint: the stored consent does not cover it\. Run: auth bnka alex/,
+  );
   assert.deepEqual(await idsOf(world, "bnka-current"), ["a1", "a2"]);
 });
 
 test("stored state the sync did not write fails its bank only", async (t) => {
   const world = await authorised(t);
-  await writeFile(join(world.stateDir, "bnkb.json"), "{ half a fi");
+  await writeFile(join(world.stateDir, "bnkb.sam.json"), "{ half a fi");
   world.add(A, booked("a2", "2026-03-01"));
   assert.equal(await world.run("sync"), 1);
-  assert.match(printed(world), /bnkb: the stored state of bnkb is not what the sync wrote/);
-  assert.match(printed(world), /failed: bnkb$/m);
+  assert.match(printed(world), /bnkb sam: the stored state of bnkb sam is not what the sync wrote/);
+  assert.match(printed(world), /failed: bnkb sam$/m);
   assert.deepEqual(await idsOf(world, "bnka-current"), ["a1", "a2"]);
 });
 
 test("a consent close to its end is logged by sync, which still succeeds", async (t) => {
   const world = await authorised(t, { env: { CONSENT_WARN_DAYS: "200" } });
   assert.equal(await world.run("sync"), 0);
-  assert.match(printed(world), /consent-expiring bank=bnka days=179/);
-  assert.match(printed(world), /consent-expiring bank=bnkb days=179/);
+  assert.match(printed(world), /consent-expiring bank=bnka consent=alex days=179/);
+  assert.match(printed(world), /consent-expiring bank=bnkb consent=sam days=179/);
 });
 
 test("a closed account's waiting runs are merged and removed, and its state is left alone", async (t) => {
@@ -279,18 +282,18 @@ test("a closed account's waiting runs are merged and removed, and its state is l
   });
   const world = await makeWorld({ config: withOld(false) });
   t.after(world.cleanup);
-  assert.equal(await world.run("auth", "bnka"), 0);
-  assert.equal(await world.run("auth", "bnkb"), 0);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
+  assert.equal(await world.run("auth", "bnkb", "sam"), 0);
   await leaveRuns(world, "bnka-old");
   await writeFile(world.env.CONFIG_PATH, JSON.stringify(withOld(true)));
-  const state = await readFile(join(world.stateDir, "bnka.json"), "utf8");
+  const state = await readFile(join(world.stateDir, "bnka.alex.json"), "utf8");
   // The precondition: the account has state of its own that a recorded success would change.
-  assert.ok((await world.state("bnka"))?.accounts["bnka-old"]);
+  assert.ok((await world.state("bnka", "alex"))?.accounts["bnka-old"]);
 
   world.at("2026-03-02T03:00:00Z");
   assert.equal(await world.run("sync"), 0);
   await assertSwept(world, "bnka-old");
-  assert.equal(await readFile(join(world.stateDir, "bnka.json"), "utf8"), state);
+  assert.equal(await readFile(join(world.stateDir, "bnka.alex.json"), "utf8"), state);
 });
 
 test("an open account with fetch false is not fetched, needs no consent, and what waits is merged", async (t) => {
@@ -311,55 +314,58 @@ test("what waits for a bank whose consent has expired is merged", async (t) => {
   aspsps[1].maximumConsentValidity = 10 * 86_400;
   const world = await authorised(t, { aspsps });
   await leaveRuns(world, "bnkb-current");
-  const state = await readFile(join(world.stateDir, "bnkb.json"), "utf8");
+  const state = await readFile(join(world.stateDir, "bnkb.sam.json"), "utf8");
 
   world.at("2026-03-12T03:00:00Z");
   assert.equal(await world.run("sync"), 1);
-  assert.match(printed(world), /^bnkb: the consent has expired\. Run: auth bnkb$/m);
-  assert.match(printed(world), /^failed: bnkb$/m);
+  assert.match(printed(world), /^bnkb sam: the consent has expired\. Run: auth bnkb sam$/m);
+  assert.match(printed(world), /^failed: bnkb sam$/m);
   await assertSwept(world, "bnkb-current", ["b1"]);
-  assert.equal(await readFile(join(world.stateDir, "bnkb.json"), "utf8"), state);
+  assert.equal(await readFile(join(world.stateDir, "bnkb.sam.json"), "utf8"), state);
 });
 
 test("what waits for a bank whose stored state cannot be used is merged", async (t) => {
   const world = await authorised(t);
   await leaveRuns(world, "bnkb-current");
-  await writeFile(join(world.stateDir, "bnkb.json"), "{ half a fi");
+  await writeFile(join(world.stateDir, "bnkb.sam.json"), "{ half a fi");
 
   assert.equal(await world.run("sync"), 1);
-  assert.match(printed(world), /^bnkb: the stored state of bnkb is not what the sync wrote/m);
-  assert.match(printed(world), /^failed: bnkb$/m);
+  assert.match(
+    printed(world),
+    /^bnkb sam: the stored state of bnkb sam is not what the sync wrote/m,
+  );
+  assert.match(printed(world), /^failed: bnkb sam$/m);
   await assertSwept(world, "bnkb-current", ["b1"]);
-  assert.equal(await readFile(join(world.stateDir, "bnkb.json"), "utf8"), "{ half a fi");
+  assert.equal(await readFile(join(world.stateDir, "bnkb.sam.json"), "utf8"), "{ half a fi");
 });
 
 test("what waits for an account the consent does not cover is merged", async (t) => {
   const world = await authorised(t);
-  const state = await world.state("bnka");
+  const state = await world.state("bnka", "alex");
   assert.ok(state);
   const kept = Object.fromEntries(
     Object.entries(state.accounts).filter(([key]) => key !== "bnka-joint"),
   );
-  await writeState(world.stateDir, "bnka", { ...state, accounts: kept });
+  await writeState(world.stateDir, { bank: "bnka", consent: "alex" }, { ...state, accounts: kept });
   await leaveRuns(world, "bnka-joint");
   assert.equal(await world.run("sync"), 1);
   assert.match(
     printed(world),
-    /^bnka-joint: the stored consent does not cover it\. Run: auth bnka$/m,
+    /^bnka-joint: the stored consent does not cover it\. Run: auth bnka alex$/m,
   );
   assert.match(printed(world), /^failed: bnka-joint$/m);
   await assertSwept(world, "bnka-joint");
-  assert.equal((await world.state("bnka"))?.accounts["bnka-joint"], undefined);
+  assert.equal((await world.state("bnka", "alex"))?.accounts["bnka-joint"], undefined);
 });
 
 test("an account that fails before the sweep and again in it is named once", async (t) => {
   const world = await authorised(t);
-  const state = await world.state("bnka");
+  const state = await world.state("bnka", "alex");
   assert.ok(state);
   const kept = Object.fromEntries(
     Object.entries(state.accounts).filter(([key]) => key !== "bnka-joint"),
   );
-  await writeState(world.stateDir, "bnka", { ...state, accounts: kept });
+  await writeState(world.stateDir, { bank: "bnka", consent: "alex" }, { ...state, accounts: kept });
   const run = join(world.dataDir, ".inbox", "bnka-joint", "20260228T030000Z");
   await mkdir(run, { recursive: true });
   await writeFile(join(run, "2.json"), '{"transactions":[]}');
@@ -476,7 +482,7 @@ test("an account with nothing waiting is not read", async (t) => {
 test("no PSU header is sent by any command", async (t) => {
   const world = await authorised(t);
   world.bank.requests.length = 0;
-  assert.equal(await world.run("auth", "bnka"), 0);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
   assert.equal(await world.run("sync"), 0);
   assert.ok(world.bank.requests.length >= 8);
   const names = world.bank.requests.flatMap((request) => Object.keys(request.headers));
@@ -514,8 +520,8 @@ test("a data directory that cannot be written stops the run before any request",
     await chmod(world.dataDir, 0o755);
     await world.cleanup();
   });
-  await world.openSession("bnka");
-  await world.openSession("bnkb");
+  await world.openSession("bnka", "alex");
+  await world.openSession("bnkb", "sam");
   world.bank.requests.length = 0;
   await chmod(world.dataDir, 0o555);
   // The precondition: this user is in fact refused. Without it the test proves nothing.
@@ -524,5 +530,5 @@ test("a data directory that cannot be written stops the run before any request",
   assert.equal(await world.run("sync"), 1);
   assert.equal(printed(world), "DATA_DIR cannot be written (EACCES)");
   assert.equal(world.bank.requests.length, 0);
-  assert.deepEqual(await readdir(world.stateDir), ["bnka.json", "bnkb.json"]);
+  assert.deepEqual(await readdir(world.stateDir), ["bnka.alex.json", "bnkb.sam.json"]);
 });

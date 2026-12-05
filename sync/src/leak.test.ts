@@ -156,8 +156,11 @@ const watch = (world: World): ((extra?: Planted[]) => Promise<void>) => {
 
   return async (extra = []) => {
     const stored: Planted[] = [];
-    for (const bank of ["bnka", "bnkb"]) {
-      const state = await world.state(bank);
+    for (const [bank, consent] of [
+      ["bnka", "alex"],
+      ["bnkb", "sam"],
+    ]) {
+      const state = await world.state(bank, consent);
       if (state === null) continue;
       stored.push(["a stored session id", state.session_id]);
       for (const account of Object.values(state.accounts)) {
@@ -203,18 +206,18 @@ test("nothing a bank sent, and nothing that identifies a session, is printed on 
   world.add(B, credit("ref-secret-3", "2026-02-20"));
 
   // Everything going well.
-  assert.equal(await world.run("auth", "bnka"), 0);
-  assert.equal(await world.run("auth", "bnkb"), 0);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
+  assert.equal(await world.run("auth", "bnkb", "sam"), 0);
   assert.equal(await world.run("status"), 0);
 
   // A renewal closes the session it replaced; the next one meets a bank that refuses. That
   // renewal asks for the bank list, the authorisation, the session and a page for each of
   // the two accounts first, so the close is its sixth request.
   world.at("2026-03-01T12:00:00Z");
-  assert.equal(await world.run("auth", "bnka"), 0);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
   world.at("2026-03-01T13:00:00Z");
   world.bank.failRequest(6, { status: 404, error: "SESSION_DOES_NOT_EXIST" });
-  assert.equal(await world.run("auth", "bnka"), 0);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
 
   // A new transaction, and one the bank withdrew.
   world.at("2026-03-02T03:00:00Z");
@@ -255,7 +258,7 @@ test("nothing a bank sent, and nothing that identifies a session, is printed on 
   const printed = world.lines.join("\n");
   for (const outcome of [
     /authorised bank=bnka/,
-    /^previous-closed bank=bnka$/m,
+    /^previous-closed bank=bnka consent=alex$/m,
     /The previous consent was not closed, and ends by itself on /,
     /were absent from a fetch that should hold them/,
     /Enable Banking answered 500 ASPSP_ERROR/,
@@ -273,8 +276,8 @@ test("a page the merge refuses is reported by run and page, never by the transac
   const world = await makeWorld();
   t.after(world.cleanup);
   const scan = watch(world);
-  await world.openSession("bnka");
-  await world.openSession("bnkb");
+  await world.openSession("bnka", "alex");
+  await world.openSession("bnkb", "sam");
   // One identifier, twice on one page, with different contents. It has come from a response
   // and is stored nowhere yet.
   world.add(A, debit(PLANTED_TWICE, "2026-02-20"));
@@ -309,31 +312,31 @@ test("a refused authorisation never prints what was pasted, nor what identifies 
 
   // An address of this application, for another authorisation, carrying a one-time code.
   pasting(`${REDIRECT_URL}?state=another-state&code=${PLANTED_CODE}`);
-  assert.equal(await world.run("auth", "bnka"), 1);
+  assert.equal(await world.run("auth", "bnka", "alex"), 1);
 
   // Not an address at all.
   pasting(`not an address ${PLANTED_CODE}`);
-  assert.equal(await world.run("auth", "bnka"), 1);
+  assert.equal(await world.run("auth", "bnka", "alex"), 1);
 
   // An address, but of some other site.
   pasting(`https://elsewhere.example/auth-callback?state=state-from-the-test&code=${PLANTED_CODE}`);
-  assert.equal(await world.run("auth", "bnka"), 1);
+  assert.equal(await world.run("auth", "bnka", "alex"), 1);
 
   // The bank refused, and said why in a way that is not ours to print.
   pasting(`${REDIRECT_URL}?error=access_denied&error_description=${PLANTED_CODE}`);
-  assert.equal(await world.run("auth", "bnka"), 1);
+  assert.equal(await world.run("auth", "bnka", "alex"), 1);
 
   // A consent that holds two accounts with one iban. The bank still answered with ids.
   world.paste = (url) => world.bank.approve(url);
-  assert.equal(await world.run("auth", "bnka"), 1);
+  assert.equal(await world.run("auth", "bnka", "alex"), 1);
 
   // A consent that leaves an account out.
   world.paste = (url) => world.bank.approve(url, { only: ["NL00BNKA0000000002"] });
-  assert.equal(await world.run("auth", "bnka"), 1);
+  assert.equal(await world.run("auth", "bnka", "alex"), 1);
 
   // The same refusal, with a bank that will not close the session it was just given.
   world.bank.failRequest(4, { status: 404, error: "SESSION_DOES_NOT_EXIST" });
-  assert.equal(await world.run("auth", "bnka"), 1);
+  assert.equal(await world.run("auth", "bnka", "alex"), 1);
 
   const printed = world.lines.join("\n");
   for (const outcome of [
@@ -348,7 +351,7 @@ test("a refused authorisation never prints what was pasted, nor what identifies 
   ]) {
     assert.match(printed, outcome);
   }
-  assert.equal(await world.state("bnka"), null);
+  assert.equal(await world.state("bnka", "alex"), null);
   await scan([
     ["another authorisation's state", "another-state"],
     ["another site's host", "elsewhere.example"],
@@ -362,8 +365,8 @@ test("what waits in the inbox for an account nobody fetches never prints what a 
   const scan = watch(world);
   world.add(A, debit("ref-secret-1", "2026-02-20"));
   world.add(B, credit("ref-secret-2", "2026-02-20"));
-  assert.equal(await world.run("auth", "bnka"), 0);
-  assert.equal(await world.run("auth", "bnkb"), 0);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
+  assert.equal(await world.run("auth", "bnkb", "sam"), 0);
 
   const page = (...transactions: Record<string, unknown>[]): string =>
     JSON.stringify({ transactions });
@@ -414,11 +417,11 @@ test("status never prints a session or an account, however things stand", async 
   const scan = watch(world);
 
   // A bank never authorised, next to one that was.
-  await world.openSession("bnka");
+  await world.openSession("bnka", "alex");
   assert.equal(await world.run("status"), 1);
 
   // Both inside the warning window.
-  await world.openSession("bnkb");
+  await world.openSession("bnkb", "sam");
   world.at("2026-08-25T03:00:00Z");
   assert.equal(await world.run("status"), 1);
 
@@ -443,12 +446,12 @@ test("sync never prints a session or an account when a consent is absent, near i
   world.add(A, credit("ref-secret-2", "2026-02-21"));
 
   // One bank without a consent.
-  assert.equal(await world.run("auth", "bnka"), 0);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
   assert.equal(await world.run("sync"), 1);
 
   // Near its end: the run goes on, and warns. The other bank has a consent by now, so a
   // clean exit shows the fetch itself worked.
-  assert.equal(await world.run("auth", "bnkb"), 0);
+  assert.equal(await world.run("auth", "bnkb", "sam"), 0);
   world.at("2026-08-25T03:00:00Z");
   assert.equal(await world.run("sync"), 0);
 
@@ -457,7 +460,7 @@ test("sync never prints a session or an account when a consent is absent, near i
   assert.equal(await world.run("sync"), 1);
 
   const printed = world.lines.join("\n");
-  for (const outcome of [/bnkb: no consent is stored/, /consent-expiring/, /has expired/]) {
+  for (const outcome of [/bnkb sam: no consent is stored/, /consent-expiring/, /has expired/]) {
     assert.match(printed, outcome);
   }
   await scan();
@@ -469,8 +472,8 @@ test("a failed fetch never prints a request, a response or a header", async (t) 
   const scan = watch(world);
   world.add(A, debit("ref-secret-1", "2026-02-20"));
   world.add(A, credit("ref-secret-2", "2026-02-21"));
-  await world.openSession("bnka");
-  await world.openSession("bnkb");
+  await world.openSession("bnka", "alex");
+  await world.openSession("bnkb", "sam");
 
   // The connection fails: the cause could carry the address, and the address holds a uid.
   world.at("2026-03-02T03:00:00Z");
@@ -500,7 +503,7 @@ test("a failed fetch never prints a request, a response or a header", async (t) 
     /Enable Banking answered 401/,
     /Enable Banking answered 429/,
     /Enable Banking answered 400$/m,
-    /^bnkb-current: fetched without a first success, so the bank gave only what it serves unattended\. Run: auth bnkb$/m,
+    /^bnkb-current: fetched without a first success, so the bank gave only what it serves unattended\. Run: auth bnkb sam$/m,
   ]) {
     assert.match(printed, outcome);
   }

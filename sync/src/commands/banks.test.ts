@@ -44,7 +44,7 @@ test("banks takes one country, as two capital letters", async (t) => {
     world.lines.length = 0;
     assert.equal(await world.run(...argv), 1);
     assert.deepEqual(world.lines, [
-      "usage: auth <bank> [--show-ibans] | sync | status | banks <country> | import <format> <file> [--write]",
+      "usage: auth <bank> <consent> [--show-ibans] | sync | status | banks <country> | import <format> <file> [--write]",
     ]);
   }
   assert.equal(world.bank.requests.length, 0);
@@ -61,7 +61,7 @@ test("banks reads only, so a lock held by a running sync does not stop it", asyn
 test("auth for a bank that is not listed says how to see the names that are", async (t) => {
   const world = await makeWorld({ aspsps: worldAspsps().slice(1) });
   t.after(world.cleanup);
-  assert.equal(await world.run("auth", "bnka"), 1);
+  assert.equal(await world.run("auth", "bnka", "alex"), 1);
   assert.deepEqual(world.lines, [
     "bnka: Enable Banking lists no bank under the configured name and country. Run banks <country> for the names it lists; the name must match exactly.",
   ]);

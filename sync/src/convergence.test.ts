@@ -381,7 +381,7 @@ const nights = async (scene: Scene, random: Random, lookback: number): Promise<v
 // Before the final backfill, which would repair it: a transaction that never changed and
 // that the bank had by the last fetch recorded as a success is already in the archive.
 const checkBeforeBackfill = async ({ seed, made, world, tally }: Scene): Promise<void> => {
-  const reached = (await world.state("bnka"))?.accounts[ACCOUNT]?.last_success;
+  const reached = (await world.state("bnka", "alex"))?.accounts[ACCOUNT]?.last_success;
   assert.ok(reached !== undefined, `seed ${seed}: no fetch is recorded as a success`);
   const before = new Set((await world.records(ACCOUNT)).map((record) => record.id));
   made.transactions.forEach((versions, index) => {
@@ -401,9 +401,9 @@ const checkBeforeBackfill = async ({ seed, made, world, tally }: Scene): Promise
 const backfill = async ({ seed, world }: Scene): Promise<void> => {
   world.bank.clearFailures();
   world.at(stamp(NIGHTS));
-  await rm(join(world.stateDir, "bnka.json"));
+  await rm(join(world.stateDir, "bnka.alex.json"));
   const from = world.lines.length;
-  const code = await world.run("auth", "bnka");
+  const code = await world.run("auth", "bnka", "alex");
   const printed = world.lines.slice(from);
   assert.ok(code === 0 || code === 1, `seed ${seed}: the last backfill`);
   assert.ok(
@@ -412,7 +412,7 @@ const backfill = async ({ seed, world }: Scene): Promise<void> => {
   );
   assert.deepEqual(await world.inbox(ACCOUNT), [], `seed ${seed}: the inbox after the backfill`);
   assert.equal(
-    (await world.state("bnka"))?.accounts[ACCOUNT]?.last_success,
+    (await world.state("bnka", "alex"))?.accounts[ACCOUNT]?.last_success,
     stamp(NIGHTS),
     `seed ${seed}: the success the last backfill recorded`,
   );
@@ -434,7 +434,7 @@ const checkFinal = async (scene: Scene, fresh: World): Promise<void> => {
 
   // Convergence, against a single fetch: a second machine that has never run asks once,
   // and stores and shows the same.
-  assert.equal(await fresh.run("auth", "bnka"), 0, `seed ${seed}: the single fetch`);
+  assert.equal(await fresh.run("auth", "bnka", "alex"), 0, `seed ${seed}: the single fetch`);
   const expected = await fresh.records(ACCOUNT);
   assert.deepEqual(current(kept), current(expected), `seed ${seed}: what is stored`);
   assert.deepEqual(shown(kept), shown(expected), `seed ${seed}: what is shown`);
@@ -499,7 +499,11 @@ const converge = async (seed: number): Promise<Tally> => {
   const scene: Scene = { seed, made, world, tally: nothing(), closed: 0 };
   try {
     world.bank.pageSize = random.int(1, 5);
-    assert.equal(await world.run("auth", "bnka"), 0, `seed ${seed}: the first authorisation`);
+    assert.equal(
+      await world.run("auth", "bnka", "alex"),
+      0,
+      `seed ${seed}: the first authorisation`,
+    );
     await nights(scene, random, lookback);
     await checkBeforeBackfill(scene);
     await backfill(scene);

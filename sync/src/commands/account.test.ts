@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 
+import type { Config } from "@money/shared";
+
 import { booked, Crash, makeWorld } from "../../testing/world.ts";
 import type { World } from "../../testing/world.ts";
 import type { Checkpoint } from "../context.ts";
@@ -11,6 +13,7 @@ import { fetchable, fetchAccounts } from "./account.ts";
 
 const IBAN = "NL00BNKA0000000001";
 const ACCOUNT = "bnka-current";
+const ALEX = { bank: "bnka", consent: "alex" };
 
 // A world with a consent at the first bank, and nothing fetched yet.
 const start = async (
@@ -19,7 +22,7 @@ const start = async (
 ): Promise<{ world: World; uids: Record<string, string> }> => {
   const world = await makeWorld({ start: at });
   t.after(world.cleanup);
-  const uids = await world.openSession("bnka");
+  const uids = await world.openSession("bnka", "alex");
   world.bank.requests.length = 0;
   return { world, uids };
 };
@@ -28,7 +31,7 @@ const start = async (
 const fetchSingle = async (world: World, uids: Record<string, string>, attended: boolean) => {
   const { started, ...outcome } = await fetchAccounts(
     world.context(),
-    "bnka",
+    ALEX,
     [[ACCOUNT, uids[ACCOUNT]]],
     { attended },
   );
@@ -42,40 +45,55 @@ const idsOf = async (world: World): Promise<string[]> =>
   (await world.records(ACCOUNT)).map((record) => record.id);
 
 const lastSuccess = async (world: World): Promise<string | undefined> =>
-  (await world.state("bnka"))?.accounts[ACCOUNT].last_success;
+  (await world.state("bnka", "alex"))?.accounts[ACCOUNT].last_success;
 
 const UNATTENDED_FIRST =
-  "bnka-current: fetched without a first success, so the bank gave only what it serves unattended. Run: auth bnka";
+  "bnka-current: fetched without a first success, so the bank gave only what it serves unattended. Run: auth bnka alex";
 
 const fetchUnattended = (world: World, uids: Record<string, string>) =>
   fetchSingle(world, uids, false);
 
-test("the accounts to fetch are the open ones with an IBAN, by bank, unless fetch is false", async (t) => {
+test("the accounts to fetch are the open ones with an IBAN, by consent, unless fetch is false", async (t) => {
   const { world } = await start(t);
-  assert.deepEqual(
-    [...fetchable(world.config)],
-    [
-      ["bnka", ["bnka-current", "bnka-joint"]],
-      ["bnkb", ["bnkb-current"]],
-    ],
-  );
+  assert.deepEqual(fetchable(world.config), [
+    { bank: "bnka", consent: "alex", accounts: ["bnka-current", "bnka-joint"] },
+    { bank: "bnkb", consent: "sam", accounts: ["bnkb-current"] },
+  ]);
   const cards = { ...world.config, accounts: { "bnka-card": { bank: "bnka", import_id: "1001" } } };
-  assert.deepEqual([...fetchable(cards)], []);
+  assert.deepEqual(fetchable(cards), []);
   const unfetched = {
     ...world.config,
     accounts: {
       ...world.config.accounts,
       "bnka-joint": { bank: "bnka", iban: "NL00BNKA0000000002", fetch: false },
-      "bnkb-current": { bank: "bnkb", iban: "NL00BNKB0000000001", fetch: true },
+      "bnkb-current": { bank: "bnkb", iban: "NL00BNKB0000000001", consent: "sam", fetch: true },
     },
   };
-  assert.deepEqual(
-    [...fetchable(unfetched)],
-    [
-      ["bnka", ["bnka-current"]],
-      ["bnkb", ["bnkb-current"]],
-    ],
-  );
+  assert.deepEqual(fetchable(unfetched), [
+    { bank: "bnka", consent: "alex", accounts: ["bnka-current"] },
+    { bank: "bnkb", consent: "sam", accounts: ["bnkb-current"] },
+  ]);
+});
+
+test("consents are ordered by bank and then by consent, whatever the configuration's order", () => {
+  const config: Config = {
+    banks: {
+      bnkb: { aspsp: { name: "B", country: "NL" }, consents: ["zoe", "amy"] },
+      bnka: { aspsp: { name: "A", country: "NL" }, consents: ["kim"] },
+    },
+    accounts: {
+      "b-zoe": { bank: "bnkb", iban: "NL00BNKB0000000001", consent: "zoe" },
+      "b-joint": { bank: "bnkb", iban: "NL00BNKB0000000002", consent: "amy" },
+      "a-kim": { bank: "bnka", iban: "NL00BNKA0000000001", consent: "kim" },
+      "b-amy": { bank: "bnkb", iban: "NL00BNKB0000000003", consent: "amy" },
+    },
+    imports: {},
+  };
+  assert.deepEqual(fetchable(config), [
+    { bank: "bnka", consent: "kim", accounts: ["a-kim"] },
+    { bank: "bnkb", consent: "amy", accounts: ["b-joint", "b-amy"] },
+    { bank: "bnkb", consent: "zoe", accounts: ["b-zoe"] },
+  ]);
 });
 
 test("a first fetch asks for the longest period, stores everything and records its start", async (t) => {
@@ -259,7 +277,7 @@ test("a newly missing record is reported even when the run dies right after reco
   world.crashAt = "state-written";
   await assert.rejects(fetchOne(world, uids), Crash);
   // The state already remembers the record as missing, so no later run finds it newly so.
-  assert.deepEqual((await world.state("bnka"))?.accounts[ACCOUNT].missing, ["gone"]);
+  assert.deepEqual((await world.state("bnka", "alex"))?.accounts[ACCOUNT].missing, ["gone"]);
 
   world.at("2026-03-03T03:00:00Z");
   assert.deepEqual(await fetchOne(world, uids), { failed: [], newlyMissing: 0 });
@@ -320,7 +338,7 @@ test("a stored record absent from a window that should hold it is kept, and repo
   versions.push({ from: "2026-03-01T12:00:00Z", raw: null });
   assert.deepEqual(await fetchOne(world, uids), { failed: [], newlyMissing: 1 });
   assert.deepEqual(await idsOf(world), ["gone", "stays"]);
-  assert.deepEqual((await world.state("bnka"))?.accounts[ACCOUNT].missing, ["gone"]);
+  assert.deepEqual((await world.state("bnka", "alex"))?.accounts[ACCOUNT].missing, ["gone"]);
   assert.match(
     world.lines.join("\n"),
     /bnka-current: 1 stored record\(s\) were absent from a fetch that should hold them\. They are kept\./,
@@ -335,7 +353,7 @@ test("a stored record absent from a window that should hold it is kept, and repo
   await fetchOne(world, uids);
   world.at("2026-05-02T03:00:00Z");
   await fetchOne(world, uids);
-  assert.deepEqual((await world.state("bnka"))?.accounts[ACCOUNT].missing, []);
+  assert.deepEqual((await world.state("bnka", "alex"))?.accounts[ACCOUNT].missing, []);
 });
 
 test("a backfill makes no missing-record check", async (t) => {
@@ -437,7 +455,7 @@ test("one account's failure does not stop the next, unless the consent is gone",
   ] as const;
 
   world.bank.failRequest(1, { status: 500, error: "ASPSP_ERROR" });
-  assert.deepEqual(await fetchAccounts(world.context(), "bnka", both, { attended: true }), {
+  assert.deepEqual(await fetchAccounts(world.context(), ALEX, both, { attended: true }), {
     failed: [ACCOUNT],
     newlyMissing: 0,
     started: [ACCOUNT, "bnka-joint"],
@@ -448,13 +466,13 @@ test("one account's failure does not stop the next, unless the consent is gone",
   world.at("2026-03-02T03:00:00Z");
   world.bank.revoke("Example Bank");
   world.bank.requests.length = 0;
-  assert.deepEqual(await fetchAccounts(world.context(), "bnka", both, { attended: true }), {
+  assert.deepEqual(await fetchAccounts(world.context(), ALEX, both, { attended: true }), {
     failed: [ACCOUNT, "bnka-joint"],
     newlyMissing: 0,
     started: [ACCOUNT],
   });
   assert.equal(world.transactionRequests().length, 1);
-  assert.match(world.lines.join("\n"), /bnka: the consent is gone\. Run: auth bnka/);
+  assert.match(world.lines.join("\n"), /bnka alex: the consent is gone\. Run: auth bnka alex/);
 });
 
 test("a window the bank no longer serves unattended says to run auth", async (t) => {
@@ -466,7 +484,7 @@ test("a window the bank no longer serves unattended says to run auth", async (t)
   assert.deepEqual(await fetchOne(world, uids), { failed: [ACCOUNT], newlyMissing: 0 });
   assert.match(
     world.lines.join("\n"),
-    /bnka-current: the bank does not serve that period unattended\. Run: auth bnka/,
+    /bnka-current: the bank does not serve that period unattended\. Run: auth bnka alex/,
   );
 });
 
@@ -478,12 +496,12 @@ test("an account named for a backfill is asked for the longest period despite it
     [ACCOUNT, uids[ACCOUNT]],
     ["bnka-joint", uids["bnka-joint"]],
   ] as const;
-  await fetchAccounts(world.context(), "bnka", both, { attended: true });
+  await fetchAccounts(world.context(), ALEX, both, { attended: true });
 
   world.at("2026-03-02T03:00:00Z");
   world.bank.requests.length = 0;
   assert.deepEqual(
-    await fetchAccounts(world.context(), "bnka", both, {
+    await fetchAccounts(world.context(), ALEX, both, {
       attended: true,
       backfill: new Set([ACCOUNT]),
     }),

@@ -1,7 +1,9 @@
-// Starts or renews the consent for one bank, then fetches. Interactive: the user approves
+// Starts or renews one consent at one bank, then fetches. Interactive: the user approves
 // at the bank and pastes back the address the browser was sent to.
 import { plainIban } from "@money/shared";
 
+import { consentName } from "../consent.ts";
+import type { ConsentRef } from "../consent.ts";
 import type { Context } from "../context.ts";
 import { isExpected, SyncError } from "../errors.ts";
 import { readRedirect } from "../redirect.ts";
@@ -13,9 +15,9 @@ import { fetchable, fetchAccounts, readAhead } from "./account.ts";
 // whole. The nightly sync goes on, unattended: for an account with no success yet it stores
 // what the bank then serves, and fails, every night until auth completes with the user
 // present.
-const consentStored = (bank: string, unfetched: readonly string[]): string =>
+const consentStored = (ref: ConsentRef, unfetched: readonly string[]): string =>
   `The consent is stored. Not fetched in full: ${unfetched.join(", ")}. ` +
-  `Run auth ${bank} again now: only then can the bank be asked for the whole history. ` +
+  `Run auth ${consentName(ref)} again now: only then can the bank be asked for the whole history. ` +
   "Until then the nightly sync stores only what the bank serves unattended, and fails.";
 
 // Closes a session at the bank. Returns null when it is closed, and otherwise the reason it
@@ -36,6 +38,7 @@ const closeSession = async (context: Context, sessionId: string): Promise<string
 export const runAuth = async (
   context: Context,
   bank: string,
+  consent: string,
   showIbans = false,
 ): Promise<number> => {
   const { settings, config, client, deps, log } = context;
@@ -43,14 +46,23 @@ export const runAuth = async (
   if (!Object.hasOwn(config.banks, bank)) {
     throw new SyncError("that bank is not in the configuration");
   }
-  const accounts = fetchable(config).get(bank) ?? [];
+  if (!(config.banks[bank].consents ?? []).includes(consent)) {
+    throw new SyncError(`that consent is not in the configuration for ${bank}`);
+  }
+  const ref: ConsentRef = { bank, consent };
+  const name = consentName(ref);
+  // Only the consent's own accounts. Another consent's account in this one, such as a joint
+  // account both people see, is fetched through the consent the configuration names for it.
+  const accounts =
+    fetchable(config).find((group) => group.bank === bank && group.consent === consent)?.accounts ??
+    [];
   if (accounts.length === 0) {
     throw new SyncError(
-      `${bank} has no open account with an iban, so there is nothing to authorise`,
+      `${name} has no open account with an iban, so there is nothing to authorise`,
     );
   }
   // Read first, so that state the sync cannot use is found before the user goes to the bank.
-  const previous = await readState(settings.stateDir, bank);
+  const previous = await readState(settings.stateDir, ref);
   // And so is an archive or an inbox the fetch could not read.
   for (const account of accounts) await readAhead(context, account);
 
@@ -125,9 +137,10 @@ export const runAuth = async (
     throw new SyncError(problems.join("\n"));
   }
 
-  await writeState(settings.stateDir, bank, renewed(previous, session, uids));
+  await writeState(settings.stateDir, ref, renewed(previous, session, uids));
   log("authorised", {
     bank,
+    consent,
     accounts: accounts.length,
     ignored: session.accounts.length - accounts.length,
     until: dateOf(session.validUntil),
@@ -140,7 +153,7 @@ export const runAuth = async (
     if (previous === null || previous.session_id === session.sessionId) return;
     if (previous.valid_until <= timestampOf(deps.clock())) return;
     const refused = await closeSession(context, previous.session_id);
-    if (refused === null) log("previous-closed", { bank });
+    if (refused === null) log("previous-closed", { bank, consent });
     else {
       deps.out(
         `The previous consent was not closed, and ends by itself on ${dateOf(previous.valid_until)}: ${refused}.`,
@@ -154,7 +167,7 @@ export const runAuth = async (
   try {
     outcome = await fetchAccounts(
       context,
-      bank,
+      ref,
       accounts.map((account) => [account, uids[account]] as const),
       {
         attended: true,
@@ -169,12 +182,12 @@ export const runAuth = async (
     // An error nobody expected, which stops the command. The user has been to the bank and
     // must still learn that the consent is kept. Which accounts were finished before it is
     // not known here, so every one is named.
-    deps.out(consentStored(bank, accounts));
+    deps.out(consentStored(ref, accounts));
     throw error;
   }
   await closePrevious();
   if (outcome.failed.length > 0) {
-    deps.out(consentStored(bank, outcome.failed));
+    deps.out(consentStored(ref, outcome.failed));
     return 1;
   }
   return outcome.newlyMissing > 0 ? 1 : 0;

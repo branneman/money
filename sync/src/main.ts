@@ -17,11 +17,16 @@ import { loadStartup } from "./startup.ts";
 const SHOW_IBANS = "--show-ibans";
 const WRITE = "--write";
 const USAGE =
-  "usage: auth <bank> [--show-ibans] | sync | status | banks <country> | import <format> <file> [--write]";
+  "usage: auth <bank> <consent> [--show-ibans] | sync | status | banks <country> | import <format> <file> [--write]";
 
 // import <format> <file>, with --write allowed only after them.
 const isImport = (rest: readonly string[]): boolean =>
   (rest.length === 2 || (rest.length === 3 && rest[2] === WRITE)) &&
+  !rest.slice(0, 2).some((argument) => argument.startsWith("--"));
+
+// auth <bank> <consent>, with --show-ibans allowed only after them.
+const isAuth = (rest: readonly string[]): boolean =>
+  (rest.length === 2 || (rest.length === 3 && rest[2] === SHOW_IBANS)) &&
   !rest.slice(0, 2).some((argument) => argument.startsWith("--"));
 
 // One command, from its arguments to its exit code. Everything it touches arrives in
@@ -33,7 +38,7 @@ export const main = async (
 ): Promise<number> => {
   const [command, ...rest] = argv;
   const known =
-    (command === "auth" && (rest.length === 1 || (rest.length === 2 && rest[1] === SHOW_IBANS))) ||
+    (command === "auth" && isAuth(rest)) ||
     ((command === "sync" || command === "status") && rest.length === 0) ||
     (command === "banks" && rest.length === 1 && /^[A-Z]{2}$/.test(rest[0])) ||
     (command === "import" && isImport(rest));
@@ -59,7 +64,9 @@ export const main = async (
   const release = await takeLock(settings.stateDir, deps.pid, deps.isAlive);
   try {
     await checkWritable(settings.dataDir);
-    if (command === "auth") return await runAuth(context, rest[0], rest[1] === SHOW_IBANS);
+    if (command === "auth") {
+      return await runAuth(context, rest[0], rest[1], rest[2] === SHOW_IBANS);
+    }
     if (command === "import") return await runImport(context, rest[0], rest[1], true);
     return await runSync(context);
   } finally {

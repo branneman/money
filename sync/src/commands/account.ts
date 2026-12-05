@@ -5,6 +5,8 @@ import { isFetched, merge, MergeError, renderYearFiles } from "@money/shared";
 import type { Config, MergeResult } from "@money/shared";
 import { readAccountSource, recoverAccountSource, writeYearFiles } from "@money/shared/node";
 
+import { consentName } from "../consent.ts";
+import type { ConsentRef } from "../consent.ts";
 import type { Context } from "../context.ts";
 import {
   checkPage,
@@ -21,15 +23,27 @@ import { runNameOf, timestampOf } from "../time.ts";
 import { fetchWindow } from "../window.ts";
 import type { Window } from "../window.ts";
 
-// Bank key to the accounts the API is asked for: open, known by an IBAN, and not left out
-// with `fetch: false`, as an account the API cannot reach is.
-export const fetchable = (config: Config): Map<string, string[]> => {
-  const byBank = new Map<string, string[]>();
+// One consent and the accounts fetched through it.
+export type FetchGroup = ConsentRef & { accounts: string[] };
+
+// Each consent with the accounts the API is asked for through it: open, known by an IBAN, and
+// not left out with `fetch: false`, as an account the API cannot reach is. Ordered by bank
+// and then consent, with the accounts in the configuration's order. A consent through which
+// nothing is fetched is not here.
+export const fetchable = (config: Config): FetchGroup[] => {
+  const groups = new Map<string, FetchGroup>();
   for (const [key, account] of Object.entries(config.accounts)) {
-    if (!isFetched(account)) continue;
-    byBank.set(account.bank, [...(byBank.get(account.bank) ?? []), key]);
+    // The configuration requires a consent on every fetched account.
+    if (!isFetched(account) || account.consent === undefined) continue;
+    const ref = { bank: account.bank, consent: account.consent };
+    const id = consentName(ref);
+    const group = groups.get(id) ?? { ...ref, accounts: [] };
+    group.accounts.push(key);
+    groups.set(id, group);
   }
-  return byBank;
+  return [...groups.values()].toSorted((a, b) =>
+    a.bank === b.bank ? (a.consent < b.consent ? -1 : 1) : a.bank < b.bank ? -1 : 1,
+  );
 };
 
 // What `status` and `sync` say, and fail with, when `fetchable` finds nothing. Without it
@@ -118,11 +132,11 @@ const mergePage = (run: string, where: string, merging: () => MergeResult): Merg
 // a completed run records a success, and only a completed window is checked for records
 // that should have come back. Returns how many records are newly missing.
 //
-// Without a bank the runs are merged and removed with no state read or written, and no
+// Without a consent the runs are merged and removed with no state read or written, and no
 // missing-record check: see `mergeWaiting`.
 const drainInbox = async (
   context: Context,
-  bank: string | null,
+  ref: ConsentRef | null,
   account: string,
 ): Promise<number> => {
   const { settings, deps, log } = context;
@@ -156,15 +170,15 @@ const drainInbox = async (
     // longest period can be far less than it gives them, and once a success is recorded
     // the older history is never asked for again.
     if (
-      bank !== null &&
+      ref !== null &&
       marker !== null &&
       (marker.window.strategy === "default" || marker.attended)
     ) {
-      const state = await readState(settings.stateDir, bank);
+      const state = await readState(settings.stateDir, ref);
       const entry = state?.accounts[account];
       if (state === null || entry === undefined) {
         throw new SyncError(
-          `${account}: a fetch finished without a stored consent. Run: auth ${bank}`,
+          `${account}: a fetch finished without a stored consent. Run: auth ${consentName(ref)}`,
         );
       }
       const window = marker.window;
@@ -179,11 +193,7 @@ const drainInbox = async (
           `${account}: ${fresh.length} stored record(s) were absent from a fetch that should hold them. They are kept.`,
         );
       }
-      await writeState(
-        settings.stateDir,
-        bank,
-        withSuccess(state, account, marker.started, absent),
-      );
+      await writeState(settings.stateDir, ref, withSuccess(state, account, marker.started, absent));
       deps.checkpoint("state-written");
       missing = absent.length;
       newly += fresh.length;
@@ -249,7 +259,7 @@ export const readAhead = async (context: Context, account: string): Promise<void
 
 const fetchAccount = async (
   context: Context,
-  bank: string,
+  ref: ConsentRef,
   account: string,
   uid: string,
   { backfill, attended }: { backfill: boolean; attended: boolean },
@@ -258,9 +268,9 @@ const fetchAccount = async (
   await recover(context, account);
 
   // What an earlier run left is merged before the bank is asked for anything new.
-  let newly = await drainInbox(context, bank, account);
+  let newly = await drainInbox(context, ref, account);
 
-  const state = await readState(settings.stateDir, bank);
+  const state = await readState(settings.stateDir, ref);
   // Read before the first request, so a transaction booked while the run is in progress
   // falls inside the next window.
   const started = timestampOf(deps.clock());
@@ -275,29 +285,30 @@ const fetchAccount = async (
     ...(window.strategy === "default" ? { from: window.dateFrom, to: window.dateTo } : {}),
   });
   await receive(context, account, uid, started, window, attended);
-  newly += await drainInbox(context, bank, account);
+  newly += await drainInbox(context, ref, account);
   // Merged and kept, but not a success: only the user's presence can unlock the older
   // history, so the owner hears of it every morning until auth is run.
   if (window.strategy === "longest" && !attended) {
     throw new SyncError(
-      `fetched without a first success, so the bank gave only what it serves unattended. Run: auth ${bank}`,
+      `fetched without a first success, so the bank gave only what it serves unattended. Run: auth ${consentName(ref)}`,
     );
   }
   return newly;
 };
 
 // Fetches each account in turn. An expected failure stops that account only, unless it
-// says the consent is gone, which stops the rest of the bank. Anything unexpected is not
+// says the consent is gone, which stops the rest of the consent's accounts. Anything unexpected is not
 // caught: it stops the run. `started` names every account whose fetch was begun, and so
 // whose inbox has been merged, or which has failed before its inbox could be merged; `sync`
 // sweeps the inbox of every other.
 export const fetchAccounts = async (
   context: Context,
-  bank: string,
+  ref: ConsentRef,
   accounts: readonly (readonly [string, string])[],
   options: FetchOptions,
 ): Promise<{ failed: string[]; newlyMissing: number; started: string[] }> => {
   const { deps } = context;
+  const name = consentName(ref);
   const backfill = options.backfill ?? new Set<string>();
   const failed: string[] = [];
   const started: string[] = [];
@@ -305,7 +316,7 @@ export const fetchAccounts = async (
   for (const [index, [account, uid]] of accounts.entries()) {
     started.push(account);
     try {
-      newly += await fetchAccount(context, bank, account, uid, {
+      newly += await fetchAccount(context, ref, account, uid, {
         backfill: backfill.has(account),
         attended: options.attended,
       });
@@ -314,10 +325,10 @@ export const fetchAccounts = async (
       failed.push(account);
       for (const line of failureLines(account, error)) deps.out(line);
       if (error instanceof ApiError && error.code === "WRONG_TRANSACTIONS_PERIOD") {
-        deps.out(`${account}: the bank does not serve that period unattended. Run: auth ${bank}`);
+        deps.out(`${account}: the bank does not serve that period unattended. Run: auth ${name}`);
       }
       if (error instanceof ApiError && error.consentGone) {
-        deps.out(`${bank}: the consent is gone. Run: auth ${bank}`);
+        deps.out(`${name}: the consent is gone. Run: auth ${name}`);
         failed.push(...accounts.slice(index + 1).map(([key]) => key));
         break;
       }

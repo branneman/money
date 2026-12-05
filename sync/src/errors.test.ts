@@ -7,7 +7,7 @@ import { ApiError, describeError, isExpected, SyncError } from "./errors.ts";
 
 test("the project's own errors are expected, and their message is printed", () => {
   for (const error of [
-    new SyncError("bnka: no consent is stored"),
+    new SyncError("bnka alex: no consent is stored"),
     new ArchiveError("bnka-current/api holds something that is not a year file"),
     new MergeError("bnka-current/api/a is stored twice"),
     new ApiError(401, "EXPIRED_SESSION"),
