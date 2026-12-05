@@ -24,8 +24,10 @@ export const patternProblem = (
 ): "does not compile" | "must have exactly one capturing group" | null => {
   let groups: number;
   try {
+    // Compiled on its own first: a trailing backslash would escape the `|` appended below.
+    new RegExp(pattern, "u");
     // An alternative that matches the empty string makes exec return every group.
-    groups = (new RegExp(`${pattern}|`, "u").exec("") ?? []).length - 1;
+    groups = (new RegExp(`(?:${pattern})|`, "u").exec("") ?? []).length - 1;
   } catch {
     return "does not compile"; // the engine's message would quote the pattern
   }

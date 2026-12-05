@@ -36,6 +36,9 @@ test("an empty description gives none", () => {
 
 test("patternProblem refuses what does not compile and anything but one group", () => {
   assert.equal(patternProblem("("), "does not compile");
+  // A trailing backslash would escape anything appended to count the groups.
+  assert.equal(patternProblem("(a?)|\\"), "does not compile");
+  assert.equal(patternProblem("(a)\\"), "does not compile");
   assert.equal(patternProblem("^.+$"), "must have exactly one capturing group");
   assert.equal(patternProblem("^(a)(b)"), "must have exactly one capturing group");
   assert.equal(patternProblem("^(?:a)(b)"), null);
