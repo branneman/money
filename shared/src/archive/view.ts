@@ -1,6 +1,5 @@
-import type { ImportFormat } from "../config/config.ts";
 import { normalise } from "./normalise.ts";
-import type { Transaction } from "./normalise.ts";
+import type { Sources, Transaction } from "./normalise.ts";
 import type { ArchiveRecord } from "./record.ts";
 
 export const apiStarts = (records: readonly ArchiveRecord[]): Map<string, string> => {
@@ -28,10 +27,7 @@ export const visibleRecords = (records: readonly ArchiveRecord[]): ArchiveRecord
 const sortKey = (item: Transaction): string =>
   `${item.date}\u0000${item.account}\u0000${item.source}\u0000${item.id}`;
 
-export const view = (
-  records: readonly ArchiveRecord[],
-  formats: Readonly<Record<string, ImportFormat>>,
-): Transaction[] =>
+export const view = (records: readonly ArchiveRecord[], sources: Sources): Transaction[] =>
   visibleRecords(records)
-    .map((record) => normalise(record, formats))
+    .map((record) => normalise(record, sources))
     .toSorted((a, b) => (sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0));

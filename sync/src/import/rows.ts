@@ -44,7 +44,7 @@ const viewProblem = (raw: ImportRaw, format: ImportFormat): string | null => {
     raw,
   };
   try {
-    normalise(record, { [PROBE]: format });
+    normalise(record, { banks: {}, accounts: {}, imports: { [PROBE]: format } });
     return null;
   } catch (error) {
     if (!(error instanceof NormaliseError)) throw error;

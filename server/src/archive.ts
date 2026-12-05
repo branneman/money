@@ -12,5 +12,5 @@ export const transactionsOf = async (
 ): Promise<Transaction[]> => {
   const wanted = new Set(accounts);
   const records = (await readArchive(dataDir)).filter((record) => wanted.has(record.account));
-  return view(records, config.imports);
+  return view(records, config);
 };

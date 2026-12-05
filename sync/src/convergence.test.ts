@@ -172,7 +172,11 @@ const current = (records: readonly ArchiveRecord[]) =>
   new Map(records.map((record) => [record.id, [record.date, record.raw]]));
 
 const shown = (records: readonly ArchiveRecord[]) =>
-  view(records, {}).map((item) => ({ ...item, first_seen: "", revised: false }));
+  view(records, { banks: {}, accounts: {}, imports: {} }).map((item) => ({
+    ...item,
+    first_seen: "",
+    revised: false,
+  }));
 
 // How many of the versions the bank returned the archive holds neither as a record's current
 // version nor as a revision.

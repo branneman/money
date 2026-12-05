@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { aFormat, anApiRecord, anImportRecord } from "../../testing/factories.ts";
+import { aConfig, aFormat, anApiRecord, anImportRecord } from "../../testing/factories.ts";
 import { apiStarts, view, visibleRecords } from "./view.ts";
 
-const FORMATS = { "example-export": aFormat() };
+const FORMATS = aConfig({ imports: { "example-export": aFormat() } });
 const imported = (id: string, date: string, account = "bnka-current") =>
   anImportRecord({ id, date, account });
 const fetched = (id: string, date: string, account = "bnka-current") =>

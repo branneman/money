@@ -1,4 +1,5 @@
-import type { ImportFormat } from "../config/config.ts";
+import type { Config, CounterpartyFallback, ImportFormat } from "../config/config.ts";
+import { fromDescription } from "./counterparty.ts";
 import { CURRENCY_CODE, parseAmount } from "../util/amounts.ts";
 import { isIsoDate, parseDate } from "../util/dates.ts";
 import { isObject, isText } from "../util/guards.ts";
@@ -52,6 +53,18 @@ const checkPaired = (record: ArchiveRecord, hasAmount: boolean, hasCurrency: boo
 const withSign = (magnitude: number, like: number): number =>
   like < 0 && magnitude !== 0 ? -Math.abs(magnitude) : Math.abs(magnitude);
 
+// The source's own counterparty, unless it has none and the source asks for the one in its
+// description. A name of whitespace alone counts as none only then, so a source that does
+// not ask is read exactly as before.
+const named = (
+  own: string | null,
+  fallback: CounterpartyFallback | undefined,
+  description: string,
+): string | null => {
+  if (fallback === undefined || (own !== null && own.trim() !== "")) return own;
+  return fromDescription(fallback, description);
+};
+
 const common = (record: ArchiveRecord) => ({
   account: record.account,
   source: record.source,
@@ -59,7 +72,10 @@ const common = (record: ArchiveRecord) => ({
   date: record.date,
 });
 
-const normaliseApi = (record: ApiRecord): Transaction => {
+const normaliseApi = (
+  record: ApiRecord,
+  fallback: CounterpartyFallback | undefined,
+): Transaction => {
   const { raw } = record;
   const money = object(raw.transaction_amount);
   const currency = text(money.currency);
@@ -95,16 +111,17 @@ const normaliseApi = (record: ApiRecord): Transaction => {
   const lines = Array.isArray(raw.remittance_information)
     ? (raw.remittance_information as unknown[]).filter((line) => text(line) !== null)
     : [];
+  const description = lines.join("\n");
 
   return {
     ...common(record),
     value_date: valueDate,
     amount,
     currency,
-    counterparty_name: text(party.name),
+    counterparty_name: named(text(party.name), fallback, description),
     counterparty_account:
       text(partyAccount.iban) ?? text(object(partyAccount.other).identification),
-    description: lines.join("\n"),
+    description,
     code: text(code.code) ?? text(code.description),
     original_amount: original === null ? null : withSign(original, amount),
     original_currency: original === null ? null : originalCurrency,
@@ -162,17 +179,23 @@ const normaliseImport = (record: ImportRecord, format: ImportFormat): Transactio
     throw failure(record, "has an original amount that cannot be read");
   }
 
+  const description = (format.description?.columns ?? [])
+    .map((column) => shown(text(Object.hasOwn(record.raw, column) ? record.raw[column] : null)))
+    .filter((line) => line !== null)
+    .join("\n");
+
   return {
     ...common(record),
     value_date: valueDate,
     amount,
     currency,
-    counterparty_name: shown(cell(format.counterparty_name)),
+    counterparty_name: named(
+      shown(cell(format.counterparty_name)),
+      format.counterparty_from_description,
+      description,
+    ),
     counterparty_account: shown(cell(format.counterparty_account)),
-    description: (format.description?.columns ?? [])
-      .map((column) => shown(text(Object.hasOwn(record.raw, column) ? record.raw[column] : null)))
-      .filter((line) => line !== null)
-      .join("\n"),
+    description,
     code: shown(cell(format.code)),
     original_amount: original === null ? null : withSign(original, amount),
     original_currency: original === null ? null : originalCurrency,
@@ -181,11 +204,24 @@ const normaliseImport = (record: ImportRecord, format: ImportFormat): Transactio
   };
 };
 
-export const normalise = (
-  record: ArchiveRecord,
-  formats: Readonly<Record<string, ImportFormat>>,
-): Transaction => {
-  if (record.source === "api") return normaliseApi(record);
+// What the view reads from the configuration: an import format for an imported record,
+// and for a fetched one the bank its account is at.
+export type Sources = Readonly<Pick<Config, "banks" | "accounts" | "imports">>;
+
+// The fallback of the bank an API record's account is at. An account or bank the
+// configuration does not hold has none.
+const bankFallback = (
+  record: ApiRecord,
+  { banks, accounts }: Sources,
+): CounterpartyFallback | undefined => {
+  if (!Object.hasOwn(accounts, record.account)) return undefined;
+  const bank = accounts[record.account].bank;
+  return Object.hasOwn(banks, bank) ? banks[bank].counterparty_from_description : undefined;
+};
+
+export const normalise = (record: ArchiveRecord, sources: Sources): Transaction => {
+  if (record.source === "api") return normaliseApi(record, bankFallback(record, sources));
+  const formats = sources.imports;
   if (!Object.hasOwn(formats, record.format)) {
     throw failure(
       record,

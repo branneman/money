@@ -180,7 +180,9 @@ test("every row that is accepted is one the view can read", () => {
   const [batch] = readRows(table(...rows), aFormat(), ACCOUNTS);
   for (const item of batch.incoming) {
     const record = anImportRecord({ id: item.id, date: item.date, raw: item.raw as ImportRaw });
-    assert.doesNotThrow(() => normalise(record, { "example-export": aFormat() }));
+    assert.doesNotThrow(() =>
+      normalise(record, { banks: {}, accounts: {}, imports: { "example-export": aFormat() } }),
+    );
   }
 });
 

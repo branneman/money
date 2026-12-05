@@ -77,7 +77,7 @@ test("--write stores each row as an import record of the format, readable by the
   assert.deepEqual(records[0].raw, anImportRaw({ Sequence: "1" }));
   assert.ok(records.every((record) => record.source === "import" && record.format === FORMAT));
   assert.deepEqual(
-    records.map((record) => normalise(record, world.config.imports).amount),
+    records.map((record) => normalise(record, world.config).amount),
     [-1234, 500],
   );
   assert.deepEqual([...(await world.files()).keys()], ["bnka-current/import/2025.json"]);

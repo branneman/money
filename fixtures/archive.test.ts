@@ -19,12 +19,12 @@ import {
 import { END } from "./household.ts";
 import { parseHash, verifyPassword } from "../server/src/auth/password.ts";
 import { serverConfigProblems } from "../server/src/people.ts";
-import { ACCOUNTS, CONFIG, FORMATS, importedAt, PEOPLE, SWITCH } from "./world.ts";
+import { ACCOUNTS, CONFIG, importedAt, PEOPLE, SWITCH } from "./world.ts";
 import type { AccountInfo, AccountKey } from "./world.ts";
 
 const records = buildArchive();
 const files = renderArchive(records);
-const shown = view(records, FORMATS);
+const shown = view(records, CONFIG);
 const of = (account: AccountKey, source: "api" | "import"): ArchiveRecord[] =>
   records.filter((record) => record.account === account && record.source === source);
 

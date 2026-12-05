@@ -2,18 +2,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  aConfig,
   aFormat,
   anApiRaw,
   anApiRecord,
   anImportRaw,
   anImportRecord,
 } from "../../testing/factories.ts";
+import type { CounterpartyFallback } from "../config/config.ts";
 import { normalise, NormaliseError } from "./normalise.ts";
+import type { Sources } from "./normalise.ts";
 
-const FORMATS = { "example-export": aFormat() };
+const SOURCES: Sources = aConfig();
 
 test("an API debit is negative, and its counterparty is the creditor", () => {
-  assert.deepEqual(normalise(anApiRecord(), FORMATS), {
+  assert.deepEqual(normalise(anApiRecord(), SOURCES), {
     account: "bnka-current",
     source: "api",
     id: "20250102-10000001",
@@ -38,7 +41,7 @@ test("an API credit is positive, and its counterparty is the debtor", () => {
     debtor: { name: "Employer" },
     debtor_account: { iban: "NL00BNKD0000000005" },
   });
-  const result = normalise(anApiRecord({ raw }), FORMATS);
+  const result = normalise(anApiRecord({ raw }), SOURCES);
   assert.equal(result.amount, 1234);
   assert.equal(result.counterparty_name, "Employer");
   assert.equal(result.counterparty_account, "NL00BNKD0000000005");
@@ -50,7 +53,7 @@ test("an API record with only the guaranteed fields normalises to nulls", () => 
     credit_debit_indicator: "DBIT",
     status: "BOOK",
   };
-  const result = normalise(anApiRecord({ raw }), FORMATS);
+  const result = normalise(anApiRecord({ raw }), SOURCES);
   assert.equal(result.amount, -500);
   assert.equal(result.value_date, null);
   assert.equal(result.counterparty_name, null);
@@ -67,19 +70,19 @@ test("explicit nulls are treated like absent fields", () => {
     bank_transaction_code: null,
     value_date: null,
   });
-  const result = normalise(anApiRecord({ raw }), FORMATS);
+  const result = normalise(anApiRecord({ raw }), SOURCES);
   assert.equal(result.counterparty_name, null);
   assert.equal(result.description, "");
 });
 
 test("a counterparty account without an IBAN falls back to its other identification", () => {
   const raw = anApiRaw({ creditor_account: { other: { identification: "12345678" } } });
-  assert.equal(normalise(anApiRecord({ raw }), FORMATS).counterparty_account, "12345678");
+  assert.equal(normalise(anApiRecord({ raw }), SOURCES).counterparty_account, "12345678");
 });
 
 test("the code falls back to the bank's description of it", () => {
   const raw = anApiRaw({ bank_transaction_code: { description: "Card payment" } });
-  assert.equal(normalise(anApiRecord({ raw }), FORMATS).code, "Card payment");
+  assert.equal(normalise(anApiRecord({ raw }), SOURCES).code, "Card payment");
 });
 
 test("a purchase in another currency carries the original amount, signed like the amount", () => {
@@ -90,7 +93,7 @@ test("a purchase in another currency carries the original amount, signed like th
       instructed_amount: { currency: "JPY", amount: "1500" },
     },
   });
-  const result = normalise(anApiRecord({ raw }), FORMATS);
+  const result = normalise(anApiRecord({ raw }), SOURCES);
   assert.equal(result.original_amount, -1500);
   assert.equal(result.original_currency, "JPY");
 });
@@ -99,16 +102,16 @@ test("a record with revisions is marked revised", () => {
   const record = anApiRecord({
     revisions: [{ replaced_at: "2025-01-04T03:00:00Z", raw: anApiRaw() }],
   });
-  assert.equal(normalise(record, FORMATS).revised, true);
+  assert.equal(normalise(record, SOURCES).revised, true);
 });
 
 test("the date is the record's date, not re-read from raw", () => {
   const record = anApiRecord({ date: "2025-01-05", raw: anApiRaw({ booking_date: "2025-01-02" }) });
-  assert.equal(normalise(record, FORMATS).date, "2025-01-05");
+  assert.equal(normalise(record, SOURCES).date, "2025-01-05");
 });
 
 test("an import row is read through its format", () => {
-  assert.deepEqual(normalise(anImportRecord(), FORMATS), {
+  assert.deepEqual(normalise(anImportRecord(), SOURCES), {
     account: "bnka-current",
     source: "import",
     id: "000000000000000001",
@@ -136,7 +139,7 @@ test("an import row with empty optional cells gives nulls", () => {
     "Text 1": "",
     "Text 2": "",
   });
-  const result = normalise(anImportRecord({ raw }), FORMATS);
+  const result = normalise(anImportRecord({ raw }), SOURCES);
   assert.equal(result.counterparty_name, null);
   assert.equal(result.counterparty_account, null);
   assert.equal(result.code, null);
@@ -153,7 +156,7 @@ test("an import row's text cells are trimmed, and a blank one is absent", () => 
     "Text 2": " Line two  ",
     "Text 3": "",
   });
-  const result = normalise(anImportRecord({ raw }), FORMATS);
+  const result = normalise(anImportRecord({ raw }), SOURCES);
   assert.equal(result.counterparty_name, "Example Shop");
   assert.equal(result.counterparty_account, null);
   assert.equal(result.code, "card");
@@ -165,22 +168,24 @@ test("trimming is for text: a padded amount or date is still an error", () => {
     anImportRaw({ Amount: " -12,34" }),
     anImportRaw({ "Value date": "2025-01-02 " }),
   ]) {
-    assert.throws(() => normalise(anImportRecord({ raw }), FORMATS), NormaliseError);
+    assert.throws(() => normalise(anImportRecord({ raw }), SOURCES), NormaliseError);
   }
 });
 
 test("a format without optional columns gives nulls for them", () => {
-  const formats = {
-    "example-export": aFormat({
-      value_date: undefined,
-      counterparty_name: undefined,
-      counterparty_account: undefined,
-      description: undefined,
-      code: undefined,
-      original_amount: undefined,
-      original_currency: undefined,
-    }),
-  };
+  const formats = aConfig({
+    imports: {
+      "example-export": aFormat({
+        value_date: undefined,
+        counterparty_name: undefined,
+        counterparty_account: undefined,
+        description: undefined,
+        code: undefined,
+        original_amount: undefined,
+        original_currency: undefined,
+      }),
+    },
+  });
   const result = normalise(anImportRecord(), formats);
   assert.equal(result.counterparty_name, null);
   assert.equal(result.description, "");
@@ -189,25 +194,27 @@ test("a format without optional columns gives nulls for them", () => {
 
 test("an imported foreign purchase carries the original amount, signed like the amount", () => {
   const raw = anImportRaw({ "Original amount": "74,50", "Original currency": "DKK" });
-  const result = normalise(anImportRecord({ raw }), FORMATS);
+  const result = normalise(anImportRecord({ raw }), SOURCES);
   assert.equal(result.original_amount, -7450);
   assert.equal(result.original_currency, "DKK");
 });
 
 test("an imported original amount written with a bare decimal mark is a whole amount", () => {
   const raw = anImportRaw({ "Original amount": "25,", "Original currency": "GBP" });
-  const result = normalise(anImportRecord({ raw }), FORMATS);
+  const result = normalise(anImportRecord({ raw }), SOURCES);
   assert.equal(result.original_amount, -2500);
   assert.equal(result.original_currency, "GBP");
 });
 
 test("an import format's thousands separator is read in the amount and the original amount", () => {
-  const formats = {
-    "example-export": aFormat({
-      amount: { column: "Amount", decimal: ",", thousands: "." },
-      original_amount: { column: "Original amount", decimal: ",", thousands: "." },
-    }),
-  };
+  const formats = aConfig({
+    imports: {
+      "example-export": aFormat({
+        amount: { column: "Amount", decimal: ",", thousands: "." },
+        original_amount: { column: "Original amount", decimal: ",", thousands: "." },
+      }),
+    },
+  });
   const raw = anImportRaw({
     Amount: "-1.786,00",
     "Original amount": "18.540,",
@@ -220,7 +227,7 @@ test("an import format's thousands separator is read in the amount and the origi
 
 test("without a thousands separator in the format, a grouped amount is still an error", () => {
   const raw = anImportRaw({ Amount: "-1.786,00" });
-  assert.throws(() => normalise(anImportRecord({ raw }), FORMATS), /amount that cannot be read/);
+  assert.throws(() => normalise(anImportRecord({ raw }), SOURCES), /amount that cannot be read/);
 });
 
 const unreadable: [string, () => unknown, RegExp][] = [
@@ -229,7 +236,7 @@ const unreadable: [string, () => unknown, RegExp][] = [
     () =>
       normalise(
         anApiRecord({ raw: anApiRaw({ transaction_amount: { amount: "1.00" } }) }),
-        FORMATS,
+        SOURCES,
       ),
     /currency/,
   ],
@@ -240,7 +247,7 @@ const unreadable: [string, () => unknown, RegExp][] = [
         anApiRecord({
           raw: anApiRaw({ transaction_amount: { currency: "EUR", amount: "1.234,56" } }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /amount/,
   ],
@@ -251,33 +258,33 @@ const unreadable: [string, () => unknown, RegExp][] = [
         anApiRecord({
           raw: anApiRaw({ transaction_amount: { currency: "EUR", amount: "-1.00" } }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /amount/,
   ],
   [
     "an API record without a direction",
-    () => normalise(anApiRecord({ raw: anApiRaw({ credit_debit_indicator: undefined }) }), FORMATS),
+    () => normalise(anApiRecord({ raw: anApiRaw({ credit_debit_indicator: undefined }) }), SOURCES),
     /direction/,
   ],
   [
     "an import record of an unknown format",
-    () => normalise(anImportRecord({ format: "gone" }), FORMATS),
+    () => normalise(anImportRecord({ format: "gone" }), SOURCES),
     /format gone is not configured/,
   ],
   [
     "an import row with an unreadable amount",
-    () => normalise(anImportRecord({ raw: anImportRaw({ Amount: "1.234,56" }) }), FORMATS),
+    () => normalise(anImportRecord({ raw: anImportRaw({ Amount: "1.234,56" }) }), SOURCES),
     /amount/,
   ],
   [
     "an import row without a currency",
-    () => normalise(anImportRecord({ raw: anImportRaw({ Currency: "" }) }), FORMATS),
+    () => normalise(anImportRecord({ raw: anImportRaw({ Currency: "" }) }), SOURCES),
     /currency/,
   ],
   [
     "an import row with an unreadable value date",
-    () => normalise(anImportRecord({ raw: anImportRaw({ "Value date": "02-01-2025" }) }), FORMATS),
+    () => normalise(anImportRecord({ raw: anImportRaw({ "Value date": "02-01-2025" }) }), SOURCES),
     /value date/,
   ],
   [
@@ -289,7 +296,7 @@ const unreadable: [string, () => unknown, RegExp][] = [
             exchange_rate: { instructed_amount: { currency: "JPY", amount: "1.500,00" } },
           }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /original amount/,
   ],
@@ -302,7 +309,7 @@ const unreadable: [string, () => unknown, RegExp][] = [
             exchange_rate: { instructed_amount: { currency: "JPY", amount: 1500 } },
           }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /original amount/,
   ],
@@ -315,7 +322,7 @@ const unreadable: [string, () => unknown, RegExp][] = [
             exchange_rate: { instructed_amount: { currency: "JPY", amount: "-15" } },
           }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /original amount/,
   ],
@@ -324,13 +331,13 @@ const unreadable: [string, () => unknown, RegExp][] = [
     () =>
       normalise(
         anApiRecord({ raw: anApiRaw({ transaction_amount: { currency: "eur", amount: "1.00" } }) }),
-        FORMATS,
+        SOURCES,
       ),
     /currency/,
   ],
   [
     "an import row with a padded currency",
-    () => normalise(anImportRecord({ raw: anImportRaw({ Currency: " EUR" }) }), FORMATS),
+    () => normalise(anImportRecord({ raw: anImportRaw({ Currency: " EUR" }) }), SOURCES),
     /currency/,
   ],
   [
@@ -342,7 +349,7 @@ const unreadable: [string, () => unknown, RegExp][] = [
             exchange_rate: { instructed_amount: { currency: "jpy", amount: "1500" } },
           }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /original currency/,
   ],
@@ -353,13 +360,13 @@ const unreadable: [string, () => unknown, RegExp][] = [
         anImportRecord({
           raw: anImportRaw({ "Original amount": "74,50", "Original currency": "dkk" }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /original currency/,
   ],
   [
     "an API record with an unreadable value date",
-    () => normalise(anApiRecord({ raw: anApiRaw({ value_date: "02-01-2025" }) }), FORMATS),
+    () => normalise(anApiRecord({ raw: anApiRaw({ value_date: "02-01-2025" }) }), SOURCES),
     /value date/,
   ],
   [
@@ -369,7 +376,7 @@ const unreadable: [string, () => unknown, RegExp][] = [
         anApiRecord({
           raw: anApiRaw({ transaction_amount: { currency: "EUR", amount: "+5.00" } }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /amount/,
   ],
@@ -380,7 +387,7 @@ const unreadable: [string, () => unknown, RegExp][] = [
         anApiRecord({
           raw: anApiRaw({ transaction_amount: { currency: "EUR", amount: "-0.00" } }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /amount/,
   ],
@@ -391,7 +398,7 @@ const unreadable: [string, () => unknown, RegExp][] = [
         anApiRecord({
           raw: anApiRaw({ exchange_rate: { instructed_amount: { amount: "1500" } } }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /has an original amount without a currency$/,
   ],
@@ -402,18 +409,18 @@ const unreadable: [string, () => unknown, RegExp][] = [
         anApiRecord({
           raw: anApiRaw({ exchange_rate: { instructed_amount: { currency: "JPY" } } }),
         }),
-        FORMATS,
+        SOURCES,
       ),
     /has an original currency without an amount$/,
   ],
   [
     "an import row with an original amount but no currency",
-    () => normalise(anImportRecord({ raw: anImportRaw({ "Original amount": "74,50" }) }), FORMATS),
+    () => normalise(anImportRecord({ raw: anImportRaw({ "Original amount": "74,50" }) }), SOURCES),
     /has an original amount without a currency$/,
   ],
   [
     "an import row with an original currency but no amount",
-    () => normalise(anImportRecord({ raw: anImportRaw({ "Original currency": "DKK" }) }), FORMATS),
+    () => normalise(anImportRecord({ raw: anImportRaw({ "Original currency": "DKK" }) }), SOURCES),
     /has an original currency without an amount$/,
   ],
 ];
@@ -431,14 +438,100 @@ for (const [name, act, message] of unreadable) {
 }
 
 test("a description column named like an inherited property reads as empty", () => {
-  const formats = {
-    "example-export": aFormat({ description: { columns: ["Text 1", "constructor", "Text 2"] } }),
-  };
+  const formats = aConfig({
+    imports: {
+      "example-export": aFormat({ description: { columns: ["Text 1", "constructor", "Text 2"] } }),
+    },
+  });
   const result = normalise(anImportRecord(), formats);
   assert.ok(!result.description.includes("function"));
-  assert.equal(result.description, normalise(anImportRecord(), FORMATS).description);
+  assert.equal(result.description, normalise(anImportRecord(), SOURCES).description);
 });
 
 test("a normalise error carries its class name", () => {
   assert.equal(new NormaliseError("x").name, "NormaliseError");
+});
+
+// A missing counterparty, read from the description when the source asks.
+
+const optedIn = (fallback: CounterpartyFallback = true): Sources =>
+  aConfig({
+    banks: {
+      bnka: {
+        aspsp: { name: "Example Bank", country: "NL" },
+        counterparty_from_description: fallback,
+      },
+    },
+    imports: { "example-export": aFormat({ counterparty_from_description: fallback }) },
+  });
+
+const nameless = (overrides: Record<string, unknown> = {}) =>
+  anApiRecord({
+    raw: anApiRaw({
+      creditor: null,
+      creditor_account: null,
+      remittance_information: ["Shop   >CITY 1.2.2026 rest", "Second line"],
+      ...overrides,
+    }),
+  });
+
+test("an API record without a creditor takes the shop from the description when its bank asks", () => {
+  const result = normalise(nameless(), optedIn());
+  assert.equal(result.counterparty_name, "Shop");
+  assert.equal(result.counterparty_account, null);
+  assert.equal(result.description, "Shop   >CITY 1.2.2026 rest\nSecond line");
+});
+
+test("the source's own counterparty comes first, even when the description would match", () => {
+  const result = normalise(nameless({ creditor: { name: "Real Name" } }), optedIn());
+  assert.equal(result.counterparty_name, "Real Name");
+});
+
+test("a creditor name of whitespace alone is replaced only when the bank asks", () => {
+  const record = nameless({ creditor: { name: "   " } });
+  assert.equal(normalise(record, optedIn()).counterparty_name, "Shop");
+  assert.equal(normalise(record, SOURCES).counterparty_name, "   ");
+});
+
+test("a bank that does not ask keeps a nameless record nameless", () => {
+  assert.equal(normalise(nameless(), SOURCES).counterparty_name, null);
+});
+
+test("an API record of an account the configuration does not know gets no fallback", () => {
+  const record = { ...nameless(), account: "bnkz-unknown" };
+  assert.equal(normalise(record, optedIn()).counterparty_name, null);
+});
+
+test("money in without a debtor reads the description the same way", () => {
+  const record = nameless({ credit_debit_indicator: "CRDT", debtor: null, debtor_account: null });
+  assert.equal(normalise(record, optedIn()).counterparty_name, "Shop");
+});
+
+test("an import format that asks reads its description when the row has no counterparty", () => {
+  const raw = anImportRaw({ Counterparty: "", "Text 1": "SHOP NAME        CITY    NLD" });
+  const withoutColumn = aConfig({
+    imports: {
+      "example-export": aFormat({
+        counterparty_name: undefined,
+        counterparty_from_description: true,
+      }),
+    },
+  });
+  assert.equal(normalise(anImportRecord({ raw }), withoutColumn).counterparty_name, "SHOP NAME");
+  assert.equal(normalise(anImportRecord({ raw }), optedIn()).counterparty_name, "SHOP NAME");
+});
+
+test("an import row's own counterparty comes first", () => {
+  const raw = anImportRaw({ "Text 1": "SHOP NAME        CITY    NLD" });
+  assert.equal(normalise(anImportRecord({ raw }), optedIn()).counterparty_name, "Example Shop");
+});
+
+test("the first line is the first with text in it, as the view builds the description", () => {
+  const raw = anImportRaw({ Counterparty: "", "Text 1": " ", "Text 2": "SHOP   CITY" });
+  assert.equal(normalise(anImportRecord({ raw }), optedIn()).counterparty_name, "SHOP");
+});
+
+test("a pattern of the source's own is used in place of the default", () => {
+  const record = nameless({ remittance_information: ["Shop >CITY"] });
+  assert.equal(normalise(record, optedIn({ pattern: "^(\\S+) >" })).counterparty_name, "Shop");
 });

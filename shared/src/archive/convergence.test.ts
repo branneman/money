@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { aFormat, anApiRaw, anImportRaw } from "../../testing/factories.ts";
+import { aConfig, aFormat, anApiRaw, anImportRaw } from "../../testing/factories.ts";
 import { makeRandom } from "../../testing/random.ts";
 import type { Random } from "../../testing/random.ts";
 import { merge } from "./merge.ts";
@@ -10,7 +10,7 @@ import { identityOf } from "./record.ts";
 import type { ArchiveRecord } from "./record.ts";
 import { apiStarts, view } from "./view.ts";
 
-const FORMATS = { "example-export": aFormat() };
+const FORMATS = aConfig({ imports: { "example-export": aFormat() } });
 const ACCOUNTS = ["bnka-current", "bnka-joint"];
 const RUNS = 300;
 

@@ -147,7 +147,7 @@ for (const seed of SEEDS) {
     }
 
     const actual = (await readArchive(world.dataDir)).map((record) => ({
-      ...normalise(record, world.config.imports),
+      ...normalise(record, world.config),
       first_seen: "",
     }));
     assert.deepEqual(inOrder(actual), inOrder(rows.map((row) => row.expected)), `seed ${seed}`);

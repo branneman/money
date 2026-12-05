@@ -68,7 +68,7 @@ for (const set of ownerSetsOf(config)) {
     assert.ok(parsed.ok);
     const transactions = view(
       records.filter((record) => set.accounts.includes(record.account)),
-      config.imports,
+      config,
     );
     const result = categoriseAll(transactions, parsed.value.rules, [], categories.categories);
     const categorised = [...result.values()].filter((item) => item.category !== null).length;
