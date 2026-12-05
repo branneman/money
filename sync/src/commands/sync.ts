@@ -3,7 +3,7 @@
 import { consentAt, consentName } from "../consent.ts";
 import type { Context } from "../context.ts";
 import { isExpected } from "../errors.ts";
-import { readState } from "../state.ts";
+import { banksWithOldState, oldStateMessage, readState } from "../state.ts";
 import { timestampOf } from "../time.ts";
 import { fetchable, fetchAccounts, NOTHING_FETCHED } from "./account.ts";
 import type { FetchGroup } from "./account.ts";
@@ -70,7 +70,19 @@ export const runSync = async (context: Context): Promise<number> => {
   const failed: string[] = [];
   const started = new Set<string>();
   let newlyMissing = 0;
+  // A bank whose state is from before consents were per person fetches nothing: which consent
+  // that state was given under is for the user to say. Said once for the bank, and every one
+  // of its consents fails.
+  const oldBanks = await banksWithOldState(
+    context.settings.stateDir,
+    new Set(groups.map((group) => group.bank)),
+  );
+  for (const bank of oldBanks) deps.out(oldStateMessage(bank));
   for (const group of groups) {
+    if (oldBanks.has(group.bank)) {
+      failed.push(consentName(group));
+      continue;
+    }
     try {
       const outcome = await syncConsent(context, group, now);
       failed.push(...outcome.failed);

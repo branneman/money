@@ -1,7 +1,7 @@
 // Two people at one bank: each gives their own consent, both consents cover the joint
 // account, and the configuration says which one fetches it.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import type { TestContext } from "node:test";
@@ -12,8 +12,10 @@ import {
   SAM_IBAN,
   twoConsentAspsps,
   twoConsentConfig,
+  worldConfig,
 } from "../../testing/world.ts";
 import type { World } from "../../testing/world.ts";
+import { readState, writeState } from "../state.ts";
 
 const CURRENT = "NL00BNKA0000000001";
 const JOINT = "NL00BNKA0000000002";
@@ -151,4 +153,107 @@ test("status reports each consent of a bank on its own", async (t) => {
     "bnkb sam: the consent lasts until 2026-09-16, 27 days from now",
     "  bnkb-current: never fetched in full",
   ]);
+});
+
+// State from before consents were per person.
+const OLD_STATE =
+  "bnka: state from before consents were per person is stored for this bank. Rename bnka.json to bnka.<consent>.json, for the consent it was given under, and run auth for the bank's other consents.";
+
+test("old state stops auth before the user is sent to the bank", async (t) => {
+  const world = await start(t);
+  await writeFile(join(world.stateDir, "bnka.json"), "{}");
+  assert.equal(await world.run("auth", "bnka", "alex"), 1);
+  assert.equal(printed(world), OLD_STATE);
+  assert.equal(world.bank.requests.length, 0);
+});
+
+test("old state fails every consent of its bank, and the other bank is synced", async (t) => {
+  const world = await start(t);
+  assert.equal(await world.run("auth", "bnkb", "sam"), 0);
+  await writeFile(join(world.stateDir, "bnka.json"), "{}");
+  world.at("2026-03-02T03:00:00Z");
+  world.lines.length = 0;
+  assert.equal(await world.run("sync"), 1);
+  assert.equal(world.lines.filter((line) => line === OLD_STATE).length, 1);
+  assert.deepEqual(fetchedAccounts(world), ["bnkb-current"]);
+  assert.match(printed(world), /^failed: bnka alex, bnka sam$/m);
+});
+
+test("old state fails status", async (t) => {
+  const world = await start(t);
+  await world.openSession("bnka", "alex");
+  await world.openSession("bnka", "sam");
+  await world.openSession("bnkb", "sam");
+  await writeFile(join(world.stateDir, "bnka.json"), "{}");
+  assert.equal(await world.run("status"), 1);
+  assert.equal(world.lines[0], OLD_STATE);
+  assert.ok(!printed(world).includes("bnka alex:"));
+  assert.match(printed(world), /^bnkb sam: the consent lasts until/m);
+});
+
+test("a leftover file of a bank with nothing to fetch is ignored", async (t) => {
+  const config = worldConfig();
+  delete config.banks.bnkb.consents;
+  config.accounts["bnkb-current"] = { bank: "bnkb", iban: "NL00BNKB0000000001", closed: true };
+  const world = await makeWorld({ config });
+  t.after(world.cleanup);
+  const leftover = join(world.stateDir, "bnkb.json");
+  await writeFile(leftover, "not what this version writes");
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
+  world.at("2026-03-02T03:00:00Z");
+  assert.equal(await world.run("sync"), 0);
+  assert.equal(await world.run("status"), 0);
+  assert.equal(await readFile(leftover, "utf8"), "not what this version writes");
+});
+
+test("a renamed old file is a consent's state, and the next night asks for a dated window", async (t) => {
+  const world = await makeWorld();
+  t.after(world.cleanup);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
+  assert.equal(await world.run("auth", "bnkb", "sam"), 0);
+  // What the version before this one left: the same state, under the bank's name.
+  const named = join(world.stateDir, "bnka.alex.json");
+  const old = join(world.stateDir, "bnka.json");
+  await rename(named, old);
+  world.at("2026-03-02T03:00:00Z");
+  assert.equal(await world.run("sync"), 1);
+
+  await rename(old, named);
+  world.bank.requests.length = 0;
+  world.lines.length = 0;
+  assert.equal(await world.run("sync"), 0);
+  const queries = world.transactionRequests().map((request) => request.query);
+  assert.equal(queries.length, 3);
+  for (const query of queries) {
+    assert.equal(query.strategy, undefined);
+    assert.equal(typeof query.date_from, "string");
+  }
+});
+
+test("an entry for an account set to another consent is ignored", async (t) => {
+  const world = await start(t);
+  asAlex(world);
+  assert.equal(await world.run("auth", "bnka", "alex"), 0);
+  asSam(world);
+  assert.equal(await world.run("auth", "bnka", "sam"), 0);
+  world.paste = (url) => world.bank.approve(url);
+  assert.equal(await world.run("auth", "bnkb", "sam"), 0);
+  // As a renamed file from before could hold: sam's account, in alex's state.
+  const ref = { bank: "bnka", consent: "alex" };
+  const state = await readState(world.stateDir, ref);
+  assert.ok(state !== null);
+  state.accounts["bnka-sam"] = { uid: "a-uid-from-an-older-consent", missing: [] };
+  await writeState(world.stateDir, ref, state);
+
+  world.at("2026-03-02T03:00:00Z");
+  world.bank.requests.length = 0;
+  world.lines.length = 0;
+  assert.equal(await world.run("sync"), 0);
+  assert.deepEqual(fetchedAccounts(world), [
+    "bnka-current",
+    "bnka-joint",
+    "bnka-sam",
+    "bnkb-current",
+  ]);
+  assert.ok(world.bank.requests.every((request) => !request.path.includes("older-consent")));
 });

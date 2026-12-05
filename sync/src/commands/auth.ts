@@ -7,7 +7,7 @@ import type { ConsentRef } from "../consent.ts";
 import type { Context } from "../context.ts";
 import { isExpected, SyncError } from "../errors.ts";
 import { readRedirect } from "../redirect.ts";
-import { readState, renewed, writeState } from "../state.ts";
+import { hasOldState, oldStateMessage, readState, renewed, writeState } from "../state.ts";
 import { dateOf, timestampOf } from "../time.ts";
 import { fetchable, fetchAccounts, readAhead } from "./account.ts";
 
@@ -62,6 +62,7 @@ export const runAuth = async (
     );
   }
   // Read first, so that state the sync cannot use is found before the user goes to the bank.
+  if (await hasOldState(settings.stateDir, bank)) throw new SyncError(oldStateMessage(bank));
   const previous = await readState(settings.stateDir, ref);
   // And so is an archive or an inbox the fetch could not read.
   for (const account of accounts) await readAhead(context, account);

@@ -1,7 +1,7 @@
 // What the sync remembers between runs: per consent, the session and what each account it
 // fetches has reached. Rebuildable by running auth again, and never backed up, since it holds a live
 // session id.
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 import { ACCOUNT_KEY, isObject, isText, isTimestamp } from "@money/shared";
@@ -70,6 +70,36 @@ export const readState = async (
   }
   return parsed;
 };
+
+// Whether the one file a bank had before consents were per person is still there. Nothing
+// reads it any more, and under that name it would sit unnoticed beside the files that
+// replaced it, holding a live session.
+export const hasOldState = async (stateDir: string, bank: string): Promise<boolean> => {
+  try {
+    await stat(join(stateDir, `${bank}.json`));
+    return true;
+  } catch (error) {
+    if (error instanceof Error && (error as NodeJS.ErrnoException).code === "ENOENT") return false;
+    throw error;
+  }
+};
+
+// Of the given banks, those whose old file is still there, in the order given.
+export const banksWithOldState = async (
+  stateDir: string,
+  banks: Iterable<string>,
+): Promise<Set<string>> => {
+  const found = new Set<string>();
+  for (const bank of banks) if (await hasOldState(stateDir, bank)) found.add(bank);
+  return found;
+};
+
+// The old file is the session of whoever last ran auth, so renamed for their consent it is
+// that consent's state, and only the bank's other consents need the user at the bank.
+export const oldStateMessage = (bank: string): string =>
+  `${bank}: state from before consents were per person is stored for this bank. ` +
+  `Rename ${bank}.json to ${bank}.<consent>.json, for the consent it was given under, ` +
+  "and run auth for the bank's other consents.";
 
 export const writeState = (stateDir: string, ref: ConsentRef, state: ConsentState): Promise<void> =>
   writeAtomic(pathOf(stateDir, ref), `${JSON.stringify(state, null, 2)}\n`);
