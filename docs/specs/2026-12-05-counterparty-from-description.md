@@ -67,3 +67,14 @@ configuration only after that.
 - Parsing anything else out of the description, such as a city, a date or a merchant
   code.
 - Any change to the screens.
+
+## What moved while it was built
+
+- A counterparty of whitespace alone counts as missing, but only for a source that opts in.
+  A source that does not opt in reads exactly as before.
+- In the fixtures, only the invented card export is padded: its generator pads the merchant
+  to a fixed width. The fetched card payments keep their creditor, so the fallback never
+  applies to them. The fixtures' list of known counterparties now holds the card's
+  merchants as counterparties.
+- The durable docs carry the decisions: `docs/sync.md` (the field and the deployment order),
+  `docs/archive-format.md` (the rule in the view) and `docs/app.md` (the counterparty key).

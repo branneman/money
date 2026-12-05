@@ -333,7 +333,7 @@ One pure function, used by the `_contains` conditions, the counterparty key and 
 
 A phrase matches when its cleaned-up form appears in the cleaned-up text with a word boundary on both sides: `shop` matches `coffee shop central`, and `hop` does not.
 
-The **counterparty key** is the cleaned-up counterparty name, so branches of one shop share a key. A transaction with no counterparty name, or one that cleans up to nothing, has none.
+The **counterparty key** is the cleaned-up counterparty name, so branches of one shop share a key. A transaction with no counterparty name, or one that cleans up to nothing, has none. A source that gives card payments no counterparty can have the view read the shop's name from the description instead (`counterparty_from_description`, [archive-format.md](archive-format.md)); categorising sees that name like any other.
 
 ### Overrides
 
