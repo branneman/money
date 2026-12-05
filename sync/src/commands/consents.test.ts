@@ -257,3 +257,38 @@ test("an entry for an account set to another consent is ignored", async (t) => {
   ]);
   assert.ok(world.bank.requests.every((request) => !request.path.includes("older-consent")));
 });
+
+test("auth with a bank and no consent lists the consents, and takes no lock", async (t) => {
+  const world = await start(t);
+  // A live run holds the lock; asking which consents there are does not wait for it.
+  await writeFile(join(world.stateDir, "lock"), "999\n");
+  world.alive.add(999);
+  for (const argv of [
+    ["auth", "bnka"],
+    ["auth", "bnka", "--show-ibans"],
+  ]) {
+    world.lines.length = 0;
+    assert.equal(await world.run(...argv), 1);
+    assert.equal(
+      printed(world),
+      "auth needs a consent: auth bnka <consent>, where <consent> is one of: alex, sam",
+    );
+  }
+  assert.equal(world.bank.requests.length, 0);
+});
+
+test("auth with an unknown bank and no consent is refused without repeating it", async (t) => {
+  const world = await start(t);
+  assert.equal(await world.run("auth", "nowhere"), 1);
+  assert.equal(printed(world), "that bank is not in the configuration");
+});
+
+test("auth with a bank that lists no consents says there is nothing to authorise", async (t) => {
+  const config = worldConfig();
+  delete config.banks.bnkb.consents;
+  config.accounts["bnkb-current"] = { bank: "bnkb", iban: "NL00BNKB0000000001", closed: true };
+  const world = await makeWorld({ config });
+  t.after(world.cleanup);
+  assert.equal(await world.run("auth", "bnkb"), 1);
+  assert.equal(printed(world), "bnkb has no consents configured, so there is nothing to authorise");
+});

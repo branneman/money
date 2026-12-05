@@ -1,6 +1,6 @@
 import type { Environment } from "@money/shared";
 
-import { runAuth } from "./commands/auth.ts";
+import { missingConsent, runAuth } from "./commands/auth.ts";
 import { runBanks } from "./commands/banks.ts";
 import { runImport } from "./commands/import.ts";
 import { runStatus } from "./commands/status.ts";
@@ -29,6 +29,10 @@ const isAuth = (rest: readonly string[]): boolean =>
   (rest.length === 2 || (rest.length === 3 && rest[2] === SHOW_IBANS)) &&
   !rest.slice(0, 2).some((argument) => argument.startsWith("--"));
 
+// auth <bank> alone, or with --show-ibans: the consent is missing, and the bank's are listed.
+const isAuthWithoutConsent = (rest: readonly string[]): boolean =>
+  (rest.length === 1 || (rest.length === 2 && rest[1] === SHOW_IBANS)) && !rest[0].startsWith("--");
+
 // One command, from its arguments to its exit code. Everything it touches arrives in
 // `deps`, so the tests run this very function against a fake bank.
 export const main = async (
@@ -38,7 +42,7 @@ export const main = async (
 ): Promise<number> => {
   const [command, ...rest] = argv;
   const known =
-    (command === "auth" && isAuth(rest)) ||
+    (command === "auth" && (isAuth(rest) || isAuthWithoutConsent(rest))) ||
     ((command === "sync" || command === "status") && rest.length === 0) ||
     (command === "banks" && rest.length === 1 && /^[A-Z]{2}$/.test(rest[0])) ||
     (command === "import" && isImport(rest));
@@ -55,6 +59,8 @@ export const main = async (
     deps,
     log: makeLog(deps.out),
   };
+  // Answered from the configuration alone, so it neither asks the bank nor waits for a run.
+  if (command === "auth" && isAuthWithoutConsent(rest)) throw missingConsent(config, rest[0]);
   if (command === "status") return runStatus(context);
   if (command === "banks") return runBanks(context, rest[0]);
   // An import that only checks writes nothing, so it never waits for the nightly run.

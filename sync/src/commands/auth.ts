@@ -1,6 +1,7 @@
 // Starts or renews one consent at one bank, then fetches. Interactive: the user approves
 // at the bank and pastes back the address the browser was sent to.
 import { plainIban } from "@money/shared";
+import type { Config } from "@money/shared";
 
 import { consentName } from "../consent.ts";
 import type { ConsentRef } from "../consent.ts";
@@ -31,6 +32,21 @@ const closeSession = async (context: Context, sessionId: string): Promise<string
     if (!isExpected(error)) throw error;
     return error.message;
   }
+};
+
+// What `auth <bank>` says when no consent was given: the consents the bank lists, which are
+// keys of the configuration. What was typed is not repeated: it may be anything.
+export const missingConsent = (config: Config, bank: string): SyncError => {
+  if (!Object.hasOwn(config.banks, bank)) {
+    return new SyncError("that bank is not in the configuration");
+  }
+  const consents = config.banks[bank].consents ?? [];
+  if (consents.length === 0) {
+    return new SyncError(`${bank} has no consents configured, so there is nothing to authorise`);
+  }
+  return new SyncError(
+    `auth needs a consent: auth ${bank} <consent>, where <consent> is one of: ${consents.join(", ")}`,
+  );
 };
 
 // `showIbans` is the one place an iban is printed, and only because it was asked for: a
