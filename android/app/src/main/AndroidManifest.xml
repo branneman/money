@@ -14,6 +14,15 @@
         android:label="@string/app_name"
         android:theme="@android:style/Theme.DeviceDefault.DayNight">
 
+        <!-- The WebView loads only our own origin, so it has nothing to ask Google's Safe
+             Browsing about, and it sends no usage metrics. -->
+        <meta-data
+            android:name="android.webkit.WebView.EnableSafeBrowsing"
+            android:value="false" />
+        <meta-data
+            android:name="android.webkit.WebView.MetricsOptOut"
+            android:value="true" />
+
         <!-- configChanges: rotating, resizing or switching the theme never recreates the
              activity, so the page is never reloaded. -->
         <activity

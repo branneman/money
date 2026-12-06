@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The placeholder icon's blue, until the visual design is done. -->
-    <color name="icon_background">#2563EB</color>
+    <!-- The client's own surface and text (client/src/styles/tokens.css), light, so the
+         system bars' padding and the error view match the page. -->
+    <color name="surface">#FFFFFF</color>
+    <color name="text">#181B21</color>
+    <!-- The placeholder icon: the client's accent blue, until the visual design is done. -->
+    <color name="icon_background">#2459C2</color>
 </resources>
