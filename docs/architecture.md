@@ -2,7 +2,7 @@
 
 The whole picture on one page. Each part has its own document; this one says how they fit.
 
-> **Status.** Built: the `shared` workspace (the archive format, merge, the normalised view, configuration), the synthetic archive, and the `sync` workspace (`auth`, `sync`, `status`, `banks`, tested against a fake bank and run once against the sandbox, and `import`, tested with made-up export files), the image CI publishes from `main`, the app's `server` (login, sessions, lenses, headers, its commands, run by the image), and the app's `client` (its shell and a login page, bundled in the image's first stage). Both run in production, and the app is reachable through the host's front door. Categorising is built (5c): the categories, a ruleset and a list of overrides per owner set, and the first four screens, the inbox, the transactions, the rules and the categories. Not built yet: looking back, pots and goals, and daily use.
+> **Status.** Built: the `shared` workspace (the archive format, merge, the normalised view, configuration), the synthetic archive, and the `sync` workspace (`auth`, `sync`, `status`, `banks`, tested against a fake bank and run once against the sandbox, and `import`, tested with made-up export files), the image CI publishes from `main`, the app's `server` (login, sessions, lenses, headers, its commands, run by the image), and the app's `client` (its shell and a login page, bundled in the image's first stage). Both run in production, and the app is reachable through the host's front door. Categorising is built (5c): the categories, a ruleset and a list of overrides per owner set, and the first four screens, the inbox, the transactions, the rules and the categories. An Android app wraps the client, outside the build order ([android.md](android.md)). Not built yet: looking back, pots and goals, and daily use.
 
 ## Parts
 
@@ -28,6 +28,7 @@ banks                      bank websites
                 ^
                 |
          app client, in the browser
+         (or in the Android app's WebView)
 ```
 
 | Part        | Does                                                                         | Document                               |
@@ -36,6 +37,7 @@ banks                      bank websites
 | **import**  | Merges files exported by hand, for history and unreachable accounts.         | [sync.md](sync.md)                     |
 | **archive** | Per-account JSON files. The only thing the parts share.                      | [archive-format.md](archive-format.md) |
 | **app**     | Shows each person the accounts they own, categorised by rules; later, plans. | [app.md](app.md)                       |
+| **android** | A sideloaded Android app: the client in a WebView, updating itself.          | [android.md](android.md)               |
 
 Hosting is in [infra.md](infra.md), testing in [testing.md](testing.md).
 
@@ -83,6 +85,7 @@ sync/       the command line: auth, sync, status, import
 server/     the app's server: login, sessions, lenses, its routes
 client/     the app's interface, in the browser
 fixtures/   the synthetic archive and its generator
+android/    the Android app: a WebView around the client
 docs/       this design
 ```
 
@@ -102,9 +105,11 @@ The rule differs by where the code runs, because what a dependency could do diff
 | `sync`    | on the server  | bank credentials, the whole archive, the network                         | none                                          |
 | `server`  | on the server  | the whole archive, the password hashes, what the app writes, the network | none                                          |
 | `client`  | in the browser | what the logged-in person may see                                        | other workspaces, and `react` and `react-dom` |
+| `android` | on a phone     | what the logged-in person may see, through the client                    | Kotlin's standard library                     |
 
 - **On the server, none.** Every dependency there is someone else's code running with access to bank data and an open network connection. What Node ships is enough for all three: `fetch`, `node:crypto`, `node:fs`, `node:http`. A workspace's `dependencies` may name only other `@money` workspaces, and a test enforces it.
 - **In the browser, a few.** Large tables, charts and an editor are not worth building from nothing. Browser code is confined by a strict Content Security Policy: it can load nothing from, and send nothing to, anywhere but the app's own origin. Each library is still chosen deliberately and kept to a short list. The list is `CLIENT_RUNTIME_DEPENDENCIES` in `scripts/workspaces.ts`, and the dependency test fails on any library not on it; other `@money` workspaces are allowed, as on the server.
+- **On a phone, Kotlin's standard library.** `android/` is a Gradle project, not an npm workspace: a WebView around the client, built with the Android Gradle Plugin. No AndroidX and no other library ships in it; every artifact its build downloads is pinned by `android/gradle/verification-metadata.xml` ([android.md](android.md)).
 - **Development tools** (type-checker, linter, formatter, test runner, bundler) never run in production and never see real data. They are still added only on purpose.
 - **The bundler is the one tool whose output ships.** The image build therefore takes exactly one thing from the build stage: `client`'s built files. Server code is copied into the image from the source tree, untouched by any tool.
 

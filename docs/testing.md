@@ -225,17 +225,20 @@ Not built yet. One line each, so their charter is settled before they are needed
 - **Tier 4, contract.** Two targets. The Enable Banking sandbox, to prove the fake bank still matches the real API. And the deployed app after each deploy, to prove what a local run cannot: the front door, the login through it with the `Host` intact, the read-only mount.
 - **Tier 5, E2E smoke.** One journey in a real browser: log in, filter, group, read a chart.
 
+The Android app is tested in its own way ([android.md](android.md)). Its decisions are pure Kotlin, tested on the JVM with JUnit: the update manifest, versions, the check interval, the checksum and the download that keeps nothing unverified, and which addresses stay in the WebView. `scripts/android-release.test.ts` covers the release's version arithmetic and manifest. What only a phone shows (the WebView, back, installing an update) is a checklist run by hand on both phones.
+
 No tier ever runs against production bank data. The deployed tiers use the app's own surface and a dedicated login.
 
 ## CI
 
-On every push and pull request, and gating the image publish:
+On every push and pull request, and, all but `android`, gating the image publish:
 
 | Tier     | Job                                                                        |
 | -------- | -------------------------------------------------------------------------- |
 | 0        | `static-analysis`: typecheck, lint, format check                           |
 | 1, 2, 2s | `tests`: `npm test`, which includes fixture freshness                      |
 | image    | `image`: builds the image and runs `scripts/check-image.sh` over it        |
+| android  | `android`: the app's JVM unit tests, lint and debug build, no secret       |
 | publish  | `publish`: on `main` only, after the three above; see [infra.md](infra.md) |
 
 ## Running everything locally
@@ -262,3 +265,4 @@ npm run fixtures    # regenerate fixtures/archive/ after changing the generator
 | Tier 1 and Tier 2s suites                | in place for `server`                                   |
 | Tier 1 suites and the build test         | in place for `client`                                   |
 | Image check                              | in place (`scripts/check-image.sh`)                     |
+| The Android app's JVM tests and lint     | in place (`android/`, [android.md](android.md))         |

@@ -30,6 +30,7 @@ The production system handles real bank data. That data must stay in the EU, so 
 - `node server/src/cli.ts hash-password`: a password hash for the configuration. `rotate-session-secret` and `serve` are the server's other commands.
 - `docker build -t money:local . && scripts/check-image.sh money:local`: build the image and check it by running it.
 - `node scripts/archive-coverage.ts <data dir>`: per account, how many records, how far back, empty months and where the import and the API overlap. It imports only Node's modules, so it also runs piped into a container's `node --input-type=module-typescript - <data dir>`.
+- The Android app, in `android/` (docs/android.md): `android/toolchain.sh` fetches the repository's own JDK and SDK, `. android/loadenv.bash` puts them on the path, and `./gradlew test lint assembleDebug` from `android/` is what CI runs; lint's and Kotlin's warnings fail it. The pre-commit hook does not build it. A release is a tag `android-vX.Y.Z` on `main`, pushed by the user.
 - `node --env-file=.env.sandbox sync/src/cli.ts <auth <bank> <consent> | sync | status | banks <country> | import <format> <file> [--write]>`, against the sandbox only. docs/sandbox.md has the setup.
 
 ## Code conventions
@@ -40,6 +41,7 @@ The production system handles real bank data. That data must stay in the EU, so 
 - **Validate at the boundary.** Check API responses on arrival and fail on unexpected shapes, rather than guessing.
 - **Dependencies follow docs/architecture.md.** `shared`, `sync` and `server` have no runtime dependencies beyond other workspaces; a test enforces it. `client` may depend on other workspaces, and `react` and `react-dom`, the list in `scripts/workspaces.ts`; a test fails on anything else until it is added there on purpose. Ask before adding any dependency, runtime or development, anywhere; prefer FOSS.
 - **Development dependencies today:** `typescript`, `@types/node`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-config-prettier`, `prettier`, `esbuild`, `@types/react`, `@types/react-dom`. `typescript` stays on 6.x until `typescript-eslint` supports 7.
+- **The Android app's**, in `android/`: Gradle and the Android Gradle Plugin to build, with the Kotlin Gradle plugin choosing the Kotlin version, JUnit 4 and `org.json:json` to test, Temurin 21 and the Android SDK's packages through `android/toolchain.sh`. Its APK holds Kotlin's standard library and nothing else: no AndroidX. Every Gradle artifact is pinned in `android/gradle/verification-metadata.xml`.
 
 ## TypeScript without a build step
 
@@ -85,6 +87,9 @@ fixtures/
   config.json      generated
   app-data/        hand-written synthetic categories and rulesets;
                    npm run dev copies them into tmp/dev/
+android/           the Android app: a WebView around the client, its
+                   own pinned JDK and SDK (toolchain.sh), and its
+                   self-update
 bin/money          the command the image puts on the path
 Dockerfile         the image; .dockerignore lets in only what it needs
 scripts/           repository checks, and the image check

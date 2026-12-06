@@ -20,7 +20,7 @@ Out of scope: payments.
 
 ## Status
 
-Built: the archive format, the synthetic archive, the sync, with its commands `auth <bank> <consent>`, `sync`, `status` and `banks <country>`, and the import, `import <format> <file>`, and the image, which CI publishes from `main`. Of the app, the server: login, sessions, each person kept to their own accounts, strict headers, and its commands; the client's shell: a login page, themed light and dark; and categorising, with its four screens (the inbox, the transactions, the rules and the categories). Not built yet: totals and charts, pots, budgets and the year plan. [docs/architecture.md](docs/architecture.md) has the build order.
+Built: the archive format, the synthetic archive, the sync, with its commands `auth <bank> <consent>`, `sync`, `status` and `banks <country>`, and the import, `import <format> <file>`, and the image, which CI publishes from `main`. Of the app, the server: login, sessions, each person kept to their own accounts, strict headers, and its commands; the client's shell: a login page, themed light and dark; and categorising, with its four screens (the inbox, the transactions, the rules and the categories). An Android app around the client, sideloaded, that updates itself from GitHub releases. Not built yet: totals and charts, pots, budgets and the year plan. [docs/architecture.md](docs/architecture.md) has the build order.
 
 ## Tech stack
 
@@ -39,6 +39,7 @@ Built: the archive format, the synthetic archive, the sync, with its commands `a
 - [docs/infra.md](docs/infra.md): how this is hosted, backed up and monitored.
 - [docs/testing.md](docs/testing.md): how this is tested.
 - [docs/sandbox.md](docs/sandbox.md): running the sync against the Enable Banking sandbox.
+- [docs/android.md](docs/android.md): the Android app: building it, releasing it, installing it, and how it updates itself.
 
 ## Development data
 
