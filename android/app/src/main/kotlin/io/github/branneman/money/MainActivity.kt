@@ -16,6 +16,7 @@ import android.widget.Button
 import android.widget.Toast
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
+import io.github.branneman.money.update.Updates
 
 /**
  * The one screen: the client, loaded from BuildConfig.BASE_URL, edge to edge, with the
@@ -27,12 +28,14 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private lateinit var errorView: View
 
+    private lateinit var updates: Updates
     private val back = OnBackInvokedCallback { webView.goBack() }
     private var backRegistered = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        updates = Updates(this)
         root = findViewById(R.id.root)
         webView = findViewById(R.id.web)
         errorView = findViewById(R.id.error)
@@ -66,9 +69,18 @@ class MainActivity : Activity() {
         applyTheme()
     }
 
+    // Also runs after onCreate, so this covers launch: the update check is due then, unless
+    // one ran in the last few hours.
     override fun onResume() {
         super.onResume()
         webView.onResume()
+        updates.onResume()
+    }
+
+    // In the background: the moment an update may be installed.
+    override fun onStop() {
+        updates.onStop()
+        super.onStop()
     }
 
     override fun onPause() {

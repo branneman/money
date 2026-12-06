@@ -40,7 +40,7 @@ private fun port(uri: URI): Int = when {
 
 /**
  * The WebView's settings: what the client needs, and no more. No file or content access, no
- * new windows, no bridge from the page to native code (there is no addJavascriptInterface
+ * new windows, no bridge from the page to native code (no JavaScript interface is added,
  * anywhere), and the page can be inspected from a computer in a debug build only.
  */
 fun configure(webView: WebView, debug: Boolean) {
