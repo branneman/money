@@ -30,9 +30,17 @@ PLATFORM_TOOLS_URL_DARWIN_X64="$REPOSITORY/platform-tools_r37.0.3-darwin.zip"
 PLATFORM_TOOLS_SHA256_DARWIN_X64="df21339b9371fef9b19264404338dc686f59a88a1dce634b963da344909001d6"
 PLATFORM_TOOLS_URL_LINUX_X64="$REPOSITORY/platform-tools_r37.0.3-linux.zip"
 PLATFORM_TOOLS_SHA256_LINUX_X64="214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1"
-PLATFORM_VERSION="36 r02"
-PLATFORM_URL="$REPOSITORY/platform-36_r02.zip"
-PLATFORM_SHA256="37607369a28c5b640b3a7998868d45898ebcb777565a0e85f9acf36f29631d2e"
+# The build-tools the Android Gradle Plugin asks for; a build names the version it misses.
+BUILD_TOOLS_VERSION="36.0.0"
+BUILD_TOOLS_URL_DARWIN_X64="$REPOSITORY/build-tools_r36_macosx.zip"
+BUILD_TOOLS_SHA256_DARWIN_X64="04e7f3a72044de4926fa038fa0e251a37bba1e1c3fb8beab6f8401bfd9eb4bf3"
+BUILD_TOOLS_URL_LINUX_X64="$REPOSITORY/build-tools_r36_linux.zip"
+BUILD_TOOLS_SHA256_LINUX_X64="5d9ac77fb6ff43d9da518a337b4fcf8f9097113df531d99ccefe80ef7ce8250b"
+# The platform compileSdk names: Android 17, API 37.
+PLATFORM_DIR="android-37.0"
+PLATFORM_VERSION="37.0 r02"
+PLATFORM_URL="$REPOSITORY/platform-37.0_r02.zip"
+PLATFORM_SHA256="840b23e827f96e64aea4c89a1194aac3dc5f6bad37edb231c5c795d890330e8d"
 
 fail() {
   echo "toolchain: $*" >&2
@@ -44,11 +52,13 @@ case "$(uname -s)-$(uname -m)" in
     PLATFORM=darwin-x64
     JDK_URL=$JDK_URL_DARWIN_X64 JDK_SHA256=$JDK_SHA256_DARWIN_X64
     PLATFORM_TOOLS_URL=$PLATFORM_TOOLS_URL_DARWIN_X64 PLATFORM_TOOLS_SHA256=$PLATFORM_TOOLS_SHA256_DARWIN_X64
+    BUILD_TOOLS_URL=$BUILD_TOOLS_URL_DARWIN_X64 BUILD_TOOLS_SHA256=$BUILD_TOOLS_SHA256_DARWIN_X64
     ;;
   Linux-x86_64)
     PLATFORM=linux-x64
     JDK_URL=$JDK_URL_LINUX_X64 JDK_SHA256=$JDK_SHA256_LINUX_X64
     PLATFORM_TOOLS_URL=$PLATFORM_TOOLS_URL_LINUX_X64 PLATFORM_TOOLS_SHA256=$PLATFORM_TOOLS_SHA256_LINUX_X64
+    BUILD_TOOLS_URL=$BUILD_TOOLS_URL_LINUX_X64 BUILD_TOOLS_SHA256=$BUILD_TOOLS_SHA256_LINUX_X64
     ;;
   *) fail "no pinned JDK or SDK for $(uname -s) $(uname -m); add one to android/toolchain.sh" ;;
 esac
@@ -102,7 +112,24 @@ install() {
 install "$JDK" "$JDK_VERSION" "$JDK_URL" "$JDK_SHA256"
 [ -x "$JDK/bin/java" ] || fail "the JDK has no bin/java"
 install "$SDK/platform-tools" "$PLATFORM_TOOLS_VERSION" "$PLATFORM_TOOLS_URL" "$PLATFORM_TOOLS_SHA256"
-install "$SDK/platforms/android-36" "$PLATFORM_VERSION" "$PLATFORM_URL" "$PLATFORM_SHA256"
+install "$SDK/platforms/$PLATFORM_DIR" "$PLATFORM_VERSION" "$PLATFORM_URL" "$PLATFORM_SHA256"
+# The platform's archive has no package.xml, which sdkmanager writes from Google's repository
+# index, and without which the Android Gradle Plugin does not see an API 37.0 platform. This
+# is that file, from the index's entry for platforms;android-37.0, with what a local package
+# leaves out (the archive and its channel).
+cat >"$SDK/platforms/$PLATFORM_DIR/package.xml" <<'EOF'
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ns2:repository xmlns:ns2="http://schemas.android.com/repository/android/common/02" xmlns:ns3="http://schemas.android.com/sdk/android/repo/repository2/03"><localPackage path="platforms;android-37.0" obsolete="false"><type-details xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ns3:platformDetailsType"><api-level>37.0</api-level><codename></codename><extension-level>22</extension-level><base-extension>true</base-extension><layoutlib api="15"/></type-details><revision><major>2</major></revision><display-name>Android SDK Platform 37.0</display-name></localPackage></ns2:repository>
+EOF
+install "$SDK/build-tools/$BUILD_TOOLS_VERSION" "$BUILD_TOOLS_VERSION" "$BUILD_TOOLS_URL" "$BUILD_TOOLS_SHA256"
+
+# The Gradle wrapper's jar runs before anything else in a build, so it is checked here, by
+# the SHA-256 Gradle publishes at services.gradle.org/distributions/gradle-<v>-wrapper.jar.sha256.
+# The distribution it downloads is checked by distributionSha256Sum in its properties.
+WRAPPER_JAR_SHA256="621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8"
+actual=$(sha256_of "$ANDROID_DIR/gradle/wrapper/gradle-wrapper.jar")
+[ "$actual" = "$WRAPPER_JAR_SHA256" ] ||
+  fail "gradle/wrapper/gradle-wrapper.jar has SHA-256 $actual, not the pinned $WRAPPER_JAR_SHA256. If the wrapper was upgraded on purpose, check the jar against services.gradle.org and pin the new sum here"
 
 echo "sdk.dir=$SDK" >"$ANDROID_DIR/local.properties"
 echo "toolchain: JDK $JDK_VERSION and the SDK are in android/.toolchain/$PLATFORM" >&2

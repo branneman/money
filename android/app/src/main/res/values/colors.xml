@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The placeholder icon's blue, until the visual design is done. -->
+    <color name="icon_background">#2563EB</color>
+</resources>
