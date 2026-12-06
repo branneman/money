@@ -49,6 +49,22 @@ jobs:
       - run: docker build --build-arg "REVISION=$GITHUB_SHA" -t money:checked .
       - run: scripts/check-image.sh money:checked
 
+  # The Android app's unit tests, lint and debug build, with the repository's own pinned JDK
+  # and SDK (android/toolchain.sh). No secret: a release build is the release workflow's.
+  # `publish` does not wait for it, since the server's image does not contain the app.
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: android/toolchain.sh
+      - name: Test, lint and build the debug app
+        working-directory: android
+        run: |
+          . ./loadenv.bash
+          ./gradlew --no-daemon test lint assembleDebug
+
   # From main only, once everything else has passed. It builds again rather than taking the
   # image job's: a job that runs a branch's Dockerfile never holds a token that can write
   # packages.

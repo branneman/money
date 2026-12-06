@@ -1,0 +1,117 @@
+name: android-release
+
+# A tag android-vX.Y.Z on a commit on main becomes a GitHub release holding the signed APK and
+# android-manifest.json, the manifest the installed apps check for updates. The signing key,
+# its passwords and the production address are secrets of the environment android-release,
+# which only tags android-v* may use, so no branch's workflow can read them. docs/android.md
+# has the release process and the secrets.
+on:
+  push:
+    tags: ["android-v*"]
+
+permissions:
+  contents: read
+
+# Releases one at a time, so two tags cannot both read the same latest manifest.
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: android-release
+    permissions:
+      contents: write # to create the release
+    defaults:
+      run:
+        shell: bash # -eo pipefail
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Refuse a tag whose commit is not on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_REF_NAME is not on main; tag a commit on main"
+            exit 1
+          fi
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+
+      - name: The version, from the tag
+        id: version
+        run: node scripts/android-release.ts version "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+      # The newest release's manifest, so the new version code can be checked to be higher.
+      # The very first release has none; any other failure stops the release.
+      - name: The latest release's manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view --json tagName > /dev/null 2> "$RUNNER_TEMP/view.err"; then
+            gh release download --pattern android-manifest.json --output "$RUNNER_TEMP/previous.json"
+          elif grep -q "release not found" "$RUNNER_TEMP/view.err"; then
+            echo "No release yet: this is the first."
+          else
+            cat "$RUNNER_TEMP/view.err" >&2
+            exit 1
+          fi
+
+      - run: android/toolchain.sh
+
+      # Secrets reach the steps that need them through env only, never written into a command.
+      - name: Test, lint and build the signed release
+        working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          MONEY_BASE_URL: ${{ secrets.MONEY_BASE_URL }}
+          VERSION_CODE: ${{ steps.version.outputs.versionCode }}
+          VERSION_NAME: ${{ steps.version.outputs.versionName }}
+        run: |
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.p12"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          . ./loadenv.bash
+          ./gradlew --no-daemon test lintRelease assembleRelease \
+            -Pmoney.baseUrl="$MONEY_BASE_URL" \
+            -Pmoney.versionCode="$VERSION_CODE" \
+            -Pmoney.versionName="$VERSION_NAME"
+
+      - name: Check the signature, and write the manifest
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.versionName }}
+        run: |
+          apk="$RUNNER_TEMP/money-$VERSION_NAME.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$apk"
+          . android/loadenv.bash
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk"
+          previous=()
+          if [ -f "$RUNNER_TEMP/previous.json" ]; then previous=("$RUNNER_TEMP/previous.json"); fi
+          node scripts/android-release.ts manifest "$GITHUB_REF_NAME" "$apk" "$GITHUB_REPOSITORY" \
+            "${previous[@]}" > "$RUNNER_TEMP/android-manifest.json"
+          cat "$RUNNER_TEMP/android-manifest.json"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION_NAME: ${{ steps.version.outputs.versionName }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "$RUNNER_TEMP/money-$VERSION_NAME.apk" \
+            "$RUNNER_TEMP/android-manifest.json" \
+            --verify-tag --latest \
+            --title "Android $VERSION_NAME" \
+            --notes "The Android app, version $VERSION_NAME. Installing it and how it updates itself: docs/android.md."
+
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.p12"
