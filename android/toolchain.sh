@@ -123,6 +123,22 @@ cat >"$SDK/platforms/$PLATFORM_DIR/package.xml" <<'EOF'
 EOF
 install "$SDK/build-tools/$BUILD_TOOLS_VERSION" "$BUILD_TOOLS_VERSION" "$BUILD_TOOLS_URL" "$BUILD_TOOLS_SHA256"
 
+# The other two archives have only the older source.properties. The Android Gradle Plugin
+# would write their package.xml itself on its first build, printing a progress bar into the
+# build's output, which in CI is every build. These are what it writes.
+write_generic_package_xml() { # <dir> <path> <major> <minor> <micro> <display name>
+  cat >"$1/package.xml" <<EOF
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ns2:repository xmlns:ns2="http://schemas.android.com/repository/android/common/02" xmlns:ns5="http://schemas.android.com/repository/android/generic/02"><localPackage path="$2" obsolete="false"><type-details xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ns5:genericDetailsType"/><revision><major>$3</major><minor>$4</minor><micro>$5</micro></revision><display-name>$6</display-name></localPackage></ns2:repository>
+EOF
+}
+IFS=. read -r major minor micro <<<"$PLATFORM_TOOLS_VERSION"
+write_generic_package_xml "$SDK/platform-tools" "platform-tools" "$major" "$minor" "$micro" \
+  "Android SDK Platform-Tools $PLATFORM_TOOLS_VERSION"
+IFS=. read -r major minor micro <<<"$BUILD_TOOLS_VERSION"
+write_generic_package_xml "$SDK/build-tools/$BUILD_TOOLS_VERSION" "build-tools;$BUILD_TOOLS_VERSION" \
+  "$major" "$minor" "$micro" "Android SDK Build-Tools $major"
+
 # The Gradle wrapper's jar runs before anything else in a build, so it is checked here, by
 # the SHA-256 Gradle publishes at services.gradle.org/distributions/gradle-<v>-wrapper.jar.sha256.
 # The distribution it downloads is checked by distributionSha256Sum in its properties.
