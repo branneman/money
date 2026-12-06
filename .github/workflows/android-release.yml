@@ -80,7 +80,7 @@ jobs:
           export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.p12"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
           . ./loadenv.bash
-          ./gradlew --no-daemon test lintRelease assembleRelease \
+          ./gradlew --console=plain test lintRelease assembleRelease \
             -Pmoney.baseUrl="$MONEY_BASE_URL" \
             -Pmoney.versionCode="$VERSION_CODE" \
             -Pmoney.versionName="$VERSION_NAME"

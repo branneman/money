@@ -63,7 +63,7 @@ jobs:
         working-directory: android
         run: |
           . ./loadenv.bash
-          ./gradlew --no-daemon test lint assembleDebug
+          ./gradlew --console=plain test lint assembleDebug
 
   # From main only, once everything else has passed. It builds again rather than taking the
   # image job's: a job that runs a branch's Dockerfile never holds a token that can write
