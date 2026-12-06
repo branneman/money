@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The page, and over it, when the page cannot be loaded, the error view. The root's
-     padding is the system bars' insets, set in MainActivity. -->
+     padding is the system bars' insets, set in MainActivity, so it cannot be a <merge>
+     as lint, which does not see that padding, suggests. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
+    tools:ignore="MergeRootFrame"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 

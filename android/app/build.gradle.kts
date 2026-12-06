@@ -10,30 +10,40 @@ plugins {
 // from the release's tag (docs/android.md). A debug build needs none of them, so they are
 // read lazily and checked only when a release task runs.
 
-fun refuse(message: String): Nothing = throw GradleException(message)
+// An object, not functions of the script: the configuration cache stores the lambdas that
+// call these, and a lambda that called a script function would hold the whole script.
+object ReleaseInputs {
+    fun refuse(message: String): Nothing = throw GradleException(message)
 
+    fun present(name: String, value: String): String =
+        value.ifEmpty { refuse("A release build needs -P$name") }
+
+    // The origin the app loads: https, a host, nothing else. Stored without a trailing slash.
+    fun baseUrl(value: String): String {
+        val uri = runCatching { URI(value) }.getOrNull()
+            ?: refuse("money.baseUrl is not a URL")
+        val plain = uri.scheme == "https" && uri.host != null && uri.rawUserInfo == null &&
+            uri.port == -1 && uri.rawQuery == null && uri.rawFragment == null &&
+            (uri.rawPath == "" || uri.rawPath == "/")
+        if (!plain) refuse("money.baseUrl must be https://<host>, with no port, path, query or userinfo")
+        return "https://${uri.host}"
+    }
+
+    fun versionCode(value: String): Int =
+        value.toIntOrNull()?.takeIf { it > 0 } ?: refuse("money.versionCode must be a positive integer")
+
+    fun versionName(value: String): String =
+        if (Regex("""[1-9][0-9]*\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)""").matches(value)) value
+        else refuse("money.versionName must be X.Y.Z")
+}
+
+// Evaluated only when a release task is in the build, never for a debug build.
 fun required(name: String): Provider<String> =
-    providers.gradleProperty(name).orElse(providers.provider { refuse("A release build needs -P$name") })
+    providers.gradleProperty(name).orElse("").map { ReleaseInputs.present(name, it) }
 
-// The origin the app loads: https, a host, nothing else. Stored without a trailing slash.
-fun checkedBaseUrl(value: String): String {
-    val uri = runCatching { URI(value) }.getOrNull()
-        ?: refuse("money.baseUrl is not a URL")
-    val plain = uri.scheme == "https" && uri.host != null && uri.rawUserInfo == null &&
-        uri.port == -1 && uri.rawQuery == null && uri.rawFragment == null &&
-        (uri.rawPath == "" || uri.rawPath == "/")
-    if (!plain) refuse("money.baseUrl must be https://<host>, with no port, path, query or userinfo")
-    return "https://${uri.host}"
-}
-
-val releaseBaseUrl = required("money.baseUrl").map(::checkedBaseUrl)
-val releaseVersionCode = required("money.versionCode").map {
-    it.toIntOrNull()?.takeIf { code -> code > 0 } ?: refuse("money.versionCode must be a positive integer")
-}
-val releaseVersionName = required("money.versionName").map {
-    if (Regex("""[1-9][0-9]*\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)""").matches(it)) it
-    else refuse("money.versionName must be X.Y.Z")
-}
+val releaseBaseUrl = required("money.baseUrl").map { ReleaseInputs.baseUrl(it) }
+val releaseVersionCode = required("money.versionCode").map { ReleaseInputs.versionCode(it) }
+val releaseVersionName = required("money.versionName").map { ReleaseInputs.versionName(it) }
 
 val signingVariables = listOf(
     "ANDROID_KEYSTORE_PATH",
@@ -63,6 +73,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
+    // A warning fails the build, so its output stays clean. A failing lint prints its
+    // findings, which is where CI's log shows them.
+    lint {
+        warningsAsErrors = true
+    }
+
     signingConfigs {
         create("release") {
             System.getenv("ANDROID_KEYSTORE_PATH")?.let { storeFile = file(it) }
@@ -87,6 +103,12 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
+}
+
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         variant.buildConfigFields?.put(
@@ -100,10 +122,14 @@ androidComponents {
     }
 }
 
+// The message is worked out when the build is configured, so the action holds only a string
+// (as the configuration cache requires), and fails only when a release task runs.
+val missingSigning = signingVariables.filter { System.getenv(it).isNullOrEmpty() }
+val signingProblem = if (missingSigning.isEmpty()) "" else "A release build needs ${missingSigning.joinToString()} in the environment"
 val checkReleaseSigning = tasks.register("checkReleaseSigning") {
-    val missing = signingVariables.filter { System.getenv(it).isNullOrEmpty() }
+    val problem = signingProblem
     doLast {
-        if (missing.isNotEmpty()) refuse("A release build needs ${missing.joinToString()} in the environment")
+        if (problem.isNotEmpty()) throw GradleException(problem)
     }
 }
 

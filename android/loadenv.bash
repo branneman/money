@@ -18,6 +18,9 @@ elif [ ! -d "$_money_android_dir/.toolchain/$_money_platform/jdk" ]; then
 else
   export JAVA_HOME="$_money_android_dir/.toolchain/$_money_platform/jdk"
   export ANDROID_HOME="$_money_android_dir/.toolchain/$_money_platform/sdk"
+  # Gradle's own home too: its caches, the wrapper's distribution, and no settings from
+  # ~/.gradle, whose org.gradle.java.home would otherwise override JAVA_HOME.
+  export GRADLE_USER_HOME="$_money_android_dir/.toolchain/$_money_platform/gradle"
   export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
 fi
 

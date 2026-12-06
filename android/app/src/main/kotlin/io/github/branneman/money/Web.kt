@@ -1,5 +1,6 @@
 package io.github.branneman.money
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.net.Uri
 import android.webkit.CookieManager
@@ -42,7 +43,11 @@ private fun port(uri: URI): Int = when {
  * The WebView's settings: what the client needs, and no more. No file or content access, no
  * new windows, no bridge from the page to native code (no JavaScript interface is added,
  * anywhere), and the page can be inspected from a computer in a debug build only.
+ *
+ * JavaScript is on because the client is a JavaScript app. Lint warns about that call in any
+ * app; here the page is only ever our own origin, served with a strict Content Security Policy.
  */
+@SuppressLint("SetJavaScriptEnabled")
 fun configure(webView: WebView, debug: Boolean) {
     WebView.setWebContentsDebuggingEnabled(debug)
     webView.settings.apply {
