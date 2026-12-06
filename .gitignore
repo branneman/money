@@ -25,3 +25,13 @@ node_modules/
 
 # The client's build
 client/dist/
+
+# Android: the per-repository toolchain, builds and the release key
+android/.toolchain/
+android/local.properties
+android/.gradle/
+android/.kotlin/
+android/**/build/
+*.p12
+*.jks
+*.keystore

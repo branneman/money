@@ -1,0 +1,24 @@
+# Puts this repository's own JDK and Android SDK first, for this shell. Source it, after
+# android/toolchain.sh has fetched them:
+#
+#   . android/loadenv.bash
+
+_money_android_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+case "$(uname -s)-$(uname -m)" in
+  Darwin-x86_64) _money_platform=darwin-x64 ;;
+  Linux-x86_64) _money_platform=linux-x64 ;;
+  *) _money_platform="" ;;
+esac
+
+if [ -z "$_money_platform" ]; then
+  echo "loadenv: no pinned toolchain for $(uname -s) $(uname -m)" >&2
+elif [ ! -d "$_money_android_dir/.toolchain/$_money_platform/jdk" ]; then
+  echo "loadenv: run android/toolchain.sh first" >&2
+else
+  export JAVA_HOME="$_money_android_dir/.toolchain/$_money_platform/jdk"
+  export ANDROID_HOME="$_money_android_dir/.toolchain/$_money_platform/sdk"
+  export PATH="$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH"
+fi
+
+unset _money_android_dir _money_platform
