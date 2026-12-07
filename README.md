@@ -91,4 +91,16 @@ Both run inside the container. `hash-password` needs nothing but the repository,
 
 `npm run build:client` writes the client's production build into `client/dist/`, which the image builds for itself.
 
+## Building the Android app
+
+A debug APK, built locally with no release key and no production address:
+
+```sh
+android/toolchain.sh       # once: the repository's own JDK and SDK
+. android/loadenv.bash
+cd android && ./gradlew assembleDebug
+```
+
+The APK is `android/app/build/outputs/apk/debug/app-debug.apk`. It is signed with the machine's debug key, which every Android install needs, and is the app `io.github.branneman.money.debug`, beside a release install, loading the development server at `http://localhost:8080`. `./gradlew installDebug` installs it on a phone connected over adb; [docs/android.md](docs/android.md) has the rest, and how a release is built.
+
 **An install warns that esbuild's install script is not approved.** That is expected and needs no action: esbuild's binary comes from its platform package, an optional dependency, and not from the script. The image's build runs `npm ci --ignore-scripts` for the same reason.
