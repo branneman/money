@@ -73,6 +73,15 @@ test("uncategorisedCount", () => {
   );
 });
 
+// The bar and the inbox screen both show uncategorisedCount over the lens's rows: a skip
+// takes a row out of this visit's queue, but it is still left to categorise.
+test("a skip leaves the queue, not the count of what is left", () => {
+  const rows = [row("a", "2026-01-01", "Shop"), row("b", "2026-03-01", "Shop")];
+  const skipped = new Set([identityOf(rows[1].transaction)]);
+  assert.equal(uncategorisedQueue(rows, skipped).length, 1);
+  assert.equal(uncategorisedCount(rows), 2);
+});
+
 test("alwaysRule: one phrase, no direction, the category", () => {
   const rule = alwaysRule({ id: "r-abcdefgh", phrase: "shop", category: "c-groceries" });
   assert.deepEqual(rule, {

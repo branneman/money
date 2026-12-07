@@ -21,7 +21,7 @@ import { alwaysPlan } from "./always.ts";
 import type { AlwaysPlan } from "./always.ts";
 import styles from "./Inbox.module.css";
 import { InboxCard } from "./InboxCard.tsx";
-import { alwaysRule, uncategorisedQueue } from "./queue.ts";
+import { alwaysRule, uncategorisedCount, uncategorisedQueue } from "./queue.ts";
 
 type Notice = {
   text: string;
@@ -204,7 +204,8 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
       <h1 ref={headingRef} tabIndex={-1}>
         {labels.inbox}
       </h1>
-      <p className={styles.left}>{inboxCopy.left(queue.length)}</p>
+      {/* What is left to categorise, as the bar counts it: a skip only defers a row. */}
+      <p className={styles.left}>{inboxCopy.left(uncategorisedCount(rows))}</p>
       {current === undefined ? (
         <p>
           {inboxCopy.empty} {skipped.size > 0 ? inboxCopy.skipped(skipped.size) : null}

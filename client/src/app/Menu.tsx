@@ -5,7 +5,7 @@
 import { useId, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 
-import { labels } from "../copy.ts";
+import { inboxCopy, labels } from "../copy.ts";
 import { LOCALE } from "../format.ts";
 import { pathOf } from "../router.ts";
 import type { Screen } from "../router.ts";
@@ -85,7 +85,14 @@ export function Menu({
               >
                 {label}
                 {target === "inbox" && inboxLeft !== null && inboxLeft > 0 ? (
-                  <span className={styles.count}>{inboxLeft.toLocaleString(LOCALE)}</span>
+                  <>
+                    <span className={styles.count} aria-hidden="true">
+                      {inboxLeft.toLocaleString(LOCALE)}
+                    </span>
+                    <span className="visually-hidden">
+                      {inboxCopy.menuLeft(inboxLeft.toLocaleString(LOCALE))}
+                    </span>
+                  </>
                 ) : null}
               </a>
             </li>

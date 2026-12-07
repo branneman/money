@@ -84,6 +84,8 @@ export const saveCopy = {
 // The inbox.
 export const inboxCopy = {
   left: (n: number) => (n === 1 ? "1 left" : `${n} left`),
+  // After "Inbox" in the menu, for a screen reader; the eye sees the number and its dot.
+  menuLeft: (n: string) => `, ${n} left`,
   empty: "Nothing left to categorise.",
   skipped: (n: number) => `${n} skipped. Reload to see them again.`,
   noCounterparty: "No counterparty",
