@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The client's own surface and text (client/src/styles/tokens.css), light, so the
+    <!-- The client's own ground and ink (client/src/styles/tokens.css), light, so the
          system bars' padding and the error view match the page. -->
-    <color name="surface">#FFFFFF</color>
-    <color name="text">#181B21</color>
-    <!-- The error view's button: the client's border, and a pressed fill. -->
-    <color name="border">#8C94A1</color>
-    <color name="button_pressed">#ECEEF2</color>
-    <!-- The placeholder icon: the client's accent blue, until the visual design is done. -->
-    <color name="icon_background">#2459C2</color>
+    <color name="surface">#E9E7E2</color>
+    <color name="text">#1E1E1E</color>
+    <!-- The error view's button: the client's field edge, and the panel as a pressed fill. -->
+    <color name="border">#858076</color>
+    <color name="button_pressed">#F6F5F2</color>
+    <!-- The client's bar, which shows under the status bar. -->
+    <color name="bar">#262626</color>
+    <!-- The launcher icon's background: the bar's charcoal, behind the yellow key. -->
+    <color name="icon_background">#262626</color>
 </resources>

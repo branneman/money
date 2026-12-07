@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
@@ -30,6 +31,7 @@ class MainActivity : Activity() {
     private lateinit var root: View
     private lateinit var webView: WebView
     private lateinit var errorView: View
+    private var statusBarHeight = 0
 
     private lateinit var updates: Updates
     private val back = OnBackInvokedCallback {
@@ -50,6 +52,8 @@ class MainActivity : Activity() {
             val types = WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime()
             val bars = insets.getInsets(types)
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            statusBarHeight = bars.top
+            paintWindowBackground()
             WindowInsets.CONSUMED
         }
         applyTheme()
@@ -109,9 +113,8 @@ class MainActivity : Activity() {
     }
 
     private fun applyTheme() {
-        // The window's background shows in the padding under the system bars.
         val surface = getColor(R.color.surface)
-        window.setBackgroundDrawable(ColorDrawable(surface))
+        paintWindowBackground()
         webView.setBackgroundColor(surface)
         errorView.setBackgroundColor(surface)
         // Not re-inflated when the theme changes, so its colours are set again here.
@@ -119,10 +122,24 @@ class MainActivity : Activity() {
             background = getDrawable(R.drawable.retry_button)
             setTextColor(getColor(R.color.text))
         }
-        val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        // The status bar's strip is the bar's colour in both themes, so its icons are always
+        // light; the navigation bar's strip is the surface, so its icons follow the theme.
+        val lightNavigation = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         val dark = resources.configuration.isNightModeActive
-        window.insetsController?.setSystemBarsAppearance(if (dark) 0 else light, light)
+        window.insetsController?.setSystemBarsAppearance(
+            if (dark) 0 else lightNavigation,
+            lightNavigation or WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
+        )
+    }
+
+    // The window's background shows in the padding under the system bars: the bar's colour
+    // over the status bar's height, the surface everywhere else.
+    private fun paintWindowBackground() {
+        val background = LayerDrawable(
+            arrayOf(ColorDrawable(getColor(R.color.bar)), ColorDrawable(getColor(R.color.surface))),
+        )
+        background.setLayerInset(1, 0, statusBarHeight, 0, 0)
+        window.setBackgroundDrawable(background)
     }
 
     // Anything not on our origin opens in another app, as a plain link: an intent: URL is

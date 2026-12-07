@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The client's dark surface and text (client/src/styles/tokens.css). -->
-    <color name="surface">#0F1115</color>
-    <color name="text">#F6F7F9</color>
-    <color name="border">#6B7380</color>
-    <color name="button_pressed">#262B33</color>
+    <!-- The client's dark ground and ink (client/src/styles/tokens.css). -->
+    <color name="surface">#1C1C1B</color>
+    <color name="text">#ECEBE7</color>
+    <color name="border">#7F7B72</color>
+    <color name="button_pressed">#262624</color>
+    <color name="bar">#0F0F0F</color>
 </resources>

@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A placeholder: a white rounded square inside the adaptive icon's safe zone (the middle
-     66 of 108), on the blue background. -->
+<!-- The key of client/src/icon.svg (a 32 viewBox) scaled by 66/32 into the adaptive icon's safe
+     zone, the middle 66 of 108: a yellow circle, centred, with the two bars of the =. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M44,38 L64,38 A6,6 0 0 1 70,44 L70,64 A6,6 0 0 1 64,70 L44,70 A6,6 0 0 1 38,64 L38,44 A6,6 0 0 1 44,38 Z" />
+        android:fillColor="#F5A623"
+        android:pathData="M54,21 A33,33 0 1 1 54,87 A33,33 0 1 1 54,21 Z" />
+    <path
+        android:fillColor="#1E1E1E"
+        android:pathData="M39.56,44.72 H68.44 V50.91 H39.56 Z M39.56,57.09 H68.44 V63.28 H39.56 Z" />
 </vector>

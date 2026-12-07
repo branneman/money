@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The key as one colour, for themed icons to tint: the circle's outline, a ring 3 wide
+     inside the safe zone, and the two bars of the = at the foreground's geometry. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M54,21 A33,33 0 1 1 54,87 A33,33 0 1 1 54,21 Z M54,24 A30,30 0 1 0 54,84 A30,30 0 1 0 54,24 Z M39.56,44.72 H68.44 V50.91 H39.56 Z M39.56,57.09 H68.44 V63.28 H39.56 Z" />
+</vector>
