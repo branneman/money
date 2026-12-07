@@ -16,7 +16,7 @@ import java.security.MessageDigest
 /** The newest release's manifest, a release asset of every release (docs/android.md). */
 const val MANIFEST_URL = "https://github.com/branneman/money/releases/latest/download/android-manifest.json"
 
-/** How long after a check the next one is due, at a resume. */
+/** How long after a check the next one is due, at a resume; at a launch one always is. */
 const val CHECK_INTERVAL_MILLIS: Long = 4 * 60 * 60 * 1000L
 
 private const val RELEASES_PATH = "/branneman/money/releases/download/"
@@ -73,9 +73,13 @@ private fun isReleaseAsset(url: String, versionName: String): Boolean {
 /** Whether the published version is newer than the one running. Equal or lower never is. */
 fun isUpdate(manifest: Manifest, installedVersionCode: Int): Boolean = manifest.versionCode > installedVersionCode
 
-/** Whether a check is due. A last check in the future means the clock went back: due. */
-fun isCheckDue(lastCheckMillis: Long?, nowMillis: Long): Boolean =
-    lastCheckMillis == null || lastCheckMillis > nowMillis || nowMillis - lastCheckMillis >= CHECK_INTERVAL_MILLIS
+/**
+ * Whether a check is due: always at a launch, and at a resume once [CHECK_INTERVAL_MILLIS] have
+ * passed since the last one. A last check in the future means the clock went back: due.
+ */
+fun isCheckDue(atLaunch: Boolean, lastCheckMillis: Long?, nowMillis: Long): Boolean =
+    atLaunch || lastCheckMillis == null || lastCheckMillis > nowMillis ||
+        nowMillis - lastCheckMillis >= CHECK_INTERVAL_MILLIS
 
 /** The SHA-256 of everything the stream holds, in lowercase hex. */
 fun sha256Hex(input: InputStream): String {

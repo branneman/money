@@ -125,12 +125,20 @@ class UpdatePolicyTest {
     }
 
     @Test
-    fun `a check is due after four hours, never before, and always when the clock went back`() {
+    fun `at a resume a check is due after four hours, never before, and always when the clock went back`() {
         val now = 1_000_000_000_000L
-        assertTrue(isCheckDue(lastCheckMillis = null, nowMillis = now))
-        assertFalse(isCheckDue(lastCheckMillis = now - CHECK_INTERVAL_MILLIS + 1, nowMillis = now))
-        assertTrue(isCheckDue(lastCheckMillis = now - CHECK_INTERVAL_MILLIS, nowMillis = now))
-        assertTrue(isCheckDue(lastCheckMillis = now + 60_000, nowMillis = now))
+        assertTrue(isCheckDue(atLaunch = false, lastCheckMillis = null, nowMillis = now))
+        assertFalse(isCheckDue(atLaunch = false, lastCheckMillis = now - CHECK_INTERVAL_MILLIS + 1, nowMillis = now))
+        assertTrue(isCheckDue(atLaunch = false, lastCheckMillis = now - CHECK_INTERVAL_MILLIS, nowMillis = now))
+        assertTrue(isCheckDue(atLaunch = false, lastCheckMillis = now + 60_000, nowMillis = now))
+    }
+
+    @Test
+    fun `at a launch a check is always due, however recent the last one`() {
+        val now = 1_000_000_000_000L
+        assertTrue(isCheckDue(atLaunch = true, lastCheckMillis = now - 60_000, nowMillis = now))
+        assertTrue(isCheckDue(atLaunch = true, lastCheckMillis = now, nowMillis = now))
+        assertTrue(isCheckDue(atLaunch = true, lastCheckMillis = null, nowMillis = now))
     }
 
     @Test

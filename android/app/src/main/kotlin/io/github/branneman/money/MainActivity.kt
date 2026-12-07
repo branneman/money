@@ -75,8 +75,8 @@ class MainActivity : Activity() {
         applyTheme()
     }
 
-    // Also runs after onCreate, so this covers launch: the update check is due then, unless
-    // one ran in the last few hours.
+    // Also runs after onCreate: at a launch an update check always runs, and at a later
+    // resume once the last one is four hours old.
     override fun onResume() {
         super.onResume()
         webView.onResume()

@@ -58,6 +58,10 @@ private object UpdateState {
 }
 
 class Updates(private val activity: Activity) {
+    // Made in the activity's onCreate, so its first resume that gets as far as checking is the
+    // launch, when a check always runs.
+    private var launching = true
+
     private val context: Context = activity.applicationContext
 
     fun onResume() {
@@ -74,7 +78,9 @@ class Updates(private val activity: Activity) {
         val prefs = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         val last = if (prefs.contains(LAST_CHECK)) prefs.getLong(LAST_CHECK, 0) else null
-        if (UpdateState.checking || !isCheckDue(last, now)) return
+        val atLaunch = launching
+        launching = false
+        if (UpdateState.checking || !isCheckDue(atLaunch, last, now)) return
         prefs.edit().putLong(LAST_CHECK, now).apply()
         UpdateState.checking = true
         UpdateState.worker.execute { check() }

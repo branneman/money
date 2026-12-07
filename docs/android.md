@@ -139,7 +139,7 @@ Only native changes need a release. A change to the client is an ordinary deploy
 
 ## How updates work
 
-- **When:** at launch, and when the app comes back to the front if the last check is more than four hours old. A debug build never checks.
+- **When:** at every launch, when the app starts afresh rather than coming back from the background, and when it comes back to the front if the last check is more than four hours old. A debug build never checks.
 - **What:** it reads `android-manifest.json` from the latest release, which holds `versionCode`, `versionName`, `apkUrl` and `sha256`, and refuses it unless every field is exactly as expected and the APK is this repository's for that version. A higher `versionCode` than its own is an update.
 - **Download:** to the app's cache, with the SHA-256 checked as it is written; a mismatch, or a download that breaks off, leaves nothing. Then the APK's signing certificate must be the running app's, and its package name the same.
 - **Install:** when the app goes to the background, never while it is in use, through an installer session that asks for no tap. The installer replaces the app and ends its process; the next launch is the new version, still logged in, since the WebView's cookies survive an update.
