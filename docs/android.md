@@ -104,17 +104,16 @@ gh api -X POST repos/branneman/money/environments/android-release/deployment-bra
   -f name='android-v*' -f type=tag
 ```
 
-and its five secrets (each command without `--body` asks for the value):
+and its four secrets (each command without `--body` asks for the value):
 
 ```sh
 base64 -i ~/money-release.p12 | gh secret set ANDROID_KEYSTORE_BASE64 --env android-release
 gh secret set ANDROID_KEYSTORE_PASSWORD --env android-release
 gh secret set ANDROID_KEY_ALIAS --env android-release --body money
-gh secret set ANDROID_KEY_PASSWORD --env android-release   # the keystore's password
 gh secret set MONEY_BASE_URL --env android-release         # https://<the app's host>
 ```
 
-`MONEY_BASE_URL` is the production address. This repository is public and never names the host, so it is built into the APK from here. It must be `https://` and a host, nothing else; the build refuses anything more.
+`MONEY_BASE_URL` is the production address. This repository is public and never names the host, so it is built into the APK from here. It must be `https://` and a host, nothing else, as in `https://money.example.org`; a trailing `/` is accepted and dropped, and the build refuses anything more.
 
 ## Releasing
 

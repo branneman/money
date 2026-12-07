@@ -49,7 +49,6 @@ val signingVariables = listOf(
     "ANDROID_KEYSTORE_PATH",
     "ANDROID_KEYSTORE_PASSWORD",
     "ANDROID_KEY_ALIAS",
-    "ANDROID_KEY_PASSWORD",
 )
 
 android {
@@ -84,7 +83,8 @@ android {
             System.getenv("ANDROID_KEYSTORE_PATH")?.let { storeFile = file(it) }
             storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
             keyAlias = System.getenv("ANDROID_KEY_ALIAS")
-            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            // A PKCS12 keystore has one password, for the store and its key alike.
+            keyPassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
             storeType = "PKCS12"
         }
     }
