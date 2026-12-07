@@ -1,0 +1,72 @@
+@layer components {
+  /* Square rows with a rule between them, inside the panel the preview sits on. Two lines
+     where it is narrow, the counterparty and the amount over the date; one row, the date
+     first, where it has room. */
+  .list {
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    container-type: inline-size;
+  }
+
+  .row,
+  .more {
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "counterparty amount"
+      "date date";
+    gap: 0 var(--space-3);
+    padding-block: var(--space-1);
+  }
+
+  .more {
+    padding-block: var(--space-1);
+    color: var(--color-ink-muted);
+  }
+
+  .date {
+    grid-area: date;
+    color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-sm);
+  }
+
+  .counterparty {
+    grid-area: counterparty;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .amount {
+    grid-area: amount;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  /* Money in, where it shares the column with money out. */
+  .in {
+    color: var(--color-in);
+  }
+
+  @container (width >= 24em) {
+    .row {
+      grid-template-columns: 6.5em minmax(0, 1fr) auto;
+      grid-template-areas: "date counterparty amount";
+      align-items: center;
+      min-block-size: var(--row);
+      padding-block: 0;
+    }
+
+    .date {
+      font-size: inherit;
+      line-height: inherit;
+    }
+  }
+}

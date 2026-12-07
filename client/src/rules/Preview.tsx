@@ -1,13 +1,12 @@
 // What a change to the rules moves, from which category to which, with counts; each move opens
 // onto its transactions. The one-line summary is read out once it settles after a change.
-import { identityOf } from "@money/shared";
 import type { Move } from "@money/shared";
 import { useEffect, useState } from "react";
 
-import { rulesCopy, tableCopy } from "../copy.ts";
-import { formatAmount } from "../format.ts";
+import { rulesCopy } from "../copy.ts";
 import { toggled } from "../transactions/selection.ts";
 import controls from "../ui/controls.module.css";
+import { MovedList } from "../ui/MovedList.tsx";
 import styles from "./Rules.module.css";
 
 // The transactions of one move shown at most, when it is opened.
@@ -63,20 +62,11 @@ export function Preview({
                   {open ? rulesCopy.hide : rulesCopy.show}
                 </button>
                 {open ? (
-                  <ul className={styles.moved}>
-                    {move.transactions.slice(0, SHOWN).map((t) => (
-                      <li key={identityOf(t)}>
-                        {t.date}
-                        {tableCopy.dot}
-                        {t.counterparty_name ?? tableCopy.noCounterparty}
-                        {tableCopy.dot}
-                        <span className="tabular">{formatAmount(t.amount, t.currency)}</span>
-                      </li>
-                    ))}
-                    {move.transactions.length > SHOWN ? (
-                      <li>{rulesCopy.andMore(move.transactions.length - SHOWN)}</li>
-                    ) : null}
-                  </ul>
+                  <MovedList
+                    transactions={move.transactions}
+                    shown={SHOWN}
+                    andMore={rulesCopy.andMore}
+                  />
                 ) : null}
               </li>
             );

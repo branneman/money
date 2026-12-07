@@ -5,7 +5,7 @@ import { identityOf, UNCATEGORISED } from "@money/shared";
 import { memo, useEffect, useId, useRef } from "react";
 
 import { tableCopy } from "../copy.ts";
-import { formatAmount } from "../format.ts";
+import { formatAmount, formatMonth, formatShortDate } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { shownCount } from "./query.ts";
 import type { Group, GroupBy, Row } from "./query.ts";
@@ -21,6 +21,7 @@ const TransactionRow = memo(function TransactionRow({
   row,
   identity,
   chosen,
+  thisYear,
   nameOf,
   onToggle,
   onOpen,
@@ -28,27 +29,35 @@ const TransactionRow = memo(function TransactionRow({
   row: Row;
   identity: string;
   chosen: boolean;
+  // A date in this year is shown without it.
+  thisYear: number;
   nameOf: (category: string | null) => string;
   onToggle: (identity: string) => void;
   onOpen: (identity: string, opener: HTMLElement) => void;
 }) {
   const { transaction: t, categorised: c } = row;
   const counterparty = t.counterparty_name ?? tableCopy.noCounterparty;
-  const amount = formatAmount(t.amount, t.currency);
+  const date = formatShortDate(t.date, thisYear);
+  // Money in and out share the column, which carries the currency: a sign on each, and the
+  // money in in its colour.
+  const amount = formatAmount(t.amount, t.currency, { symbol: false, sign: "always" });
+  const amountClass = t.amount > 0 ? `${styles.amount} ${styles.in}` : styles.amount;
   const mark =
     c.why.kind === "hand" ? tableCopy.markHand : c.why.kind === "rule" ? tableCopy.markRule : null;
   return (
     <li className={chosen ? `${styles.row} ${styles.chosen}` : styles.row}>
       <label className={styles.pick}>
         <input type="checkbox" checked={chosen} onChange={() => onToggle(identity)} />
-        <span className="visually-hidden">{tableCopy.selectRow(counterparty, t.date, amount)}</span>
+        <span className="visually-hidden">
+          {tableCopy.selectRow(counterparty, date, formatAmount(t.amount, t.currency))}
+        </span>
       </label>
       <button
         type="button"
         className={styles.open}
         onClick={(event) => onOpen(identity, event.currentTarget)}
       >
-        <span className={`${styles.date} tabular`}>{t.date}</span>
+        <span className={styles.date}>{date}</span>
         <span className={styles.counterparty}>{counterparty}</span>
         <span className={styles.description}>
           {t.description === "" ? tableCopy.noDescription : t.description}
@@ -63,7 +72,7 @@ const TransactionRow = memo(function TransactionRow({
             </span>
           )}
         </span>
-        <span className={`${styles.amount} tabular`}>{amount}</span>
+        <span className={`${amountClass} tabular`}>{amount}</span>
       </button>
     </li>
   );
@@ -91,6 +100,7 @@ export function RowList({
   onMore: () => void;
 }) {
   const baseId = useId();
+  const thisYear = new Date().getFullYear();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef(onMore);
   useEffect(() => {
@@ -118,6 +128,8 @@ export function RowList({
         return nameOf(key === UNCATEGORISED ? null : key);
       case "counterparty":
         return key === "" ? tableCopy.noCounterparty : key;
+      case "month":
+        return formatMonth(key);
       default:
         return key;
     }
@@ -133,6 +145,7 @@ export function RowList({
             row={row}
             identity={identity}
             chosen={chosen.has(identity)}
+            thisYear={thisYear}
             nameOf={nameOf}
             onToggle={onToggle}
             onOpen={onOpen}

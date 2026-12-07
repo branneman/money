@@ -1,6 +1,6 @@
 import type { Match } from "@money/shared";
 import { copy, matchWords } from "../copy.ts";
-import { formatAmount } from "../format.ts";
+import { formatAmount, formatDate } from "../format.ts";
 
 export const describeMatch = (match: Match, names: ReadonlyMap<string, string>): string => {
   const name = (key: string): string => names.get(key) ?? key;
@@ -26,9 +26,10 @@ export const describeMatch = (match: Match, names: ReadonlyMap<string, string>):
   if (match.amount_max !== undefined)
     phrases.push(matchWords.amountAtMost(formatAmount(match.amount_max, "EUR")));
   if (match.date_from !== undefined && match.date_to !== undefined)
-    phrases.push(matchWords.fromTo(match.date_from, match.date_to));
-  else if (match.date_from !== undefined) phrases.push(matchWords.from(match.date_from));
-  else if (match.date_to !== undefined) phrases.push(matchWords.to(match.date_to));
+    phrases.push(matchWords.fromTo(formatDate(match.date_from), formatDate(match.date_to)));
+  else if (match.date_from !== undefined)
+    phrases.push(matchWords.from(formatDate(match.date_from)));
+  else if (match.date_to !== undefined) phrases.push(matchWords.to(formatDate(match.date_to)));
   if (match.takes_from !== undefined)
     phrases.push(matchWords.takesOver(match.takes_from.map(name).join(matchWords.list)));
   return phrases.length === 0 ? copy.matchesEverything : phrases.join(matchWords.phrases);

@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatAmount, formatDate, formatMonth, formatShortDate } from "./format.ts";
+import {
+  formatAmount,
+  formatDate,
+  formatDateTime,
+  formatMonth,
+  formatShortDate,
+} from "./format.ts";
 
 test("a euro amount in the British form, minus sign first", () => {
   assert.equal(formatAmount(124050, "EUR"), "€1,240.50");
@@ -19,4 +25,10 @@ test("dates in the British form, with September as Sep", () => {
   assert.equal(formatShortDate("2026-11-24", 2026), "24 Nov");
   assert.equal(formatShortDate("2025-11-24", 2026), "24 Nov 2025");
   assert.equal(formatMonth("2026-11"), "Nov 2026");
+});
+
+test("a UTC time on the clock of the tests' time zone, in 24 hours", () => {
+  assert.equal(formatDateTime("2026-11-24T02:10:00Z"), "24 Nov 2026, 03:10");
+  assert.equal(formatDateTime("2026-07-31T22:30:00Z"), "1 Aug 2026, 00:30");
+  assert.throws(() => formatDateTime("yesterday"));
 });

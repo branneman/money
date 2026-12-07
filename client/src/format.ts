@@ -38,6 +38,15 @@ export const formatDate = (iso: string): string => {
 export const formatShortDate = (iso: string, thisYear: number): string =>
   iso.startsWith(`${thisYear}-`) ? formatDate(iso).slice(0, -5) : formatDate(iso);
 
+// A UTC time, "2026-11-24T02:10:00Z", as "24 Nov 2026, 03:10" on the reader's own clock.
+export const formatDateTime = (timestamp: string): string => {
+  const time = new Date(timestamp);
+  if (Number.isNaN(time.getTime())) throw new Error("a time to show is not a time");
+  const two = (n: number): string => String(n).padStart(2, "0");
+  const day = `${time.getFullYear()}-${two(time.getMonth() + 1)}-${two(time.getDate())}`;
+  return `${formatDate(day)}, ${two(time.getHours())}:${two(time.getMinutes())}`;
+};
+
 // "2026-11" as "Nov 2026".
 export const formatMonth = (month: string): string => {
   const [year, number] = month.split("-");

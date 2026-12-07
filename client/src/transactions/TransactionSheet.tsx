@@ -4,7 +4,7 @@ import type { Category, Rule } from "@money/shared";
 
 import { SaveStatus } from "../app/SaveStatus.tsx";
 import { sheetCopy, tableCopy } from "../copy.ts";
-import { formatAmount } from "../format.ts";
+import { formatAmount, formatDate, formatDateTime } from "../format.ts";
 import { describeMatch } from "../rules/describe.ts";
 import controls from "../ui/controls.module.css";
 import { Sheet } from "../ui/Sheet.tsx";
@@ -54,8 +54,11 @@ export function TransactionSheet({
       : null;
 
   const fields: [string, string][] = [
-    [sheetCopy.fields.date, t.date],
-    [sheetCopy.fields.valueDate, orNothing(t.value_date)],
+    [sheetCopy.fields.date, formatDate(t.date)],
+    [
+      sheetCopy.fields.valueDate,
+      t.value_date === null ? sheetCopy.nothing : formatDate(t.value_date),
+    ],
     [sheetCopy.fields.amount, formatAmount(t.amount, t.currency)],
     [sheetCopy.fields.original, orNothing(original)],
     [sheetCopy.fields.counterparty, orNothing(t.counterparty_name)],
@@ -65,7 +68,7 @@ export function TransactionSheet({
     [sheetCopy.fields.account, t.account],
     [sheetCopy.fields.source, sheetCopy.sources[t.source]],
     [sheetCopy.fields.id, t.id],
-    [sheetCopy.fields.firstSeen, t.first_seen],
+    [sheetCopy.fields.firstSeen, formatDateTime(t.first_seen)],
     [sheetCopy.fields.revised, t.revised ? sheetCopy.yes : sheetCopy.no],
   ];
 
@@ -73,7 +76,7 @@ export function TransactionSheet({
     switch (why.kind) {
       case "hand":
         return [
-          sheetCopy.byHand(why.by, why.day),
+          sheetCopy.byHand(why.by, formatDate(why.day)),
           sheetCopy.without(
             nameOf(why.without.category),
             why.without.why.kind === "rule"

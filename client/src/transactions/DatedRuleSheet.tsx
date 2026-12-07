@@ -2,7 +2,7 @@
 // categories it takes over on those days, with the preview of what moves before it is saved
 // above every other rule. When the other person saved first, the store takes their rules,
 // the preview is worked out again over them, and the same button applies it again.
-import { EMPTY_OVERRIDES, UNCATEGORISED, identityOf } from "@money/shared";
+import { EMPTY_OVERRIDES, UNCATEGORISED } from "@money/shared";
 import type { Move, OwnerSet } from "@money/shared";
 import { useId, useMemo, useState } from "react";
 
@@ -14,9 +14,10 @@ import { applyRuleEdit } from "../data/edits.ts";
 import { rowsOf } from "../data/rows.ts";
 import { newId, withRules } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
-import { formatAmount } from "../format.ts";
+import { formatDate } from "../format.ts";
 import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
+import { MovedList } from "../ui/MovedList.tsx";
 import { Sheet } from "../ui/Sheet.tsx";
 import styles from "../ui/Sheet.module.css";
 import { datedRule, datedRulePreview, defaultTakesFrom } from "./dated-rule.ts";
@@ -142,7 +143,7 @@ export function DatedRuleSheet({
 
   return (
     <Sheet title={datedCopy.title} onClose={onClose} returnFocus={returnFocus}>
-      <p className={styles.line}>{datedCopy.dates(from, to)}</p>
+      <p className={styles.line}>{datedCopy.dates(formatDate(from), formatDate(to))}</p>
       <p className={styles.hint}>{datedCopy.help}</p>
 
       <div className={styles.label}>
@@ -225,20 +226,11 @@ export function DatedRuleSheet({
                     {open ? datedCopy.hide : datedCopy.show}
                   </button>
                   {open ? (
-                    <ul className={styles.moved}>
-                      {move.transactions.slice(0, SHOWN).map((t) => (
-                        <li key={identityOf(t)}>
-                          {t.date}
-                          {tableCopy.dot}
-                          {t.counterparty_name ?? tableCopy.noCounterparty}
-                          {tableCopy.dot}
-                          <span className="tabular">{formatAmount(t.amount, t.currency)}</span>
-                        </li>
-                      ))}
-                      {move.transactions.length > SHOWN ? (
-                        <li>{datedCopy.andMore(move.transactions.length - SHOWN)}</li>
-                      ) : null}
-                    </ul>
+                    <MovedList
+                      transactions={move.transactions}
+                      shown={SHOWN}
+                      andMore={datedCopy.andMore}
+                    />
                   ) : null}
                 </li>
               );

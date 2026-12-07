@@ -4,7 +4,7 @@ import type { Category } from "@money/shared";
 import { useId, useState } from "react";
 
 import { tableCopy } from "../copy.ts";
-import { formatAmount } from "../format.ts";
+import { formatAmount, formatDate, formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { activeFilters, periodOf, SORTS } from "./filters.ts";
 import type { FilterKey, SortKey } from "./filters.ts";
@@ -56,6 +56,7 @@ export function FilterBar({
   // rule's amounts are.
   const money = (cents: number | null): string | null =>
     cents === null ? null : formatAmount(cents, "EUR");
+  const day = (iso: string | null): string | null => (iso === null ? null : formatDate(iso));
 
   const chipLabel = (key: FilterKey): string => {
     switch (key) {
@@ -70,10 +71,10 @@ export function FilterBar({
       case "dates": {
         const period = periodOf(filters.from, filters.to);
         return period?.kind === "month"
-          ? tableCopy.chipMonth(period.month)
+          ? tableCopy.chipMonth(formatMonth(period.month))
           : period?.kind === "year"
             ? tableCopy.chipYear(period.year)
-            : tableCopy.chipRange(filters.from, filters.to);
+            : tableCopy.chipRange(day(filters.from), day(filters.to));
       }
       case "amount":
         return tableCopy.chipAmount(money(filters.amountMin), money(filters.amountMax));

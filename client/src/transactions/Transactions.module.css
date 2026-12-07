@@ -177,6 +177,11 @@
     white-space: nowrap;
   }
 
+  /* Money in, where it shares the column with money out. */
+  .in {
+    color: var(--color-in);
+  }
+
   .date {
     grid-area: date;
     color: var(--color-ink-muted);

@@ -18,8 +18,9 @@ test("describes each condition in words", () => {
   assert.equal(describeMatch({ direction: "in" }, names), "money in");
   assert.equal(
     describeMatch({ date_from: "2025-07-12", date_to: "2025-07-20" }, names),
-    "from 2025-07-12 to 2025-07-20",
+    "from 12 Jul 2025 to 20 Jul 2025",
   );
+  assert.equal(describeMatch({ date_to: "2025-09-01" }, names), "up to 1 Sep 2025");
   assert.equal(
     describeMatch({ takes_from: ["c-1", "uncategorised"] }, names),
     "takes over Groceries, Uncategorised",

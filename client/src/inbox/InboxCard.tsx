@@ -5,7 +5,7 @@ import type { Category, Suggestion } from "@money/shared";
 import { useState } from "react";
 
 import { inboxCopy } from "../copy.ts";
-import { formatAmount } from "../format.ts";
+import { formatAmount, formatShortDate } from "../format.ts";
 import type { Row } from "../transactions/query.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./Inbox.module.css";
@@ -41,12 +41,15 @@ export function InboxCard({
   const choices = categoryChoices(rows, categories, suggestion?.category ?? null, search);
   const problem = phraseProblem(phrase, t);
   const primary = `${controls.button} ${controls.primary}`;
+  const thisYear = new Date().getFullYear();
 
   return (
     <article className={styles.card}>
       <p className={`${styles.amount} tabular`}>{formatAmount(t.amount, t.currency)}</p>
       <p className={styles.counterparty}>{t.counterparty_name ?? inboxCopy.noCounterparty}</p>
-      <p className={styles.meta}>{inboxCopy.dateAndAccount(t.date, t.account)}</p>
+      <p className={styles.meta}>
+        {inboxCopy.dateAndAccount(formatShortDate(t.date, thisYear), t.account)}
+      </p>
       <p className={styles.description}>
         {t.description === "" ? inboxCopy.noDescription : t.description}
       </p>

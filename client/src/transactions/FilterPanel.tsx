@@ -6,6 +6,7 @@ import type { Category } from "@money/shared";
 import { useId } from "react";
 
 import { tableCopy } from "../copy.ts";
+import { formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { monthRange, periodOf, yearRange } from "./filters.ts";
 import type { Filters } from "./query.ts";
@@ -135,7 +136,7 @@ export function FilterPanel({
           <option value="">{tableCopy.chooseMonth}</option>
           {months.map((m) => (
             <option key={m} value={m}>
-              {m}
+              {formatMonth(m)}
             </option>
           ))}
         </select>
