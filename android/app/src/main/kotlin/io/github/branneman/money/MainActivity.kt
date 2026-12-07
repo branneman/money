@@ -20,8 +20,11 @@ import io.github.branneman.money.update.Updates
 
 /**
  * The one screen: the client, loaded from BuildConfig.BASE_URL, edge to edge, with the
- * system bars' insets as padding. Back steps through the client's own history and, once
- * there is none, is the system's again, so predictive back keeps working.
+ * system bars' insets as padding, and no title bar. Back steps through the client's own
+ * history and, once there is none, puts the app in the background.
+ *
+ * The shell draws no animation of its own; the client draws any there are. Back is always
+ * the app's, so the system never plays its predictive back animation over the page.
  */
 class MainActivity : Activity() {
     private lateinit var root: View
@@ -29,8 +32,11 @@ class MainActivity : Activity() {
     private lateinit var errorView: View
 
     private lateinit var updates: Updates
-    private val back = OnBackInvokedCallback { webView.goBack() }
-    private var backRegistered = false
+    private val back = OnBackInvokedCallback {
+        // As the system's own back does for a launcher's app: to the background, not closed,
+        // so the page is still there when the app is opened again.
+        if (webView.canGoBack()) webView.goBack() else moveTaskToBack(true)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,9 +60,9 @@ class MainActivity : Activity() {
             onExternal = ::openElsewhere,
             onMainFrameError = { errorView.visibility = View.VISIBLE },
             onPageLoaded = { errorView.visibility = View.GONE },
-            onHistoryChanged = ::syncBack,
         )
         findViewById<Button>(R.id.retry).setOnClickListener { retry() }
+        onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back)
 
         val saved = savedInstanceState?.getBundle(WEB_STATE)
         if (saved == null || webView.restoreState(saved) == null) webView.loadUrl(BuildConfig.BASE_URL)
@@ -108,21 +114,15 @@ class MainActivity : Activity() {
         window.setBackgroundDrawable(ColorDrawable(surface))
         webView.setBackgroundColor(surface)
         errorView.setBackgroundColor(surface)
+        // Not re-inflated when the theme changes, so its colours are set again here.
+        findViewById<Button>(R.id.retry).apply {
+            background = getDrawable(R.drawable.retry_button)
+            setTextColor(getColor(R.color.text))
+        }
         val light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
             WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
         val dark = resources.configuration.isNightModeActive
         window.insetsController?.setSystemBarsAppearance(if (dark) 0 else light, light)
-    }
-
-    private fun syncBack() {
-        val canGoBack = webView.canGoBack()
-        if (canGoBack && !backRegistered) {
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, back)
-            backRegistered = true
-        } else if (!canGoBack && backRegistered) {
-            onBackInvokedDispatcher.unregisterOnBackInvokedCallback(back)
-            backRegistered = false
-        }
     }
 
     // Anything not on our origin opens in another app, as a plain link: an intent: URL is

@@ -21,6 +21,7 @@ android/
 - **To build:** Gradle and the Android Gradle Plugin (AGP), which compiles Kotlin itself. The Kotlin Gradle plugin is on the build's classpath only to choose the Kotlin version (2.5.0): the one AGP 9.5.3 brings uses a Gradle API that is deprecated, and every build would warn about it. To test: JUnit 4 and `org.json:json` (Android's own `org.json` is a stub on the JVM). Neither ships.
 - **Pinned.** The wrapper's distribution by `distributionSha256Sum`, its jar by `toolchain.sh`, and every artifact Gradle downloads by `gradle/verification-metadata.xml`, the counterpart of `package-lock.json`'s integrity hashes. A changed or unknown artifact fails the build.
 - **`applicationId`: `io.github.branneman.money`,** permanent: changing it makes a new app, and its people log in again. A debug build is `io.github.branneman.money.debug`, so both install side by side.
+- **The page is the whole screen, and the shell draws nothing over it.** No title bar: a header, with the menu, is the client's to draw. The system bars are transparent and the page's colour shows under them. The shell draws no animation of its own either, so any there are come from the client: the WebView does not stretch when pulled past its end, the error view's button changes colour on a press with no ripple, the one dialog appears without a fade, and back is always the app's, so the system's predictive back animation never plays. What Android itself animates, opening the app from the launcher and a toast, stays.
 - **SDK levels:** `minSdk` 34, the oldest phone it is meant for; `compileSdk` and `targetSdk` 37, kept at the newest stable release, since installing updates silently requires a recent `targetSdk` and the requirement rises with each Android release.
 
 ## The toolchain
@@ -160,7 +161,7 @@ On both phones, after an install:
 
 1. Install fresh, log in, force-stop the app, open it again: still logged in.
 2. Rotate the phone, and switch to another app and back: the page does not reload.
-3. Move through several screens; back steps through them one at a time, then leaves the app, with the predictive back animation on the last step.
+3. Move through several screens; back steps through them one at a time, then puts the app in the background, with no animation from the app; opening it again shows the same page, not reloaded. Pull the page past its top and its end: it does not stretch.
 4. In a debug build, run `location.href = "https://example.org"` in `chrome://inspect`'s console: the page opens in the browser, and the app stays where it was. An `intent:` address shows "No app on this phone opens that link."
 5. In aeroplane mode, launch the app: the error view, and Try again loads the app once the phone is back online.
 6. Proton Pass fills the login in Firefox and Chrome, and in the app.

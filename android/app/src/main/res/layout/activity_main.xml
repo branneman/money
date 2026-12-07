@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The page, and over it, when the page cannot be loaded, the error view. The root's
+<!-- The page, and over it, when the page cannot be loaded, the error view. Neither draws an
+     animation: no overscroll stretch, no ripple; the client draws any there are. The root's
      padding is the system bars' insets, set in MainActivity, so it cannot be a <merge>
      as lint, which does not see that padding, suggests. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -13,7 +14,8 @@
         android:id="@+id/web"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/surface" />
+        android:background="@color/surface"
+        android:overScrollMode="never" />
 
     <LinearLayout
         android:id="@+id/error"
@@ -38,7 +40,12 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
+            android:background="@drawable/retry_button"
             android:minHeight="48dp"
-            android:text="@string/retry" />
+            android:paddingHorizontal="24dp"
+            android:stateListAnimator="@null"
+            android:text="@string/retry"
+            android:textAllCaps="false"
+            android:textColor="@color/text" />
     </LinearLayout>
 </FrameLayout>

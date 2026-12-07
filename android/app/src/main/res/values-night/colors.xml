@@ -3,4 +3,6 @@
     <!-- The client's dark surface and text (client/src/styles/tokens.css). -->
     <color name="surface">#0F1115</color>
     <color name="text">#F6F7F9</color>
+    <color name="border">#6B7380</color>
+    <color name="button_pressed">#262B33</color>
 </resources>

@@ -186,7 +186,11 @@ class Updates(private val activity: Activity) {
                 )
             }
             .setNegativeButton(R.string.not_now, null)
-            .show()
+            .create()
+            .apply {
+                window?.setWindowAnimations(0) // no fade: the shell draws no animation
+                show()
+            }
     }
 
     internal companion object {

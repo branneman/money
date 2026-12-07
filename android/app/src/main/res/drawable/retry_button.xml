@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The error view's button, drawn as the client draws its buttons: an outline, filled while
+     pressed. A plain selector, so a press changes colour at once, with no ripple: the shell
+     draws no animation of its own. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/button_pressed" />
+            <stroke android:width="1dp" android:color="@color/border" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <stroke android:width="1dp" android:color="@color/border" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+</selector>

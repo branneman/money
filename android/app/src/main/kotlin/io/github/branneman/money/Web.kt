@@ -65,14 +65,13 @@ fun configure(webView: WebView, debug: Boolean) {
 
 /**
  * Keeps the WebView on the app's own origin, and tells the activity what happened: a link
- * elsewhere, a page that failed or finished, and a change in history (for back).
+ * elsewhere, or a page that failed or finished.
  */
 class ShellClient(
     private val baseUrl: String,
     private val onExternal: (Uri) -> Unit,
     private val onMainFrameError: () -> Unit,
     private val onPageLoaded: () -> Unit,
-    private val onHistoryChanged: () -> Unit,
 ) : WebViewClient() {
     private var failed = false
 
@@ -97,10 +96,6 @@ class ShellClient(
 
     override fun onPageFinished(view: WebView, url: String?) {
         if (!failed) onPageLoaded()
-    }
-
-    override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
-        onHistoryChanged()
     }
 
     private fun fail() {

@@ -4,6 +4,9 @@
          system bars' padding and the error view match the page. -->
     <color name="surface">#FFFFFF</color>
     <color name="text">#181B21</color>
+    <!-- The error view's button: the client's border, and a pressed fill. -->
+    <color name="border">#8C94A1</color>
+    <color name="button_pressed">#ECEEF2</color>
     <!-- The placeholder icon: the client's accent blue, until the visual design is done. -->
     <color name="icon_background">#2459C2</color>
 </resources>
