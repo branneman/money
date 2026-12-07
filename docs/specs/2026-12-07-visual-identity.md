@@ -176,3 +176,65 @@ Three ways to bring the identity in were weighed.
 - The wording of every string, within the voice and the examples above.
 - Which existing actions already undo, and which need a way back for "a missed tap costs nothing" to hold; a gap is written down in the spec's closing section, not built.
 - The adaptive icon's geometry inside its safe zone.
+
+## What moved while building
+
+Everything below is written into the document that owns it, named at the end of each line. This section is only the record of where the build differed from the text above, or settled what it left to the builder.
+
+### Numbers and words
+
+- **Typing an amount reads three digits after a separator as thousands, always.** So `0,500` is five hundred, not half a euro. Grouping with both separators, or a decimal mark that is also the grouping character, is not an amount. ([visual-design.md](../visual-design.md))
+- **Every collator follows the locale**, six of them across the inbox, the pickers, the rules and the categories, not only the table's. `LOCALE` in `format.ts` is the one place it is set. ([visual-design.md](../visual-design.md))
+- **Dates went further than the spec listed.** The year is left out of a list's date when it is this year (`24 Nov`), a time is shown on the reader's own clock (`24 Nov 2026, 03:10`), and the month names are the module's own so no browser prints "Sept". The weekday form, `Mon 24 Nov`, is not used by any screen yet. ([visual-design.md](../visual-design.md))
+- **Counts are grouped too**, through `formatCount`: "1,240 left". ([visual-design.md](../visual-design.md))
+- **A shared column drops only the euro sign.** A row in another currency keeps its symbol (`formatColumnAmount`), so it never reads as euros. ([visual-design.md](../visual-design.md))
+- **The copy has rules a test holds:** no exclamation mark, no emoji and a few American spellings refused in `copy.ts`. A save that did not happen opens with "Not saved", then the reason. The page's title is "Money", and its language `en-GB`. ([visual-design.md](../visual-design.md), [app.md](../app.md))
+- **The suggestion says "most set by hand" only on a strict majority.** On a tie the suggestion counts as set by a rule, and "most set by a rule" would have been false, so of several it then names no way. ([app.md](../app.md))
+
+### Colour, type and shape
+
+- **The semantic tokens** are `--color-ground`, `-panel`, `-ink`, `-ink-muted`, `-rule`, `-key-edge`, `-field-edge`, `-bar`, `-bar-key`, `-on-bar`, `-signal`, `-on-signal`, `-in`, `-out`, `-focus` and `-backdrop`, and the colour table's jobs map to them. One more than the table: `--color-on-bar-muted`, for secondary text on the bar. ([visual-design.md](../visual-design.md))
+- **The contrast test checks more pairs than the spec named:** the bar's text on the bar and on its keys, and ink on the signal, each at 4.5:1. It also refuses any colour near red or green, by hue. ([visual-design.md](../visual-design.md), [testing.md](../testing.md))
+- **The signal is one shared dot**, `.signalDot`, and a notice says whether it is a problem. Failed, refused, too-large and stale saves show the dot. A conflict where the other person's choice stands, and "already there", do not. ([visual-design.md](../visual-design.md), [app.md](../app.md))
+- **What is chosen is lit in ink, never in the signal.** A selected row and the inbox's chosen category were yellow in the first pass, and a pressed toggle showed nothing. The signal means "needs your hand", and a choice made does not. ([visual-design.md](../visual-design.md))
+- **The font is two files**, Hanken Grotesk's latin and latin-ext subsets, with only the latin one preloaded. The licence ships as `Hanken-Grotesk-OFL.txt`. ([app.md](../app.md))
+- **`✕`, `▲`, `▼` and `→` are typed, not drawn.** They fall outside the font's subsets and come from the system's fonts. The menu key's three lines are the one drawn icon. ([visual-design.md](../visual-design.md))
+- **The type scale is partly in use.** Screen titles still take the browser's heading size. `--text-sm` and `--text-xl` are declared and unused. Weight 600 remains in a few subheads, group heads and the inbox's amount, from before. Text fields and selects, the bar's included, are 1 rem (`--text-input`) so phones do not zoom in; the bar's selects are weight 400 so they do not outweigh its other keys. ([visual-design.md](../visual-design.md))
+- **The radius primitives are gone.** A multi-line text field takes the panel's corners, and a sheet has no border. ([visual-design.md](../visual-design.md))
+- **The account column is hidden on a phone**, where the rows are two lines. It is in the row's sheet. ([visual-design.md](../visual-design.md))
+- **The previews share one list of moved transactions**, `client/src/ui/MovedList.tsx`, at the new density. This is a code change only.
+
+### The shell
+
+- **On a laptop the bar is two rows**, the bar and then the menu, as [app.md](../app.md) had it, where the boards drew one. On a narrow bar the menu's button sits in the bar's row, and the theme control and Log out may wrap onto a second line. ([app.md](../app.md))
+- **The lens has no visible label.** It is labelled "Whose money" for screen readers, where the laptop board showed "Lens". ([app.md](../app.md))
+- **One inbox count.** The bar and the inbox screen both count every uncategorised transaction of the lens. A skip defers a transaction for this visit, and does not categorise it, so it does not lower the count. When the queue is empty but skipped transactions still wait, the end line says how many, and that they come back (`endOfQueue`). A screen reader hears the menu's count as "Inbox, 446 left". ([app.md](../app.md))
+
+### Android
+
+- **No version bump in the repository.** The version comes from the release tag, as every release's does. The icon and the status bar's strip ship with the next tag. ([android.md](../android.md))
+- **The status bar's strip is the window's background**, the bar's colour over the top inset and the ground below it. The strip includes a display cutout. ([android.md](../android.md))
+- **Not yet seen on a phone:** the launcher icon was checked as a rendered vector and the strip in code. Both are to be looked at on the phones after the release.
+
+### Can a missed tap be undone?
+
+The spec's rule is that a missed tap costs nothing. This is each action a tap can take, as the code stands at the end of this slice. The gaps are written down here and in [visual-design.md](../visual-design.md), and not built.
+
+| Action                                                             | Undone or changed back today                                                                                                                                                                | Gap                                                                                                                                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Categorise in the inbox, **Just this one** (an override)           | Yes, from Transactions: the row's sheet has "Back to the rule" and "Change it by hand", and the "set by hand" filter finds it.                                                              | Not from the inbox. The card has gone, and the notice "Set to X." offers no way back.                                                                                        |
+| Categorise in the inbox, **Always** (a rule at the end)            | Yes, from Rules: delete the new rule, after its preview. When the rule would move transactions that already have a category, those moves are shown with Save and Cancel before it is saved. | Not from the inbox. The notice does not link to the rule it made.                                                                                                            |
+| **Skip** in the inbox                                              | Not stored. The transaction comes back when the screen or the lens changes, or the page is loaded again. The count never dropped.                                                           | Small: it cannot be un-skipped without leaving the screen.                                                                                                                   |
+| **Set by hand** or **Back to the rules**, for a row or a selection | Yes. Each is the other's way back.                                                                                                                                                          | The category a row had by hand before is not kept, so a selection with different earlier categories cannot be put back in one step.                                          |
+| **Save a rule**: an edit, a new rule, or a dated rule              | Previewed before saving, with a way to cancel. A new or dated rule is deleted again from Rules.                                                                                             | The earlier version of an edited rule is not kept. Changing it back means entering the old conditions by hand.                                                               |
+| **Move a rule** (▲ or ▼)                                           | Yes: the opposite key moves it back. A move that changes no transaction's category saves at once; any other is previewed first.                                                             | None.                                                                                                                                                                        |
+| **Delete a rule**                                                  | Previewed, then confirmed with a second key.                                                                                                                                                | No restore: a deleted rule is written again. Categories have a restore and rules do not.                                                                                     |
+| **Add or edit a category** (name, group, description)              | Yes. A new category is deleted again. An edit is changed back by editing again, and a rename changes nothing elsewhere.                                                                     | None.                                                                                                                                                                        |
+| **Delete or merge a category**                                     | Previewed first. Undone with "Restore" or "Unmerge" in the folded section at the bottom of Categories, and everything that referred to it works again.                                      | Deleting a category also deletes what was merged into it. Restoring it does not bring those merges back: each is restored as a category of its own and merged again by hand. |
+| **Mark** a transaction (one-off, paid)                             | Not built yet: one-off marks come with 5d, paid marks with 5f.                                                                                                                              | None yet.                                                                                                                                                                    |
+| **Log out**                                                        | Log in again (a password manager fills it). Everything saved is there.                                                                                                                      | One tap, nothing asked. What was typed and not saved, an open preview and this visit's skips are lost.                                                                       |
+| **Switch the lens** or **the theme**                               | Yes, with the same control.                                                                                                                                                                 | A lens switch starts each screen again, so what was typed and not saved is lost.                                                                                             |
+
+### Left as found
+
+Noticed while building, outside this slice's reach: the rule editor says "Nothing has changed yet." twice, once in the preview and once below it; a rule's line says "0 set by hand instead" when none is; and `copy.screensComing` is no longer used.
