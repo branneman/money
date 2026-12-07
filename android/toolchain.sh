@@ -11,6 +11,15 @@
 # hands over to the "Android CLI", which downloads itself into ~/.android, unpinned, and
 # sends usage metrics. To move to a newer version of anything here, change its URL and its
 # SHA-256 together, check the file against what its publisher lists, and run this again.
+
+# Run it; never source it. Sourced, $0 is the shell rather than this file, so it would
+# install into the current directory, and its set -e and exit would close that shell.
+if { [ -n "${BASH_SOURCE:-}" ] && [ "${BASH_SOURCE:-}" != "$0" ]; } ||
+  case "${ZSH_EVAL_CONTEXT:-}" in *:file*) true ;; *) false ;; esac; then
+  echo "toolchain: run android/toolchain.sh, don't source it (only loadenv.bash is sourced)" >&2
+  return 1
+fi
+
 set -eu
 
 ANDROID_DIR=$(cd "$(dirname "$0")" && pwd)

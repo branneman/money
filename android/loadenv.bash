@@ -14,7 +14,7 @@ esac
 if [ -z "$_money_platform" ]; then
   echo "loadenv: no pinned toolchain for $(uname -s) $(uname -m)" >&2
 elif [ ! -d "$_money_android_dir/.toolchain/$_money_platform/jdk" ]; then
-  echo "loadenv: run android/toolchain.sh first" >&2
+  echo "loadenv: run android/toolchain.sh first (run it, don't source it), then source this again" >&2
 else
   export JAVA_HOME="$_money_android_dir/.toolchain/$_money_platform/jdk"
   export ANDROID_HOME="$_money_android_dir/.toolchain/$_money_platform/sdk"
