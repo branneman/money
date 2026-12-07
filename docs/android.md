@@ -148,10 +148,7 @@ Only native changes need a release. A change to the client is an ordinary deploy
 
 ## Proton Pass
 
-The login form gives a password manager what it looks for: a form, labels, and `autocomplete="username"` and `autocomplete="current-password"`. In a browser, the Proton Pass extension fills it. In the app, Proton Pass is an Android autofill service, and the WebView passes it the fields and the page's domain. Logging in is a `fetch`, not a page load, so saving a new login may not prompt; save it once by hand.
-
-<!-- After the first install on both phones: whether Proton Pass offers the site's login by
-     its domain, or only after the login item is linked to the app. -->
+The login form gives a password manager what it looks for: a form, labels, and `autocomplete="username"` and `autocomplete="current-password"`. In a browser, the Proton Pass extension fills it. In the app, Proton Pass is an Android autofill service, and the WebView passes it the fields and the page's domain. On the first installs (December 2026), Proton Pass filled the login in the release app, and in a debug build it offered to save the login after logging in, although that is a `fetch`, not a page load.
 
 ## Checking it by hand
 
