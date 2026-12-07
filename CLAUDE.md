@@ -1,8 +1,8 @@
 # CLAUDE.md
 
-Nightly sync of the user's own bank transactions, from one or more banks, via the Enable Banking API, into per-account JSON files; an import for exported files; and an app over the archive, which shows each person the accounts they own, later categorises them by rules, and holds the household's budgets, pots and year plan.
+Money is a household's own app over its own bank history, for seeing what the past actually cost, deciding together what to change, and planning the year ahead. Each person sees the accounts they own. The app categorises every transaction by rules the household writes (an inbox, a transaction table, the rules, the categories), and later adds looking back (totals per category and period, one-offs, income over time, and the wall chart from _Your Money or Your Life_), pots and goals, and budgets and the plan for daily use. It is calm by design: no notifications, no red or green, and copy in a quiet, factual voice, in British English. Under it, a nightly sync of the household's bank transactions, from one or more banks, via the Enable Banking API, into per-account JSON files, and an import for exported files, keep the archive the app reads. An Android app wraps the client in a WebView.
 
-Read docs/architecture.md first. The design lives in docs/ (archive-format.md, sync.md, app.md, user-stories.md, ux-principles.md, visual-design.md, infra.md, testing.md, sandbox.md). This file holds rules for working in the repo, and does not repeat the design.
+Read docs/architecture.md first. The design lives in docs/ (archive-format.md, sync.md, app.md, user-stories.md, ux-principles.md, visual-design.md, android.md, infra.md, testing.md, sandbox.md). This file holds rules for working in the repo, and does not repeat the design.
 
 ## Data protection: hard rules
 
@@ -75,7 +75,9 @@ client/            the app's interface, in the browser: React, bundled
                    by esbuild through build.ts
   src/             one folder per screen: inbox, transactions, rules,
                    categories; app (the frame and menu), data (the
-                   store and its edits), shell, ui, theme
+                   store and its edits), shell, login, ui, theme,
+                   styles (the tokens); copy.ts holds every word,
+                   format.ts every amount, count and date
 fixtures/
   household.ts     what the invented household did
   world.ts         its accounts, and how each reaches the archive
