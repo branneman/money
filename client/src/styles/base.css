@@ -13,6 +13,8 @@ body {
   line-height: var(--leading-base);
   color: var(--color-ink);
   background-color: var(--color-ground);
+  /* A ticked box or a chosen radio in ink, not the browser's own blue. */
+  accent-color: var(--color-ink);
 }
 
 :focus-visible {

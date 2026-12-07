@@ -1,5 +1,6 @@
 /* The app's few controls, shared so every screen draws them alike. Each is a standalone
-   control, so it is simply drawn at the touch size: its painted box is its hit area. */
+   control, so it is simply drawn at the touch size: its painted box is its hit area. Keys
+   and fields are the calculator's: a key high and fully round. */
 @layer components {
   .button {
     display: inline-flex;
@@ -7,10 +8,10 @@
     justify-content: center;
     min-block-size: var(--key);
     min-inline-size: var(--key);
-    padding-block: 0.5em;
+    padding-block: 0.25em;
     padding-inline: 0.875em;
     border: var(--border-width) solid var(--color-key-edge);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-full);
     background-color: var(--color-panel);
     color: var(--color-ink);
     cursor: pointer;
@@ -22,6 +23,14 @@
     color: var(--color-on-signal);
   }
 
+  /* A key that is down, as the bar's current screen is: lit in ink. A choice made is not
+     something that needs a hand, so it never takes the signal. */
+  .button[aria-pressed="true"] {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-panel);
+  }
+
   /* Disabled only while its request is on its way. */
   .button:disabled {
     cursor: progress;
@@ -31,10 +40,10 @@
   .select {
     min-block-size: var(--key);
     min-inline-size: var(--key);
-    padding-block: 0.5em;
-    padding-inline: 0.75em;
+    padding-block: 0.25em;
+    padding-inline: 0.875em;
     border: var(--border-width) solid var(--color-key-edge);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-full);
     background-color: var(--color-panel);
     color: var(--color-ink);
   }
@@ -42,6 +51,11 @@
   .field {
     inline-size: 100%;
     border-color: var(--color-field-edge);
+  }
+
+  /* A field of several lines cannot be round at its ends: it takes the panel's corners. */
+  textarea.field {
+    border-radius: var(--radius-panel);
   }
 
   .field,
@@ -73,9 +87,11 @@
     cursor: pointer;
   }
 
-  /* As a text field is, so that phones do not zoom in on it. */
+  /* As a text field is, so that phones do not zoom in on it; a step lighter than the other
+     keys, so the larger size does not make it the loudest key on the bar. */
   select.barKey {
     font-size: var(--text-input);
+    font-weight: 400;
   }
 
   .barKey:disabled {

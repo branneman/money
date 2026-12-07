@@ -66,7 +66,7 @@ export function InboxCard({
             <li key={c.id}>
               <button
                 type="button"
-                className={chosen?.id === c.id ? primary : controls.button}
+                className={controls.button}
                 aria-pressed={chosen?.id === c.id}
                 disabled={saving}
                 onClick={() => setChosen(c)}

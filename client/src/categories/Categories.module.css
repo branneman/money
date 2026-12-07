@@ -40,29 +40,32 @@
     line-height: var(--leading-lg);
   }
 
+  /* A group's categories on a panel, a rule line between them. */
   .list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
     margin: 0;
-    padding: 0;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
     list-style: none;
   }
 
-  /* One category a card; its name and button share a line when the card has room. */
+  /* One category a square row; its name and button share a line when the row has room. */
   .item {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    padding: var(--space-4);
-    border: var(--border-width) solid var(--color-rule);
-    border-radius: var(--radius-lg);
+    padding-block: var(--space-4);
     container-type: inline-size;
+  }
+
+  .item + .item {
+    border-block-start: var(--border-width) solid var(--color-rule);
   }
 
   .head {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-2);
   }
 
@@ -104,6 +107,6 @@
     gap: var(--space-1);
     padding: var(--space-3);
     border: var(--border-width) solid var(--color-field-edge);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-panel);
   }
 }

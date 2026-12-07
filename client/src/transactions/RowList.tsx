@@ -157,32 +157,34 @@ export function RowList({
 
   return (
     <div className={styles.table}>
-      <div className={styles.columns} aria-hidden="true">
-        <span />
-        <span className={styles.heads}>
-          <span>{tableCopy.columns.date}</span>
-          <span>{tableCopy.columns.counterparty}</span>
-          <span>{tableCopy.columns.description}</span>
-          <span>{tableCopy.columns.account}</span>
-          <span>{tableCopy.columns.category}</span>
-          <span className={styles.amount}>{tableCopy.columns.amount}</span>
-        </span>
+      <div className={styles.list}>
+        <div className={styles.columns} aria-hidden="true">
+          <span />
+          <span className={styles.heads}>
+            <span>{tableCopy.columns.date}</span>
+            <span>{tableCopy.columns.counterparty}</span>
+            <span>{tableCopy.columns.description}</span>
+            <span>{tableCopy.columns.account}</span>
+            <span>{tableCopy.columns.category}</span>
+            <span className={styles.amount}>{tableCopy.columns.amount}</span>
+          </span>
+        </div>
+        {groupBy === "none"
+          ? groups.map((group) => <div key={group.key}>{rows(group)}</div>)
+          : groups.map((group, index) => (
+              <section key={group.key} aria-labelledby={`${baseId}-${index}`}>
+                <h2 id={`${baseId}-${index}`} className={styles.groupHead}>
+                  <span>{label(group.key)}</span>
+                  <span className={styles.groupSum}>
+                    {tableCopy.count(group.count)}
+                    {tableCopy.dot}
+                    <span className="tabular">{totalText(group)}</span>
+                  </span>
+                </h2>
+                {rows(group)}
+              </section>
+            ))}
       </div>
-      {groupBy === "none"
-        ? groups.map((group) => <div key={group.key}>{rows(group)}</div>)
-        : groups.map((group, index) => (
-            <section key={group.key} aria-labelledby={`${baseId}-${index}`}>
-              <h2 id={`${baseId}-${index}`} className={styles.groupHead}>
-                <span>{label(group.key)}</span>
-                <span className={styles.groupSum}>
-                  {tableCopy.count(group.count)}
-                  {tableCopy.dot}
-                  <span className="tabular">{totalText(group)}</span>
-                </span>
-              </h2>
-              {rows(group)}
-            </section>
-          ))}
       {drawn < total ? (
         <div ref={sentinelRef} className={styles.more}>
           <p className={styles.hint}>{tableCopy.shown(drawn, total)}</p>

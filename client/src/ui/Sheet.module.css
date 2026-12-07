@@ -8,8 +8,8 @@
     margin-inline: auto;
     padding: 0;
     overflow-y: auto;
-    border: var(--border-width) solid var(--color-key-edge);
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border: 0;
+    border-radius: var(--radius-panel) var(--radius-panel) 0 0;
     background-color: var(--color-panel);
     color: var(--color-ink);
   }
@@ -22,7 +22,7 @@
     .sheet {
       margin-block: auto;
       max-block-size: calc(100% - 2 * var(--space-8));
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-panel);
     }
   }
 

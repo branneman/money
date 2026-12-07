@@ -12,7 +12,7 @@
 
   .row,
   .more {
-    border-block-end: var(--border-width) solid var(--color-rule);
+    border-block-start: var(--border-width) solid var(--color-rule);
   }
 
   .row {

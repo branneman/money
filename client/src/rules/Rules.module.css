@@ -30,13 +30,14 @@
     gap: var(--space-2);
   }
 
-  /* The ordered list: one rule a card, its number in its heading. */
-  .list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+  /* The ordered list, on a panel: one rule a square row, a rule line between them, its
+     number in its heading. The list by category is drawn alike. */
+  .list,
+  .plain {
     margin: 0;
-    padding: 0;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
     list-style: none;
   }
 
@@ -44,11 +45,14 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    padding: var(--space-4);
-    border: var(--border-width) solid var(--color-rule);
-    border-radius: var(--radius-lg);
+    padding-block: var(--space-4);
     container-type: inline-size;
     scroll-margin-block-start: var(--space-4);
+  }
+
+  .rule + .rule,
+  .entry + .entry {
+    border-block-start: var(--border-width) solid var(--color-rule);
   }
 
   .ruleHeading,
@@ -82,7 +86,7 @@
     gap: var(--space-1);
     padding: var(--space-3);
     border: var(--border-width) solid var(--color-field-edge);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-panel);
   }
 
   .preview {
@@ -115,18 +119,10 @@
     gap: var(--space-2);
   }
 
-  .plain {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
   .entry {
     display: flex;
     flex-direction: column;
+    padding-block: var(--space-2);
   }
 
   .entryName {

@@ -66,9 +66,7 @@
   --space-12: 3rem;
   --space-16: 4rem;
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 1rem;
+  /* Two shapes: keys and fields fully round, panels a rem; rows inside a panel are square. */
   --radius-panel: 1rem;
   --radius-full: 999rem;
 

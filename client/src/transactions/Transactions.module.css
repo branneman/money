@@ -98,6 +98,13 @@
     container-type: inline-size;
   }
 
+  /* The rows on a panel; the rows themselves are square, a rule between each. */
+  .list {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
+  }
+
   .rows {
     margin: 0;
     padding: 0;
@@ -111,12 +118,14 @@
     border-block-end: var(--border-width) solid var(--color-rule);
   }
 
+  /* A row that is selected: ringed in ink. A selection is not something that needs a hand,
+     so it never takes the signal. */
   .chosen {
-    outline: var(--focus-width) solid var(--color-signal);
+    outline: var(--focus-width) solid var(--color-ink);
     outline-offset: calc(-1 * var(--focus-width));
   }
 
-  /* The checkbox's hit area is the whole cell, at the touch size. */
+  /* The checkbox's hit area is the whole cell, a key wide and at least the touch size. */
   .pick {
     display: flex;
     align-items: center;
@@ -126,23 +135,25 @@
   }
 
   .pick input {
-    inline-size: 1.25em;
-    block-size: 1.25em;
+    inline-size: 1em;
+    block-size: 1em;
     margin: 0;
     cursor: pointer;
   }
 
+  /* On a phone, two lines: the counterparty and the amount over the date and the
+     category. */
   .open {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
       "counterparty counterparty amount"
-      "date account category";
+      "date category category";
     align-items: baseline;
-    gap: 0 var(--space-3);
+    gap: 0 var(--space-2);
     min-block-size: var(--hit-min);
     padding-block: var(--space-2);
-    padding-inline: var(--space-1) var(--space-2);
+    padding-inline: var(--space-1) 0;
     border: 0;
     background: none;
     color: inherit;
@@ -153,8 +164,10 @@
 
   .counterparty {
     grid-area: counterparty;
-    font-weight: 600;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .amount {
@@ -168,31 +181,32 @@
     color: var(--color-in);
   }
 
-  .date {
-    grid-area: date;
+  .date,
+  .category {
     color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
   }
 
-  .account {
-    grid-area: account;
-    overflow: hidden;
-    color: var(--color-ink-muted);
-    text-overflow: ellipsis;
+  .date {
+    grid-area: date;
     white-space: nowrap;
   }
 
   .category {
     grid-area: category;
-    text-align: end;
-    overflow-wrap: anywhere;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .mark {
     color: var(--color-ink-muted);
   }
 
-  /* Not on a phone: the description is in the sheet. */
-  .description {
+  /* Not on a phone: the description and the account are in the sheet. */
+  .description,
+  .account {
     display: none;
   }
 
@@ -206,8 +220,8 @@
     justify-content: space-between;
     gap: var(--space-1) var(--space-3);
     margin: 0;
-    padding-block: var(--space-2);
-    border-block-end: var(--border-width) solid var(--color-rule);
+    padding-block: var(--space-3) var(--space-1);
+    border-block-end: var(--border-width) solid var(--color-ink);
     font-size: var(--text-base);
     line-height: var(--leading-base);
   }
@@ -217,12 +231,22 @@
     color: var(--color-ink-muted);
   }
 
+  /* With room, a table: one row of about 1.875 rem each, the cells under the column heads,
+     and every cell at the body's size. */
   @container (width >= 52em) {
     .columns {
       display: grid;
       grid-template-columns: var(--key) minmax(0, 1fr);
+      align-items: center;
+      min-block-size: var(--row);
+      border-block-end: var(--border-width) solid var(--color-ink);
       color: var(--color-ink-muted);
       font-weight: 600;
+    }
+
+    /* Smaller words, on the rows' own columns: the columns are in em at the rows' size. */
+    .heads > span {
+      font-size: var(--text-xs);
     }
 
     .heads,
@@ -231,11 +255,13 @@
       grid-template-columns: var(--columns);
       grid-template-areas: none;
       gap: 0 var(--space-3);
-      padding-inline: var(--space-1) var(--space-2);
+      padding-inline: var(--space-1) 0;
     }
 
     .open {
       align-items: center;
+      min-block-size: var(--row);
+      padding-block: 0;
     }
 
     .counterparty,
@@ -245,18 +271,29 @@
     .description,
     .account {
       grid-area: auto;
+      display: block;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .description {
-      display: block;
-      color: var(--color-ink-muted);
+    .counterparty {
+      font-weight: 400;
+    }
+
+    .date,
+    .category {
+      font-size: inherit;
+      line-height: inherit;
     }
 
     .category {
-      text-align: start;
+      color: var(--color-ink);
+    }
+
+    .description,
+    .account {
+      color: var(--color-ink-muted);
     }
 
     .amount {
@@ -278,7 +315,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding-block: var(--space-3);
+    padding: var(--space-3);
     border-block-start: var(--border-width) solid var(--color-rule);
     background-color: var(--color-panel);
   }
