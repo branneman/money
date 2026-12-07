@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
+import { parseAmountText } from "../transactions/filters.ts";
 import { amountText, emptyForm, formOf, heldAsIs, phrasesOf, phraseText, ruleOf } from "./form.ts";
 import type { RuleForm } from "./form.ts";
 
@@ -41,10 +42,13 @@ test("phraseText joins phrases so phrasesOf reads them back", () => {
 });
 
 test("amountText writes minor units as typed euros, which the amount parser reads back", () => {
-  assert.equal(amountText(1250), "12,50");
+  assert.equal(amountText(1250), "12.50");
+  assert.equal(amountText(124050), "1,240.50");
   assert.equal(amountText(1200), "12");
-  assert.equal(amountText(5), "0,05");
+  assert.equal(amountText(5), "0.05");
   assert.equal(amountText(0), "0");
+  for (const x of [0, 5, 1200, 1250, 124050, 100000000])
+    assert.equal(parseAmountText(amountText(x)), x);
 });
 
 test("an empty form, with a category, is a rule that matches everything", () => {
@@ -117,7 +121,7 @@ test("formOf reads a rule back into the form it came from", () => {
     description: { text: "^rent", regex: true },
     direction: "in",
     accounts: ["bnka-savings"],
-    amountFrom: "12,50",
+    amountFrom: "12.50",
     amountTo: "20",
     dateFrom: "2025-01-01",
     dateTo: "2025-12-31",

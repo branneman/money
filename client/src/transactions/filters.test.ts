@@ -124,17 +124,40 @@ test("the months and years of the rows, newest first, each once", () => {
   assert.deepEqual(monthsOf([]), []);
 });
 
-test("an amount typed by a person becomes cents", () => {
+test("parseAmountText reads both habits", () => {
   assert.equal(parseAmountText(""), null);
   assert.equal(parseAmountText("  "), null);
-  assert.equal(parseAmountText("12"), 1200);
-  assert.equal(parseAmountText("12,5"), 1250);
-  assert.equal(parseAmountText("12.50"), 1250);
-  assert.equal(parseAmountText(" 0,07 "), 7);
-  assert.equal(parseAmountText("0"), 0);
+  const cases: [string, number][] = [
+    ["12", 1200],
+    ["12.5", 1250],
+    ["12,50", 1250],
+    ["12.50", 1250],
+    ["1,24", 124],
+    ["1,240", 124000],
+    ["1.240", 124000],
+    ["1,240.50", 124050],
+    ["1.240,50", 124050],
+    ["1,240,000", 124000000],
+    ["1234,5", 123450],
+    [" 0,07 ", 7],
+    ["0", 0],
+  ];
+  for (const [text, minor] of cases) assert.equal(parseAmountText(text), minor, text);
 });
 
 test("anything else typed as an amount is invalid, never a guess", () => {
-  for (const text of ["abc", "-12", "1.234,56", "12,345", "12.", ",5", "1e3", "12 50"])
+  for (const text of [
+    "abc",
+    "12.345.67",
+    "1,2345",
+    "12.",
+    "-5",
+    "€12",
+    "1,240,50",
+    ",5",
+    "1e3",
+    "12 50",
+    "1,234.567",
+  ])
     assert.equal(parseAmountText(text), "invalid", text);
 });

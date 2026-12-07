@@ -99,8 +99,9 @@ export const monthsOf = (rows: readonly Row[]): string[] =>
 export const yearsOf = (rows: readonly Row[]): string[] =>
   newestFirst(rows.map((r) => r.transaction.date.slice(0, 4)));
 
-// Whole units with up to two decimals, after a point or a comma: "12", "12,5", "12.50".
-const AMOUNT = /^(\d+)(?:[.,](\d{1,2}))?$/;
+// Whole units, optionally grouped in threes by one separator, then optionally a decimal
+// mark of the other separator with one or two digits.
+const AMOUNT = /^(?:(\d{1,3}(?:[.,]\d{3})+)|(\d+))(?:([.,])(\d{1,2}))?$/;
 
 // An amount typed into a filter, in cents; null for nothing typed. Anything that is not
 // plainly an amount is "invalid", so the field can say so rather than guess.
@@ -109,7 +110,11 @@ export const parseAmountText = (text: string): number | null | "invalid" => {
   if (trimmed === "") return null;
   const found = AMOUNT.exec(trimmed);
   if (found === null) return "invalid";
-  const whole = Number(found[1]);
-  const cents = Number((found[2] ?? "").padEnd(2, "0"));
+  const [, grouped, plain, mark, decimals] = found;
+  const groupMarks = new Set((grouped ?? "").replace(/\d/g, ""));
+  // One group separator only, and never the same character as the decimal mark.
+  if (groupMarks.size > 1 || (mark !== undefined && groupMarks.has(mark))) return "invalid";
+  const whole = Number((grouped ?? plain ?? "").replace(/[.,]/g, ""));
+  const cents = Number((decimals ?? "").padEnd(2, "0"));
   return whole * 100 + cents;
 };

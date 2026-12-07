@@ -4,6 +4,7 @@
 import { parseRules } from "@money/shared";
 import type { Match, Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
+import { formatAmount } from "../format.ts";
 import { parseAmountText } from "../transactions/filters.ts";
 
 export type TextField = { text: string; regex: boolean };
@@ -63,11 +64,10 @@ export const phrasesOf = (text: string): string[] =>
 
 export const phraseText = (phrases: readonly string[]): string => phrases.join(" | ");
 
-// Euros as the amount filter reads them: "12,50", or "12" for whole euros.
+// Euros as the amount filter reads them: "12.50", or "12" for whole euros.
 export const amountText = (minor: number): string => {
-  const whole = Math.floor(minor / 100);
-  const cents = minor % 100;
-  return cents === 0 ? String(whole) : `${whole},${String(cents).padStart(2, "0")}`;
+  const text = formatAmount(minor, "EUR", { symbol: false });
+  return text.endsWith(".00") ? text.slice(0, -3) : text;
 };
 
 // Which fields hold a stored value the field's own separator would split: a phrase with a |,

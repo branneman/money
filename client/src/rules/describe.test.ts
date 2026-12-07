@@ -40,7 +40,7 @@ test("conditions are joined with semicolons, and an empty match is everything", 
 
 test("amounts are shown as money", () => {
   const text = describeMatch({ amount_min: 100, amount_max: 250000 }, names);
-  assert.ok(text.includes("1,00"), text);
-  assert.ok(text.includes("2.500,00"), text);
+  assert.ok(text.includes("1.00"), text);
+  assert.ok(text.includes("2,500.00"), text);
   assert.ok(!text.includes("100;") && !text.includes("at least 100"), text);
 });
