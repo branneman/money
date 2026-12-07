@@ -2,6 +2,7 @@
 // and the ones put away.
 import { GROUPS, identityOf } from "@money/shared";
 import type { Categorised, Category, Group, Transaction } from "@money/shared";
+import { LOCALE } from "../format.ts";
 import { inUse } from "../inbox/queue.ts";
 
 // The year of a moment, as the text of its ISO date. Dates elsewhere stay strings.
@@ -36,7 +37,7 @@ export const yearTotals = (
 };
 
 const byName = (a: Category, b: Category): number =>
-  a.name.localeCompare(b.name, "nl-NL", { sensitivity: "base" });
+  a.name.localeCompare(b.name, LOCALE, { sensitivity: "base" });
 
 export type GroupOfCategories = { group: Group; categories: Category[] };
 

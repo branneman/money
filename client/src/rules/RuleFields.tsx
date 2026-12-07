@@ -9,13 +9,14 @@ import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
 import { categoryState } from "./change.ts";
 import type { Direction, HeldAsIs, Problems, RuleForm, TextField } from "./form.ts";
+import { LOCALE } from "../format.ts";
 import { categoryLabel } from "./RuleItem.tsx";
 import styles from "./Rules.module.css";
 
 export type Update = (change: Partial<RuleForm>) => void;
 
 const byName = (a: Category, b: Category): number =>
-  a.name.localeCompare(b.name, "nl-NL", { sensitivity: "base" });
+  a.name.localeCompare(b.name, LOCALE, { sensitivity: "base" });
 
 export function FieldProblem({ id, text }: { id: string; text: string | undefined }) {
   return text === undefined ? null : (

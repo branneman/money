@@ -1,5 +1,6 @@
 import { cleanText, counterpartyKey, identityOf, phraseMatches } from "@money/shared";
 import type { Category, Rule, Transaction } from "@money/shared";
+import { LOCALE } from "../format.ts";
 import type { Row } from "../transactions/query.ts";
 
 export const MOST_USED = 6;
@@ -53,7 +54,7 @@ export const phraseProblem = (
 export const inUse = (c: Category): boolean => c.deleted !== true && c.merged_into === undefined;
 
 const byName = (a: Category, b: Category): number =>
-  a.name.localeCompare(b.name, "nl-NL", { sensitivity: "base" });
+  a.name.localeCompare(b.name, LOCALE, { sensitivity: "base" });
 
 // The categories to choose from. With a search: every category in use whose name has it.
 // Without: the suggestion, then the categories in use that most of the lens's rows have.

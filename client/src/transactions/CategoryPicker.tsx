@@ -5,11 +5,12 @@ import { useId, useState } from "react";
 
 import { tableCopy } from "../copy.ts";
 import { inUse } from "../inbox/queue.ts";
+import { LOCALE } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./Transactions.module.css";
 
 const byName = (a: Category, b: Category): number =>
-  a.name.localeCompare(b.name, "nl-NL", { sensitivity: "base" });
+  a.name.localeCompare(b.name, LOCALE, { sensitivity: "base" });
 
 export function CategoryPicker({
   categories,

@@ -23,6 +23,7 @@ import { Sheet } from "../ui/Sheet.tsx";
 import styles from "./Categories.module.css";
 import { categoryPreview } from "./change.ts";
 import type { CategoryPreview } from "./change.ts";
+import { LOCALE } from "../format.ts";
 import { refusalText } from "./use-category-save.ts";
 import type { CategorySaved } from "./use-category-save.ts";
 
@@ -153,7 +154,7 @@ export function CategoryEditor({
   const refusedNow = change?.kind === "refused" ? change.reason : null;
   const mergeTargets = categories
     .filter((c) => inUse(c) && c.id !== targetId)
-    .sort((a, b) => a.name.localeCompare(b.name, "nl-NL", { sensitivity: "base" }));
+    .sort((a, b) => a.name.localeCompare(b.name, LOCALE, { sensitivity: "base" }));
   const theirState = theirs === null ? null : stateWords(theirs, categories);
   const primary = (label: string) => (
     <button

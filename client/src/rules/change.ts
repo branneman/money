@@ -4,6 +4,7 @@ import { categoriseAll, deepEqual, preview, resolveCategory } from "@money/share
 import type { Categorised, Category, Move, Override, Rule, Transaction } from "@money/shared";
 import { applyRuleEdit } from "../data/edits.ts";
 import type { RuleEdit } from "../data/edits.ts";
+import { LOCALE } from "../format.ts";
 
 export type Lens = {
   transactions: readonly Transaction[];
@@ -73,7 +74,7 @@ export const byCategory = (
     groups.set(key, group);
   });
   return [...groups.values()].sort((a, b) =>
-    nameOf(a.state).localeCompare(nameOf(b.state), "nl-NL", { sensitivity: "base" }),
+    nameOf(a.state).localeCompare(nameOf(b.state), LOCALE, { sensitivity: "base" }),
   );
 };
 
