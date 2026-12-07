@@ -104,12 +104,11 @@ gh api -X POST repos/branneman/money/environments/android-release/deployment-bra
   -f name='android-v*' -f type=tag
 ```
 
-and its four secrets (each command without `--body` asks for the value):
+and its three secrets (the last two commands ask for the value):
 
 ```sh
 base64 -i ~/money-release.p12 | gh secret set ANDROID_KEYSTORE_BASE64 --env android-release
 gh secret set ANDROID_KEYSTORE_PASSWORD --env android-release
-gh secret set ANDROID_KEY_ALIAS --env android-release --body money
 gh secret set MONEY_BASE_URL --env android-release         # https://<the app's host>
 ```
 

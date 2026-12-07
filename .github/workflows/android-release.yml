@@ -71,7 +71,9 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          # The key's name in the keystore, which docs/android.md gives: not a secret. As one,
+          # GitHub hid every "money" in the log.
+          ANDROID_KEY_ALIAS: money
           MONEY_BASE_URL: ${{ secrets.MONEY_BASE_URL }}
           VERSION_CODE: ${{ steps.version.outputs.versionCode }}
           VERSION_NAME: ${{ steps.version.outputs.versionName }}
@@ -108,7 +110,7 @@ jobs:
             "$RUNNER_TEMP/money-$VERSION_NAME.apk" \
             "$RUNNER_TEMP/android-manifest.json" \
             --verify-tag --latest \
-            --title "Android $VERSION_NAME" \
+            --title "Money Android $VERSION_NAME" \
             --notes "The Android app, version $VERSION_NAME. Installing it and how it updates itself: docs/android.md."
 
       - name: Remove the keystore
