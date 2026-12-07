@@ -27,17 +27,8 @@
 
   /* Holds its line even when empty, so a message appearing does not move the button. */
   .message {
+    composes: signalDot from "../ui/controls.module.css";
     min-block-size: var(--leading-base);
     color: var(--color-ink);
-  }
-
-  .message:not(:empty)::before {
-    content: "";
-    display: inline-block;
-    inline-size: 0.5em;
-    block-size: 0.5em;
-    margin-inline-end: 0.5em;
-    border-radius: var(--radius-full);
-    background-color: var(--color-signal);
   }
 }

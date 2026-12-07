@@ -240,6 +240,7 @@ export function Transactions(props: ScreenProps) {
       {/* Always on the page, so its words are heard when they arrive. */}
       <SaveStatus
         message={screenStatus?.text ?? null}
+        problem={screenStatus?.problem === true}
         reloadLabel={screenStatus?.reloadLabel ?? null}
       />
 

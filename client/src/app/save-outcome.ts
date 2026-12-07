@@ -1,5 +1,6 @@
 import type { SaveResult } from "../api.ts";
 import { saveCopy } from "../copy.ts";
+import type { Notice } from "../transactions/use-override-save.ts";
 
 // What a save that did not succeed is told to the person as. Null for a save that did.
 // The server's problems are not shown: they are for developers, and name documents.
@@ -28,4 +29,11 @@ export const needsReload = (result: SaveResult<unknown>): boolean =>
 export const reloadLabelOf = (result: SaveResult<unknown>): string | null => {
   if (!needsReload(result)) return null;
   return result.kind === "signed-out" ? saveCopy.logInAgain : saveCopy.reload;
+};
+
+// The words for a save that did not succeed: a problem, which the signal dot marks.
+export const failedNotice = (result: SaveResult<unknown>): Notice => {
+  const text = outcomeMessage(result);
+  if (text === null) throw new Error("a save that worked has nothing to report as failed");
+  return { text, reloadLabel: reloadLabelOf(result), problem: true };
 };

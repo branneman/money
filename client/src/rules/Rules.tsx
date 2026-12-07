@@ -179,6 +179,7 @@ export function Rules(props: ScreenProps) {
       {/* Always on the page, so its words are heard when they arrive. */}
       <SaveStatus
         message={saving ? tableCopy.saving : (notice?.text ?? null)}
+        problem={!saving && notice?.problem === true}
         reloadLabel={saving ? null : (notice?.reloadLabel ?? null)}
       />
 

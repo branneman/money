@@ -42,6 +42,7 @@
 
   /* Below the bar, and no height at all while it holds nothing. */
   .status {
+    composes: signalDot from "../ui/controls.module.css";
     grid-row: 3;
     grid-column: 1 / -1;
   }
@@ -49,16 +50,6 @@
   .status:not(:empty) {
     padding-block-end: var(--space-3);
     color: var(--color-on-bar);
-  }
-
-  .status:not(:empty)::before {
-    content: "";
-    display: inline-block;
-    inline-size: 0.5em;
-    block-size: 0.5em;
-    margin-inline-end: 0.5em;
-    border-radius: var(--radius-full);
-    background-color: var(--color-signal);
   }
 
   /* Too narrow for one row, as at 200 % text on a phone: one column. In em, so the text

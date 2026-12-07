@@ -9,13 +9,15 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { SaveResult } from "../api.ts";
 import type { ScreenProps } from "../app/screen.ts";
 import { SaveStatus } from "../app/SaveStatus.tsx";
-import { needsReload, outcomeMessage } from "../app/save-outcome.ts";
-import { inboxCopy, labels, rulesCopy, saveCopy, tableCopy } from "../copy.ts";
+import { failedNotice } from "../app/save-outcome.ts";
+import { inboxCopy, labels, rulesCopy, tableCopy } from "../copy.ts";
 import { rebaseOverrideChange } from "../data/edits.ts";
 import { rowsOf } from "../data/rows.ts";
 import { newId, withOverrides, withRules, withSavedRules } from "../data/store.ts";
 import { movedCount } from "../rules/change.ts";
 import { Preview } from "../rules/Preview.tsx";
+import { told as toldNotice } from "../transactions/use-override-save.ts";
+import type { Notice as SaveNotice } from "../transactions/use-override-save.ts";
 import controls from "../ui/controls.module.css";
 import { alwaysPlan } from "./always.ts";
 import type { AlwaysPlan } from "./always.ts";
@@ -23,9 +25,7 @@ import styles from "./Inbox.module.css";
 import { InboxCard } from "./InboxCard.tsx";
 import { alwaysRule, uncategorisedCount, uncategorisedQueue } from "./queue.ts";
 
-type Notice = {
-  text: string;
-  reloadLabel: string | null;
+type Notice = SaveNotice & {
   // The rule to save again, over what the other person saved (the store holds it by then), and
   // the lens it is for.
   again: { rule: Rule; name: string; lens: OwnerSet } | null;
@@ -34,21 +34,9 @@ type Notice = {
 // An "Always" that would also move categorised transactions, waiting for Save or Cancel.
 type Confirm = { target: OwnerSet; rule: Rule; name: string; plan: AlwaysPlan };
 
-const failed = (result: SaveResult<unknown>): Notice => {
-  const text = outcomeMessage(result);
-  if (text === null) throw new Error("a save that worked has nothing to report as failed");
-  return {
-    text,
-    reloadLabel: needsReload(result)
-      ? result.kind === "signed-out"
-        ? saveCopy.logInAgain
-        : saveCopy.reload
-      : null,
-    again: null,
-  };
-};
+const failed = (result: SaveResult<unknown>): Notice => ({ ...failedNotice(result), again: null });
 
-const told = (text: string): Notice => ({ text, reloadLabel: null, again: null });
+const told = (text: string): Notice => ({ ...toldNotice(text), again: null });
 
 export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenProps) {
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
@@ -115,7 +103,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
         onStore((s) => withSavedRules(s, target, result.document, s === store ? plan : null));
       } else if (result.kind === "stale") {
         // Show the other person's rules at once; "Apply again" saves ours on top of them.
-        setNotice({ text: saveCopy.stale, reloadLabel: null, again: { rule, name, lens: target } });
+        setNotice({ ...failedNotice(result), again: { rule, name, lens: target } });
         onStore((s) => withRules(s, target, result.current));
       } else {
         setNotice(failed(result));
@@ -227,6 +215,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
       )}
       <SaveStatus
         message={saving ? inboxCopy.saving : (notice?.text ?? null)}
+        problem={!saving && notice?.problem === true}
         reloadLabel={saving ? null : (notice?.reloadLabel ?? null)}
       >
         {again === null || saving ? null : (

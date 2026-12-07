@@ -3,7 +3,7 @@
 // store should take: the saved one, or, when the other person saved first, theirs.
 import type { CategoriesDocument, Category } from "@money/shared";
 import type { SaveResult } from "../api.ts";
-import { outcomeMessage, reloadLabelOf } from "../app/save-outcome.ts";
+import { failedNotice } from "../app/save-outcome.ts";
 import { applyCategoryEdit } from "../data/edits.ts";
 import type { CategoryEdit } from "../data/edits.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
@@ -27,9 +27,7 @@ export const saveCategoryEdit = async (
     return { outcome: { kind: "refused", reason: applied.reason }, document: null };
   const result = await send(version, applied.categories);
   if (result.kind === "ok") return { outcome: { kind: "saved" }, document: result.document };
-  const text = outcomeMessage(result);
-  if (text === null) throw new Error("a save that worked has nothing to report as failed");
-  const notice = { text, reloadLabel: reloadLabelOf(result) };
+  const notice = failedNotice(result);
   return result.kind === "stale"
     ? { outcome: { kind: "stale", notice }, document: result.current }
     : { outcome: { kind: "failed", notice }, document: null };

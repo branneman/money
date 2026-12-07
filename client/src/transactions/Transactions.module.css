@@ -17,17 +17,8 @@
   }
 
   .problem {
+    composes: signalDot from "../ui/controls.module.css";
     color: var(--color-ink);
-  }
-
-  .problem::before {
-    content: "";
-    display: inline-block;
-    inline-size: 0.5em;
-    block-size: 0.5em;
-    margin-inline-end: 0.5em;
-    border-radius: var(--radius-full);
-    background-color: var(--color-signal);
   }
 
   .label {
@@ -63,20 +54,15 @@
     list-style: none;
   }
 
-  /* The gap keeps the label from its clear mark, which the flex box would otherwise join. */
+  /* A chip is a filter that is on: a signal dot before its label, which says what it is. */
   .chip {
-    gap: 0.5em;
-    border-radius: var(--radius-full);
+    composes: signalDot from "../ui/controls.module.css";
   }
 
-  /* A chip is a filter that is on: a signal dot before its label, which says what it is. */
-  .chip::before {
-    content: "";
-    flex: none;
-    inline-size: 0.5em;
-    block-size: 0.5em;
-    border-radius: var(--radius-full);
-    background-color: var(--color-signal);
+  /* The margin keeps the label from its clear mark, which the flex box would otherwise
+     join. */
+  .clear {
+    margin-inline-start: 0.5em;
   }
 
   .folded {

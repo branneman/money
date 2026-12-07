@@ -81,4 +81,18 @@
   .barKey:disabled {
     cursor: progress;
   }
+
+  /* The signal: a dot before what needs a hand (a problem, a failed save, a filter that is
+     on, what is left in the inbox), always with words or a number beside it. The one place
+     its size and colour are set; others take it with composes. Empty, it draws nothing. */
+  .signalDot:not(:empty)::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    margin-inline-end: 0.5em;
+    border-radius: var(--radius-full);
+    background-color: var(--color-signal);
+  }
 }

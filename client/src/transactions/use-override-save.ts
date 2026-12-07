@@ -7,17 +7,21 @@ import type { OverrideChange, OwnerSet } from "@money/shared";
 import { useState } from "react";
 
 import type { Api } from "../api.ts";
-import { outcomeMessage, reloadLabelOf } from "../app/save-outcome.ts";
+import { failedNotice } from "../app/save-outcome.ts";
 import { tableCopy } from "../copy.ts";
 import { withOverrides } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
 import { sendOverrides } from "./send-overrides.ts";
 
-export type Notice = { text: string; reloadLabel: string | null };
+// Words for how a save went. A problem is one that needs the person's hand: a save that
+// failed or was refused, which the signal dot marks.
+export type Notice = { text: string; reloadLabel: string | null; problem: boolean };
 
 export type Place = "screen" | "sheet";
 
-export const told = (text: string): Notice => ({ text, reloadLabel: null });
+export const told = (text: string): Notice => ({ text, reloadLabel: null, problem: false });
+
+export const refused = (text: string): Notice => ({ text, reloadLabel: null, problem: true });
 
 export const useOverrideSave = ({
   store,
@@ -62,7 +66,7 @@ export const useOverrideSave = ({
       const sent = await sendOverrides((c) => api.saveOverrides(csrf, lens.key, c), change, base);
       switch (sent.kind) {
         case "too-many":
-          say(place, told(tableCopy.tooMany(sent.count)));
+          say(place, refused(tableCopy.tooMany(sent.count)));
           return false;
         case "conflicted":
           onStore((s) => withOverrides(s, lens, sent.current));
@@ -80,9 +84,7 @@ export const useOverrideSave = ({
         case "failed": {
           const { latest, result } = sent;
           if (latest !== null) onStore((s) => withOverrides(s, lens, latest));
-          const text = outcomeMessage(result);
-          if (text === null) throw new Error("a save that worked has nothing to report as failed");
-          say(place, { text, reloadLabel: reloadLabelOf(result) });
+          say(place, failedNotice(result));
           return false;
         }
       }

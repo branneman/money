@@ -41,7 +41,7 @@ test("a stale save hands the store the other person's rules, and says so", async
     3,
   );
   assert.deepEqual(result, {
-    outcome: { kind: "stale", notice: { text: saveCopy.stale, reloadLabel: null } },
+    outcome: { kind: "stale", notice: { text: saveCopy.stale, reloadLabel: null, problem: true } },
     document: current,
   });
 });
@@ -65,7 +65,7 @@ test("any other refusal is told as it is, and leaves the store alone", async () 
   assert.deepEqual(result, {
     outcome: {
       kind: "failed",
-      notice: { text: saveCopy.signedOut, reloadLabel: saveCopy.logInAgain },
+      notice: { text: saveCopy.signedOut, reloadLabel: saveCopy.logInAgain, problem: true },
     },
     document: null,
   });

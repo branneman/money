@@ -275,6 +275,7 @@ export function RuleEditor({
             ? tableCopy.saving
             : (notice?.text ?? (tried && !now.ok && mode === "edit" ? rulesCopy.fix : null))
         }
+        problem={!saving && notice?.problem === true}
         reloadLabel={saving ? null : (notice?.reloadLabel ?? null)}
       />
     </Sheet>

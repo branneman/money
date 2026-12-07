@@ -15,7 +15,7 @@ import type { Store } from "../data/store.ts";
 import { inUse } from "../inbox/queue.ts";
 import { categoryState } from "../rules/change.ts";
 import { Preview } from "../rules/Preview.tsx";
-import { told } from "../transactions/use-override-save.ts";
+import { refused } from "../transactions/use-override-save.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
@@ -113,7 +113,7 @@ export function CategoryEditor({
         onDone(doneText(pending));
         return;
       case "refused":
-        setNotice(told(refusalText(outcome.reason, aboutName(pending))));
+        setNotice(refused(refusalText(outcome.reason, aboutName(pending))));
         return;
       case "stale":
         setAgain(true);
@@ -306,6 +306,7 @@ export function CategoryEditor({
 
       <SaveStatus
         message={saving ? tableCopy.saving : (notice?.text ?? null)}
+        problem={!saving && notice?.problem === true}
         reloadLabel={saving ? null : (notice?.reloadLabel ?? null)}
       />
     </Sheet>

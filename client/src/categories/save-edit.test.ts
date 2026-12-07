@@ -36,7 +36,7 @@ test("a stale save hands the store the other person's categories, and says so", 
   const { send } = sender({ kind: "stale", current });
   const result = await saveCategoryEdit(send, [food, fun], 3, { kind: "delete", id: fun.id });
   assert.deepEqual(result, {
-    outcome: { kind: "stale", notice: { text: saveCopy.stale, reloadLabel: null } },
+    outcome: { kind: "stale", notice: { text: saveCopy.stale, reloadLabel: null, problem: true } },
     document: current,
   });
 });
@@ -54,7 +54,7 @@ test("any other failure is told as it is, and leaves the store alone", async () 
   assert.deepEqual(result, {
     outcome: {
       kind: "failed",
-      notice: { text: saveCopy.signedOut, reloadLabel: saveCopy.logInAgain },
+      notice: { text: saveCopy.signedOut, reloadLabel: saveCopy.logInAgain, problem: true },
     },
     document: null,
   });

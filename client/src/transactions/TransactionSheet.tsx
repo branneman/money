@@ -149,7 +149,11 @@ export function TransactionSheet({
         </div>
       </section>
 
-      <SaveStatus message={status?.text ?? null} reloadLabel={status?.reloadLabel ?? null} />
+      <SaveStatus
+        message={status?.text ?? null}
+        problem={status?.problem === true}
+        reloadLabel={status?.reloadLabel ?? null}
+      />
     </Sheet>
   );
 }

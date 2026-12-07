@@ -43,18 +43,8 @@
   /* What is left in the inbox: the number, with a signal dot before it, so the dot never
      says it alone. */
   .count {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375em;
+    composes: signalDot from "../ui/controls.module.css";
     font-weight: 700;
-  }
-
-  .count::before {
-    content: "";
-    inline-size: 0.5em;
-    block-size: 0.5em;
-    border-radius: var(--radius-full);
-    background-color: var(--color-signal);
   }
 
   /* Narrower than the four links in a row: the links wait behind the button, which takes

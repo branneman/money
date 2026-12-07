@@ -11,10 +11,14 @@ import styles from "./SaveStatus.module.css";
 
 export function SaveStatus({
   message,
+  problem,
   reloadLabel,
   children,
 }: {
   message: string | null;
+  // Whether the words are a problem that needs a hand, such as a failed save: the signal dot
+  // goes before them.
+  problem: boolean;
   // The label of the button that loads the page again, or null for no such button.
   reloadLabel: string | null;
   children?: ReactNode;
@@ -28,7 +32,11 @@ export function SaveStatus({
 
   return (
     <div ref={ref} className={styles.status} aria-live="polite">
-      {message === null ? null : <p className={styles.message}>{message}</p>}
+      {message === null ? null : (
+        <p className={problem ? `${styles.message} ${styles.problem}` : styles.message}>
+          {message}
+        </p>
+      )}
       {message !== null && reloadLabel !== null ? (
         <button type="button" className={controls.button} onClick={() => location.reload()}>
           {reloadLabel}

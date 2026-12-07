@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SaveResult } from "../api.ts";
 import { saveCopy } from "../copy.ts";
-import { needsReload, outcomeMessage, reloadLabelOf } from "./save-outcome.ts";
+import { failedNotice, needsReload, outcomeMessage, reloadLabelOf } from "./save-outcome.ts";
 
 const ok: SaveResult<number> = { kind: "ok", document: 1 };
 
@@ -43,4 +43,13 @@ test("the button that loads the page again: log in again, reload, or none", () =
   assert.equal(reloadLabelOf({ kind: "invalid", problems: [] }), null);
   assert.equal(reloadLabelOf({ kind: "unavailable" }), null);
   assert.equal(reloadLabelOf(ok), null);
+});
+
+test("a save that did not succeed is told as a problem, and one that did has nothing to tell", () => {
+  assert.deepEqual(failedNotice({ kind: "gone" }), {
+    text: saveCopy.gone,
+    reloadLabel: saveCopy.reload,
+    problem: true,
+  });
+  assert.throws(() => failedNotice(ok));
 });

@@ -8,7 +8,7 @@ import { useId, useMemo, useState } from "react";
 
 import type { Api } from "../api.ts";
 import { SaveStatus } from "../app/SaveStatus.tsx";
-import { outcomeMessage, reloadLabelOf } from "../app/save-outcome.ts";
+import { failedNotice } from "../app/save-outcome.ts";
 import { datedCopy, inboxCopy, tableCopy } from "../copy.ts";
 import { applyRuleEdit } from "../data/edits.ts";
 import { rowsOf } from "../data/rows.ts";
@@ -22,6 +22,7 @@ import { Sheet } from "../ui/Sheet.tsx";
 import styles from "../ui/Sheet.module.css";
 import { datedRule, datedRulePreview, defaultTakesFrom } from "./dated-rule.ts";
 import { toggled } from "./selection.ts";
+import { told } from "./use-override-save.ts";
 import type { Notice } from "./use-override-save.ts";
 
 // The transactions of one move shown at most, when it is opened.
@@ -105,7 +106,7 @@ export function DatedRuleSheet({
     const rule = datedRule({ id: ruleId, name: trimmed, from, to, category, takesFrom });
     const next = applyRuleEdit(rules, { kind: "prepend", rule });
     if (next === null) {
-      setNotice({ text: datedCopy.exists, reloadLabel: null });
+      setNotice(told(datedCopy.exists));
       return;
     }
     const moved = moving;
@@ -123,9 +124,7 @@ export function DatedRuleSheet({
         onStore((s) => withRules(s, lens, result.current));
         setAgain(true);
       }
-      const text = outcomeMessage(result);
-      if (text === null) throw new Error("a save that worked has nothing to report as failed");
-      setNotice({ text, reloadLabel: reloadLabelOf(result) });
+      setNotice(failedNotice(result));
     } finally {
       setSaving(false);
     }
@@ -252,6 +251,7 @@ export function DatedRuleSheet({
 
       <SaveStatus
         message={saving ? tableCopy.saving : (notice?.text ?? null)}
+        problem={!saving && notice?.problem === true}
         reloadLabel={saving ? null : (notice?.reloadLabel ?? null)}
       />
     </Sheet>

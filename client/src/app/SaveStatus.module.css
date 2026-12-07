@@ -13,4 +13,8 @@
   .message {
     margin: 0;
   }
+
+  .problem {
+    composes: signalDot from "../ui/controls.module.css";
+  }
 }

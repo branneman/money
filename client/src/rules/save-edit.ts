@@ -3,7 +3,7 @@
 // take: the saved ones, or, when the other person saved first, theirs.
 import type { Rule, RulesDocument } from "@money/shared";
 import type { SaveResult } from "../api.ts";
-import { outcomeMessage, reloadLabelOf } from "../app/save-outcome.ts";
+import { failedNotice } from "../app/save-outcome.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
 import { movedCount } from "./change.ts";
 import type { RulePreview } from "./change.ts";
@@ -28,9 +28,7 @@ export const saveRuleEdit = async (
       outcome: { kind: "saved", moved: movedCount(change.moves) },
       document: result.document,
     };
-  const text = outcomeMessage(result);
-  if (text === null) throw new Error("a save that worked has nothing to report as failed");
-  const notice = { text, reloadLabel: reloadLabelOf(result) };
+  const notice = failedNotice(result);
   return result.kind === "stale"
     ? { outcome: { kind: "stale", notice }, document: result.current }
     : { outcome: { kind: "failed", notice }, document: null };

@@ -117,7 +117,10 @@ export function FilterBar({
                     aria-label={tableCopy.clearFilter(label)}
                     onClick={() => onClear(key)}
                   >
-                    {label} <span aria-hidden="true">{tableCopy.clearMark}</span>
+                    {label}
+                    <span className={styles.clear} aria-hidden="true">
+                      {tableCopy.clearMark}
+                    </span>
                   </button>
                 </li>
               );
