@@ -14,11 +14,21 @@
   }
 
   .hint {
-    color: var(--color-text-muted);
+    color: var(--color-ink-muted);
   }
 
   .problem {
-    color: var(--color-danger);
+    color: var(--color-ink);
+  }
+
+  .problem::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    margin-inline-end: 0.5em;
+    border-radius: var(--radius-full);
+    background-color: var(--color-signal);
   }
 
   .actions {
@@ -54,7 +64,7 @@
     flex-direction: column;
     gap: var(--space-2);
     padding: var(--space-4);
-    border: var(--border-width) solid var(--color-border);
+    border: var(--border-width) solid var(--color-rule);
     border-radius: var(--radius-lg);
     container-type: inline-size;
   }
@@ -84,7 +94,7 @@
   .summary {
     display: flex;
     align-items: center;
-    min-block-size: var(--touch-aim);
+    min-block-size: var(--hit-min);
     font-weight: 600;
     cursor: pointer;
   }
@@ -102,7 +112,7 @@
     flex-direction: column;
     gap: var(--space-1);
     padding: var(--space-3);
-    border: var(--border-width) solid var(--color-danger);
+    border: var(--border-width) solid var(--color-field-edge);
     border-radius: var(--radius-md);
   }
 }

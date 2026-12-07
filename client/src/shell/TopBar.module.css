@@ -2,7 +2,7 @@
   /* The bar lays out by the width it is given, not the viewport's. */
   .frame {
     container-type: inline-size;
-    border-block-end: var(--border-width) solid var(--color-border);
+    border-block-end: var(--border-width) solid var(--color-rule);
   }
 
   /* One row, wrapping rather than overflowing when its parts do not fit. */
@@ -28,7 +28,17 @@
   .status:not(:empty) {
     padding-block-end: var(--space-2);
     padding-inline: var(--gutter);
-    color: var(--color-danger);
+    color: var(--color-ink);
+  }
+
+  .status:not(:empty)::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    margin-inline-end: 0.5em;
+    border-radius: var(--radius-full);
+    background-color: var(--color-signal);
   }
 
   /* Too narrow for one row, as at 200 % text on a phone: one column. In em, so the text

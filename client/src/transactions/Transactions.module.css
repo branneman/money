@@ -13,11 +13,21 @@
   }
 
   .hint {
-    color: var(--color-text-muted);
+    color: var(--color-ink-muted);
   }
 
   .problem {
-    color: var(--color-danger);
+    color: var(--color-ink);
+  }
+
+  .problem::before {
+    content: "";
+    display: inline-block;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    margin-inline-end: 0.5em;
+    border-radius: var(--radius-full);
+    background-color: var(--color-signal);
   }
 
   .label {
@@ -98,13 +108,13 @@
 
   .row {
     display: grid;
-    grid-template-columns: var(--touch-aim) minmax(0, 1fr);
+    grid-template-columns: var(--key) minmax(0, 1fr);
     align-items: stretch;
-    border-block-end: var(--border-width) solid var(--color-border);
+    border-block-end: var(--border-width) solid var(--color-rule);
   }
 
   .chosen {
-    outline: var(--focus-width) solid var(--color-accent);
+    outline: var(--focus-width) solid var(--color-signal);
     outline-offset: calc(-1 * var(--focus-width));
   }
 
@@ -113,7 +123,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    min-block-size: var(--touch-aim);
+    min-block-size: var(--hit-min);
     cursor: pointer;
   }
 
@@ -132,7 +142,7 @@
       "date account category";
     align-items: baseline;
     gap: 0 var(--space-3);
-    min-block-size: var(--touch-aim);
+    min-block-size: var(--hit-min);
     padding-block: var(--space-2);
     padding-inline: var(--space-1) var(--space-2);
     border: 0;
@@ -157,13 +167,13 @@
 
   .date {
     grid-area: date;
-    color: var(--color-text-muted);
+    color: var(--color-ink-muted);
   }
 
   .account {
     grid-area: account;
     overflow: hidden;
-    color: var(--color-text-muted);
+    color: var(--color-ink-muted);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -175,7 +185,7 @@
   }
 
   .mark {
-    color: var(--color-text-muted);
+    color: var(--color-ink-muted);
   }
 
   /* Not on a phone: the description is in the sheet. */
@@ -194,21 +204,21 @@
     gap: var(--space-1) var(--space-3);
     margin: 0;
     padding-block: var(--space-2);
-    border-block-end: var(--border-width) solid var(--color-border);
+    border-block-end: var(--border-width) solid var(--color-rule);
     font-size: var(--text-base);
     line-height: var(--leading-base);
   }
 
   .groupSum {
     font-weight: 400;
-    color: var(--color-text-muted);
+    color: var(--color-ink-muted);
   }
 
   @container (width >= 52em) {
     .columns {
       display: grid;
-      grid-template-columns: var(--touch-aim) minmax(0, 1fr);
-      color: var(--color-text-muted);
+      grid-template-columns: var(--key) minmax(0, 1fr);
+      color: var(--color-ink-muted);
       font-weight: 600;
     }
 
@@ -239,7 +249,7 @@
 
     .description {
       display: block;
-      color: var(--color-text-muted);
+      color: var(--color-ink-muted);
     }
 
     .category {
@@ -266,8 +276,8 @@
     flex-direction: column;
     gap: var(--space-3);
     padding-block: var(--space-3);
-    border-block-start: var(--border-width) solid var(--color-border);
-    background-color: var(--color-surface);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-panel);
   }
 
   .picker {

@@ -11,8 +11,8 @@ body {
   font-family: var(--font-sans);
   font-size: var(--text-base);
   line-height: var(--leading-base);
-  color: var(--color-text);
-  background-color: var(--color-surface);
+  color: var(--color-ink);
+  background-color: var(--color-ground);
 }
 
 :focus-visible {
