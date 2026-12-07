@@ -59,7 +59,7 @@ run "$IMAGE" sh -c '
 ok "/data, /state and /app-data are owned and writable by the image's user"
 [ "$(run "$IMAGE" stat -c %a /app-data)" = 700 ] || fail "/app-data is not mode 700"
 ok "/app-data is mode 700"
-[ "$(run "$IMAGE" ls -A /app/client | tr "\n" " ")" = "Inter-OFL.txt assets index.html " ] \
+[ "$(run "$IMAGE" ls -A /app/client | tr "\n" " ")" = "Hanken-Grotesk-OFL.txt assets index.html " ] \
     || fail "/app/client holds more or less than the built client"
 ok "/app/client holds the built client and nothing else"
 writable=$(run "$IMAGE" find /app/client -writable) \

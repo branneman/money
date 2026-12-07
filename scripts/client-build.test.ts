@@ -53,14 +53,17 @@ describe("the built client, as the server serves it", () => {
     await world.close();
   });
 
-  test("the build writes index.html, Inter-OFL.txt and assets/ only", async () => {
+  test("the build writes index.html, Hanken-Grotesk-OFL.txt and assets/ only", async () => {
     assert.ok(files.includes("index.html"));
-    assert.ok(files.includes("Inter-OFL.txt"));
+    assert.ok(files.includes("Hanken-Grotesk-OFL.txt"));
     for (const file of files) {
-      assert.ok(["index.html", "Inter-OFL.txt"].includes(file) || file.startsWith("assets/"), file);
+      assert.ok(
+        ["index.html", "Hanken-Grotesk-OFL.txt"].includes(file) || file.startsWith("assets/"),
+        file,
+      );
     }
     assert.deepEqual(files, [...files].sort());
-    const licence = await readFile(join(world.clientDir, "Inter-OFL.txt"), "utf8");
+    const licence = await readFile(join(world.clientDir, "Hanken-Grotesk-OFL.txt"), "utf8");
     assert.equal(
       licence,
       await readFile(join(import.meta.dirname, "../client/src/fonts/OFL.txt"), "utf8"),
@@ -84,10 +87,12 @@ describe("the built client, as the server serves it", () => {
       "index.html names the icon",
     );
     const fonts = stylesheets.flatMap(urlsOf);
-    assert.ok(
-      fonts.some((url) => url.endsWith(".woff2")),
-      "the stylesheet names the font",
-    );
+    for (const subset of ["latin", "latin-ext"]) {
+      assert.ok(
+        fonts.some((url) => /HankenGrotesk-/.test(url) && url.includes(`-${subset}-`)),
+        `the stylesheet names the ${subset} font`,
+      );
+    }
     for (const reference of references) {
       const extension = reference.slice(reference.lastIndexOf(".") + 1);
       const response = await world.request("GET", reference);

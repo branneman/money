@@ -17,7 +17,7 @@ const ASSETS = {
   script: "assets/main-ABCD2345.js",
   style: "assets/main-EFGH6723.css",
   boot: "assets/boot-IJKL4567.js",
-  font: "assets/InterVariable-MNOP2345.woff2",
+  font: "assets/HankenGrotesk-latin-MNOP2345.woff2",
   icon: "assets/icon-QRST6789.svg",
 };
 
@@ -129,7 +129,7 @@ describe("staleAssets", () => {
   });
 
   test("never names a file outside assets/", () => {
-    const present = ["index.html", "Inter-OFL.txt", "assets/old-DDDD5555.css"];
+    const present = ["index.html", "Hanken-Grotesk-OFL.txt", "assets/old-DDDD5555.css"];
     assert.deepEqual(staleAssets(present, new Set()), ["assets/old-DDDD5555.css"]);
   });
 });
@@ -140,7 +140,7 @@ describe("unexpectedEntries", () => {
     assert.deepEqual(
       unexpectedEntries([
         { name: "index.html", directory: false },
-        { name: "Inter-OFL.txt", directory: false },
+        { name: "Hanken-Grotesk-OFL.txt", directory: false },
         { name: "assets", directory: true },
         { name: ".index.html.tmp", directory: false },
       ]),

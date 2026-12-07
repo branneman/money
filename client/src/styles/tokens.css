@@ -54,7 +54,7 @@
   /* Text fields stay at 1rem, so that phones do not zoom in on focus. */
   --text-input: 1rem;
 
-  --font-sans: "Inter", "Inter fallback", system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk", "Hanken Grotesk fallback", system-ui, sans-serif;
 
   /* Spacing, numbered in quarters of a rem. */
   --space-1: 0.25rem;

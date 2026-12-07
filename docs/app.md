@@ -435,7 +435,7 @@ Each is built into the shell, so every screen inherits it.
 - **No flash of the wrong theme, and no inline script.** `client/src/theme/boot.ts`, built as a small classic script, loads in `<head>` without `defer`, before the stylesheet, and sets `data-theme` before the first paint. It shares `theme.ts` with the app.
 - **Reduced motion is respected**, and fails open: under `prefers-reduced-motion: reduce` transitions and animations stop.
 - **Fail open, not broken.** Feature queries guard anything newer. A `<noscript>` line says the app needs JavaScript.
-- **Inter, self-hosted.** `InterVariable.woff2` is committed with its licence in `client/src/fonts/`, preloaded from `index.html` and shown with `font-display: swap`. The build ships the licence as `Inter-OFL.txt`. The fallback is local Arial with `size-adjust` and ascent, descent and line-gap overrides worked out from the two fonts' metrics, so the swap does not move the text; `fonts.css` names the sources. Inter is under the SIL Open Font License and has tabular figures, so amounts line up. The typeface is the UX work's to change, and changing it is a file and a name.
+- **Hanken Grotesk, self-hosted.** Its latin and latin-ext variable woff2 files are committed with its licence in `client/src/fonts/`, the latin one preloaded from `index.html` and both hashed into `assets/`, and shown with `font-display: swap`. The build ships the licence as `Hanken-Grotesk-OFL.txt`. The fallback is local Arial with `size-adjust` and ascent, descent and line-gap overrides worked out from the two fonts' metrics, so the swap does not move the text; `fonts.css` names the sources. Hanken Grotesk is under the SIL Open Font License and has tabular figures by default, so amounts line up. The typeface is the UX work's to change, and changing it is a file and a name.
 
 ### The build
 
@@ -443,7 +443,7 @@ Each is built into the shell, so every screen inherits it.
 
 - **`index.html`** at the top level, with no inline script, no inline style and no `style` attribute. It names its files root-absolute, as `/assets/…`: the server answers any path without an extension with `index.html`, so a relative name would break on a deeper route.
 - **`assets/`**: the app's script and stylesheet, the theme script, the font and the icon, each named `<name>-<hash>.<ext>` by esbuild's own hash, so they are cached as immutable. Source maps sit beside what they map and are served like them. The icon is a placeholder SVG, a plain rounded square, named by `<link rel="icon">` so the browser does not ask for `/favicon.ico`. The repository is public, so a map reveals nothing that is not already there.
-- **`Inter-OFL.txt`**, the font's licence.
+- **`Hanken-Grotesk-OFL.txt`**, the font's licence.
 
 It is careful with what it writes:
 

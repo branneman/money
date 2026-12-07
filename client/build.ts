@@ -28,13 +28,13 @@ const CLIENT = import.meta.dirname;
 const REPO = dirname(CLIENT);
 const SRC = join(CLIENT, "src");
 const LICENCE = join(SRC, "fonts", "OFL.txt");
-const LICENCE_NAME = "Inter-OFL.txt";
+const LICENCE_NAME = "Hanken-Grotesk-OFL.txt";
 const ASSETS = "assets";
 
 // As esbuild's metafile names them: relative to CLIENT, its working directory.
 const MAIN_ENTRY = "src/main.tsx";
 const BOOT_ENTRY = "src/theme/boot.ts";
-const FONT_SOURCE = "src/fonts/InterVariable.woff2";
+const FONT_SOURCE = "src/fonts/HankenGrotesk-latin.woff2";
 const ICON_ENTRY = "src/icon.svg";
 
 // --- index.html --------------------------------------------------------------------------
@@ -101,7 +101,7 @@ export const outdirRefusal = (outdir: string): string | null => {
   return null;
 };
 
-// What a build leaves at the top of outdir: index.html and Inter-OFL.txt as files, assets/
+// What a build leaves at the top of outdir: index.html and Hanken-Grotesk-OFL.txt as files, assets/
 // as a directory, and the temporary index.html if a build stopped between its two steps.
 const BUILD_FILES: ReadonlySet<string> = new Set(["index.html", LICENCE_NAME, ".index.html.tmp"]);
 
@@ -287,7 +287,7 @@ const buildOnce = async (options: BuildOptions): Promise<Built> => {
   return builtOf(result);
 };
 
-// Empties outdir, then writes assets/…, Inter-OFL.txt and, last, index.html. Fails on any
+// Empties outdir, then writes assets/…, Hanken-Grotesk-OFL.txt and, last, index.html. Fails on any
 // warning as well as any error.
 export const buildClient = async (options: {
   outdir: string;

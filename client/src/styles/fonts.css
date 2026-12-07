@@ -1,36 +1,61 @@
-/* Inter, self-hosted: the upright variable font from Inter 4.1, under the SIL Open Font
-   License (src/fonts/OFL.txt, shipped as Inter-OFL.txt). The build hashes it into assets/,
-   and index.html preloads it. */
+/* Hanken Grotesk, self-hosted: the upright variable font (weights 100 to 900), under the SIL
+   Open Font License (src/fonts/OFL.txt, shipped as Hanken-Grotesk-OFL.txt). Its digits are
+   tabular by default, and it has the euro sign, the minus sign, the dashes, the middle dot,
+   the apostrophe, the multiplication sign and the ellipsis, so no font-feature-settings are
+   needed for numbers.
+   The two files are the woff2 files that the Google Fonts CSS2 API served (v12) for
+   https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&display=swap
+   to a current Chrome user agent; the licence is ofl/hankengrotesk/OFL.txt in the
+   google/fonts repository. Only the latin and latin-ext subsets are kept, with the
+   unicode-range the API gave each. The build hashes both into assets/; index.html preloads
+   only the latin one, and the browser fetches latin-ext when a page uses one of its
+   characters. */
 @font-face {
-  font-family: "Inter";
+  font-family: "Hanken Grotesk";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
-  src: url("../fonts/InterVariable.woff2") format("woff2");
+  src: url("../fonts/HankenGrotesk-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
 }
 
-/* The face shown until Inter arrives: local Arial, scaled and given Inter's vertical
-   metrics, so the swap does not move the text. Liberation Sans has Arial's metrics, so
-   the same numbers hold for it.
-   The numbers are next/font's, computed as its calculateSizeAdjustValues does
-   (vercel/next.js, packages/next/src/server/font-utils.ts) from the metrics in
-   @capsizecss/metrics 3.4.0, the version next.js pins:
-     Inter: unitsPerEm 2048, ascent 1984, descent -494, lineGap 0, xWidthAvg 978
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/HankenGrotesk-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The face shown until Hanken Grotesk arrives: local Arial, scaled and given Hanken
+   Grotesk's vertical metrics, so the swap does not move the text. Liberation Sans has
+   Arial's metrics, so the same numbers hold for it.
+   The formulas are next/font's, as calculateSizeAdjustValues does
+   (vercel/next.js, packages/next/src/server/font-utils.ts). Arial's numbers are
+   @capsizecss/metrics 3.4.0's; Hanken Grotesk's are read from HankenGrotesk[wght].ttf in
+   google/fonts (hhea and OS/2 typo agree; the wght axis defaults to 400):
+     Hanken Grotesk: unitsPerEm 1000, ascent 1000, descent -303, lineGap 0, xWidthAvg 447.87
      Arial: unitsPerEm 2048, xWidthAvg 913
-     size-adjust = (978 / 2048) / (913 / 2048)    = 107.12%
-     ascent      = 1984 / (2048 * size-adjust)    = 90.44%
-     descent     = 494 / (2048 * size-adjust)     = 22.52%
+   xWidthAvg is the advance widths of a to z and the space, from hmtx through cmap, weighted
+   by how often each occurs in English text, as capsize does.
+     size-adjust = (447.87 / 1000) / (913 / 2048) = 100.46%
+     ascent      = 1000 / (1000 * size-adjust)    = 99.54%
+     descent     = 303 / (1000 * size-adjust)     = 30.16%
      line-gap    = 0                              = 0%
-   Inter 4.1's own InterVariable.ttf has the same unitsPerEm, ascender, descender and
-   line gap (hhea and OS/2 typo), so the metrics are this file's, not an older Inter's.
    No weight range: local("Arial") is the regular face only, and a face that claims every
    weight would stop the browser drawing bold for it. */
 @font-face {
-  font-family: "Inter fallback";
+  font-family: "Hanken Grotesk fallback";
   font-style: normal;
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
-  size-adjust: 107.12%;
-  ascent-override: 90.44%;
-  descent-override: 22.52%;
+  size-adjust: 100.46%;
+  ascent-override: 99.54%;
+  descent-override: 30.16%;
   line-gap-override: 0%;
 }
