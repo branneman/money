@@ -23,7 +23,8 @@ import { alwaysPlan } from "./always.ts";
 import type { AlwaysPlan } from "./always.ts";
 import styles from "./Inbox.module.css";
 import { InboxCard } from "./InboxCard.tsx";
-import { alwaysRule, uncategorisedCount, uncategorisedQueue } from "./queue.ts";
+import type { EndOfQueue } from "./queue.ts";
+import { alwaysRule, endOfQueue, uncategorisedCount, uncategorisedQueue } from "./queue.ts";
 
 type Notice = SaveNotice & {
   // The rule to save again, over what the other person saved (the store holds it by then), and
@@ -37,6 +38,9 @@ type Confirm = { target: OwnerSet; rule: Rule; name: string; plan: AlwaysPlan };
 const failed = (result: SaveResult<unknown>): Notice => ({ ...failedNotice(result), again: null });
 
 const told = (text: string): Notice => ({ ...toldNotice(text), again: null });
+
+const endLine = (end: EndOfQueue): string =>
+  end.kind === "done" ? inboxCopy.empty : inboxCopy.skipped(end.waiting);
 
 export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenProps) {
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
@@ -195,7 +199,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
       {/* What is left to categorise, as the bar counts it: a skip only defers a row. */}
       <p className={styles.left}>{inboxCopy.left(uncategorisedCount(rows))}</p>
       {current === undefined ? (
-        <p>{skipped.size > 0 ? inboxCopy.skipped(skipped.size) : inboxCopy.empty}</p>
+        <p>{endLine(endOfQueue(rows))}</p>
       ) : (
         <div ref={cardRef}>
           <InboxCard

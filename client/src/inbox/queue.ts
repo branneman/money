@@ -8,6 +8,15 @@ export const MOST_USED = 6;
 export const uncategorisedCount = (rows: readonly Row[]): number =>
   rows.filter((r) => r.categorised.category === null).length;
 
+// What the inbox says once its queue is empty. What still waits is whatever is uncategorised:
+// the skipped rows, less any a rule or the other person categorised since they were skipped.
+export type EndOfQueue = { kind: "done" } | { kind: "waiting"; waiting: number };
+
+export const endOfQueue = (rows: readonly Row[]): EndOfQueue => {
+  const waiting = uncategorisedCount(rows);
+  return waiting === 0 ? { kind: "done" } : { kind: "waiting", waiting };
+};
+
 // The uncategorised rows that were not skipped, newest first. The same date keeps the
 // identity's order, so the card does not jump about between renders.
 export const uncategorisedQueue = (rows: readonly Row[], skipped: ReadonlySet<string>): Row[] =>

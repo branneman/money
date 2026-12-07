@@ -90,19 +90,21 @@ export const inboxCopy = {
   // After "Inbox" in the menu, for a screen reader; the eye sees the number and its dot.
   menuLeft: (n: string) => `, ${n} left`,
   empty: "Nothing left to categorise.",
-  // In place of the empty line once a skip emptied the queue: the skipped are still left.
+  // In place of the empty line when the queue is empty but n are still uncategorised: the
+  // skipped that nothing has categorised since.
   skipped: (n: number) =>
     n === 1
       ? "Nothing more for now. 1 skipped; it comes back next time."
       : `Nothing more for now. ${formatCount(n)} skipped; they come back next time.`,
   noCounterparty: "No counterparty",
   noDescription: "No description",
-  // How is how most of them were set.
+  // "hand" means more than half were set by hand; "rule" means at least half by a rule, a
+  // tie included, so only "hand" is said of several.
   suggestion: (category: string, count: number, how: "hand" | "rule") => {
-    const by = how === "hand" ? "by hand" : "by a rule";
-    return count === 1
-      ? `1 other from this shop is ${category}, set ${by}.`
-      : `${formatCount(count)} others from this shop are ${category}, most set ${by}.`;
+    if (count === 1)
+      return `1 other from this shop is ${category}, set ${how === "hand" ? "by hand" : "by a rule"}.`;
+    const others = `${formatCount(count)} others from this shop are ${category}`;
+    return how === "hand" ? `${others}, most set by hand.` : `${others}.`;
   },
   choose: "Choose a category",
   search: "Search all categories",

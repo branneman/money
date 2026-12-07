@@ -6,6 +6,7 @@ import type { Row } from "../transactions/query.ts";
 import {
   alwaysRule,
   categoryChoices,
+  endOfQueue,
   inUse,
   phraseProblem,
   uncategorisedCount,
@@ -80,6 +81,33 @@ test("a skip leaves the queue, not the count of what is left", () => {
   const skipped = new Set([identityOf(rows[1].transaction)]);
   assert.equal(uncategorisedQueue(rows, skipped).length, 1);
   assert.equal(uncategorisedCount(rows), 2);
+});
+
+// What the inbox says once its queue is empty: the rows still waiting are whatever is
+// uncategorised, which is what was skipped and has not been categorised since.
+test("an empty queue with nothing skipped is done", () => {
+  const rows = [row("a", "2026-01-01", "Shop", by("c-x"))];
+  assert.equal(uncategorisedQueue(rows, new Set()).length, 0);
+  assert.deepEqual(endOfQueue(rows), { kind: "done" });
+});
+
+test("an empty queue with skipped rows still uncategorised says how many wait", () => {
+  const rows = [row("a", "2026-01-01", "Shop"), row("b", "2026-03-01", "Shop", by("c-x"))];
+  const skipped = new Set([identityOf(rows[0].transaction)]);
+  assert.equal(uncategorisedQueue(rows, skipped).length, 0);
+  assert.deepEqual(endOfQueue(rows), { kind: "waiting", waiting: 1 });
+});
+
+test("a skipped row a rule categorised since does not wait", () => {
+  // A skipped, then "Always" on b from the same shop: the new rule takes a as well.
+  const a = row("a", "2026-01-01", "Shop", {
+    category: "c-x",
+    why: { kind: "rule", ruleId: "r-1", index: 0 },
+  });
+  const b = row("b", "2026-03-01", "Shop", by("c-x"));
+  const skipped = new Set([identityOf(a.transaction)]);
+  assert.equal(uncategorisedQueue([a, b], skipped).length, 0);
+  assert.deepEqual(endOfQueue([a, b]), { kind: "done" });
 });
 
 test("alwaysRule: one phrase, no direction, the category", () => {

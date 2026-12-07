@@ -139,3 +139,24 @@ test("an inbox emptied by skipping says the skipped come back, not that nothing 
     assert.doesNotMatch(line, /nothing left/i);
   }
 });
+
+test("the suggestion says only what its how makes true", () => {
+  // "hand" is a strict majority by hand; "rule" is at least half by a rule, a tie included,
+  // so it cannot be read as most.
+  assert.equal(
+    inboxCopy.suggestion("Eating out", 3, "hand"),
+    "3 others from this shop are Eating out, most set by hand.",
+  );
+  assert.equal(
+    inboxCopy.suggestion("Eating out", 2, "rule"),
+    "2 others from this shop are Eating out.",
+  );
+  assert.equal(
+    inboxCopy.suggestion("Eating out", 1, "hand"),
+    "1 other from this shop is Eating out, set by hand.",
+  );
+  assert.equal(
+    inboxCopy.suggestion("Eating out", 1, "rule"),
+    "1 other from this shop is Eating out, set by a rule.",
+  );
+});
