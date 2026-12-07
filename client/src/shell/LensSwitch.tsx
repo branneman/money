@@ -25,7 +25,7 @@ export function LensSwitch({
   return (
     <label>
       <span className="visually-hidden">{labels.lens}</span>
-      <select className={controls.select} value={lens.key} onChange={change}>
+      <select className={controls.barKey} value={lens.key} onChange={change}>
         {lenses.map((set) => (
           <option key={set.key} value={set.key}>
             {lensLabel(set, person)}

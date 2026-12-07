@@ -5,6 +5,8 @@
 import type { FormState } from "./login/form.ts";
 
 export const copy = {
+  // The app's name, the wordmark beside the mark.
+  name: "Money",
   refused: "That username and password don't match.",
   unavailable: "The app can't be reached right now.",
   notKept:

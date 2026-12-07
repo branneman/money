@@ -63,8 +63,20 @@
     list-style: none;
   }
 
+  /* The gap keeps the label from its clear mark, which the flex box would otherwise join. */
   .chip {
+    gap: 0.5em;
     border-radius: var(--radius-full);
+  }
+
+  /* A chip is a filter that is on: a signal dot before its label, which says what it is. */
+  .chip::before {
+    content: "";
+    flex: none;
+    inline-size: 0.5em;
+    block-size: 0.5em;
+    border-radius: var(--radius-full);
+    background-color: var(--color-signal);
   }
 
   .folded {

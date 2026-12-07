@@ -52,4 +52,33 @@
   .select {
     cursor: pointer;
   }
+
+  /* A key on the top bar, the calculator's body: round, a step lighter than the bar, and
+     no edge, as on the ET66. A link, a button or a select. */
+  .barKey {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--key);
+    min-inline-size: var(--key);
+    padding-block: 0;
+    padding-inline: 0.875em;
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--color-bar-key);
+    color: var(--color-on-bar);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  /* As a text field is, so that phones do not zoom in on it. */
+  select.barKey {
+    font-size: var(--text-input);
+  }
+
+  .barKey:disabled {
+    cursor: progress;
+  }
 }

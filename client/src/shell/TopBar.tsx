@@ -1,5 +1,5 @@
-// The top bar, from left to right: the lens slot, the person's name, the theme control and
-// logout, and below them the menu of screens.
+// The top bar, from left to right: the mark, the lens slot, the person's name, the theme
+// control and logout, and below them the menu of screens.
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -10,18 +10,22 @@ import type { Screen } from "../router.ts";
 import { ThemeControl } from "../theme/ThemeControl.tsx";
 import controls from "../ui/controls.module.css";
 import { LensSlot } from "./LensSlot.tsx";
+import { Mark } from "./Mark.tsx";
 import styles from "./TopBar.module.css";
 
 export function TopBar({
   person,
   lensSwitch,
   screen,
+  inboxLeft,
   onNavigate,
   onLogOut,
 }: {
   person: string;
   lensSwitch: ReactNode;
   screen: Screen;
+  // What is left to categorise in the lens, or null while there is nothing to count.
+  inboxLeft: number | null;
   onNavigate: (screen: Screen) => void;
   onLogOut: () => Promise<LogoutResult>;
 }) {
@@ -41,13 +45,14 @@ export function TopBar({
   return (
     <div className={styles.frame}>
       <header className={styles.bar}>
+        <Mark />
         <LensSlot>{lensSwitch}</LensSlot>
         {/* The configuration's key, a first name in lowercase: CSS capitalises it. */}
         <span className={styles.name}>{person}</span>
         <ThemeControl />
         <button
           type="button"
-          className={controls.button}
+          className={controls.barKey}
           disabled={logout === "leaving"}
           onClick={() => {
             void logOut();
@@ -56,7 +61,7 @@ export function TopBar({
           {labels.logOut}
         </button>
       </header>
-      <Menu screen={screen} onNavigate={onNavigate} />
+      <Menu screen={screen} inboxLeft={inboxLeft} onNavigate={onNavigate} />
       {/* Always mounted, so a screen reader hears the message when it appears. */}
       <p className={styles.status} aria-live="polite">
         {logout === "failed" ? copy.unavailable : null}

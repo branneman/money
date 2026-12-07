@@ -1,9 +1,10 @@
 @layer components {
-  /* A fixed size in rem, as the global grid is, and never shrunk by its row. */
+  /* A fixed size in rem, as the global grid is, and never shrunk by its row: a key high, so
+     the bar is the same height with the switch or without it. */
   .slot {
     flex: none;
     inline-size: 6rem;
-    block-size: 3rem;
+    block-size: var(--key);
   }
 
   .slot select {

@@ -6,8 +6,10 @@ import { useId, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 
 import { labels } from "../copy.ts";
+import { LOCALE } from "../format.ts";
 import { pathOf } from "../router.ts";
 import type { Screen } from "../router.ts";
+import controls from "../ui/controls.module.css";
 import styles from "./Menu.module.css";
 
 const SCREENS: readonly { screen: Screen; label: string }[] = [
@@ -22,9 +24,13 @@ const isPlainClick = (event: MouseEvent): boolean =>
 
 export function Menu({
   screen,
+  inboxLeft,
   onNavigate,
 }: {
   screen: Screen;
+  // What is left to categorise, shown after "Inbox" with a signal dot; nothing when it is
+  // nought, or null while there is nothing to count.
+  inboxLeft: number | null;
   onNavigate: (screen: Screen) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -49,14 +55,18 @@ export function Menu({
       <button
         ref={toggle}
         type="button"
-        className={styles.toggle}
+        className={`${controls.barKey} ${styles.toggle}`}
         aria-expanded={open}
         aria-controls={navId}
         onClick={() => {
           setOpen(!open);
         }}
       >
-        {labels.menu}
+        {/* Three lines, where the word would be worse; the word is still its name. */}
+        <svg className={styles.lines} viewBox="0 0 16 12" aria-hidden="true" focusable="false">
+          <path d="M1 1h14M1 6h14M1 11h14" />
+        </svg>
+        <span className="visually-hidden">{labels.menu}</span>
       </button>
       <nav id={navId} aria-label={labels.screens} className={open ? styles.nav : styles.closed}>
         <ul className={styles.list}>
@@ -64,7 +74,7 @@ export function Menu({
             <li key={target}>
               <a
                 href={pathOf(target)}
-                className={styles.link}
+                className={`${controls.barKey} ${styles.link}`}
                 aria-current={target === screen ? "page" : undefined}
                 onClick={(event) => {
                   if (!isPlainClick(event)) return;
@@ -74,6 +84,9 @@ export function Menu({
                 }}
               >
                 {label}
+                {target === "inbox" && inboxLeft !== null && inboxLeft > 0 ? (
+                  <span className={styles.count}>{inboxLeft.toLocaleString(LOCALE)}</span>
+                ) : null}
               </a>
             </li>
           ))}

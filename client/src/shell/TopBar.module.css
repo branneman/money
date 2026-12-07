@@ -1,34 +1,54 @@
 @layer components {
-  /* The bar lays out by the width it is given, not the viewport's. */
+  /* The calculator's body: the bar's colours, in both themes, under the bar, the menu and
+     the status line alike. Its keys are drawn for a dark body, so the browser draws the
+     selects' lists dark too, and the focus ring takes the bar's text colour to be seen on it.
+     The bar lays out by the width it is given, not the viewport's. Two columns: the bar,
+     and the menu's button where the bar is narrow; the menu and the status line below. */
   .frame {
     container-type: inline-size;
-    border-block-end: var(--border-width) solid var(--color-rule);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: var(--gutter);
+    background-color: var(--color-bar);
+    color: var(--color-on-bar);
+    color-scheme: dark;
+    --color-focus: var(--color-on-bar);
   }
 
-  /* One row, wrapping rather than overflowing when its parts do not fit. */
+  /* One row, wrapping rather than overflowing when its parts do not fit: the mark at the
+     start, the rest at the end, on whichever line they land. */
   .bar {
+    grid-row: 1;
+    grid-column: 1;
     display: flex;
     flex-flow: row wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: var(--space-2);
-    padding-block: var(--space-2);
-    padding-inline: var(--gutter);
+    padding-block: var(--space-3);
   }
 
-  /* Takes the room the others leave, so the theme control and logout sit at the end. */
+  .bar > :first-child {
+    margin-inline-end: auto;
+  }
+
+  /* The configuration's key: CSS capitalises it. */
   .name {
-    flex: 1 1 auto;
     min-inline-size: 0;
     overflow-wrap: anywhere;
-    font-weight: 600;
+    font-weight: 500;
     text-transform: capitalize;
   }
 
   /* Below the bar, and no height at all while it holds nothing. */
+  .status {
+    grid-row: 3;
+    grid-column: 1 / -1;
+  }
+
   .status:not(:empty) {
-    padding-block-end: var(--space-2);
-    padding-inline: var(--gutter);
-    color: var(--color-ink);
+    padding-block-end: var(--space-3);
+    color: var(--color-on-bar);
   }
 
   .status:not(:empty)::before {

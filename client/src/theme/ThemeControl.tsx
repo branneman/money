@@ -37,7 +37,7 @@ export function ThemeControl() {
   return (
     <label>
       <span className="visually-hidden">{labels.theme}</span>
-      <select className={controls.select} value={choice} onChange={change}>
+      <select className={controls.barKey} value={choice} onChange={change}>
         {CHOICES.map(({ value, label }) => (
           <option key={value} value={value}>
             {label}

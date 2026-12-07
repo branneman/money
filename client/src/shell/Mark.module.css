@@ -1,0 +1,28 @@
+@layer components {
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* About a rem, so it follows the reader's text size as the word does. */
+  .key {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  .face {
+    fill: var(--color-signal);
+  }
+
+  .equals {
+    fill: var(--color-on-signal);
+  }
+
+  .word {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    font-weight: 700;
+  }
+}

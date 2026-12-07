@@ -1,15 +1,18 @@
 // The app behind the login: loads the person's data once and holds it in memory, shows the
-// top bar with the lens switch and the menu, and the current screen. The screen is the
-// address: the History API sets it, and back and forward read it.
+// top bar with the lens switch and the menu, with what the lens has left to categorise, and
+// the current screen. The screen is the address: the History API sets it, and back and
+// forward read it.
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { JSX, RefObject } from "react";
 
 import type { Api, Data, LogoutResult, Session } from "../api.ts";
 import { Categories } from "../categories/Categories.tsx";
 import { copy, labels } from "../copy.ts";
+import { rowsOf } from "../data/rows.ts";
 import { storeOf } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
 import { Inbox } from "../inbox/Inbox.tsx";
+import { uncategorisedCount } from "../inbox/queue.ts";
 import { readLens, writeLens } from "../lens.ts";
 import { Rules } from "../rules/Rules.tsx";
 import { pathOf, screenOf } from "../router.ts";
@@ -171,6 +174,7 @@ export function App({
           person={session.person}
           lensSwitch={null}
           screen={screen}
+          inboxLeft={null}
           onNavigate={navigate}
           onLogOut={logOut}
         />
@@ -193,6 +197,7 @@ export function App({
           <LensSwitch lenses={lenses} lens={lens} person={session.person} onChange={changeLens} />
         }
         screen={screen}
+        inboxLeft={uncategorisedCount(rowsOf(store, lens))}
         onNavigate={navigate}
         onLogOut={logOut}
       />
