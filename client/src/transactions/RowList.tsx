@@ -5,7 +5,7 @@ import { identityOf, UNCATEGORISED } from "@money/shared";
 import { memo, useEffect, useId, useRef } from "react";
 
 import { tableCopy } from "../copy.ts";
-import { formatAmount, formatMonth, formatShortDate } from "../format.ts";
+import { formatAmount, formatColumnAmount, formatMonth, formatShortDate } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { shownCount } from "./query.ts";
 import type { Group, GroupBy, Row } from "./query.ts";
@@ -38,9 +38,9 @@ const TransactionRow = memo(function TransactionRow({
   const { transaction: t, categorised: c } = row;
   const counterparty = t.counterparty_name ?? tableCopy.noCounterparty;
   const date = formatShortDate(t.date, thisYear);
-  // Money in and out share the column, which carries the currency: a sign on each, and the
-  // money in in its colour.
-  const amount = formatAmount(t.amount, t.currency, { symbol: false, sign: "always" });
+  // Money in and out share the column, which carries the euro: a sign on each, a symbol only
+  // for another currency, and the money in in its colour.
+  const amount = formatColumnAmount(t.amount, t.currency);
   const amountClass = t.amount > 0 ? `${styles.amount} ${styles.in}` : styles.amount;
   const mark =
     c.why.kind === "hand" ? tableCopy.markHand : c.why.kind === "rule" ? tableCopy.markRule : null;

@@ -23,6 +23,12 @@ export const formatAmount = (
   return prefix + format.format(absolute);
 };
 
+// An amount in a column where money in and out share the column: a sign on each, and no
+// euro sign, which the column carries. Any other currency keeps its symbol, so a row in
+// dollars never reads as euros.
+export const formatColumnAmount = (amount: number, currency: string): string =>
+  formatAmount(amount, currency, { symbol: currency !== "EUR", sign: "always" });
+
 // Our own month names, so no ICU version can print "Sept".
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

@@ -103,6 +103,8 @@ export function RuleEditor({
   // follows the typing as soon as it can.
   const now = ruleOf(form, ruleId, lens.accounts, base);
   const problems = tried && !now.ok ? now.problems : {};
+  // Save was tried with fields to change: the status line says so, as a problem.
+  const summaryShown = tried && !now.ok && mode === "edit";
   const deferred = useDeferredValue(form);
   const made = useMemo(
     () => ruleOf(deferred, ruleId, lens.accounts, base),
@@ -271,11 +273,9 @@ export function RuleEditor({
       <FieldProblem id={`${id}-rule-problem`} text={problems.rule} />
       <SaveStatus
         message={
-          saving
-            ? tableCopy.saving
-            : (notice?.text ?? (tried && !now.ok && mode === "edit" ? rulesCopy.fix : null))
+          saving ? tableCopy.saving : (notice?.text ?? (summaryShown ? rulesCopy.fix : null))
         }
-        problem={!saving && notice?.problem === true}
+        problem={!saving && (notice === null ? summaryShown : notice.problem)}
         reloadLabel={saving ? null : (notice?.reloadLabel ?? null)}
       />
     </Sheet>

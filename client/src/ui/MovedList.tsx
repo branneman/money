@@ -5,7 +5,7 @@ import { identityOf } from "@money/shared";
 import type { Transaction } from "@money/shared";
 
 import { tableCopy } from "../copy.ts";
-import { formatAmount, formatShortDate } from "../format.ts";
+import { formatColumnAmount, formatShortDate } from "../format.ts";
 import styles from "./MovedList.module.css";
 
 export function MovedList({
@@ -28,7 +28,7 @@ export function MovedList({
             {t.counterparty_name ?? tableCopy.noCounterparty}
           </span>
           <span className={t.amount > 0 ? `${styles.amount} ${styles.in}` : styles.amount}>
-            {formatAmount(t.amount, t.currency, { symbol: false, sign: "always" })}
+            {formatColumnAmount(t.amount, t.currency)}
           </span>
         </li>
       ))}
