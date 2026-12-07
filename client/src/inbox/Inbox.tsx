@@ -195,9 +195,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
       {/* What is left to categorise, as the bar counts it: a skip only defers a row. */}
       <p className={styles.left}>{inboxCopy.left(uncategorisedCount(rows))}</p>
       {current === undefined ? (
-        <p>
-          {inboxCopy.empty} {skipped.size > 0 ? inboxCopy.skipped(skipped.size) : null}
-        </p>
+        <p>{skipped.size > 0 ? inboxCopy.skipped(skipped.size) : inboxCopy.empty}</p>
       ) : (
         <div ref={cardRef}>
           <InboxCard

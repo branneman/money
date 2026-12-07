@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   formatAmount,
+  formatCount,
   formatColumnAmount,
   formatDate,
   formatDateTime,
@@ -39,4 +40,11 @@ test("a UTC time on the clock of the tests' time zone, in 24 hours", () => {
   assert.equal(formatDateTime("2026-11-24T02:10:00Z"), "24 Nov 2026, 03:10");
   assert.equal(formatDateTime("2026-07-31T22:30:00Z"), "1 Aug 2026, 00:30");
   assert.throws(() => formatDateTime("yesterday"));
+});
+
+test("a count in the British form, grouped in thousands", () => {
+  assert.equal(formatCount(0), "0");
+  assert.equal(formatCount(446), "446");
+  assert.equal(formatCount(1240), "1,240");
+  assert.equal(formatCount(1234567), "1,234,567");
 });

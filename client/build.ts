@@ -61,12 +61,12 @@ export const renderIndexHtml = (assets: IndexAssets): string => {
   const icon = hrefOf("icon", assets.icon);
   return [
     "<!doctype html>",
-    '<html lang="en">',
+    '<html lang="en-GB">',
     "  <head>",
     '    <meta charset="utf-8">',
     '    <meta name="viewport" content="width=device-width, initial-scale=1">',
     '    <meta name="color-scheme" content="light dark">',
-    "    <title>money</title>",
+    `    <title>${copy.name}</title>`,
     // Classic and blocking, before the stylesheet, so the theme is set before first paint.
     `    <script src="${boot}"></script>`,
     // A font is fetched anonymously, so the preload needs crossorigin to be the same fetch.

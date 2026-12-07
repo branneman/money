@@ -1,7 +1,10 @@
-// Every word the app shows, in one place. Placeholder copy, for the UX work to replace.
+// Every word the app shows, in one place, in Money's voice: a calm elder who states the facts
+// in few words and does not judge unless asked. British English, no exclamation marks, and
+// every number through format.ts. The voice is set out in docs/visual-design.md.
 //
-// build.ts runs in Node and takes the <noscript> line from here, so this file imports
-// nothing but types.
+// build.ts runs in Node and takes the <noscript> line from here, so this file imports only
+// what Node can run: types, and format.ts.
+import { formatCount } from "./format.ts";
 import type { FormState } from "./login/form.ts";
 
 export const copy = {
@@ -13,7 +16,7 @@ export const copy = {
     "Logged in, but this browser didn't keep the session. Allow cookies for this site and try again.",
   screensComing: "The screens are coming.",
   noLens: "Nothing to show yet.",
-  noLensHelp: "No accounts of yours are in the app yet. Once one is, it shows here.",
+  noLensHelp: "None of your accounts is in the app yet. When one is, it shows here.",
   noscript: "This app needs JavaScript.",
   lensMine: "Mine",
   lensOurs: "Ours",
@@ -51,7 +54,7 @@ export const labels = {
   categories: "Categories",
   screens: "Screens",
   menu: "Menu",
-  lens: "Show",
+  lens: "Whose money",
   username: "Username",
   password: "Password",
   logOut: "Log out",
@@ -72,28 +75,35 @@ export const retryMessage = (seconds: number | null): string => {
 
 // What a save that did not succeed says.
 export const saveCopy = {
-  stale: "The other person saved at the same time.",
-  invalid: "That could not be saved. Reload the page and try again.",
-  gone: "Your view has changed since this page loaded. Reload to see the current one.",
-  signedOut: "You were logged out.",
-  unavailable: "The app can't be reached right now. Nothing was saved.",
+  stale: "Not saved: the other person saved first.",
+  invalid: "Not saved. Reload the page and try again.",
+  gone: "Not saved: this view has changed since the page loaded. Reload to see it as it is now.",
+  signedOut: "Not saved: you were logged out.",
+  unavailable: "Not saved: the app can't be reached right now.",
   reload: "Reload",
   logInAgain: "Log in again",
 } as const;
 
 // The inbox.
 export const inboxCopy = {
-  left: (n: number) => (n === 1 ? "1 left" : `${n} left`),
+  left: (n: number) => `${formatCount(n)} left`,
   // After "Inbox" in the menu, for a screen reader; the eye sees the number and its dot.
   menuLeft: (n: string) => `, ${n} left`,
   empty: "Nothing left to categorise.",
-  skipped: (n: number) => `${n} skipped. Reload to see them again.`,
+  // In place of the empty line once a skip emptied the queue: the skipped are still left.
+  skipped: (n: number) =>
+    n === 1
+      ? "Nothing more for now. 1 skipped; it comes back next time."
+      : `Nothing more for now. ${formatCount(n)} skipped; they come back next time.`,
   noCounterparty: "No counterparty",
   noDescription: "No description",
-  suggestion: (category: string, count: number, how: "hand" | "rule") =>
-    `${category}, like ${count} earlier ${count === 1 ? "one" : "ones"} from this shop ${
-      how === "hand" ? "you set by hand" : "a rule set"
-    }`,
+  // How is how most of them were set.
+  suggestion: (category: string, count: number, how: "hand" | "rule") => {
+    const by = how === "hand" ? "by hand" : "by a rule";
+    return count === 1
+      ? `1 other from this shop is ${category}, set ${by}.`
+      : `${formatCount(count)} others from this shop are ${category}, most set ${by}.`;
+  },
   choose: "Choose a category",
   search: "Search all categories",
   noMatch: "No category matches.",
@@ -104,7 +114,7 @@ export const inboxCopy = {
   always: "Always",
   alwaysHelp: "A new rule at the end of your rules, for this shop.",
   phrase: "Shop name contains",
-  takes: (n: number) => (n === 1 ? "Would take 1 uncategorised" : `Would take ${n} uncategorised`),
+  takes: (n: number) => `Would take ${formatCount(n)} uncategorised.`,
   phraseEmpty: "The phrase needs some letters.",
   phraseNotInName: "The phrase has to be part of this shop's name.",
   once: "Just this one",
@@ -114,13 +124,15 @@ export const inboxCopy = {
   saving: "Saving",
   setTo: (category: string) => `Set to ${category}.`,
   ruleMade: (category: string, others: number) =>
-    others === 0 ? `Set to ${category}. No others matched.` : `${others} more set to ${category}.`,
+    others === 0
+      ? `Set to ${category}. No others matched.`
+      : `${formatCount(others)} more set to ${category}.`,
   applyAgain: "Apply again",
   movesCategorised:
-    "This rule would also change transactions that already have a category. A rule above it takes over what is uncategorised on certain days, and this rule leaves less of it uncategorised. Check what changes before saving.",
+    "This rule also moves transactions that already have a category: a rule above it takes what is left uncategorised on certain days, and this rule leaves less of it. What changes is below.",
   saveAnyway: "Save the rule",
   cancel: "Cancel",
-  conflict: "The other person had already changed this one, so it was left as they set it.",
+  conflict: "Not saved: the other person had already set this one. Theirs stands.",
   nothingToApply: "That rule is already there.",
 } as const;
 
@@ -162,7 +174,7 @@ export const tableCopy = {
   },
   group: "Group by",
   groups: {
-    none: "Nothing",
+    none: "None",
     month: "Month",
     year: "Year",
     category: "Category",
@@ -192,9 +204,9 @@ export const tableCopy = {
       : min !== null
         ? `Amount at least ${min}`
         : `Amount at most ${max ?? ""}`,
-  count: (n: number) => (n === 1 ? "1 transaction" : `${n} transactions`),
-  shown: (drawn: number, total: number) => `Showing ${drawn} of ${total}`,
-  showMore: (n: number) => `Show ${n} more`,
+  count: (n: number) => (n === 1 ? "1 transaction" : `${formatCount(n)} transactions`),
+  shown: (drawn: number, total: number) => `Showing ${formatCount(drawn)} of ${formatCount(total)}`,
+  showMore: (n: number) => `Show ${formatCount(n)} more`,
   empty: "No transactions match.",
   noCounterparty: "No counterparty",
   noDescription: "No description",
@@ -212,10 +224,10 @@ export const tableCopy = {
   },
   selectRow: (counterparty: string, date: string, amount: string) =>
     `Select ${counterparty}, ${date}, ${amount}`,
-  selectAll: (n: number) => `Select all ${n} that match`,
+  selectAll: (n: number) => `Select all ${formatCount(n)} that match`,
   clearSelection: "Clear the selection",
   selection: "Selection",
-  selected: (n: number, total: string) => `${n} selected, together ${total}`,
+  selected: (n: number, total: string) => `${formatCount(n)} selected, totalling ${total}`,
   categoryToSet: "Category",
   chooseCategory: "Choose a category",
   noCategories: "No categories yet. Add some under Categories.",
@@ -225,13 +237,15 @@ export const tableCopy = {
   datedRule: "A rule for these dates",
   saving: "Saving",
   setTo: (n: number, category: string) =>
-    n === 1 ? `Set to ${category}.` : `${n} set to ${category}.`,
-  backTo: (n: number) => (n === 1 ? "Back to its rules." : `${n} back to their rules.`),
+    n === 1 ? `Set to ${category}.` : `${formatCount(n)} set to ${category}.`,
+  backTo: (n: number) =>
+    n === 1 ? "Back to its rules." : `${formatCount(n)} back to their rules.`,
   conflicts: (n: number) =>
     n === 1
-      ? "1 had been changed by the other person, and stays as they set it."
-      : `${n} had been changed by the other person, and stay as they set them.`,
-  tooMany: (n: number) => `${n} at once is too many to save in one go. Select fewer and try again.`,
+      ? "1 not saved: the other person had already set it. Theirs stands."
+      : `${formatCount(n)} not saved: the other person had already set them. Theirs stand.`,
+  tooMany: (n: number) =>
+    `Not saved: ${formatCount(n)} is too many at once. Select fewer and try again.`,
 } as const;
 
 // A transaction, opened from the table.
@@ -249,7 +263,7 @@ export const sheetCopy = {
     code: "Code",
     account: "Account",
     source: "Source",
-    id: "Id",
+    id: "ID",
     firstSeen: "First seen",
     revised: "Revised by the bank",
   },
@@ -268,7 +282,7 @@ export const sheetCopy = {
   without: (category: string, how: string) => `Without it: ${category}, ${how}.`,
   withoutRule: (position: number) => `by rule ${position}`,
   withoutNothing: "as no rule matches it",
-  changeByHand: "Change it, by hand",
+  changeByHand: "Change it by hand",
   backToRule: "Back to the rule",
   openRule: "Open the rule that set it",
 } as const;
@@ -288,14 +302,15 @@ export const datedCopy = {
   chooseCategory: "Choose its category to see what moves.",
   preview: "What moves",
   previewNone: "Nothing would move.",
-  summary: (n: number) => (n === 1 ? "1 transaction moves." : `${n} transactions move.`),
-  move: (from: string, to: string, n: number) => `${from} → ${to}: ${n}`,
+  summary: (n: number) =>
+    n === 1 ? "1 transaction moves." : `${formatCount(n)} transactions move.`,
+  move: (from: string, to: string, n: number) => `${from} → ${to}: ${formatCount(n)}`,
   show: "Show them",
   hide: "Hide them",
-  andMore: (n: number) => `And ${n} more.`,
+  andMore: (n: number) => `And ${formatCount(n)} more.`,
   save: "Make the rule",
   made: (name: string, n: number) =>
-    n === 1 ? `${name} made. 1 moved.` : `${name} made. ${n} moved.`,
+    n === 1 ? `${name} made. 1 moved.` : `${name} made. ${formatCount(n)} moved.`,
   exists: "That rule is already there.",
 } as const;
 
@@ -314,12 +329,14 @@ export const rulesCopy = {
   merged: (name: string, into: string) => `${name} (merged into ${into})`,
   unknown: "a category that is not there, so this rule is skipped",
   unknownGroup: "A category that is not there, so these rules are skipped",
-  takes: (n: number) => (n === 1 ? "Takes 1 transaction" : `Takes ${n} transactions`),
-  byHand: (n: number) => (n === 1 ? "1 set by hand instead" : `${n} set by hand instead`),
+  takes: (n: number) => (n === 1 ? "Takes 1 transaction" : `Takes ${formatCount(n)} transactions`),
+  byHand: (n: number) => `${formatCount(n)} set by hand instead`,
   shadowed: (position: number) =>
     `Takes none: rule ${position} comes first and catches everything this one matches.`,
   uncategorised: (n: number) =>
-    n === 1 ? "1 transaction is uncategorised." : `${n} transactions are uncategorised.`,
+    n === 1
+      ? "1 transaction is uncategorised."
+      : `${formatCount(n)} transactions are uncategorised.`,
   up: "▲",
   down: "▼",
   moveUp: (position: number) => `Move rule ${position} up`,
@@ -330,7 +347,7 @@ export const rulesCopy = {
   moved: (n: number) =>
     n === 1
       ? "Moved; 1 transaction changes category."
-      : `Moved; ${n} transactions change category.`,
+      : `Moved; ${formatCount(n)} transactions change category.`,
   // The editor.
   newTitle: "A new rule",
   newHelp: "It goes at the end of the rules. Move it up afterwards if it should come first.",
@@ -368,11 +385,11 @@ export const rulesCopy = {
   previewNone: "No transaction changes category.",
   previewSame: "Nothing has changed yet.",
   summary: (n: number) =>
-    n === 1 ? "1 transaction changes category." : `${n} transactions change category.`,
-  move: (from: string, to: string, n: number) => `${from} → ${to}: ${n}`,
+    n === 1 ? "1 transaction changes category." : `${formatCount(n)} transactions change category.`,
+  move: (from: string, to: string, n: number) => `${from} → ${to}: ${formatCount(n)}`,
   show: "Show them",
   hide: "Hide them",
-  andMore: (n: number) => `And ${n} more.`,
+  andMore: (n: number) => `And ${formatCount(n)} more.`,
   fix: "Some fields need changing first; each says how.",
   save: "Save",
   applyAgain: "Apply again",
@@ -381,10 +398,10 @@ export const rulesCopy = {
   deleteConfirm: "Delete",
   keep: "Keep it",
   deleteHelp: "Deleting it changes these, which go to the rules after it or to uncategorised.",
-  saved: (n: number) => (n === 1 ? "Saved. 1 moved." : `Saved. ${n} moved.`),
-  added: (n: number) => (n === 1 ? "Rule added. 1 moved." : `Rule added. ${n} moved.`),
-  deletedRule: (n: number) => (n === 1 ? "Deleted. 1 moved." : `Deleted. ${n} moved.`),
-  unchanged: "The rules are already like this; there is nothing to save.",
+  saved: (n: number) => `Saved. ${formatCount(n)} moved.`,
+  added: (n: number) => `Rule added. ${formatCount(n)} moved.`,
+  deletedRule: (n: number) => `Deleted. ${formatCount(n)} moved.`,
+  unchanged: "Nothing to save: the rules are already like this.",
   meanwhile: "The other person changed this rule since you opened it. It now reads:",
   meanwhileReplace: "Applying your change replaces their version.",
   meanwhileDelete: "Deleting it deletes their version.",
@@ -392,11 +409,11 @@ export const rulesCopy = {
     "A phrase here holds a |, so the phrases are kept exactly as they are unless you change this field.",
   heldAccounts:
     "An account here holds a comma, so the accounts are kept exactly as they are unless you change this field.",
-  noLonger: "The other person's change means this one no longer applies. Nothing was saved.",
+  noLonger: "Not saved: after the other person's change, this one no longer applies.",
   problems: {
     category: "Choose a category.",
     phrases: "Each phrase needs a letter, and can be at most 500 characters.",
-    pattern: "This is not a regular expression that works, of at most 500 characters.",
+    pattern: "Not a working regular expression, or longer than 500 characters.",
     amount: "Not an amount. Type it like 12.50.",
     amountOrder: "This is below the amount from.",
     date: "Not a date.",
@@ -449,7 +466,7 @@ export const categoriesCopy = {
   group: "Group",
   save: "Save",
   applyAgain: "Apply again",
-  nameRequired: "Give it a name.",
+  nameRequired: "The category needs a name.",
   merge: "Merge into another",
   mergeInto: "Merge into",
   chooseTarget: "Choose a category",
@@ -467,7 +484,7 @@ export const categoriesCopy = {
   summary: (n: number) =>
     n === 1
       ? "1 of your transactions changes category."
-      : `${n} of your transactions change category.`,
+      : `${formatCount(n)} of your transactions change category.`,
   added: "Category added.",
   saved: "Saved.",
   deleted: (name: string) => `${name} deleted.`,
@@ -484,9 +501,8 @@ export const categoriesCopy = {
   unmergeNamed: (name: string) => `Unmerge ${name}`,
   nameTaken: (name: string) =>
     `Another category is already called ${name}. Rename that one first, then try again.`,
-  gone: "This category is not there any more. Nothing was saved.",
-  notInUse:
-    "This category has been deleted or merged meanwhile, so this no longer applies. Nothing was saved.",
+  gone: "Not saved: this category is not there any more.",
+  notInUse: "Not saved: this category has since been deleted or merged.",
   meanwhile: "The other person changed this category since you opened it. It now reads:",
   theirs: (name: string, group: string) => `${name}, in ${group}`,
   stateDeleted: "It is deleted.",

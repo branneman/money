@@ -29,6 +29,9 @@ export const formatAmount = (
 export const formatColumnAmount = (amount: number, currency: string): string =>
   formatAmount(amount, currency, { symbol: currency !== "EUR", sign: "always" });
 
+// A count of things, grouped in thousands: 1,240.
+export const formatCount = (n: number): string => n.toLocaleString(LOCALE);
+
 // Our own month names, so no ICU version can print "Sept".
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

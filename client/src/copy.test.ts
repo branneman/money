@@ -1,0 +1,141 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { inboxCopy, tableCopy } from "./copy.ts";
+
+// Every string and template literal in a TypeScript source, comments left out. A template
+// gives its text with each ${…} as "…", and the strings inside the ${…} on their own.
+// Enough for copy.ts, which holds no regular expression literal.
+const literalsOf = (source: string): string[] => {
+  const found: string[] = [];
+  let at = 0;
+
+  const quoted = (quote: string): void => {
+    let text = "";
+    at += 1;
+    while (source[at] !== quote) {
+      if (at >= source.length) throw new Error("a string that does not end");
+      if (source[at] === "\\") {
+        text += source[at + 1];
+        at += 2;
+      } else {
+        text += source[at];
+        at += 1;
+      }
+    }
+    at += 1;
+    found.push(text);
+  };
+
+  const template = (): void => {
+    let text = "";
+    at += 1;
+    while (source[at] !== "`") {
+      if (at >= source.length) throw new Error("a template that does not end");
+      if (source[at] === "\\") {
+        text += source[at + 1];
+        at += 2;
+      } else if (source.startsWith("${", at)) {
+        at += 2;
+        code("}");
+        at += 1;
+        text += "…";
+      } else {
+        text += source[at];
+        at += 1;
+      }
+    }
+    at += 1;
+    found.push(text);
+  };
+
+  // Code up to the closing character at this depth, or to the end for none.
+  const code = (closing: string | null): void => {
+    let depth = 0;
+    while (at < source.length) {
+      const char = source[at];
+      if (source.startsWith("//", at)) {
+        const end = source.indexOf("\n", at);
+        at = end === -1 ? source.length : end;
+      } else if (source.startsWith("/*", at)) {
+        const end = source.indexOf("*/", at + 2);
+        if (end === -1) throw new Error("a comment that does not end");
+        at = end + 2;
+      } else if (char === '"' || char === "'") {
+        quoted(char);
+      } else if (char === "`") {
+        template();
+      } else if (char === "{") {
+        depth += 1;
+        at += 1;
+      } else if (char === "}" && depth > 0) {
+        depth -= 1;
+        at += 1;
+      } else if (char === closing) {
+        return;
+      } else {
+        at += 1;
+      }
+    }
+    if (closing !== null) throw new Error(`no closing ${closing}`);
+  };
+
+  code(null);
+  return found;
+};
+
+const source = readFileSync(new URL("./copy.ts", import.meta.url), "utf8");
+const literals = literalsOf(source);
+
+test("the reader finds strings and templates, and leaves comments out", () => {
+  const sample = [
+    "// Don't! A comment.",
+    "/* Nor this! */",
+    `const a = { b: "one", c: 'two', d: (n: number) => \`\${n === 1 ? "x" : \`\${n} y\`} z\` };`,
+  ].join("\n");
+  assert.deepEqual(literalsOf(sample), ["one", "two", "x", "… y", "… z"]);
+});
+
+test("the copy is read: its name and the empty inbox are among its strings", () => {
+  assert.ok(literals.includes("Money"));
+  assert.ok(literals.includes("Nothing left to categorise."));
+});
+
+test("no string the app shows raises its voice: no exclamation mark", () => {
+  assert.deepEqual(
+    literals.filter((text) => text.includes("!")),
+    [],
+  );
+});
+
+test("no string the app shows holds an emoji", () => {
+  assert.deepEqual(
+    literals.filter((text) => /\p{Extended_Pictographic}/u.test(text)),
+    [],
+  );
+});
+
+test("the copy is in British spelling", () => {
+  const american = /categoriz|\bcolor|\bcanceled|\bcanceling|organiz|recogniz|\bfavorite/i;
+  assert.deepEqual(
+    literals.filter((text) => american.test(text)),
+    [],
+  );
+});
+
+test("a count in the copy is grouped in thousands", () => {
+  assert.equal(inboxCopy.left(1240), "1,240 left");
+  assert.equal(tableCopy.count(1240), "1,240 transactions");
+  assert.equal(tableCopy.shown(200, 3412), "Showing 200 of 3,412");
+});
+
+test("an inbox emptied by skipping says the skipped come back, not that nothing is left", () => {
+  // The line stands in for the empty one, and the count beside it still holds the skipped
+  // rows: a skip defers a row for this visit, it does not categorise it.
+  for (const n of [1, 3]) {
+    const line = inboxCopy.skipped(n);
+    assert.ok(line.includes(`${n} skipped`), line);
+    assert.match(line, /comes? back/);
+    assert.doesNotMatch(line, /nothing left/i);
+  }
+});

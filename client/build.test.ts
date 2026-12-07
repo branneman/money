@@ -47,7 +47,9 @@ describe("renderIndexHtml", () => {
     assert.ok(icon < headEnd, "the icon is in the head");
     assert.ok(headEnd < root && root < script && script < noscript, "the body's order");
     assert.ok(html.startsWith("<!doctype html>\n"));
-    assert.match(html, /<html lang="en">/);
+    // British English, as every word in it is, and the name as the wordmark has it.
+    assert.match(html, /<html lang="en-GB">/);
+    assert.match(html, /<title>Money<\/title>/);
     assert.match(html, /<meta charset="utf-8">/);
     assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
     assert.match(html, /<meta name="color-scheme" content="light dark">/);

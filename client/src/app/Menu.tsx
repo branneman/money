@@ -6,7 +6,7 @@ import { useId, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 
 import { inboxCopy, labels } from "../copy.ts";
-import { LOCALE } from "../format.ts";
+import { formatCount } from "../format.ts";
 import { pathOf } from "../router.ts";
 import type { Screen } from "../router.ts";
 import controls from "../ui/controls.module.css";
@@ -87,10 +87,10 @@ export function Menu({
                 {target === "inbox" && inboxLeft !== null && inboxLeft > 0 ? (
                   <>
                     <span className={styles.count} aria-hidden="true">
-                      {inboxLeft.toLocaleString(LOCALE)}
+                      {formatCount(inboxLeft)}
                     </span>
                     <span className="visually-hidden">
-                      {inboxCopy.menuLeft(inboxLeft.toLocaleString(LOCALE))}
+                      {inboxCopy.menuLeft(formatCount(inboxLeft))}
                     </span>
                   </>
                 ) : null}
