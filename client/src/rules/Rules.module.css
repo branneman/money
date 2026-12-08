@@ -148,6 +148,7 @@
 
   /* The whole line is the hit area. */
   .summary {
+    composes: disclosure from "../ui/controls.module.css";
     display: flex;
     align-items: center;
     min-block-size: var(--hit-min);

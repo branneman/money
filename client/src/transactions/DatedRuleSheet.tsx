@@ -221,7 +221,7 @@ export function DatedRuleSheet({
                   </span>
                   <button
                     type="button"
-                    className={controls.button}
+                    className={`${controls.button} ${controls.disclosure}`}
                     aria-expanded={open}
                     onClick={() => setOpened(toggled(opened, key))}
                   >

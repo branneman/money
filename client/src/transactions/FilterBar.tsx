@@ -98,7 +98,7 @@ export function FilterBar({
       <div className={styles.inline}>
         <button
           type="button"
-          className={controls.button}
+          className={`${controls.button} ${controls.disclosure}`}
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen(!open)}

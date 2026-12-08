@@ -125,6 +125,26 @@
     background-repeat: no-repeat;
   }
 
+  /* A control that shows or hides what follows it, a disclosure: its words, then a chevron
+     that points down while what it opens is shut and up while it is open. The same chevron a
+     select draws, as a select opens downward too. A key with aria-expanded, or a details'
+     summary. It turns at once: nothing moves. */
+  .disclosure::after {
+    content: "";
+    flex: none;
+    inline-size: 0.44em;
+    block-size: 0.44em;
+    margin-inline-start: 0.625em;
+    border-inline-end: 1.5px solid currentColor;
+    border-block-end: 1.5px solid currentColor;
+    transform: translateY(-0.15em) rotate(45deg);
+  }
+
+  .disclosure[aria-expanded="true"]::after,
+  [open] > .disclosure::after {
+    transform: translateY(0.15em) rotate(-135deg);
+  }
+
   /* Forced colours drop the drawn chevron: the browser's own comes back. */
   @media (forced-colors: active) {
     .select,
