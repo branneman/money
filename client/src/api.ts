@@ -1,6 +1,7 @@
 import {
   parseCategories,
   parseOverrides,
+  parsePreferences,
   parseRules,
   type CategoriesDocument,
   type Category,
@@ -8,6 +9,7 @@ import {
   type OverridesDocument,
   type OwnerSet,
   type Parsed,
+  type PreferencesDocument,
   type Rule,
   type RulesDocument,
   type Transaction,
@@ -35,6 +37,8 @@ export type Data = {
   overrides: Record<string, OverridesDocument>;
   // The IBAN of each of the person's accounts that has one, by account key, compact.
   accountNumbers: Record<string, string>;
+  // The person's own choices: the account each lens opens on.
+  preferences: PreferencesDocument;
 };
 
 export type DataResult =
@@ -137,7 +141,8 @@ const parseData = (body: unknown): Data | null => {
   const categories = parseCategories(body["categories"]);
   const rules = parseAll(body["rules"], parseRules);
   const overrides = parseAll(body["overrides"], parseOverrides);
-  if (!categories.ok || rules === null || overrides === null) return null;
+  const preferences = parsePreferences(body["preferences"]);
+  if (!categories.ok || rules === null || overrides === null || !preferences.ok) return null;
   // The server built the transactions; only their being objects is checked here.
   return {
     person,
@@ -147,6 +152,7 @@ const parseData = (body: unknown): Data | null => {
     rules,
     overrides,
     accountNumbers: accountNumbers as Record<string, string>,
+    preferences: preferences.value,
   };
 };
 
@@ -209,6 +215,10 @@ export const makeApi = (
     set: string,
     change: OverrideChange,
   ): Promise<SaveResult<OverridesDocument>>;
+  savePreferences(
+    csrf: string,
+    preferences: PreferencesDocument,
+  ): Promise<SaveResult<PreferencesDocument>>;
 } => ({
   async session() {
     const response = await send(fetch, "/api/session", { method: "GET" });
@@ -283,6 +293,11 @@ export const makeApi = (
       saveJson("POST", csrf, change),
     );
     return saved(response, parseOverrides);
+  },
+
+  async savePreferences(csrf, preferences) {
+    const response = await send(fetch, "/api/preferences", saveJson("PUT", csrf, preferences));
+    return saved(response, parsePreferences);
   },
 });
 

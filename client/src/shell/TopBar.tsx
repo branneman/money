@@ -59,17 +59,19 @@ export function TopBar({
             {/* The configuration's key, a first name in lowercase: CSS capitalises it. */}
             <span className={styles.name}>{person}</span>
             <ThemeControl />
-            <button
-              type="button"
-              className={controls.barKey}
-              disabled={logout === "leaving"}
-              onClick={() => {
-                void logOut();
-              }}
-            >
-              {labels.logOut}
-            </button>
           </>
+        }
+        logout={
+          <button
+            type="button"
+            className={controls.barKey}
+            disabled={logout === "leaving"}
+            onClick={() => {
+              void logOut();
+            }}
+          >
+            {labels.logOut}
+          </button>
         }
       />
       {/* Always mounted, so a screen reader hears the message when it appears. */}

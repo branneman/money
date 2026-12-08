@@ -31,6 +31,7 @@ export function Menu({
   inboxLeft,
   onNavigate,
   account,
+  logout,
 }: {
   screen: Screen;
   // What is left to categorise, shown after "Inbox" with a signal dot; nothing when it is
@@ -39,6 +40,8 @@ export function Menu({
   onNavigate: (screen: Screen) => void;
   // The person's name, the theme control and logout.
   account: ReactNode;
+  // Logout, which comes after Settings.
+  logout: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   // A change of screen closes the menu, adjusted while rendering rather than in an effect.
@@ -74,6 +77,20 @@ export function Menu({
     };
   }, [open]);
 
+  // A screen's link: its own address, opened in a new tab when asked; a plain click is the
+  // app's own.
+  const linkTo = (target: Screen) => ({
+    href: pathOf(target),
+    className: `${controls.barKey} ${styles.link}`,
+    "aria-current": target === screen ? ("page" as const) : undefined,
+    onClick: (event: MouseEvent) => {
+      if (!isPlainClick(event)) return;
+      event.preventDefault();
+      setOpen(false);
+      onNavigate(target);
+    },
+  });
+
   return (
     <div className={styles.menu}>
       <button
@@ -100,17 +117,7 @@ export function Menu({
           <ul className={styles.list}>
             {SCREENS.map(({ screen: target, label }) => (
               <li key={target}>
-                <a
-                  href={pathOf(target)}
-                  className={`${controls.barKey} ${styles.link}`}
-                  aria-current={target === screen ? "page" : undefined}
-                  onClick={(event) => {
-                    if (!isPlainClick(event)) return;
-                    event.preventDefault();
-                    setOpen(false);
-                    onNavigate(target);
-                  }}
-                >
+                <a {...linkTo(target)}>
                   {label}
                   {target === "inbox" && inboxLeft !== null && inboxLeft > 0 ? (
                     <>
@@ -127,7 +134,11 @@ export function Menu({
             ))}
           </ul>
         </nav>
-        <div className={styles.account}>{account}</div>
+        <div className={styles.account}>
+          {account}
+          <a {...linkTo("settings")}>{labels.settings}</a>
+          {logout}
+        </div>
       </div>
     </div>
   );

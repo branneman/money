@@ -5,6 +5,7 @@ import {
   type Categorised,
   type OverridesDocument,
   type OwnerSet,
+  type PreferencesDocument,
   type Rule,
   type RulesDocument,
   type Transaction,
@@ -39,6 +40,12 @@ export const storeOf = (data: Data): Store => ({
     new Map(),
     data.lenses.map((set) => categoriseSet(data, set)),
   ),
+});
+
+// Preferences change no category, so what is categorised stays as it is.
+export const withPreferences = (store: Store, doc: PreferencesDocument): Store => ({
+  ...store,
+  data: { ...store.data, preferences: doc },
 });
 
 export const withCategories = (store: Store, doc: CategoriesDocument): Store => {

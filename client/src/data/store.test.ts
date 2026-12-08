@@ -57,6 +57,7 @@ const data: Data = {
   },
   overrides: {},
   accountNumbers: {},
+  preferences: { version: 0, defaultAccounts: {} },
 };
 const first = data.transactions[0];
 const second = data.transactions[1];

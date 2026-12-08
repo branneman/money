@@ -19,6 +19,7 @@ import { pathOf, screenOf } from "../router.ts";
 import type { Screen } from "../router.ts";
 import { LensSwitch } from "../shell/LensSwitch.tsx";
 import shell from "../shell/Shell.module.css";
+import { Settings } from "../settings/Settings.tsx";
 import { TopBar } from "../shell/TopBar.tsx";
 import { Transactions } from "../transactions/Transactions.tsx";
 import { enterScreen } from "../ui/backCloses.ts";
@@ -39,6 +40,7 @@ const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   transactions: Transactions,
   rules: Rules,
   categories: Categories,
+  settings: Settings,
 };
 
 const reducer = (phase: Phase, event: Event): Phase => {

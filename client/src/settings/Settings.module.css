@@ -1,0 +1,32 @@
+@layer components {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-inline-size: 40rem;
+  }
+
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .heading {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+  }
+
+  .hint {
+    margin: 0;
+    color: var(--color-ink-muted);
+  }
+
+  .label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    max-inline-size: 24rem;
+  }
+}

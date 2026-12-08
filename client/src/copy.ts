@@ -52,6 +52,7 @@ export const labels = {
   transactions: "Transactions",
   rules: "Rules",
   categories: "Categories",
+  settings: "Settings",
   screens: "Screens",
   menu: "Menu",
   lens: "Whose money",
@@ -512,4 +513,15 @@ export const categoriesCopy = {
   stateDeleted: "It is deleted.",
   stateMerged: (into: string) => `It is merged into ${into}.`,
   meanwhileApply: "Applying your change goes on top of theirs.",
+} as const;
+
+// The settings screen: what each person chooses for themselves.
+export const settingsCopy = {
+  transactions: "Transactions",
+  opensOn:
+    "The account the transactions screen opens on, for each view. Any other is a choice away, under Filter and sort.",
+  anyAccount: "Any account",
+  saved: "Saved.",
+  // A save from another device of theirs came first: it is shown, and this one was not made.
+  stale: "Not saved: it was changed on another device. This is how it is now.",
 } as const;

@@ -35,6 +35,7 @@ const data: Data = {
   rules: {},
   overrides: {},
   accountNumbers: {},
+  preferences: { version: 0, defaultAccounts: {} },
 };
 
 test("rowsOf: the lens's transactions, each with its own categorisation", () => {

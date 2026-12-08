@@ -6,6 +6,7 @@ test("known paths are their screens, anything else the inbox", () => {
   assert.equal(screenOf("/rules"), "rules");
   assert.equal(screenOf("/transactions"), "transactions");
   assert.equal(screenOf("/categories"), "categories");
+  assert.equal(screenOf("/settings"), "settings");
   assert.equal(screenOf("/"), "inbox");
   assert.equal(pathOf("inbox"), "/inbox");
   assert.equal(screenOf("/inbox"), "inbox");
@@ -13,6 +14,6 @@ test("known paths are their screens, anything else the inbox", () => {
 });
 
 test("every screen's path leads back to it", () => {
-  const screens: Screen[] = ["inbox", "transactions", "rules", "categories"];
+  const screens: Screen[] = ["inbox", "transactions", "rules", "categories", "settings"];
   for (const screen of screens) assert.equal(screenOf(pathOf(screen)), screen);
 });

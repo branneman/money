@@ -8,8 +8,11 @@ import {
   EMPTY_RULES,
   ownerSetsOf,
   parseCategories,
+  parsePreferences,
   parseRules,
+  preferencesChangeProblems,
   rulesChangeProblems,
+  setsOfPerson,
   validateConfig,
   view,
 } from "@money/shared";
@@ -84,3 +87,11 @@ test("both owner sets of the fixtures have a rules file", () => {
     [true, true],
   );
 });
+
+for (const person of Object.keys(config.people ?? {})) {
+  test(`${person}'s preferences parse, and name only their lenses and accounts`, () => {
+    const parsed = parsePreferences(readJson(join(APP_DATA_DIR, "preferences", `${person}.json`)));
+    assert.ok(parsed.ok, parsed.ok ? "" : parsed.problems.join("; "));
+    assert.deepEqual(preferencesChangeProblems(parsed.value, setsOfPerson(config, person)), []);
+  });
+}

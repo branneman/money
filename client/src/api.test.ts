@@ -163,6 +163,7 @@ const emptyData = {
   rules: { ana: { version: 0, rules: [] } },
   overrides: { ana: { version: 0, overrides: [] } },
   accountNumbers: { a: "NL00BNKA0000000001" },
+  preferences: { version: 2, defaultAccounts: { ana: "a" } },
 };
 
 test("data parses a 200", async () => {
@@ -193,6 +194,27 @@ test("data of the wrong shape, a bad document, 401, 503 and a network failure", 
   assert.deepEqual(await makeApi(replying(503, {}).fetch).data(), { kind: "unavailable" });
   const down = fake(() => Promise.reject(new TypeError("offline")));
   assert.deepEqual(await makeApi(down.fetch).data(), { kind: "unavailable" });
+});
+
+test("data carries the person's preferences, and refuses them missing or misshapen", async () => {
+  const result = await makeApi(replying(200, emptyData).fetch).data();
+  if (result.kind !== "ok") throw new Error("not ok");
+  assert.deepEqual(result.data.preferences, { version: 2, defaultAccounts: { ana: "a" } });
+  const bad = { ...emptyData, preferences: { version: 0, defaultAccounts: { ana: 1 } } };
+  assert.deepEqual(await makeApi(replying(200, bad).fetch).data(), { kind: "unavailable" });
+  const missing: Record<string, unknown> = { ...emptyData };
+  delete missing["preferences"];
+  assert.deepEqual(await makeApi(replying(200, missing).fetch).data(), { kind: "unavailable" });
+});
+
+test("savePreferences sends the whole document by PUT, with the token", async () => {
+  const doc = { version: 3, defaultAccounts: { ana: "a" } };
+  const world = replying(200, { ...doc, version: 4 });
+  const result = await makeApi(world.fetch).savePreferences("tok", doc);
+  assert.deepEqual(result, { kind: "ok", document: { ...doc, version: 4 } });
+  assert.equal(world.calls[0]?.input, "/api/preferences");
+  assert.equal(world.calls[0]?.init?.method, "PUT");
+  assert.deepEqual(JSON.parse(world.calls[0]?.init?.body as string), doc);
 });
 
 const cats = { version: 1, categories: [] };
