@@ -8,6 +8,7 @@ import { memo, useEffect, useId, useRef } from "react";
 import type { CSSProperties } from "react";
 
 import { tableCopy } from "../copy.ts";
+import type { ColumnWidths } from "./columns.ts";
 import { formatAmount, formatColumnAmount, formatMonth, formatShortDate } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { ownAccountOf } from "./flow.ts";
@@ -110,7 +111,7 @@ export function RowList({
   total,
   chosen,
   accountNumbers,
-  accountChars,
+  widths,
   nameOf,
   onToggle,
   onOpen,
@@ -122,8 +123,8 @@ export function RowList({
   total: number;
   chosen: ReadonlySet<string>;
   accountNumbers: Readonly<Record<string, string>>;
-  // The length of the longest account key shown, which the account column is as wide as.
-  accountChars: number;
+  // The columns that never cut their words short, in em.
+  widths: ColumnWidths;
   nameOf: (category: string | null) => string;
   onToggle: (identity: string) => void;
   onOpen: (identity: string, opener: HTMLElement) => void;
@@ -189,8 +190,14 @@ export function RowList({
   return (
     <div
       className={styles.table}
-      // A key's lowercase letters average a little under 0.9 of a ch, the width of a 0.
-      style={{ "--account-width": `${accountChars * 0.9}ch` } as CSSProperties}
+      style={
+        {
+          "--date-width": `${widths.date}em`,
+          "--account-width": `${widths.account}em`,
+          "--amount-width": `${widths.amount}em`,
+          "--category-width": `${widths.category}em`,
+        } as CSSProperties
+      }
     >
       <div className={styles.list}>
         <div className={styles.columns} aria-hidden="true">

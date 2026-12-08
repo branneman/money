@@ -123,14 +123,15 @@
      component, shared by the heads and every row.
 
      Each column is as wide as what it holds, so the four read together, date, account,
-     arrow and counterparty, and the amount after them, stay together: the date as wide as
-     one with a year, the account as the longest key shown (the screen sets it), the
-     counterparty up to a long name, the amount up to a large one. What is
-     left goes to the description, which is read last, and not across. */
+     arrow and counterparty, and the amount after them, stay together. The date, the
+     account, the amount and the category never cut their words short: each is as wide as
+     the widest it holds in the whole result, which the screen measures and sets. The
+     counterparty takes up to a long name, and what is left goes to the description, which
+     is read last, and not across; when room is short these two give it up, the description
+     first. */
   .table {
-    --account-width: 10em;
-    --columns: 6em min(var(--account-width), 14em) 1.25em minmax(8em, 15em) 7em minmax(8em, 1fr)
-      minmax(8em, 13em);
+    --columns: var(--date-width) var(--account-width) 1.25em minmax(0, 15em) var(--amount-width)
+      minmax(0, 1fr) var(--category-width);
     display: flex;
     flex-direction: column;
     gap: var(--space-4);

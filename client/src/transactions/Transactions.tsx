@@ -16,6 +16,8 @@ import { rowsOf } from "../data/rows.ts";
 import { formatAmount } from "../format.ts";
 import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
+import { textWidth, useFaces } from "../ui/text-width.ts";
+import { samplesOf, widthsOf } from "./columns.ts";
 import { DatedRuleSheet } from "./DatedRuleSheet.tsx";
 import { FilterBar } from "./FilterBar.tsx";
 import type { AmountText } from "./FilterPanel.tsx";
@@ -105,6 +107,14 @@ export function Transactions(props: ScreenProps) {
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
   const result = useMemo(() => query(rows, effective, SORTS[sortKey]), [rows, effective, sortKey]);
   const groups = useMemo(() => groupRows(result, grouping), [result, grouping]);
+  // The columns that never cut their words short, as wide as the widest in the whole result.
+  // `faces` changes when a face arrives, which changes what textWidth answers.
+  const faces = useFaces();
+  const shownAccounts = filters.accounts.length > 0 ? filters.accounts : lens.accounts;
+  const widths = useMemo(
+    () => widthsOf(samplesOf(result, shownAccounts, new Date().getFullYear(), nameOf), textWidth),
+    [result, shownAccounts, nameOf, faces],
+  );
   const months = useMemo(() => monthsOf(rows), [rows]);
   const years = useMemo(() => yearsOf(rows), [rows]);
 
@@ -236,11 +246,7 @@ export function Transactions(props: ScreenProps) {
           total={result.length}
           chosen={chosen}
           accountNumbers={store.data.accountNumbers}
-          accountChars={Math.max(
-            ...(filters.accounts.length > 0 ? filters.accounts : lens.accounts).map(
-              (account) => account.length,
-            ),
-          )}
+          widths={widths}
           nameOf={nameOf}
           onToggle={toggle}
           onOpen={openTransaction}
