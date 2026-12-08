@@ -44,7 +44,7 @@ The ET66's equals key: a round key in the signal yellow with a dark `=` on it, t
 
 - **Favicon** (`client/src/icon.svg`): the yellow round key with the `=`, nothing behind it.
 - **Top bar** (`client/src/shell/Mark.tsx`): the same drawing, 1 rem across, before the wordmark. It is hidden from screen readers; the wordmark is read.
-- **Android launcher icon** ([android.md](android.md)): the calculator itself, a charcoal body (the background layer, the bar's colour) with the yellow key and its `=` (the foreground layer) filling the adaptive icon's safe zone; the monochrome layer is the key's outline and the `=`.
+- **Android launcher icon** ([android.md](android.md)): the yellow key and its `=` alone (the foreground layer), filling the adaptive icon's safe zone, on a transparent background layer, so the home screen shows right up to the key's edge; the monochrome layer is the key's outline and the `=`.
 
 The key is drawn in three places, the SVG, the component and the Android vector, and nothing keeps them in step but this description: a change to one is made to all three.
 

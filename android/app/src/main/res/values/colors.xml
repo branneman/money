@@ -9,6 +9,7 @@
     <color name="button_pressed">#F6F5F2</color>
     <!-- The client's bar, which shows under the status bar. -->
     <color name="bar">#262626</color>
-    <!-- The launcher icon's background: the bar's charcoal, behind the yellow key. -->
-    <color name="icon_background">#262626</color>
+    <!-- The launcher icon's background: none. The yellow key stands on the home screen alone,
+         with no tile behind it for the launcher to cut into its shape. -->
+    <color name="icon_background">#00000000</color>
 </resources>
