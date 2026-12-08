@@ -1,6 +1,7 @@
-// The filters themselves, folded away under the bar's button: account, category, how it was
-// set, money in or out, a month, a year or from and to, and an amount range. Each is a native
-// control, so it works by touch and by keyboard.
+// What folds away under the bar's button: the accounts, the sort and the grouping, then
+// category, how it was set, money in or out, a month, a year or from and to, and an amount
+// range. Each is a native control, so it works by touch and by keyboard. The accounts are a
+// list of ticks, Any account first.
 import { UNCATEGORISED } from "@money/shared";
 import type { Category } from "@money/shared";
 import { useId } from "react";
@@ -9,12 +10,16 @@ import { CategoryOptions } from "../categories/CategoryOptions.tsx";
 import { tableCopy } from "../copy.ts";
 import { formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
-import { dateFilter, monthRange, periodOf, yearRange } from "./filters.ts";
-import type { Filters } from "./query.ts";
+import { dateFilter, monthRange, periodOf, SORTS, tickedAccounts, yearRange } from "./filters.ts";
+import type { SortKey } from "./filters.ts";
+import type { Filters, GroupBy } from "./query.ts";
 import styles from "./Transactions.module.css";
 
 // What the amount fields hold, as typed.
 export type AmountText = { min: string; max: string };
+
+const GROUPS: readonly GroupBy[] = ["none", "month", "year", "category", "counterparty", "account"];
+const SORT_KEYS = Object.keys(SORTS) as SortKey[];
 
 export const HOWS = {
   hand: tableCopy.howHand,
@@ -28,24 +33,34 @@ export function FilterPanel({
   filters,
   amountText,
   amountInvalid,
+  sort,
+  groupBy,
+  accountGroup,
   accounts,
   categories,
   months,
   years,
   onFilters,
   onAmountText,
+  onSort,
+  onGroupBy,
 }: {
   id: string;
   open: boolean;
   filters: Filters;
   amountText: AmountText;
   amountInvalid: { min: boolean; max: boolean };
+  sort: SortKey;
+  groupBy: GroupBy;
+  accountGroup: boolean;
   accounts: readonly string[];
   categories: readonly Category[];
   months: readonly string[];
   years: readonly string[];
   onFilters: (filters: Filters) => void;
   onAmountText: (text: AmountText) => void;
+  onSort: (sort: SortKey) => void;
+  onGroupBy: (groupBy: GroupBy) => void;
 }) {
   const fieldId = useId();
   const period = periodOf(filters.from, filters.to);
@@ -54,19 +69,61 @@ export function FilterPanel({
 
   return (
     <div id={id} className={open ? styles.panel : styles.folded}>
+      <fieldset className={styles.ticks}>
+        <legend>{tableCopy.accounts}</legend>
+        <label className={styles.tick}>
+          <input
+            type="checkbox"
+            checked={filters.accounts.length === 0}
+            onChange={() => set({ accounts: [] })}
+          />
+          {tableCopy.anyAccount}
+        </label>
+        {accounts.map((account) => (
+          <label key={account} className={styles.tick}>
+            <input
+              type="checkbox"
+              checked={filters.accounts.includes(account)}
+              onChange={() =>
+                set({ accounts: tickedAccounts(filters.accounts, account, accounts) })
+              }
+            />
+            {account}
+          </label>
+        ))}
+      </fieldset>
       <label className={styles.label}>
-        {tableCopy.account}
+        {tableCopy.sort}
         <select
           className={controls.select}
-          value={filters.accounts[0] ?? ""}
-          onChange={(event) =>
-            set({ accounts: event.target.value === "" ? [] : [event.target.value] })
-          }
+          value={sort}
+          onChange={(event) => {
+            const key = SORT_KEYS.find((k) => k === event.target.value);
+            if (key === undefined) throw new Error("the sort control offered an unknown sort");
+            onSort(key);
+          }}
         >
-          <option value="">{tableCopy.anyAccount}</option>
-          {accounts.map((a) => (
-            <option key={a} value={a}>
-              {a}
+          {SORT_KEYS.map((key) => (
+            <option key={key} value={key}>
+              {tableCopy.sorts[key]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className={styles.label}>
+        {tableCopy.group}
+        <select
+          className={controls.select}
+          value={groupBy}
+          onChange={(event) => {
+            const group = GROUPS.find((g) => g === event.target.value);
+            if (group === undefined) throw new Error("the group control offered an unknown group");
+            onGroupBy(group);
+          }}
+        >
+          {GROUPS.filter((g) => g !== "account" || accountGroup).map((g) => (
+            <option key={g} value={g}>
+              {tableCopy.groups[g]}
             </option>
           ))}
         </select>

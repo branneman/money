@@ -1,5 +1,7 @@
 // The rows drawn so far, in their groups. A list on a phone; given room, the same list lines
-// up as a table's columns. After the last row a sentinel asks for more as it comes near, and
+// up as a table's columns. Each row reads from the household's side: the account, an arrow
+// that points away from it for money out and towards it for money in, then the counterparty,
+// named by its key when it is another of the person's own accounts. After the last row a sentinel asks for more as it comes near, and
 // is a button too, for a keyboard or a browser without IntersectionObserver.
 import { identityOf, UNCATEGORISED } from "@money/shared";
 import { memo, useEffect, useId, useRef } from "react";
@@ -7,6 +9,7 @@ import { memo, useEffect, useId, useRef } from "react";
 import { tableCopy } from "../copy.ts";
 import { formatAmount, formatColumnAmount, formatMonth, formatShortDate } from "../format.ts";
 import controls from "../ui/controls.module.css";
+import { ownAccountOf } from "./flow.ts";
 import { shownCount } from "./query.ts";
 import type { Group, GroupBy, Row } from "./query.ts";
 import styles from "./Transactions.module.css";
@@ -22,6 +25,7 @@ const TransactionRow = memo(function TransactionRow({
   identity,
   chosen,
   thisYear,
+  accountNumbers,
   nameOf,
   onToggle,
   onOpen,
@@ -31,17 +35,20 @@ const TransactionRow = memo(function TransactionRow({
   chosen: boolean;
   // A date in this year is shown without it.
   thisYear: number;
+  accountNumbers: Readonly<Record<string, string>>;
   nameOf: (category: string | null) => string;
   onToggle: (identity: string) => void;
   onOpen: (identity: string, opener: HTMLElement) => void;
 }) {
   const { transaction: t, categorised: c } = row;
+  const own = ownAccountOf(t, accountNumbers);
+  const moneyIn = t.amount > 0;
   const counterparty = t.counterparty_name ?? tableCopy.noCounterparty;
   const date = formatShortDate(t.date, thisYear);
   // Money in and out share the column, which carries the euro: a sign on each, a symbol only
   // for another currency, and the money in in its colour.
   const amount = formatColumnAmount(t.amount, t.currency);
-  const amountClass = t.amount > 0 ? `${styles.amount} ${styles.in}` : styles.amount;
+  const amountClass = moneyIn ? `${styles.amount} ${styles.in}` : styles.amount;
   const mark =
     c.why.kind === "hand" ? tableCopy.markHand : c.why.kind === "rule" ? tableCopy.markRule : null;
   return (
@@ -58,11 +65,25 @@ const TransactionRow = memo(function TransactionRow({
         onClick={(event) => onOpen(identity, event.currentTarget)}
       >
         <span className={styles.date}>{date}</span>
-        <span className={styles.counterparty}>{counterparty}</span>
+        <span className={styles.account}>{t.account}</span>
+        {/* The arrow in the money's colour, as the amount is; heard as "to" or "from". */}
+        <span className={moneyIn ? `${styles.arrow} ${styles.in}` : styles.arrow}>
+          <svg viewBox="0 0 18 10" aria-hidden="true" focusable="false">
+            <path d={moneyIn ? "M17 5H2M6 1L2 5l4 4" : "M1 5h15M12 1l4 4-4 4"} />
+          </svg>
+          <span className="visually-hidden">
+            {moneyIn ? tableCopy.arrowFrom : tableCopy.arrowTo}
+          </span>
+        </span>
+        <span
+          className={own === null ? styles.counterparty : `${styles.counterparty} ${styles.own}`}
+        >
+          {own ?? counterparty}
+        </span>
+        <span className={`${amountClass} tabular`}>{amount}</span>
         <span className={styles.description}>
           {t.description === "" ? tableCopy.noDescription : t.description}
         </span>
-        <span className={styles.account}>{t.account}</span>
         <span className={styles.category}>
           {c.category === null ? (
             <span className={styles.uncategorised}>{nameOf(null)}</span>
@@ -76,7 +97,6 @@ const TransactionRow = memo(function TransactionRow({
             </span>
           )}
         </span>
-        <span className={`${amountClass} tabular`}>{amount}</span>
       </button>
     </li>
   );
@@ -88,6 +108,7 @@ export function RowList({
   drawn,
   total,
   chosen,
+  accountNumbers,
   nameOf,
   onToggle,
   onOpen,
@@ -98,6 +119,7 @@ export function RowList({
   drawn: number;
   total: number;
   chosen: ReadonlySet<string>;
+  accountNumbers: Readonly<Record<string, string>>;
   nameOf: (category: string | null) => string;
   onToggle: (identity: string) => void;
   onOpen: (identity: string, opener: HTMLElement) => void;
@@ -150,6 +172,7 @@ export function RowList({
             identity={identity}
             chosen={chosen.has(identity)}
             thisYear={thisYear}
+            accountNumbers={accountNumbers}
             nameOf={nameOf}
             onToggle={onToggle}
             onOpen={onOpen}
@@ -166,11 +189,12 @@ export function RowList({
           <span />
           <span className={styles.heads}>
             <span>{tableCopy.columns.date}</span>
-            <span>{tableCopy.columns.counterparty}</span>
-            <span>{tableCopy.columns.description}</span>
             <span>{tableCopy.columns.account}</span>
-            <span>{tableCopy.columns.category}</span>
+            <span />
+            <span>{tableCopy.columns.counterparty}</span>
             <span className={styles.amount}>{tableCopy.columns.amount}</span>
+            <span>{tableCopy.columns.description}</span>
+            <span>{tableCopy.columns.category}</span>
           </span>
         </div>
         {groupBy === "none"

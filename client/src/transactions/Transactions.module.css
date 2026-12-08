@@ -69,6 +69,37 @@
     display: none;
   }
 
+  /* The accounts: a checkbox and its words a line each, the whole line the hit area. */
+  .ticks {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .ticks legend {
+    padding: 0;
+    margin-block-end: var(--space-1);
+  }
+
+  .tick {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--hit-min);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .tick input {
+    flex: none;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    margin: 0;
+  }
+
   .panel {
     display: grid;
     grid-template-columns: 1fr;
@@ -91,7 +122,8 @@
      the same cells line up under the column heads. The columns are a knob of this
      component, shared by the heads and every row. */
   .table {
-    --columns: 6.5em minmax(8em, 1.2fr) minmax(8em, 1.5fr) minmax(6em, 0.8fr) minmax(8em, 1fr) 8em;
+    --columns: 6.5em minmax(7em, 0.9fr) 1.25em minmax(8em, 1.3fr) 8em minmax(8em, 1.5fr)
+      minmax(8em, 1fr);
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -141,14 +173,15 @@
     cursor: pointer;
   }
 
-  /* On a phone, two lines: the counterparty and the amount over the date and the
-     category. */
+  /* On a phone, two lines: the account, the arrow, the counterparty and the amount over the
+     date and the category. The account takes what it needs up to its cap, and the
+     counterparty the rest. */
   .open {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "counterparty counterparty amount"
-      "date category category";
+      "account arrow counterparty amount"
+      "date category category category";
     align-items: baseline;
     gap: 0 var(--space-2);
     min-block-size: var(--hit-min);
@@ -162,12 +195,49 @@
     cursor: pointer;
   }
 
+  .account {
+    grid-area: account;
+    max-inline-size: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Away from the account for money out, towards it for money in, in the money's colour as
+     the amount is. */
+  .arrow {
+    grid-area: arrow;
+    display: flex;
+    align-self: center;
+    color: var(--color-ink-muted);
+  }
+
+  .arrow.in {
+    color: var(--color-in);
+  }
+
+  .arrow svg {
+    inline-size: 1.125em;
+    block-size: 0.625em;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Someone else's name stands out; another of the person's own accounts reads as the
+     account does. */
   .counterparty {
     grid-area: counterparty;
     overflow: hidden;
     font-weight: 500;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .counterparty.own {
+    font-weight: 400;
   }
 
   .amount {
@@ -209,9 +279,8 @@
     composes: signalDot from "../ui/controls.module.css";
   }
 
-  /* Not on a phone: the description and the account are in the sheet. */
-  .description,
-  .account {
+  /* Not on a phone: the description is in the sheet. */
+  .description {
     display: none;
   }
 
@@ -277,13 +346,14 @@
     .account {
       grid-area: auto;
       display: block;
+      max-inline-size: none;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .counterparty {
-      font-weight: 400;
+    .arrow {
+      grid-area: auto;
     }
 
     .date,
@@ -296,8 +366,7 @@
       color: var(--color-ink);
     }
 
-    .description,
-    .account {
+    .description {
       color: var(--color-ink-muted);
     }
 

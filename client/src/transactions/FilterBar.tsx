@@ -1,20 +1,19 @@
-// Search, the filters, the sort and the grouping. The filters fold away behind one button;
-// whichever are on show as chips beside it, each cleared in one tap.
+// Search, then one button that folds away the filters, the sort and the grouping, so little
+// stands above the table. Whichever filters are on show as chips beside it, each cleared in
+// one tap. The accounts the screen opened on are not a filter that is on: they have no chip,
+// and clearing the accounts' chip goes back to them.
 import type { Category } from "@money/shared";
 import { useId, useState } from "react";
 
 import { tableCopy } from "../copy.ts";
 import { formatAmount, formatDate, formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
-import { activeFilters, periodOf, SORTS } from "./filters.ts";
+import { activeFilters, periodOf } from "./filters.ts";
 import type { FilterKey, SortKey } from "./filters.ts";
 import { FilterPanel, HOWS } from "./FilterPanel.tsx";
 import type { AmountText } from "./FilterPanel.tsx";
 import type { Filters, GroupBy } from "./query.ts";
 import styles from "./Transactions.module.css";
-
-const GROUPS: readonly GroupBy[] = ["none", "month", "year", "category", "counterparty", "account"];
-const SORT_KEYS = Object.keys(SORTS) as SortKey[];
 
 export function FilterBar({
   filters,
@@ -22,6 +21,8 @@ export function FilterBar({
   amountInvalid,
   sort,
   groupBy,
+  accountGroup,
+  opening,
   accounts,
   categories,
   months,
@@ -39,6 +40,10 @@ export function FilterBar({
   amountInvalid: { min: boolean; max: boolean };
   sort: SortKey;
   groupBy: GroupBy;
+  // Whether grouping by account is offered: not with one account shown.
+  accountGroup: boolean;
+  // The accounts the screen opened on.
+  opening: readonly string[];
   accounts: readonly string[];
   categories: readonly Category[];
   months: readonly string[];
@@ -61,7 +66,9 @@ export function FilterBar({
   const chipLabel = (key: FilterKey): string => {
     switch (key) {
       case "accounts":
-        return tableCopy.chipAccount(filters.accounts.join(tableCopy.list));
+        return filters.accounts.length === 0
+          ? tableCopy.anyAccount
+          : tableCopy.chipAccount(filters.accounts.join(tableCopy.list));
       case "categories":
         return tableCopy.chipCategory(filters.categories.map(nameOf).join(tableCopy.list));
       case "how":
@@ -81,7 +88,7 @@ export function FilterBar({
     }
   };
 
-  const active = activeFilters(filters);
+  const active = activeFilters(filters, opening);
 
   return (
     <div className={styles.bar}>
@@ -135,53 +142,18 @@ export function FilterBar({
         filters={filters}
         amountText={amountText}
         amountInvalid={amountInvalid}
+        sort={sort}
+        groupBy={groupBy}
+        accountGroup={accountGroup}
         accounts={accounts}
         categories={categories}
         months={months}
         years={years}
         onFilters={onFilters}
         onAmountText={onAmountText}
+        onSort={onSort}
+        onGroupBy={onGroupBy}
       />
-
-      <div className={styles.inline}>
-        <label className={styles.label}>
-          {tableCopy.sort}
-          <select
-            className={controls.select}
-            value={sort}
-            onChange={(event) => {
-              const key = SORT_KEYS.find((k) => k === event.target.value);
-              if (key === undefined) throw new Error("the sort control offered an unknown sort");
-              onSort(key);
-            }}
-          >
-            {SORT_KEYS.map((key) => (
-              <option key={key} value={key}>
-                {tableCopy.sorts[key]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={styles.label}>
-          {tableCopy.group}
-          <select
-            className={controls.select}
-            value={groupBy}
-            onChange={(event) => {
-              const group = GROUPS.find((g) => g === event.target.value);
-              if (group === undefined)
-                throw new Error("the group control offered an unknown group");
-              onGroupBy(group);
-            }}
-          >
-            {GROUPS.map((g) => (
-              <option key={g} value={g}>
-                {tableCopy.groups[g]}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { OwnerSet, Transaction } from "@money/shared";
-import { flowOf, formatAccountNumber } from "./flow.ts";
+import { flowOf, formatAccountNumber, ownAccountOf } from "./flow.ts";
 
 const lenses: OwnerSet[] = [
   { key: "mila", members: ["mila"], accounts: ["bnka-personal"] },
@@ -80,4 +80,13 @@ test("a counterparty account that is one of the person's own is named as theirs"
 test("an account number the person has no account by stays the counterparty's", () => {
   const flow = flowOf(tx({ counterparty_account: "NL00BNKA0000000009" }), lenses, numbers);
   assert.equal(flow.to.kind, "counterparty");
+});
+
+test("the person's own account a counterparty account is, or none", () => {
+  assert.equal(
+    ownAccountOf(tx({ counterparty_account: "nl00 bnka 0000 0000 02" }), numbers),
+    "bnka-joint",
+  );
+  assert.equal(ownAccountOf(tx({ counterparty_account: "NL00BNKB0000000099" }), numbers), null);
+  assert.equal(ownAccountOf(tx({ counterparty_account: null }), numbers), null);
 });

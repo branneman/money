@@ -140,8 +140,12 @@ export const inboxCopy = {
 // The transaction table.
 export const tableCopy = {
   search: "Search counterparty and description",
-  filters: "Filters",
+  filters: "Filter and sort",
   account: "Account",
+  accounts: "Accounts",
+  // How the arrow between the account and the counterparty is heard.
+  arrowTo: "to",
+  arrowFrom: "from",
   anyAccount: "Any account",
   category: "Category",
   anyCategory: "Any category",

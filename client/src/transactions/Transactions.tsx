@@ -1,9 +1,11 @@
-// The table over the lens: search, filters, sort and grouping; rows drawn a page at a time;
+// The table over the lens, opened on the lens's default account from the person's
+// preferences, or on every account without one: search, filters, sort and grouping; rows
+// drawn a page at a time;
 // a selection of rows, or of all that match, to set by hand, send back to the rules, or to
 // make a rule for the filtered dates from; and a sheet for one transaction. A change of the
 // search, a filter, the sort or the grouping starts the drawing again from the top and
 // clears the selection.
-import { UNCATEGORISED, identityOf } from "@money/shared";
+import { UNCATEGORISED, defaultAccountOf, identityOf } from "@money/shared";
 import type { Category } from "@money/shared";
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
 
@@ -17,7 +19,15 @@ import controls from "../ui/controls.module.css";
 import { DatedRuleSheet } from "./DatedRuleSheet.tsx";
 import { FilterBar } from "./FilterBar.tsx";
 import type { AmountText } from "./FilterPanel.tsx";
-import { monthsOf, parseAmountText, SORTS, withoutFilter, yearsOf } from "./filters.ts";
+import {
+  accountGroupOffered,
+  monthsOf,
+  openingAccounts,
+  parseAmountText,
+  SORTS,
+  withoutFilter,
+  yearsOf,
+} from "./filters.ts";
 import type { SortKey } from "./filters.ts";
 import { forKey } from "./keyed.ts";
 import type { Keyed } from "./keyed.ts";
@@ -45,7 +55,9 @@ const NOTHING: ReadonlySet<string> = new Set();
 
 export function Transactions(props: ScreenProps) {
   const { store, lens, api, csrf, onStore, navigate, headingRef } = props;
-  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  // Read once, as the screen opens: every visit, and every change of lens, opens afresh.
+  const [opening] = useState(() => openingAccounts(defaultAccountOf(store.data.preferences, lens)));
+  const [filters, setFilters] = useState<Filters>(() => ({ ...EMPTY_FILTERS, accounts: opening }));
   const [amountText, setAmountText] = useState<AmountText>({ min: "", max: "" });
   const [sortKey, setSortKey] = useState<SortKey>("date-desc");
   const [groupBy, setGroupBy] = useState<GroupBy>("none");
@@ -83,12 +95,16 @@ export function Transactions(props: ScreenProps) {
     [filters, amountMin, amountMax],
   );
   const effective = useMemo((): Filters => ({ ...typed, search }), [typed, search]);
+  // With one account shown there is nothing to group by account: the grouping chosen stays
+  // for when there is, and meanwhile there is none.
+  const accountGroup = accountGroupOffered(filters.accounts, lens.accounts);
+  const grouping: GroupBy = groupBy === "account" && !accountGroup ? "none" : groupBy;
   // What the drawing and the selection belong to.
-  const queryKey = JSON.stringify([effective, sortKey, groupBy]);
+  const queryKey = JSON.stringify([effective, sortKey, grouping]);
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
   const result = useMemo(() => query(rows, effective, SORTS[sortKey]), [rows, effective, sortKey]);
-  const groups = useMemo(() => groupRows(result, groupBy), [result, groupBy]);
+  const groups = useMemo(() => groupRows(result, grouping), [result, grouping]);
   const months = useMemo(() => monthsOf(rows), [rows]);
   const years = useMemo(() => yearsOf(rows), [rows]);
 
@@ -180,7 +196,9 @@ export function Transactions(props: ScreenProps) {
         amountText={amountText}
         amountInvalid={{ min: min === "invalid", max: max === "invalid" }}
         sort={sortKey}
-        groupBy={groupBy}
+        groupBy={grouping}
+        accountGroup={accountGroup}
+        opening={opening}
         accounts={lens.accounts}
         categories={live}
         months={months}
@@ -190,7 +208,7 @@ export function Transactions(props: ScreenProps) {
         onAmountText={setAmountText}
         onClear={(key) => {
           if (key === "amount") setAmountText({ min: "", max: "" });
-          else setFilters(withoutFilter(filters, key));
+          else setFilters(withoutFilter(filters, key, opening));
         }}
         onSort={setSortKey}
         onGroupBy={setGroupBy}
@@ -213,10 +231,11 @@ export function Transactions(props: ScreenProps) {
       ) : (
         <RowList
           groups={drawnGroups(groups, drawn)}
-          groupBy={groupBy}
+          groupBy={grouping}
           drawn={drawn}
           total={result.length}
           chosen={chosen}
+          accountNumbers={store.data.accountNumbers}
           nameOf={nameOf}
           onToggle={toggle}
           onOpen={openTransaction}

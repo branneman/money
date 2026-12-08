@@ -2,12 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Categorised, Transaction } from "@money/shared";
 import {
+  accountGroupOffered,
   activeFilters,
   dateFilter,
   monthRange,
   monthsOf,
   parseAmountText,
+  openingAccounts,
   periodOf,
+  tickedAccounts,
   withoutFilter,
   yearRange,
   yearsOf,
@@ -22,8 +25,8 @@ const row = (date: string): Row => ({
 });
 
 test("no filter is active on the empty filters, and search is not one of them", () => {
-  assert.deepEqual(activeFilters(EMPTY_FILTERS), []);
-  assert.deepEqual(activeFilters({ ...EMPTY_FILTERS, search: "shop" }), []);
+  assert.deepEqual(activeFilters(EMPTY_FILTERS, []), []);
+  assert.deepEqual(activeFilters({ ...EMPTY_FILTERS, search: "shop" }, []), []);
 });
 
 test("each filter that is set is active, in a fixed order", () => {
@@ -36,7 +39,7 @@ test("each filter that is set is active, in a fixed order", () => {
     categories: [null],
     accounts: ["joint"],
   };
-  assert.deepEqual(activeFilters(filters), [
+  assert.deepEqual(activeFilters(filters, []), [
     "accounts",
     "categories",
     "how",
@@ -44,8 +47,8 @@ test("each filter that is set is active, in a fixed order", () => {
     "dates",
     "amount",
   ]);
-  assert.deepEqual(activeFilters({ ...EMPTY_FILTERS, to: "2025-07-31" }), ["dates"]);
-  assert.deepEqual(activeFilters({ ...EMPTY_FILTERS, amountMin: 0 }), ["amount"]);
+  assert.deepEqual(activeFilters({ ...EMPTY_FILTERS, to: "2025-07-31" }, []), ["dates"]);
+  assert.deepEqual(activeFilters({ ...EMPTY_FILTERS, amountMin: 0 }, []), ["amount"]);
 });
 
 test("clearing a filter clears only that one, and both ends of a range", () => {
@@ -58,24 +61,24 @@ test("clearing a filter clears only that one, and both ends of a range", () => {
     amountMin: 100,
     amountMax: 500,
   };
-  assert.deepEqual(withoutFilter(filters, "dates"), {
+  assert.deepEqual(withoutFilter(filters, "dates", []), {
     ...filters,
     from: null,
     to: null,
   });
-  assert.deepEqual(withoutFilter(filters, "amount"), {
+  assert.deepEqual(withoutFilter(filters, "amount", []), {
     ...filters,
     amountMin: null,
     amountMax: null,
   });
-  assert.deepEqual(withoutFilter(filters, "accounts"), { ...filters, accounts: [] });
+  assert.deepEqual(withoutFilter(filters, "accounts", []), { ...filters, accounts: [] });
   assert.deepEqual(
-    withoutFilter({ ...EMPTY_FILTERS, direction: "in" }, "direction"),
+    withoutFilter({ ...EMPTY_FILTERS, direction: "in" }, "direction", []),
     EMPTY_FILTERS,
   );
-  assert.deepEqual(withoutFilter({ ...EMPTY_FILTERS, how: ["rule"] }, "how"), EMPTY_FILTERS);
+  assert.deepEqual(withoutFilter({ ...EMPTY_FILTERS, how: ["rule"] }, "how", []), EMPTY_FILTERS);
   assert.deepEqual(
-    withoutFilter({ ...EMPTY_FILTERS, categories: ["c-a"] }, "categories"),
+    withoutFilter({ ...EMPTY_FILTERS, categories: ["c-a"] }, "categories", []),
     EMPTY_FILTERS,
   );
 });
@@ -168,4 +171,43 @@ test("a date field's value is a filter only when it is a calendar date", () => {
   assert.equal(dateFilter(""), null);
   assert.equal(dateFilter("20261-11-04"), null);
   assert.equal(dateFilter("2026-02-30"), null);
+});
+
+test("the accounts the screen opened on are no filter, and clearing goes back to them", () => {
+  const opening = openingAccounts("bnka-personal");
+  assert.deepEqual(opening, ["bnka-personal"]);
+  assert.deepEqual(openingAccounts(null), []);
+  const opened = { ...EMPTY_FILTERS, accounts: ["bnka-personal"] };
+  assert.deepEqual(activeFilters(opened, opening), []);
+  assert.deepEqual(
+    activeFilters(EMPTY_FILTERS, opening),
+    ["accounts"],
+    "every account is a choice",
+  );
+  const two = { ...EMPTY_FILTERS, accounts: ["bnka-joint", "bnka-personal"] };
+  assert.deepEqual(activeFilters(two, opening), ["accounts"]);
+  assert.deepEqual(
+    activeFilters({ ...two, accounts: ["bnka-personal", "bnka-joint"] }, [
+      "bnka-joint",
+      "bnka-personal",
+    ]),
+    [],
+  );
+  assert.deepEqual(withoutFilter(two, "accounts", opening), opened);
+});
+
+test("a tick adds or takes away an account, in the lens's order, and Any account clears them", () => {
+  const lens = ["a", "b", "c"];
+  assert.deepEqual(tickedAccounts(["c"], "a", lens), ["a", "c"]);
+  assert.deepEqual(tickedAccounts(["a", "c"], "a", lens), ["c"]);
+  assert.deepEqual(tickedAccounts(["c"], "c", lens), [], "the last one away is every account");
+  assert.deepEqual(tickedAccounts(["a", "c"], null, lens), []);
+  assert.deepEqual(tickedAccounts([], "b", lens), ["b"]);
+});
+
+test("grouping by account is offered only when more than one account is shown", () => {
+  assert.equal(accountGroupOffered(["a"], ["a", "b"]), false);
+  assert.equal(accountGroupOffered(["a", "b"], ["a", "b"]), true);
+  assert.equal(accountGroupOffered([], ["a", "b"]), true);
+  assert.equal(accountGroupOffered([], ["a"]), false);
 });

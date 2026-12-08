@@ -21,10 +21,19 @@ export type SortKey = keyof typeof SORTS;
 
 export type FilterKey = "accounts" | "categories" | "how" | "direction" | "dates" | "amount";
 
-// The search is not among them: its own field shows it and clears it.
-export const activeFilters = (filters: Filters): FilterKey[] => {
+// The accounts the screen opens on: the lens's default account, or none, which is every
+// account.
+export const openingAccounts = (defaultAccount: string | null): string[] =>
+  defaultAccount === null ? [] : [defaultAccount];
+
+const sameAccounts = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length === b.length && a.every((account) => b.includes(account));
+
+// The search is not among them: its own field shows it and clears it. The accounts are on
+// only when they are not those the screen opened on.
+export const activeFilters = (filters: Filters, opening: readonly string[]): FilterKey[] => {
   const on: FilterKey[] = [];
-  if (filters.accounts.length > 0) on.push("accounts");
+  if (!sameAccounts(filters.accounts, opening)) on.push("accounts");
   if (filters.categories.length > 0) on.push("categories");
   if (filters.how.length > 0) on.push("how");
   if (filters.direction !== null) on.push("direction");
@@ -33,10 +42,15 @@ export const activeFilters = (filters: Filters): FilterKey[] => {
   return on;
 };
 
-export const withoutFilter = (filters: Filters, key: FilterKey): Filters => {
+// Clearing the accounts goes back to those the screen opened on.
+export const withoutFilter = (
+  filters: Filters,
+  key: FilterKey,
+  opening: readonly string[],
+): Filters => {
   switch (key) {
     case "accounts":
-      return { ...filters, accounts: [] };
+      return { ...filters, accounts: [...opening] };
     case "categories":
       return { ...filters, categories: [] };
     case "how":
@@ -49,6 +63,26 @@ export const withoutFilter = (filters: Filters, key: FilterKey): Filters => {
       return { ...filters, amountMin: null, amountMax: null };
   }
 };
+
+// A tick in the list of accounts: null is Any account, which clears the others. An account
+// is added or taken away, in the lens's order; taking away the last is Any account again.
+export const tickedAccounts = (
+  accounts: readonly string[],
+  ticked: string | null,
+  lensAccounts: readonly string[],
+): string[] => {
+  if (ticked === null) return [];
+  const next = accounts.includes(ticked)
+    ? accounts.filter((account) => account !== ticked)
+    : [...accounts, ticked];
+  return lensAccounts.filter((account) => next.includes(account));
+};
+
+// Grouping by account means something only when more than one account is shown.
+export const accountGroupOffered = (
+  accounts: readonly string[],
+  lensAccounts: readonly string[],
+): boolean => (accounts.length === 0 ? lensAccounts.length : accounts.length) > 1;
 
 const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const YEAR = /^\d{4}$/;
