@@ -443,3 +443,78 @@ describe("saving documents", { concurrency: true }, () => {
     });
   });
 });
+
+describe("saving preferences", { concurrency: true }, () => {
+  const preferencesOf = async (who: Who) => {
+    const response = await who.world.request("GET", "/api/data", {
+      headers: { Cookie: who.cookie },
+    });
+    assert.equal(response.status, 200);
+    return (
+      JSON.parse(response.body) as {
+        preferences: { version: number; defaultAccounts: Record<string, string> };
+      }
+    ).preferences;
+  };
+
+  test("ana saves an account for each of her lenses, and only she reads them back", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      const ben = await signIn(world, "ben");
+      assert.deepEqual(await preferencesOf(ana), { version: 0, defaultAccounts: {} });
+      const defaultAccounts = { ana: "bnka-solo", "ana+ben": "bnka-shared" };
+      const response = await send(ana, "PUT", "/api/preferences", { version: 0, defaultAccounts });
+      assert.equal(response.status, 200);
+      assert.deepEqual(await preferencesOf(ana), { version: 1, defaultAccounts });
+      assert.deepEqual(await preferencesOf(ben), { version: 0, defaultAccounts: {} });
+    });
+  });
+
+  test("a lens that is not his, or an account not in the lens, is 400 and nothing is saved", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      const ben = await signIn(world, "ben");
+      for (const defaultAccounts of [{ ana: "bnka-solo" }, { "ana+ben": "bnka-solo" }]) {
+        const response = await send(ben, "PUT", "/api/preferences", {
+          version: 0,
+          defaultAccounts,
+        });
+        assert.equal(response.status, 400);
+      }
+      assert.deepEqual(await preferencesOf(ben), { version: 0, defaultAccounts: {} });
+      assert.deepEqual(await preferencesOf(ana), { version: 0, defaultAccounts: {} });
+    });
+  });
+
+  test("a save on an old version is 409 with the current preferences", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await send(ana, "PUT", "/api/preferences", {
+        version: 0,
+        defaultAccounts: { ana: "bnka-solo" },
+      });
+      const response = await send(ana, "PUT", "/api/preferences", {
+        version: 0,
+        defaultAccounts: {},
+      });
+      assert.equal(response.status, 409);
+      assert.deepEqual(JSON.parse(response.body), {
+        error: "stale",
+        current: { version: 1, defaultAccounts: { ana: "bnka-solo" } },
+      });
+    });
+  });
+
+  test("unreadable preferences make the person's data 503, and nobody else's", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      const ben = await signIn(world, "ben");
+      await mkdir(join(world.appDataDir, "preferences"));
+      await writeFile(join(world.appDataDir, "preferences", "ana.json"), "{ not json");
+      const data = (who: Who) =>
+        world.request("GET", "/api/data", { headers: { Cookie: who.cookie } });
+      assert.equal((await data(ana)).status, 503);
+      assert.equal((await data(ben)).status, 200);
+    });
+  });
+});

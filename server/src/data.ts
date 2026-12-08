@@ -33,7 +33,13 @@ export const data = (context: Context): Promise<Reply> =>
     };
     const ruleDocs = documents(rules);
     const overrideDocs = documents(overrides);
-    if (categories.state !== "ok" || ruleDocs === null || overrideDocs === null) {
+    const preferences = await deps.appData.preferences(person.key);
+    if (
+      categories.state !== "ok" ||
+      ruleDocs === null ||
+      overrideDocs === null ||
+      preferences.state !== "ok"
+    ) {
       return UNAVAILABLE;
     }
     const transactions = await transactionsOf(deps.settings.dataDir, config, accounts);
@@ -49,6 +55,7 @@ export const data = (context: Context): Promise<Reply> =>
         rules: keyed(ruleDocs),
         overrides: keyed(overrideDocs),
         accountNumbers,
+        preferences: preferences.document,
       },
       VARY,
     );

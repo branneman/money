@@ -27,3 +27,4 @@ export {
 export * from "./categories/preview.ts";
 export * from "./categories/suggest.ts";
 export * from "./categories/validate.ts";
+export * from "./preferences/preferences.ts";

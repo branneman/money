@@ -55,16 +55,17 @@ For the server both are required. `people` must name at least one person, and ev
 | `PUT /api/categories`       | logged in | Replaces the categories, given the version it was based on.                                          |
 | `PUT /api/rules/<set>`      | a member  | Replaces the owner set's rules, given the version.                                                   |
 | `POST /api/overrides/<set>` | a member  | Sets and clears overrides in one change, given the version.                                          |
+| `PUT /api/preferences`      | logged in | Replaces the person's own preferences, given the version.                                            |
 | `GET` anything else         | anyone    | A file from `CLIENT_DIR`, or `index.html` for a path without an extension.                           |
 
 - **Anything under `/api/` that is not a route is `404`**, never the client's `index.html`. Any method a route does not take is `405`, with `Allow`.
-- **Request bodies are JSON, and small.** A `POST` or `PUT` without `Content-Type: application/json` is `415`; a body over 4 KiB is `413`, and over 512 KiB for the three writes of documents. Both close the connection, as a cross-site `403` does: the body was never read, so nothing more on that connection can be trusted.
+- **Request bodies are JSON, and small.** A `POST` or `PUT` without `Content-Type: application/json` is `415`; a body over 4 KiB is `413`, and over 512 KiB for the four writes of documents. Both close the connection, as a cross-site `403` does: the body was never read, so nothing more on that connection can be trusted.
 - **A request Node cannot parse** is answered `400`, one that took too long to arrive `408`, and one whose headers overflow `431`, each with the security headers, and logged by its own fixed line only. A client's own reset is neither answered nor logged.
 - **A failure nobody expected** is a `500` with `{"error":"failed"}`, logged as `failed <ErrorClass>` and nothing else. The server keeps serving.
 
 ### The person's data
 
-`GET /api/data` answers with the person's key, their lenses (each owner set they are a member of and that has an account: its key, its members and its accounts), the normalised transactions of those accounts, the IBAN of each of those accounts that has one (`accountNumbers`, by account key), the categories, and for each lens its rules and its overrides, each document with its version. The IBANs let a transaction's sheet name a transfer between the person's own accounts; another person's own account is not among them, so a payment into it keeps the counterparty's name and number. The archive is read through `@money/shared/node`, cut to the person's accounts before anything is sent.
+`GET /api/data` answers with the person's key, their lenses (each owner set they are a member of and that has an account: its key, its members and its accounts), the normalised transactions of those accounts, the IBAN of each of those accounts that has one (`accountNumbers`, by account key), the categories, and for each lens its rules and its overrides, and the person's own preferences, each document with its version. The IBANs let a transaction's sheet name a transfer between the person's own accounts; another person's own account is not among them, so a payment into it keeps the counterparty's name and number. The archive is read through `@money/shared/node`, cut to the person's accounts before anything is sent.
 
 - **It is compressed with gzip** when the request accepts it, with `Vary: Accept-Encoding`, and is `no-store` like every API answer. No secret travels in it: the CSRF token stays in `/api/session`, since anyone can put text of their choosing into a transaction's description by sending a cent.
 - **A document that is unreadable makes it `503`**, whole, rather than leave a lens without its rules.
@@ -224,12 +225,23 @@ What people write in the app is kept as small JSON documents in `APP_DATA_DIR`, 
 
 - **The server is the only writer.** It puts every write in one queue, and writes by temporary file and rename.
 - **Every save is the whole document and names the version it was based on.** It is written as the next version, or refused as stale, and then nothing is lost. Two people editing at once is the normal case, not an edge case.
-- **Files are `0600`, and the directories made for them `0700`.** `rules/` and `overrides/` are created on the first write that needs them. `APP_DATA_DIR` itself is never created.
+- **Files are `0600`, and the directories made for them `0700`.** `rules/`, `overrides/` and `preferences/` are created on the first write that needs them. `APP_DATA_DIR` itself is never created.
 - **A missing file is the empty document at version 0.** A file that exists but fails its checks, or cannot be read, answers `503` to every request that needs it, is logged once per change of the file, and is never repaired or overwritten.
 - **The store never writes a file it would refuse to read.** It runs what it is about to write through the same parser that reads files.
 - **All of it is private data.** The documents hold names of people, shops and employers. They are backed up with `APP_DATA_DIR` ([infra.md](infra.md)) and never belong in this repository.
 
-The documents are `categories.json`, and per owner set `rules/<set>.json` and `overrides/<set>.json`. They are described below.
+The documents are `categories.json`, per owner set `rules/<set>.json` and `overrides/<set>.json`, and per person `preferences/<person>.json`. The categories, rules and overrides are described below.
+
+### Preferences
+
+What one person has chosen for themselves, kept on the server so their phone and their laptop agree: for now, for each of their lenses, the account the transactions screen opens on.
+
+```json
+{ "version": 1, "defaultAccounts": { "mila": "bnka-personal", "mila+tom": "bnka-joint" } }
+```
+
+- **A lens without a default opens on every account**, and so does one whose default account has since left the lens, as a change to the configuration can make happen. The browser leaves such a default out of its next save.
+- **A save may name only the person's own lenses, and each only with one of its accounts**; anything else is `400`. Nobody else's preferences are read or written, and only the person's own reach the browser.
 
 ## Categories
 

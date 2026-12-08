@@ -10,7 +10,7 @@ import type { makeLimiter } from "./auth/limiter.ts";
 import type { makeQueue } from "./auth/queue.ts";
 import type { AppData } from "./app-data.ts";
 import { data } from "./data.ts";
-import { postOverrides, putCategories, putRules } from "./documents.ts";
+import { postOverrides, putCategories, putPreferences, putRules } from "./documents.ts";
 import { NO_STORE, SECURITY_HEADERS } from "./http/headers.ts";
 import { cacheControlOf, contentTypeOf, resolveStatic } from "./http/static.ts";
 import { makeLive } from "./live.ts";
@@ -120,6 +120,8 @@ const routeOf = (url: string): Route => {
       return { pattern: path, method: "GET", run: data };
     case "/api/categories":
       return { pattern: path, method: "PUT", run: putCategories };
+    case "/api/preferences":
+      return { pattern: path, method: "PUT", run: putPreferences };
   }
   const setRoute = (prefix: string): string | null =>
     path.startsWith(prefix) && !path.slice(prefix.length).includes("/")

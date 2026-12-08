@@ -5,28 +5,38 @@ import { join } from "node:path";
 import {
   EMPTY_CATEGORIES,
   EMPTY_OVERRIDES,
+  EMPTY_PREFERENCES,
   EMPTY_RULES,
   OWNER_SET_KEY,
   parseCategories,
   parseOverrides,
+  parsePreferences,
   parseRules,
 } from "@money/shared";
-import type { CategoriesDocument, OverridesDocument, Parsed, RulesDocument } from "@money/shared";
+import type {
+  CategoriesDocument,
+  OverridesDocument,
+  Parsed,
+  PreferencesDocument,
+  RulesDocument,
+} from "@money/shared";
 import { codeOf, isRefused, writeAtomic } from "@money/shared/node";
 
 import type { Log } from "./log.ts";
 
 // The documents people write in the app, kept as JSON files inside APP_DATA_DIR: the
-// categories, and per owner set its rules and its overrides. A missing file is the empty
+// categories, per owner set its rules and its overrides, and per person their preferences.
+// A missing file is the empty
 // document at version 0. A file that is there but fails its shape is unreadable, and is
 // never written over. Every write goes through one queue, so two saves never interleave.
 
-export type Kind = "categories" | "rules" | "overrides";
+export type Kind = "categories" | "rules" | "overrides" | "preferences";
 
 type Documents = {
   categories: CategoriesDocument;
   rules: RulesDocument;
   overrides: OverridesDocument;
+  preferences: PreferencesDocument;
 };
 
 export type DocOf<K extends Kind> = Documents[K];
@@ -43,6 +53,7 @@ export type AppData = {
   categories(): Promise<Read<CategoriesDocument>>;
   rules(set: string): Promise<Read<RulesDocument>>;
   overrides(set: string): Promise<Read<OverridesDocument>>;
+  preferences(person: string): Promise<Read<PreferencesDocument>>;
   save<K extends Kind>(
     kind: K,
     set: string | null,
@@ -60,12 +71,14 @@ const PARSERS: { [K in Kind]: (value: unknown) => Parsed<DocOf<K>> } = {
   categories: parseCategories,
   rules: parseRules,
   overrides: parseOverrides,
+  preferences: parsePreferences,
 };
 
 const EMPTY: { [K in Kind]: DocOf<K> } = {
   categories: EMPTY_CATEGORIES,
   rules: EMPTY_RULES,
   overrides: EMPTY_OVERRIDES,
+  preferences: EMPTY_PREFERENCES,
 };
 
 // A file this user may not read, or a directory where the file should be, is a bad file.
@@ -127,6 +140,7 @@ export const makeAppData = (appDataDir: string, log: Log): AppData => {
       if (set !== null) throw new Error("categories take no set key");
       return join(appDataDir, "categories.json");
     }
+    // A person's key is an owner set key too: the set of that person alone.
     if (set === null || !OWNER_SET_KEY.test(set)) throw new Error(`${kind} need an owner set key`);
     return join(appDataDir, kind, `${set}.json`);
   };
@@ -213,6 +227,7 @@ export const makeAppData = (appDataDir: string, log: Log): AppData => {
     categories: () => read("categories", null),
     rules: (set) => read("rules", set),
     overrides: (set) => read("overrides", set),
+    preferences: (person) => read("preferences", person),
     save,
   };
 };

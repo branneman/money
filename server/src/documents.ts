@@ -1,6 +1,7 @@
-// The three writes: PUT /api/categories, PUT /api/rules/:set and POST /api/overrides/:set.
-// Rules and overrides belong to an owner set, and a person may write only the sets they are
-// a member of: any other key is answered exactly as a set that does not exist.
+// The four writes: PUT /api/categories, PUT /api/rules/:set, POST /api/overrides/:set and
+// PUT /api/preferences. Rules and overrides belong to an owner set, and a person may write
+// only the sets they are a member of: any other key is answered exactly as a set that does not
+// exist. Preferences are the person's own, so their route names nobody.
 import {
   categoriesChangeProblems,
   identityOf,
@@ -8,7 +9,9 @@ import {
   overrideChangeProblems,
   parseCategories,
   parseOverrideChange,
+  parsePreferences,
   parseRules,
+  preferencesChangeProblems,
   rulesChangeProblems,
   setsOfPerson,
 } from "@money/shared";
@@ -56,6 +59,8 @@ const ownSet = (sets: readonly OwnerSet[], segment: string): OwnerSet | null => 
 
 type Write = {
   person: string;
+  // Every owner set the person is a member of.
+  sets: OwnerSet[];
   set: OwnerSet | null;
   body: unknown;
   categories: CategoriesDocument;
@@ -79,15 +84,16 @@ const guarded = async (
   const accepted = await acceptBody(request, WRITE_LIMIT);
   if (!accepted.ok) return accepted.reply;
   if (!csrfMatches(csrfHeader(request), csrfToken(signed.cookie, signed.key))) return REFUSED;
+  const sets = setsOfPerson(files.serverConfig.config, signed.person.key);
   let set: OwnerSet | null = null;
   if (segment !== null) {
-    set = ownSet(setsOfPerson(files.serverConfig.config, signed.person.key), segment);
+    set = ownSet(sets, segment);
     if (set === null) return NOT_FOUND;
   }
   const categories = await deps.appData.categories();
   if (categories.state !== "ok") return UNAVAILABLE;
   return run(
-    { person: signed.person.key, set, body: accepted.value, categories: categories.document },
+    { person: signed.person.key, sets, set, body: accepted.value, categories: categories.document },
     context,
   );
 };
@@ -178,3 +184,21 @@ export const postOverrides = (context: Context, set: string): Promise<Reply> =>
       },
     );
   });
+
+// Whatever was stored before, the person's whole preferences are replaced, as long as every
+// default names one of their lenses and one of its accounts.
+export const putPreferences = (context: Context): Promise<Reply> =>
+  guarded(context, null, ({ person, sets, body }, { deps }) =>
+    checked(
+      deps,
+      "preferences",
+      async () => versionOf(await deps.appData.preferences(person)),
+      parsePreferences(body),
+      async (proposed) =>
+        replyOf(
+          await deps.appData.save("preferences", person, proposed.version, () =>
+            orProblems(preferencesChangeProblems(proposed, sets), proposed),
+          ),
+        ),
+    ),
+  );
