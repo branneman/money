@@ -74,7 +74,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
     if (!moveFocus.current) return;
     moveFocus.current = false;
     if (currentId === null) headingRef.current?.focus();
-    else cardRef.current?.querySelector<HTMLElement>("button, input")?.focus();
+    else cardRef.current?.querySelector<HTMLElement>("select, button, input")?.focus();
   }, [currentId, headingRef]);
 
   // When the moves are shown, focus goes to them, so they are read before Save. On Cancel it
@@ -86,7 +86,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
       confirmRef.current?.focus();
     } else if (backToCard.current) {
       backToCard.current = false;
-      cardRef.current?.querySelector<HTMLElement>("button, input")?.focus();
+      cardRef.current?.querySelector<HTMLElement>("select, button, input")?.focus();
     }
   }, [confirm]);
 

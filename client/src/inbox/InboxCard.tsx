@@ -1,15 +1,17 @@
-// One uncategorised transaction, the categories to choose from, and how far a choice reaches.
+// One uncategorised transaction, a select of the categories, and how far a choice reaches. The
+// select starts at the suggestion, when there is one, so taking it is one tap.
 // The screen keys it by the transaction, so each card starts fresh.
 import { cleanText, counterpartyKey } from "@money/shared";
 import type { Category, Suggestion } from "@money/shared";
 import { useState } from "react";
 
+import { CategoryOptions } from "../categories/CategoryOptions.tsx";
 import { inboxCopy } from "../copy.ts";
 import { formatAmount, formatShortDate } from "../format.ts";
 import type { Row } from "../transactions/query.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./Inbox.module.css";
-import { categoryChoices, inUse, phraseProblem, wouldTake } from "./queue.ts";
+import { inUse, phraseProblem, wouldTake } from "./queue.ts";
 
 export function InboxCard({
   row,
@@ -33,12 +35,12 @@ export function InboxCard({
 }) {
   const { transaction: t } = row;
   const key = counterpartyKey(t);
-  const [chosen, setChosen] = useState<Category | null>(null);
-  const [search, setSearch] = useState("");
+  const live = categories.filter(inUse);
+  const suggested = live.find((c) => c.id === suggestion?.category);
+  const [chosenId, setChosenId] = useState(suggested?.id ?? "");
   const [phrase, setPhrase] = useState(key ?? "");
 
-  const suggestedName = categories.find((c) => c.id === suggestion?.category && inUse(c))?.name;
-  const choices = categoryChoices(rows, categories, suggestion?.category ?? null, search);
+  const chosen = live.find((c) => c.id === chosenId) ?? null;
   const problem = phraseProblem(phrase, t);
   const primary = `${controls.button} ${controls.primary}`;
   const thisYear = new Date().getFullYear();
@@ -53,48 +55,28 @@ export function InboxCard({
       <p className={styles.description}>
         {t.description === "" ? inboxCopy.noDescription : t.description}
       </p>
-      {suggestion !== null && suggestedName !== undefined ? (
+      {suggestion !== null && suggested !== undefined ? (
         <p className={styles.suggestion}>
-          {inboxCopy.suggestion(suggestedName, suggestion.count, suggestion.how)}
+          {inboxCopy.suggestion(suggested.name, suggestion.count, suggestion.how)}
         </p>
       ) : null}
 
-      <fieldset className={styles.group}>
-        <legend className={styles.legend}>{inboxCopy.choose}</legend>
-        <ul className={styles.choices}>
-          {choices.map((c) => (
-            <li key={c.id}>
-              <button
-                type="button"
-                className={controls.button}
-                aria-pressed={chosen?.id === c.id}
-                disabled={saving}
-                onClick={() => setChosen(c)}
-              >
-                {c.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-        {choices.length === 0 ? (
-          <p className={styles.hint}>
-            {search.trim() !== ""
-              ? inboxCopy.noMatch
-              : categories.some(inUse)
-                ? inboxCopy.searchPrompt
-                : inboxCopy.noCategories}
-          </p>
-        ) : null}
+      {live.length === 0 ? (
+        <p className={styles.hint}>{inboxCopy.noCategories}</p>
+      ) : (
         <label className={styles.label}>
-          {inboxCopy.search}
-          <input
-            type="search"
-            className={controls.field}
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
+          <span className={styles.labelText}>{inboxCopy.category}</span>
+          <select
+            className={controls.select}
+            value={chosenId}
+            disabled={saving}
+            onChange={(event) => setChosenId(event.target.value)}
+          >
+            <option value="">{inboxCopy.choose}</option>
+            <CategoryOptions categories={live} />
+          </select>
         </label>
-      </fieldset>
+      )}
 
       {chosen === null ? null : (
         <div className={styles.reach}>

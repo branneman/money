@@ -106,12 +106,10 @@ export const inboxCopy = {
     const others = `${formatCount(count)} others from this shop are ${category}`;
     return how === "hand" ? `${others}, most set by hand.` : `${others}.`;
   },
+  category: "Category",
   choose: "Choose a category",
-  search: "Search all categories",
-  noMatch: "No category matches.",
   noCategories: "No categories yet. Add some under Categories.",
   reach: (category: string) => `${category}: how far should this reach?`,
-  searchPrompt: "Search to find a category.",
   dateAndAccount: (date: string, account: string) => `${date} · ${account}`,
   always: "Always",
   alwaysHelp: "A new rule at the end of your rules, for this shop.",

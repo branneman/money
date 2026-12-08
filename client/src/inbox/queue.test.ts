@@ -5,7 +5,6 @@ import type { Categorised, Category } from "@money/shared";
 import type { Row } from "../transactions/query.ts";
 import {
   alwaysRule,
-  categoryChoices,
   endOfQueue,
   inUse,
   phraseProblem,
@@ -155,52 +154,6 @@ const cat = (id: string, name: string, extra: object = {}): Category => ({
   description: "",
   group: "day-to-day",
   ...extra,
-});
-
-test("choices: the suggestion, then the most used, never twice, at most six", () => {
-  const names = "abcdefghij".split("");
-  const categories = names.map((n) => cat(`c-${n}`, n.toUpperCase()));
-  const rows: Row[] = [];
-  names.forEach((n, i) => {
-    for (let k = 0; k <= i; k += 1) rows.push(row(`${n}${k}`, "2026-01-01", "S", by(`c-${n}`)));
-  });
-  const got = categoryChoices(rows, categories, "c-a", "").map((c) => c.id);
-  assert.deepEqual(got, ["c-a", "c-j", "c-i", "c-h", "c-g", "c-f", "c-e"]);
-  const same = categoryChoices(rows, categories, "c-j", "").map((c) => c.id);
-  assert.deepEqual(same, ["c-j", "c-i", "c-h", "c-g", "c-f", "c-e", "c-d"]);
-});
-
-test("choices: deleted and merged categories are never offered", () => {
-  const categories = [
-    cat("c-a", "Alpha"),
-    cat("c-b", "Beta", { deleted: true }),
-    cat("c-c", "Gamma", { merged_into: "c-a" }),
-  ];
-  const rows = [row("1", "2026-01-01", "S", by("c-a")), row("2", "2026-01-01", "S", by("c-b"))];
-  assert.deepEqual(
-    categoryChoices(rows, categories, "c-b", "").map((c) => c.id),
-    ["c-a"],
-  );
-  assert.deepEqual(
-    categoryChoices(rows, categories, null, "a").map((c) => c.id),
-    ["c-a"],
-  );
-});
-
-test("choices: a search looks through every category in use, by name, ignoring case", () => {
-  const categories = [cat("c-a", "Groceries"), cat("c-b", "Eating out"), cat("c-c", "Gifts")];
-  assert.deepEqual(
-    categoryChoices([], categories, null, "GI").map((c) => c.id),
-    ["c-c"],
-  );
-  assert.deepEqual(
-    categoryChoices([], categories, null, "  eat ").map((c) => c.id),
-    ["c-b"],
-  );
-});
-
-test("choices: with nothing used and no suggestion, the list is empty until a search", () => {
-  assert.deepEqual(categoryChoices([], [cat("c-a", "A")], null, ""), []);
 });
 
 test("inUse: not deleted and not merged", () => {

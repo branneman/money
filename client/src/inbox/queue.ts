@@ -1,9 +1,6 @@
 import { cleanText, counterpartyKey, identityOf, phraseMatches } from "@money/shared";
 import type { Category, Rule, Transaction } from "@money/shared";
-import { LOCALE } from "../format.ts";
 import type { Row } from "../transactions/query.ts";
-
-export const MOST_USED = 6;
 
 export const uncategorisedCount = (rows: readonly Row[]): number =>
   rows.filter((r) => r.categorised.category === null).length;
@@ -61,29 +58,3 @@ export const phraseProblem = (
 };
 
 export const inUse = (c: Category): boolean => c.deleted !== true && c.merged_into === undefined;
-
-const byName = (a: Category, b: Category): number =>
-  a.name.localeCompare(b.name, LOCALE, { sensitivity: "base" });
-
-// The categories to choose from. With a search: every category in use whose name has it.
-// Without: the suggestion, then the categories in use that most of the lens's rows have.
-export const categoryChoices = (
-  rows: readonly Row[],
-  categories: readonly Category[],
-  suggestion: string | null,
-  search: string,
-): Category[] => {
-  const live = categories.filter(inUse);
-  const needle = search.trim().toLowerCase();
-  if (needle !== "") return live.filter((c) => c.name.toLowerCase().includes(needle)).sort(byName);
-  const counts = new Map<string, number>();
-  for (const { categorised } of rows)
-    if (categorised.category !== null)
-      counts.set(categorised.category, (counts.get(categorised.category) ?? 0) + 1);
-  const suggested = live.find((c) => c.id === suggestion);
-  const used = live
-    .filter((c) => c.id !== suggested?.id && (counts.get(c.id) ?? 0) > 0)
-    .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0) || byName(a, b))
-    .slice(0, MOST_USED);
-  return suggested === undefined ? used : [suggested, ...used];
-};
