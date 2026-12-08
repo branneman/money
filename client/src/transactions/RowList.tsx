@@ -20,6 +20,9 @@ import styles from "./Transactions.module.css";
 const totalText = (group: Group): string =>
   group.currency === null ? tableCopy.mixedCurrencies : formatAmount(group.total, group.currency);
 
+// A checkbox changes on a click, so the change carries the click's keys.
+const shiftHeld = (event: Event): boolean => event instanceof MouseEvent && event.shiftKey;
+
 // Memoised, and given callbacks that do not change between renders, so ticking one row
 // draws that row again and not every row on the page.
 const TransactionRow = memo(function TransactionRow({
@@ -39,7 +42,7 @@ const TransactionRow = memo(function TransactionRow({
   thisYear: number;
   accountNumbers: Readonly<Record<string, string>>;
   nameOf: (category: string | null) => string;
-  onToggle: (identity: string) => void;
+  onToggle: (identity: string, shift: boolean) => void;
   onOpen: (identity: string, opener: HTMLElement) => void;
 }) {
   const { transaction: t, categorised: c } = row;
@@ -55,8 +58,18 @@ const TransactionRow = memo(function TransactionRow({
     c.why.kind === "hand" ? tableCopy.markHand : c.why.kind === "rule" ? tableCopy.markRule : null;
   return (
     <li className={chosen ? `${styles.row} ${styles.chosen}` : styles.row}>
-      <label className={styles.pick}>
-        <input type="checkbox" checked={chosen} onChange={() => onToggle(identity)} />
+      {/* Shift held keeps the browser from selecting the text between two ticks. */}
+      <label
+        className={styles.pick}
+        onMouseDown={(event) => {
+          if (event.shiftKey) event.preventDefault();
+        }}
+      >
+        <input
+          type="checkbox"
+          checked={chosen}
+          onChange={(event) => onToggle(identity, shiftHeld(event.nativeEvent))}
+        />
         <span className="visually-hidden">
           {tableCopy.selectRow(counterparty, date, formatAmount(t.amount, t.currency))}
         </span>
@@ -126,7 +139,7 @@ export function RowList({
   // The columns that never cut their words short, in em.
   widths: ColumnWidths;
   nameOf: (category: string | null) => string;
-  onToggle: (identity: string) => void;
+  onToggle: (identity: string, shift: boolean) => void;
   onOpen: (identity: string, opener: HTMLElement) => void;
   onMore: () => void;
 }) {

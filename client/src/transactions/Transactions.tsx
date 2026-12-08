@@ -1,13 +1,13 @@
 // The table over the lens, opened on the lens's default account from the person's
 // preferences, or on every account without one: search, filters, sort and grouping; rows
 // drawn a page at a time;
-// a selection of rows, or of all that match, to set by hand, send back to the rules, or to
+// a selection of rows, one at a time, a range with shift, or all that match, to set by hand, send back to the rules, or to
 // make a rule for the filtered dates from; and a sheet for one transaction. A change of the
 // search, a filter, the sort or the grouping starts the drawing again from the top and
 // clears the selection.
 import { UNCATEGORISED, defaultAccountOf, identityOf } from "@money/shared";
 import type { Category } from "@money/shared";
-import { useCallback, useDeferredValue, useMemo, useRef, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ScreenProps } from "../app/screen.ts";
 import { SaveStatus } from "../app/SaveStatus.tsx";
@@ -41,6 +41,7 @@ import {
   backToRules,
   currencyOf,
   handCount,
+  rangeToggled,
   selectedRows,
   setByHand,
   toggled,
@@ -131,7 +132,13 @@ export function Transactions(props: ScreenProps) {
   const chosenNow = forKey(chosenState, queryKey, NOTHING);
   if (chosenNow !== chosenState) setChosen(chosenNow);
   const chosen = chosenNow.value;
-  const choose = (ids: ReadonlySet<string>): void => setChosen({ key: queryKey, value: ids });
+  // The row ticked last, which a tick with shift reaches back to, and the query it was
+  // ticked under.
+  const anchor = useRef<{ key: string; identity: string } | null>(null);
+  const choose = (ids: ReadonlySet<string>): void => {
+    anchor.current = null;
+    setChosen({ key: queryKey, value: ids });
+  };
   const selected = selectedRows(result, chosen);
   const selectedCurrency = currencyOf(selected);
   const selectedTotal =
@@ -142,9 +149,28 @@ export function Transactions(props: ScreenProps) {
   const { from, to } = filters;
   const datedRuleOffered = from !== null && to !== null && from <= to;
 
+  // The rows in the order they are shown, and the query they belong to, for a tick with
+  // shift; read when a row is ticked, so the tick itself can stay the same function.
+  const order = useMemo(
+    () => groups.flatMap((group) => group.rows.map((r) => identityOf(r.transaction))),
+    [groups],
+  );
+  const shownRef = useRef({ key: queryKey, order });
+  useEffect(() => {
+    shownRef.current = { key: queryKey, order };
+  });
+
   // Stable, so the memoised rows are not drawn again when one is ticked.
-  const toggle = useCallback((identity: string): void => {
-    setChosen((current) => ({ key: current.key, value: toggled(current.value, identity) }));
+  const toggle = useCallback((identity: string, shift: boolean): void => {
+    const shown = shownRef.current;
+    const from = anchor.current?.key === shown.key ? anchor.current.identity : null;
+    anchor.current = { key: shown.key, identity };
+    setChosen((current) => ({
+      key: current.key,
+      value: shift
+        ? rangeToggled(shown.order, current.value, from, identity)
+        : toggled(current.value, identity),
+    }));
   }, []);
 
   const sendSelected = async (category: Category | null): Promise<void> => {

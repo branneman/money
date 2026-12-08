@@ -7,6 +7,7 @@ import {
   backToRules,
   currencyOf,
   handCount,
+  rangeToggled,
   selectedRows,
   setByHand,
   toggled,
@@ -47,6 +48,40 @@ test("toggling adds an identity that is not chosen and removes one that is", () 
   assert.deepEqual(toggled(chosen, "c"), new Set(["a", "b", "c"]));
   assert.deepEqual(toggled(chosen, "a"), new Set(["b"]));
   assert.deepEqual(chosen, new Set(["a", "b"]));
+});
+
+test("a tick with shift adds every row between the anchor and the ticked row", () => {
+  const order = Array.from({ length: 40 }, (_, i) => String(i));
+  const span = (a: number, b: number) => order.slice(a, b + 1);
+  // 5 to 15 chosen, 25 ticked, then 35 with shift: both ranges.
+  const first = new Set([...span(5, 15), "25"]);
+  assert.deepEqual(
+    rangeToggled(order, first, "25", "35"),
+    new Set([...span(5, 15), ...span(25, 35)]),
+  );
+  // Upwards as well as downwards.
+  assert.deepEqual(rangeToggled(order, new Set(["35"]), "35", "25"), new Set(span(25, 35)));
+  // Rows already chosen inside the range stay chosen.
+  assert.deepEqual(
+    rangeToggled(order, new Set(["10", "15", "16"]), "10", "20"),
+    new Set(span(10, 20)),
+  );
+  assert.deepEqual(first, new Set([...span(5, 15), "25"]));
+});
+
+test("a tick with shift on a chosen row lets the whole range go", () => {
+  const order = ["a", "b", "c", "d", "e"];
+  assert.deepEqual(
+    rangeToggled(order, new Set(["a", "b", "c", "d", "e"]), "b", "d"),
+    new Set(["a", "e"]),
+  );
+});
+
+test("without an anchor among the rows shown, a tick with shift ticks one row", () => {
+  const order = ["a", "b", "c"];
+  assert.deepEqual(rangeToggled(order, new Set(["a"]), null, "c"), new Set(["a", "c"]));
+  assert.deepEqual(rangeToggled(order, new Set(["a"]), "gone", "c"), new Set(["a", "c"]));
+  assert.deepEqual(rangeToggled(order, new Set(["a", "c"]), null, "c"), new Set(["a"]));
 });
 
 test("the total of rows, and their one currency", () => {

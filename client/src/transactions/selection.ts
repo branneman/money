@@ -21,6 +21,28 @@ export const toggled = (chosen: ReadonlySet<string>, identity: string): Set<stri
   return next;
 };
 
+// A tick with shift held reaches back to the anchor, the row ticked last: every row between
+// them in the order shown, both ends included, takes the state the ticked row goes to. Rows
+// outside the range keep theirs, so several ranges can be built up one after another. Without
+// an anchor among the rows shown it is a tick of the one row.
+export const rangeToggled = (
+  order: readonly string[],
+  chosen: ReadonlySet<string>,
+  anchor: string | null,
+  identity: string,
+): Set<string> => {
+  const from = anchor === null ? -1 : order.indexOf(anchor);
+  const to = order.indexOf(identity);
+  if (from === -1 || to === -1) return toggled(chosen, identity);
+  const on = !chosen.has(identity);
+  const next = new Set(chosen);
+  for (const id of order.slice(Math.min(from, to), Math.max(from, to) + 1)) {
+    if (on) next.add(id);
+    else next.delete(id);
+  }
+  return next;
+};
+
 export const totalOf = (rows: readonly Row[]): number =>
   rows.reduce((sum, r) => sum + r.transaction.amount, 0);
 
