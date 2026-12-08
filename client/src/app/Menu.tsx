@@ -1,14 +1,18 @@
-// The menu of the four screens. Links, so each has its own address and opens in a new tab
-// when asked to; a plain click is the app's own. On a narrow bar the links sit behind a
-// disclosure button; wide enough, they are always shown. The open menu closes on Escape,
-// with focus back on its button, and on any change of screen, back and forward included.
-import { useId, useRef, useState } from "react";
-import type { KeyboardEvent, MouseEvent } from "react";
+// The menu of the four screens, and what is the person's own: their name, the theme and
+// logout. The screens are links, so each has its own address and opens in a new tab when
+// asked to; a plain click is the app's own. On a narrow bar both wait behind a disclosure
+// button, the screens first, then a rule, then the person's own, with the rest of the app
+// dimmed behind; wide enough, the screens are shown under the bar and the person's own on
+// it. The open menu closes on Escape and on a press on what is dimmed, with focus back on
+// its button, on back, and on any change of screen, back and forward included.
+import { useEffect, useId, useRef, useState } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { inboxCopy, labels } from "../copy.ts";
 import { formatCount } from "../format.ts";
 import { pathOf } from "../router.ts";
 import type { Screen } from "../router.ts";
+import { useBackCloses } from "../ui/backCloses.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./Menu.module.css";
 
@@ -26,12 +30,15 @@ export function Menu({
   screen,
   inboxLeft,
   onNavigate,
+  account,
 }: {
   screen: Screen;
   // What is left to categorise, shown after "Inbox" with a signal dot; nothing when it is
   // nought, or null while there is nothing to count.
   inboxLeft: number | null;
   onNavigate: (screen: Screen) => void;
+  // The person's name, the theme control and logout.
+  account: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   // A change of screen closes the menu, adjusted while rendering rather than in an effect.
@@ -40,24 +47,41 @@ export function Menu({
     setShownFor(screen);
     setOpen(false);
   }
-  const navId = useId();
+  const panelId = useId();
   const toggle = useRef<HTMLButtonElement>(null);
 
-  const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.key !== "Escape" || !open) return;
-    event.preventDefault();
+  const closeToToggle = (): void => {
     setOpen(false);
     toggle.current?.focus();
   };
 
+  useBackCloses(open, () => {
+    setOpen(false);
+  });
+
+  // Escape, wherever focus is: on what is dimmed it may be nowhere in the menu.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setOpen(false);
+      toggle.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
   return (
-    <div className={styles.menu} onKeyDown={onKeyDown}>
+    <div className={styles.menu}>
       <button
         ref={toggle}
         type="button"
         className={`${controls.barKey} ${styles.toggle}`}
         aria-expanded={open}
-        aria-controls={navId}
+        aria-controls={panelId}
         onClick={() => {
           setOpen(!open);
         }}
@@ -68,37 +92,43 @@ export function Menu({
         </svg>
         <span className="visually-hidden">{labels.menu}</span>
       </button>
-      <nav id={navId} aria-label={labels.screens} className={open ? styles.nav : styles.closed}>
-        <ul className={styles.list}>
-          {SCREENS.map(({ screen: target, label }) => (
-            <li key={target}>
-              <a
-                href={pathOf(target)}
-                className={`${controls.barKey} ${styles.link}`}
-                aria-current={target === screen ? "page" : undefined}
-                onClick={(event) => {
-                  if (!isPlainClick(event)) return;
-                  event.preventDefault();
-                  setOpen(false);
-                  onNavigate(target);
-                }}
-              >
-                {label}
-                {target === "inbox" && inboxLeft !== null && inboxLeft > 0 ? (
-                  <>
-                    <span className={styles.count} aria-hidden="true">
-                      {formatCount(inboxLeft)}
-                    </span>
-                    <span className="visually-hidden">
-                      {inboxCopy.menuLeft(formatCount(inboxLeft))}
-                    </span>
-                  </>
-                ) : null}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      {/* What is dimmed: a press on it closes the menu. Not a control of its own, since
+          Escape and the button do the same for those who cannot see it. */}
+      {open ? <div className={styles.scrim} aria-hidden="true" onClick={closeToToggle} /> : null}
+      <div id={panelId} className={open ? styles.panel : styles.closed}>
+        <nav aria-label={labels.screens} className={styles.nav}>
+          <ul className={styles.list}>
+            {SCREENS.map(({ screen: target, label }) => (
+              <li key={target}>
+                <a
+                  href={pathOf(target)}
+                  className={`${controls.barKey} ${styles.link}`}
+                  aria-current={target === screen ? "page" : undefined}
+                  onClick={(event) => {
+                    if (!isPlainClick(event)) return;
+                    event.preventDefault();
+                    setOpen(false);
+                    onNavigate(target);
+                  }}
+                >
+                  {label}
+                  {target === "inbox" && inboxLeft !== null && inboxLeft > 0 ? (
+                    <>
+                      <span className={styles.count} aria-hidden="true">
+                        {formatCount(inboxLeft)}
+                      </span>
+                      <span className="visually-hidden">
+                        {inboxCopy.menuLeft(formatCount(inboxLeft))}
+                      </span>
+                    </>
+                  ) : null}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className={styles.account}>{account}</div>
+      </div>
     </div>
   );
 }

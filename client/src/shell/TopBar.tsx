@@ -1,5 +1,7 @@
-// The top bar, from left to right: the mark, the lens slot, the person's name, the theme
-// control and logout, and below them the menu of screens.
+// The top bar: the mark and the lens slot, then the person's name, the theme control and
+// logout, and below them the menu of screens. Where the bar is narrow it is one row, the
+// mark, the lens slot and the menu's button, and the name, theme and logout wait in the
+// menu, under the screens.
 import { useState } from "react";
 import type { ReactNode } from "react";
 
@@ -43,29 +45,37 @@ export function TopBar({
   };
 
   return (
-    <div className={styles.frame}>
-      <header className={styles.bar}>
+    <header className={styles.frame}>
+      <div className={styles.bar}>
         <Mark />
         <LensSlot>{lensSwitch}</LensSlot>
-        {/* The configuration's key, a first name in lowercase: CSS capitalises it. */}
-        <span className={styles.name}>{person}</span>
-        <ThemeControl />
-        <button
-          type="button"
-          className={controls.barKey}
-          disabled={logout === "leaving"}
-          onClick={() => {
-            void logOut();
-          }}
-        >
-          {labels.logOut}
-        </button>
-      </header>
-      <Menu screen={screen} inboxLeft={inboxLeft} onNavigate={onNavigate} />
+      </div>
+      <Menu
+        screen={screen}
+        inboxLeft={inboxLeft}
+        onNavigate={onNavigate}
+        account={
+          <>
+            {/* The configuration's key, a first name in lowercase: CSS capitalises it. */}
+            <span className={styles.name}>{person}</span>
+            <ThemeControl />
+            <button
+              type="button"
+              className={controls.barKey}
+              disabled={logout === "leaving"}
+              onClick={() => {
+                void logOut();
+              }}
+            >
+              {labels.logOut}
+            </button>
+          </>
+        }
+      />
       {/* Always mounted, so a screen reader hears the message when it appears. */}
       <p className={styles.status} aria-live="polite">
         {logout === "failed" ? copy.unavailable : null}
       </p>
-    </div>
+    </header>
   );
 }

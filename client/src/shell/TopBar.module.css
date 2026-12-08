@@ -2,21 +2,34 @@
   /* The calculator's body: the bar's colours, in both themes, under the bar, the menu and
      the status line alike. Its keys are drawn for a dark body, so the browser draws the
      selects' lists dark too, and the focus ring takes the bar's text colour to be seen on it.
-     The bar lays out by the width it is given, not the viewport's. Two columns: the bar,
-     and the menu's button where the bar is narrow; the menu and the status line below. */
+     The bar lays out by the width it is given, not the viewport's. Two columns: the mark
+     and the lens, then the person's own (wide) or the menu's button (narrow); the menu and
+     the status line below. A layer of its own, above the rest of the page, so that what the
+     open menu dims behind it (Menu.module.css's scrim, a layer below this one's body) dims
+     the page and not the bar. */
   .frame {
     container-type: inline-size;
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     padding-inline: var(--gutter);
-    background-color: var(--color-bar);
     color: var(--color-on-bar);
     color-scheme: dark;
     --color-focus: var(--color-on-bar);
   }
 
+  /* The body, drawn after the scrim, so over it. */
+  .frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-bar);
+  }
+
   /* One row, wrapping rather than overflowing when its parts do not fit: the mark at the
-     start, the rest at the end, on whichever line they land. */
+     start, the lens at the end, on whichever line they land. */
   .bar {
     grid-row: 1;
     grid-column: 1;
@@ -50,6 +63,13 @@
   .status:not(:empty) {
     padding-block-end: var(--space-3);
     color: var(--color-on-bar);
+  }
+
+  /* In the menu, the name lines up with the words of the keys under it. */
+  @container (width < 36em) {
+    .name {
+      padding-inline: 0.875em;
+    }
   }
 
   /* Too narrow for one row, as at 200 % text on a phone: one column. In em, so the text
