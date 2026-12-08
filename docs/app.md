@@ -404,7 +404,7 @@ When two people save at once:
 - **Everything is in memory.** `GET /api/data` is asked for once, after login, and a save sends one document and takes back what was stored. Store updates are updaters, applied to the store as it is when the save returns, not as it was when it began.
 - **Nothing but the theme and the lens reaches the device's storage.** No transaction, rule or category goes into `localStorage`, IndexedDB or a cache, and there is no service worker, so a lost phone holds no bank data.
 - **Each screen starts again when the lens changes**, so nothing typed or selected for one lens is carried into another.
-- **Sheets are the native `<dialog>`**, opened as modal, so the page behind is inert. Focus moves to the sheet's heading, and back when it closes.
+- **Sheets are the native `<dialog>`**, opened as modal, so the page behind is inert. Focus moves to the sheet's heading, and back when it closes. Escape, the close button and a press on the backdrop each close it, through the screen. A press counts as the backdrop's only if it begins and ends there, so a text selection dragged out of the sheet leaves it open.
 
 ### The shell
 

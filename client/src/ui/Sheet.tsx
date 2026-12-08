@@ -1,8 +1,10 @@
 // A sheet over a screen: a modal <dialog>, so the page behind it is inert. Focus moves to
-// its heading when it opens; Escape and the close button close it; once it is gone, focus
-// goes back to whatever the screen says opened it.
+// its heading when it opens; Escape, the close button and a press on the backdrop close it;
+// once it is gone, focus goes back to whatever the screen says opened it.
 import { useEffect, useId, useRef } from "react";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
+
+import { outsideBox } from "./backdrop.ts";
 
 import { sheetCopy } from "../copy.ts";
 import controls from "./controls.module.css";
@@ -23,6 +25,9 @@ export function Sheet({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const headingId = useId();
+  // Whether the press now under way began on the backdrop. One that began in the sheet and
+  // ended on the backdrop, a text selection dragged too far, say, does not close it.
+  const pressedBackdrop = useRef(false);
   // The latest, for the cleanup, which runs with what the sheet was opened with otherwise.
   const returnRef = useRef(returnFocus);
   useEffect(() => {
@@ -45,6 +50,14 @@ export function Sheet({
       ref={dialogRef}
       className={styles.sheet}
       aria-labelledby={headingId}
+      onPointerDown={(event) => {
+        pressedBackdrop.current = onBackdrop(event);
+      }}
+      onClick={(event) => {
+        // The backdrop: the screen closes it, as for Escape.
+        if (pressedBackdrop.current && onBackdrop(event)) onClose();
+        pressedBackdrop.current = false;
+      }}
       onCancel={(event) => {
         // Escape: the screen closes it, so what it shows and what the screen holds agree.
         event.preventDefault();
@@ -69,3 +82,8 @@ export function Sheet({
     </dialog>
   );
 }
+
+// A press on the dialog itself, not on anything in it, and outside its box: the backdrop.
+const onBackdrop = (event: MouseEvent<HTMLDialogElement>): boolean =>
+  event.target === event.currentTarget &&
+  outsideBox(event.currentTarget.getBoundingClientRect(), event.clientX, event.clientY);
