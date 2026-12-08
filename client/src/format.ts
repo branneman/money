@@ -5,6 +5,24 @@ export const MINUS = "−";
 
 export type AmountOptions = { symbol?: boolean; sign?: "negative" | "always" };
 
+// Making a number format costs far more than using one, and a table formats two amounts a
+// row, so each is made once per currency, with or without its symbol, and kept.
+const formats = new Map<string, Intl.NumberFormat>();
+
+const formatOf = (currency: string, symbol: boolean, digits: number): Intl.NumberFormat => {
+  const key = `${currency}${symbol ? "+" : "-"}`;
+  const known = formats.get(key);
+  if (known !== undefined) return known;
+  const made = new Intl.NumberFormat(
+    LOCALE,
+    symbol
+      ? { style: "currency", currency, currencyDisplay: "narrowSymbol" }
+      : { minimumFractionDigits: digits, maximumFractionDigits: digits },
+  );
+  formats.set(key, made);
+  return made;
+};
+
 // An amount in the smallest unit, in the British form: €1,240.50, with a real minus first.
 export const formatAmount = (
   amount: number,
@@ -13,14 +31,8 @@ export const formatAmount = (
 ): string => {
   const digits = minorUnits(currency);
   const absolute = Math.abs(amount) / 10 ** digits;
-  const format = new Intl.NumberFormat(
-    LOCALE,
-    symbol
-      ? { style: "currency", currency, currencyDisplay: "narrowSymbol" }
-      : { minimumFractionDigits: digits, maximumFractionDigits: digits },
-  );
   const prefix = amount < 0 ? MINUS : amount > 0 && sign === "always" ? "+" : "";
-  return prefix + format.format(absolute);
+  return prefix + formatOf(currency, symbol, digits).format(absolute);
 };
 
 // An amount in a column where money in and out share the column: a sign on each, and no
