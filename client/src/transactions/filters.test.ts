@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { Categorised, Transaction } from "@money/shared";
 import {
   activeFilters,
+  dateFilter,
   monthRange,
   monthsOf,
   parseAmountText,
@@ -160,4 +161,11 @@ test("anything else typed as an amount is invalid, never a guess", () => {
     "1,234.567",
   ])
     assert.equal(parseAmountText(text), "invalid", text);
+});
+
+test("a date field's value is a filter only when it is a calendar date", () => {
+  assert.equal(dateFilter("2026-11-04"), "2026-11-04");
+  assert.equal(dateFilter(""), null);
+  assert.equal(dateFilter("20261-11-04"), null);
+  assert.equal(dateFilter("2026-02-30"), null);
 });

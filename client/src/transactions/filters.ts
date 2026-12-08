@@ -1,6 +1,11 @@
 // The filter bar's arithmetic: which filters are on, clearing one, the months and years to
 // choose from, and amounts as typed. Dates stay strings throughout.
+import { isIsoDate } from "@money/shared";
 import type { Filters, Row, Sort } from "./query.ts";
+
+// What a date field holds, as a filter: nothing when it is empty, and nothing when it is not
+// a calendar date, which a browser may keep, such as a year of five digits.
+export const dateFilter = (value: string): string | null => (isIsoDate(value) ? value : null);
 
 // The sorts offered, by the key the sort control uses.
 export const SORTS = {

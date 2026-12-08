@@ -8,7 +8,7 @@ import { useId } from "react";
 import { tableCopy } from "../copy.ts";
 import { formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
-import { monthRange, periodOf, yearRange } from "./filters.ts";
+import { dateFilter, monthRange, periodOf, yearRange } from "./filters.ts";
 import type { Filters } from "./query.ts";
 import styles from "./Transactions.module.css";
 
@@ -49,7 +49,6 @@ export function FilterPanel({
   const fieldId = useId();
   const period = periodOf(filters.from, filters.to);
   const set = (change: Partial<Filters>): void => onFilters({ ...filters, ...change });
-  const date = (value: string): string | null => (value === "" ? null : value);
   const category = filters.categories[0];
 
   return (
@@ -163,18 +162,22 @@ export function FilterPanel({
         {tableCopy.from}
         <input
           type="date"
+          min="0001-01-01"
+          max="9999-12-31"
           className={controls.field}
           value={filters.from ?? ""}
-          onChange={(event) => set({ from: date(event.target.value) })}
+          onChange={(event) => set({ from: dateFilter(event.target.value) })}
         />
       </label>
       <label className={styles.label}>
         {tableCopy.to}
         <input
           type="date"
+          min="0001-01-01"
+          max="9999-12-31"
           className={controls.field}
           value={filters.to ?? ""}
-          onChange={(event) => set({ to: date(event.target.value) })}
+          onChange={(event) => set({ to: dateFilter(event.target.value) })}
         />
       </label>
       {(["min", "max"] as const).map((end) => (
