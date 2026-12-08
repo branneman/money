@@ -1,6 +1,6 @@
 // What the categories screen lists: the categories in use by group, this year's total in each,
 // and the ones put away.
-import { GROUPS, identityOf } from "@money/shared";
+import { GROUPS, UNCATEGORISED, identityOf } from "@money/shared";
 import type { Categorised, Category, Group, Transaction } from "@money/shared";
 import { LOCALE } from "../format.ts";
 import { inUse } from "../inbox/queue.ts";
@@ -47,6 +47,18 @@ export const groupsOf = (categories: readonly Category[]): GroupOfCategories[] =
     group,
     categories: categories.filter((c) => inUse(c) && c.group === group).sort(byName),
   })).filter((g) => g.categories.length > 0);
+
+// The choices of a takes-over list, in sections as the categories screen lists them:
+// Uncategorised first, on its own, then each group's categories in use, by name.
+export type TakesSection = { group: Group | null; options: string[] };
+
+export const takesSections = (categories: readonly Category[]): TakesSection[] => [
+  { group: null, options: [UNCATEGORISED] },
+  ...groupsOf(categories).map(({ group, categories: members }) => ({
+    group,
+    options: members.map((c) => c.id),
+  })),
+];
 
 // Deleted and merged categories, by name.
 export const retiredOf = (categories: readonly Category[]): Category[] =>

@@ -4,8 +4,9 @@
 import { UNCATEGORISED } from "@money/shared";
 import type { Category } from "@money/shared";
 
+import { TakesTicks } from "../categories/TakesTicks.tsx";
+import { takesSections } from "../categories/totals.ts";
 import { rulesCopy } from "../copy.ts";
-import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
 import { categoryState } from "./change.ts";
@@ -119,12 +120,12 @@ export function MoreFields({
 }) {
   // Any account the rule names outside the view is shown, so it can be unticked, not lost.
   const accountOptions = [...accounts, ...form.accounts.filter((a) => !accounts.includes(a))];
-  const live = categories.filter(inUse).map((c) => c.id);
-  const takesOptions = [
-    ...live,
-    UNCATEGORISED,
-    ...form.takesFrom.filter((c) => c !== UNCATEGORISED && !live.includes(c)),
-  ];
+  // A category the rule takes over that is no longer in use stays offered, after the rest.
+  const offered = takesSections(categories);
+  const kept = new Set(offered.flatMap((s) => s.options));
+  const gone = form.takesFrom.filter((c) => !kept.has(c));
+  const sections = gone.length === 0 ? offered : [...offered, { group: null, options: gone }];
+  const takesOptions = sections.flatMap((s) => s.options);
   const takesLabel = (option: string): string => {
     if (option === UNCATEGORISED) return nameOf(null);
     const state = categoryState(option, categories);
@@ -208,27 +209,32 @@ export function MoreFields({
           <fieldset className={sheet.group}>
             <legend className={sheet.legend}>{rulesCopy.takesOver}</legend>
             <p className={sheet.hint}>{rulesCopy.takesOverHint}</p>
-            {takesOptions.map((option) => (
-              <label key={option} className={sheet.tick}>
-                <input
-                  type="checkbox"
-                  checked={form.takesFrom.includes(option)}
-                  aria-invalid={problems.takesFrom !== undefined && form.takesFrom.includes(option)}
-                  aria-describedby={
-                    problems.takesFrom === undefined ? undefined : `${id}-takes-problem`
-                  }
-                  onChange={(event) =>
-                    onChange({
-                      // In the order offered, so the rule reads the same whichever came first.
-                      takesFrom: takesOptions.filter((o) =>
-                        withOrWithout(form.takesFrom, option, event.target.checked).includes(o),
-                      ),
-                    })
-                  }
-                />
-                {takesLabel(option)}
-              </label>
-            ))}
+            <TakesTicks
+              sections={sections}
+              tick={(option) => (
+                <label key={option} className={sheet.tick}>
+                  <input
+                    type="checkbox"
+                    checked={form.takesFrom.includes(option)}
+                    aria-invalid={
+                      problems.takesFrom !== undefined && form.takesFrom.includes(option)
+                    }
+                    aria-describedby={
+                      problems.takesFrom === undefined ? undefined : `${id}-takes-problem`
+                    }
+                    onChange={(event) =>
+                      onChange({
+                        // In the order offered, so the rule reads the same whichever came first.
+                        takesFrom: takesOptions.filter((o) =>
+                          withOrWithout(form.takesFrom, option, event.target.checked).includes(o),
+                        ),
+                      })
+                    }
+                  />
+                  {takesLabel(option)}
+                </label>
+              )}
+            />
             <FieldProblem id={`${id}-takes-problem`} text={problems.takesFrom} />
           </fieldset>
         ) : null}

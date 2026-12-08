@@ -16,6 +16,8 @@ import { newId, withRules } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
 import { formatDate } from "../format.ts";
 import { CategoryOptions } from "../categories/CategoryOptions.tsx";
+import { TakesTicks } from "../categories/TakesTicks.tsx";
+import { takesSections } from "../categories/totals.ts";
 import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
 import { MovedList } from "../ui/MovedList.tsx";
@@ -72,7 +74,8 @@ export function DatedRuleSheet({
   const [again, setAgain] = useState(false);
 
   // In the order they are offered, so the rule reads the same whichever was ticked first.
-  const options = [...live.map((c) => c.id), UNCATEGORISED];
+  const sections = useMemo(() => takesSections(categories), [categories]);
+  const options = sections.flatMap((s) => s.options);
   const takesFrom = options.filter((o) => ticked.has(o));
   const takesKey = takesFrom.join(" ");
 
@@ -185,16 +188,19 @@ export function DatedRuleSheet({
       <fieldset className={styles.group}>
         <legend className={styles.legend}>{datedCopy.takesOver}</legend>
         <p className={styles.hint}>{datedCopy.takesOverHint}</p>
-        {options.map((option) => (
-          <label key={option} className={styles.tick}>
-            <input
-              type="checkbox"
-              checked={ticked.has(option)}
-              onChange={() => setTicked(toggled(ticked, option))}
-            />
-            {nameOf(option === UNCATEGORISED ? null : option)}
-          </label>
-        ))}
+        <TakesTicks
+          sections={sections}
+          tick={(option) => (
+            <label key={option} className={styles.tick}>
+              <input
+                type="checkbox"
+                checked={ticked.has(option)}
+                onChange={() => setTicked(toggled(ticked, option))}
+              />
+              {nameOf(option === UNCATEGORISED ? null : option)}
+            </label>
+          )}
+        />
         {takesFrom.length === 0 ? <p className={styles.problem}>{datedCopy.tickOne}</p> : null}
       </fieldset>
 

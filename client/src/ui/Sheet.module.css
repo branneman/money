@@ -144,6 +144,20 @@
     font-weight: 600;
   }
 
+  /* A group of ticks inside a list of them, apart from the one before; its name a step below
+     the list's own legend. */
+  .tickGroup {
+    margin-block-start: var(--space-3);
+  }
+
+  .subLegend {
+    padding: 0;
+    margin-block-end: var(--space-1);
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+
   /* A checkbox and its words: the whole line is the hit area. */
   .tick {
     display: flex;

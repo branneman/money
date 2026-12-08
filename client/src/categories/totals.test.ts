@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { identityOf } from "@money/shared";
+import { UNCATEGORISED, identityOf } from "@money/shared";
 import type { Categorised, Category, Transaction } from "@money/shared";
-import { groupsOf, retiredOf, thisYear, yearTotals } from "./totals.ts";
+import { groupsOf, retiredOf, takesSections, thisYear, yearTotals } from "./totals.ts";
 
 const cat = (id: string, name: string, extra: Partial<Category> = {}): Category => ({
   id,
@@ -99,5 +99,22 @@ test("the folded section holds the deleted and the merged, by name", () => {
   assert.deepEqual(
     retired.map((c) => c.name),
     ["Ant", "Zed"],
+  );
+});
+
+test("a takes-over list offers Uncategorised first, then each group in order, by name", () => {
+  const sections = takesSections([
+    cat("c-aaaaaaaa", "Salary", { group: "income" }),
+    cat("c-cccccccc", "Zoo"),
+    cat("c-dddddddd", "Bakery"),
+    cat("c-eeeeeeee", "Old", { deleted: true }),
+  ]);
+  assert.deepEqual(
+    sections.map((s) => [s.group, s.options]),
+    [
+      [null, [UNCATEGORISED]],
+      ["day-to-day", ["c-dddddddd", "c-cccccccc"]],
+      ["income", ["c-aaaaaaaa"]],
+    ],
   );
 });
