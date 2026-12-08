@@ -117,7 +117,7 @@ Every command checks all of this at startup, in two stages, and stops at the fir
 
 The file is validated at startup, and anything wrong with it stops the command. Both containers read it; neither writes it. The real file names real banks and accounts, so it lives with the production configuration. This repository holds only a made-up example, which the tests use.
 
-One Enable Banking application serves all banks. It is registered once, in production mode, with every account linked to it in the Control Panel. Linking whitelists an account; it does not authorise anything.
+One Enable Banking application serves all banks. It is registered once, in production mode, with every account linked to it in the Control Panel. Enable Banking is a registered account information service provider (AISP) supervised by the Finnish FIN-FSA, and the application runs in its _restricted production_ mode: free for personal use, limited to the accounts linked to the application. Linking whitelists an account; it does not authorise anything.
 
 ## Authorising: `auth <bank> <consent>`
 
