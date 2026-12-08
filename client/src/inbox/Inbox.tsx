@@ -1,4 +1,5 @@
-// The inbox: the lens's uncategorised transactions, one at a time, newest first. A choice
+// The inbox: the lens's uncategorised transactions, one at a time, newest first, the largest
+// first, or the shop with the most waiting first. A choice
 // either sets that transaction by hand ("Just this one") or adds a rule at the end of the
 // lens's ruleset that also takes every similar one ("Always"). A skip lives in this
 // component only, so a reload brings the card back.
@@ -23,8 +24,15 @@ import { alwaysPlan } from "./always.ts";
 import type { AlwaysPlan } from "./always.ts";
 import styles from "./Inbox.module.css";
 import { InboxCard } from "./InboxCard.tsx";
-import type { EndOfQueue } from "./queue.ts";
-import { alwaysRule, endOfQueue, uncategorisedCount, uncategorisedQueue } from "./queue.ts";
+import type { EndOfQueue, InboxOrder } from "./queue.ts";
+import {
+  alwaysRule,
+  endOfQueue,
+  INBOX_ORDERS,
+  sameShop,
+  uncategorisedCount,
+  uncategorisedQueue,
+} from "./queue.ts";
 
 type Notice = SaveNotice & {
   // The rule to save again, over what the other person saved (the store holds it by then), and
@@ -44,13 +52,14 @@ const endLine = (end: EndOfQueue): string =>
 
 export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenProps) {
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
+  const [order, setOrder] = useState<InboxOrder>("newest");
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const confirmId = useId();
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
-  const queue = useMemo(() => uncategorisedQueue(rows, skipped), [rows, skipped]);
+  const queue = useMemo(() => uncategorisedQueue(rows, skipped, order), [rows, skipped, order]);
   const current = queue[0];
   const transactions = useMemo(() => rows.map((r) => r.transaction), [rows]);
   const suggestion = useMemo(
@@ -198,6 +207,19 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
       </h1>
       {/* What is left to categorise, as the bar counts it: a skip only defers a row. */}
       <p className={styles.left}>{inboxCopy.left(uncategorisedCount(rows))}</p>
+      <div role="group" aria-label={inboxCopy.orders} className={styles.actions}>
+        {INBOX_ORDERS.map((o) => (
+          <button
+            key={o}
+            type="button"
+            className={controls.button}
+            aria-pressed={order === o}
+            onClick={() => setOrder(o)}
+          >
+            {inboxCopy.order[o]}
+          </button>
+        ))}
+      </div>
       {current === undefined ? (
         <p>{endLine(endOfQueue(rows))}</p>
       ) : (
@@ -208,6 +230,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenPro
             rows={rows}
             categories={categories}
             suggestion={suggestion}
+            fromShop={order === "shop" ? sameShop(queue, current) : null}
             saving={saving || confirm !== null}
             onAlways={(phrase, category) => always(phrase, category.id, category.name)}
             onOnce={(category) => void once(category.id, category.name)}

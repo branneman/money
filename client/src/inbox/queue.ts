@@ -14,18 +14,64 @@ export const endOfQueue = (rows: readonly Row[]): EndOfQueue => {
   return waiting === 0 ? { kind: "done" } : { kind: "waiting", waiting };
 };
 
-// The uncategorised rows that were not skipped, newest first. The same date keeps the
-// identity's order, so the card does not jump about between renders.
-export const uncategorisedQueue = (rows: readonly Row[], skipped: ReadonlySet<string>): Row[] =>
-  rows
-    .filter((r) => r.categorised.category === null && !skipped.has(identityOf(r.transaction)))
-    .sort((a, b) => {
-      if (a.transaction.date !== b.transaction.date)
-        return a.transaction.date < b.transaction.date ? 1 : -1;
-      const x = identityOf(a.transaction);
-      const y = identityOf(b.transaction);
-      return x < y ? -1 : x > y ? 1 : 0;
-    });
+// The orders the queue can be shown in: newest first, the largest amount first, in or out,
+// or the shop with the most uncategorised first, so one "Always" takes as many as it can.
+export const INBOX_ORDERS = ["newest", "largest", "shop"] as const;
+export type InboxOrder = (typeof INBOX_ORDERS)[number];
+
+// Newest first. The same date keeps the identity's order, so the card does not jump about
+// between renders.
+const newestFirst = (a: Row, b: Row): number => {
+  if (a.transaction.date !== b.transaction.date)
+    return a.transaction.date < b.transaction.date ? 1 : -1;
+  const x = identityOf(a.transaction);
+  const y = identityOf(b.transaction);
+  return x < y ? -1 : x > y ? 1 : 0;
+};
+
+const largestFirst = (a: Row, b: Row): number =>
+  Math.abs(b.transaction.amount) - Math.abs(a.transaction.amount) || newestFirst(a, b);
+
+// The shops by how many of theirs wait, most first, each shop's newest first. A tie goes to the
+// shop with the newer transaction. A transaction without a counterparty key is a shop of its
+// own, since "Always" cannot take it with others.
+const byShop = (rows: readonly Row[]): Row[] => {
+  const shops = new Map<string, Row[]>();
+  for (const r of [...rows].sort(newestFirst)) {
+    const key = counterpartyKey(r.transaction);
+    const shop = key === null ? `\u0000${identityOf(r.transaction)}` : key;
+    const found = shops.get(shop);
+    if (found === undefined) shops.set(shop, [r]);
+    else found.push(r);
+  }
+  // Map keeps the order of first arrival, so shops of the same size stay newest first.
+  return [...shops.values()].sort((a, b) => b.length - a.length).flat();
+};
+
+// The uncategorised rows that were not skipped, in the order chosen.
+export const uncategorisedQueue = (
+  rows: readonly Row[],
+  skipped: ReadonlySet<string>,
+  order: InboxOrder = "newest",
+): Row[] => {
+  const waiting = rows.filter(
+    (r) => r.categorised.category === null && !skipped.has(identityOf(r.transaction)),
+  );
+  switch (order) {
+    case "newest":
+      return waiting.sort(newestFirst);
+    case "largest":
+      return waiting.sort(largestFirst);
+    case "shop":
+      return byShop(waiting);
+  }
+};
+
+// How many in the queue share the row's counterparty key; a row without one is alone.
+export const sameShop = (queue: readonly Row[], row: Row): number => {
+  const key = counterpartyKey(row.transaction);
+  return key === null ? 1 : queue.filter((r) => counterpartyKey(r.transaction) === key).length;
+};
 
 // The rule "Always" writes: one phrase on the counterparty, and no direction, so refunds follow.
 export const alwaysRule = (input: { id: string; phrase: string; category: string }): Rule => ({

@@ -8,6 +8,7 @@ import {
   endOfQueue,
   inUse,
   phraseProblem,
+  sameShop,
   uncategorisedCount,
   uncategorisedQueue,
   wouldTake,
@@ -23,6 +24,7 @@ const row = (
   date: string,
   name: string | null,
   categorised: Categorised = none,
+  amount = -1000,
 ): Row => ({
   transaction: {
     account: "NL00A",
@@ -30,7 +32,7 @@ const row = (
     id,
     date,
     value_date: null,
-    amount: -1000,
+    amount,
     currency: "EUR",
     counterparty_name: name,
     counterparty_account: null,
@@ -64,6 +66,63 @@ test("the queue leaves out what was skipped", () => {
 test("the same date keeps a stable order", () => {
   const rows = [row("b", "2026-01-01", "Shop"), row("a", "2026-01-01", "Shop")];
   assert.deepEqual(ids(uncategorisedQueue(rows, new Set())), ["a", "b"]);
+});
+
+test("largest first orders by the size of the amount, in or out, then newest first", () => {
+  const rows = [
+    row("a", "2026-01-01", "Shop", none, -500),
+    row("b", "2026-03-01", "Shop", none, 2000),
+    row("c", "2026-02-01", "Shop", none, -3000),
+    row("d", "2026-02-15", "Shop", none, -500),
+    row("e", "2026-02-20", "Shop", by("c-x"), -9000),
+  ];
+  assert.deepEqual(ids(uncategorisedQueue(rows, new Set(), "largest")), ["c", "b", "d", "a"]);
+});
+
+test("by shop puts the shop with the most waiting first, each shop newest first", () => {
+  const rows = [
+    row("a1", "2026-01-01", "Shop A 12"),
+    row("b1", "2026-03-01", "Shop B"),
+    row("a2", "2026-02-01", "SHOP-A, 99"),
+    row("c1", "2026-04-01", "Shop C"),
+    row("a3", "2026-01-15", "Shop A"),
+    row("b2", "2026-01-20", "Shop B"),
+    row("x", "2026-05-01", "Shop A", by("c-x")),
+    row("n1", "2026-06-01", null),
+    row("n2", "2026-06-02", null),
+  ];
+  // A has three; B two; C and the two without a name one each, newest first.
+  assert.deepEqual(ids(uncategorisedQueue(rows, new Set(), "shop")), [
+    "a2",
+    "a3",
+    "a1",
+    "b1",
+    "b2",
+    "n2",
+    "n1",
+    "c1",
+  ]);
+  const skipped = new Set([identityOf(rows[0].transaction), identityOf(rows[2].transaction)]);
+  assert.deepEqual(ids(uncategorisedQueue(rows, skipped, "shop")), [
+    "b1",
+    "b2",
+    "n2",
+    "n1",
+    "c1",
+    "a3",
+  ]);
+});
+
+test("the same shop is counted by its key, and a row without one is alone", () => {
+  const queue = [
+    row("a", "2026-01-01", "Shop A 1"),
+    row("b", "2026-01-02", "SHOP A"),
+    row("c", "2026-01-03", "Shop B"),
+  ];
+  const nameless = row("n", "2026-01-04", null);
+  assert.equal(sameShop(queue, queue[0]), 2);
+  assert.equal(sameShop(queue, queue[2]), 1);
+  assert.equal(sameShop([...queue, nameless, row("m", "2026-01-05", null)], nameless), 1);
 });
 
 test("uncategorisedCount", () => {

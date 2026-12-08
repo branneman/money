@@ -88,6 +88,11 @@ export const saveCopy = {
 // The inbox.
 export const inboxCopy = {
   left: (n: number) => `${formatCount(n)} left`,
+  orders: "Show first",
+  order: { newest: "Newest", largest: "Largest", shop: "Most from one shop" },
+  // On the card when the shop with the most waiting is shown first.
+  fromShop: (n: number) =>
+    n === 1 ? "The only one from this shop waiting." : `${formatCount(n)} from this shop waiting.`,
   // After "Inbox" in the menu, for a screen reader; the eye sees the number and its dot.
   menuLeft: (n: string) => `, ${n} left`,
   empty: "Nothing left to categorise.",
