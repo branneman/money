@@ -130,6 +130,7 @@ The household has small hands and precise movements, and prefers seeing many row
 ## Shape and material
 
 - **Two shapes.** Keys and fields are fully round (`--radius-full`); panels have a 1 rem radius (`--radius-panel`); rows inside a panel are square. A field of several lines takes the panel's corners, since it cannot be round at its ends.
+- **Where the money went** is drawn as a strip of calculator tape at the top of a transaction's sheet: a rail down the left, a ring at From and at To, an arrowhead before To, and the amount on the rail between them, in the money-in colour when it is money in. The names have the sheet's whole width, so none is cut. A rule under it, no box.
 - **Flat.** No shadows, no gradients, no glass. A panel is told from the ground by its colour, a row from the next by a rule. A sheet has no border: its panel colour against the backdrop is enough.
 - **Icons** are few, drawn in a single stroke weight, and only where a word would be worse: the menu key's three lines, and a select's chevron. A select draws its own chevron in its text colour, inset from its round end as far as its text is from the other; the browser's own sits against the edge, where the round end crowds it. Under forced colours the browser's own comes back. The same chevron follows the words of every control that opens and closes what follows it (Filters, a rule's More, a move's Show): down while shut, up while open, turned at once, so open and shut differ on screen as well as to a screen reader. No emoji.
 

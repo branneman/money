@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { OwnerSet, Transaction } from "@money/shared";
+import { flowOf, formatAccountNumber } from "./flow.ts";
+
+const lenses: OwnerSet[] = [
+  { key: "mila", members: ["mila"], accounts: ["bnka-personal"] },
+  { key: "mila+tom", members: ["mila", "tom"], accounts: ["bnka-joint"] },
+];
+const tx = (extra: Partial<Transaction>): Transaction =>
+  ({
+    account: "bnka-personal",
+    source: "api",
+    id: "1",
+    date: "2026-11-23",
+    amount: -12.75,
+    currency: "EUR",
+    counterparty_name: "Groenteman Vredenburg",
+    counterparty_account: null,
+    description: "",
+    ...extra,
+  }) as Transaction;
+
+test("money out goes from the household's account to the counterparty", () => {
+  assert.deepEqual(flowOf(tx({}), lenses), {
+    direction: "out",
+    from: { kind: "household", account: "bnka-personal", owners: ["mila"] },
+    to: { kind: "counterparty", name: "Groenteman Vredenburg", account: null },
+  });
+});
+
+test("money in comes from the counterparty, with its account number, to the household's", () => {
+  const flow = flowOf(
+    tx({
+      account: "bnka-joint",
+      amount: 2840,
+      counterparty_name: "Atelier Lindeboom B.V.",
+      counterparty_account: "NL00BNKC0000000007",
+    }),
+    lenses,
+  );
+  assert.equal(flow.direction, "in");
+  assert.deepEqual(flow.from, {
+    kind: "counterparty",
+    name: "Atelier Lindeboom B.V.",
+    account: "NL00BNKC0000000007",
+  });
+  assert.deepEqual(flow.to, { kind: "household", account: "bnka-joint", owners: ["mila", "tom"] });
+});
+
+test("nothing moved is not money in, as in the table", () => {
+  assert.equal(flowOf(tx({ amount: 0 }), lenses).direction, "out");
+});
+
+test("a counterparty without a name has none, for the screen to word", () => {
+  assert.deepEqual(flowOf(tx({ counterparty_name: null }), lenses).to, {
+    kind: "counterparty",
+    name: null,
+    account: null,
+  });
+});
+
+test("an IBAN is shown in groups of four; anything else as it is", () => {
+  assert.equal(formatAccountNumber("NL00BNKC0000000007"), "NL00 BNKC 0000 0000 07");
+  assert.equal(formatAccountNumber("nl00 bnkc 0000 0000 07"), "NL00 BNKC 0000 0000 07");
+  assert.equal(formatAccountNumber("12345678"), "12345678");
+});

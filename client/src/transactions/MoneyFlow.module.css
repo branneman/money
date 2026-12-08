@@ -1,0 +1,86 @@
+@layer components {
+  /* A rail down the left, the parties and the amount beside it. A rule under it, as under the
+     sheet's top: space and rules, no box. */
+  .flow {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    column-gap: var(--space-3);
+    row-gap: var(--space-2);
+    padding-block-end: var(--space-4);
+    border-block-end: var(--border-width) solid var(--color-rule);
+  }
+
+  /* From the middle of From's name to the middle of To's, each a one-line name under its
+     label: a ring at each end, a line, the arrowhead just above the second ring. */
+  .rail {
+    grid-row: 1 / 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: 1.3125rem 1.4375rem;
+    color: var(--color-ink-muted);
+  }
+
+  .stop {
+    flex: none;
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    box-sizing: border-box;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-full);
+  }
+
+  .line {
+    flex: 1 1 auto;
+    inline-size: 2px;
+    background-color: currentColor;
+  }
+
+  .head {
+    flex: none;
+    margin-block-end: var(--space-1);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .party {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .label {
+    color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+  }
+
+  .name {
+    font-size: var(--text-input);
+    line-height: var(--leading-base);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .detail {
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .amount {
+    margin: 0;
+    padding-block: var(--space-1);
+    font-size: var(--text-xl);
+    line-height: var(--leading-xl);
+    font-weight: 700;
+  }
+
+  .in {
+    color: var(--color-in);
+  }
+}

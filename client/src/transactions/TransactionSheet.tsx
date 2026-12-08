@@ -1,6 +1,7 @@
-// One transaction: every field of the normalised view, its category and why, and what can be
-// done about it: change it by hand, send it back to its rule, or open the rule that set it.
-import type { Category, Rule } from "@money/shared";
+// One transaction: where its money went, every field of the normalised view, its category and
+// why, and what can be done about it: change it by hand, send it back to its rule, or open the
+// rule that set it.
+import type { Category, OwnerSet, Rule } from "@money/shared";
 
 import { SaveStatus } from "../app/SaveStatus.tsx";
 import { sheetCopy, tableCopy } from "../copy.ts";
@@ -10,6 +11,7 @@ import controls from "../ui/controls.module.css";
 import { Sheet } from "../ui/Sheet.tsx";
 import styles from "../ui/Sheet.module.css";
 import { CategoryPicker } from "./CategoryPicker.tsx";
+import { MoneyFlow } from "./MoneyFlow.tsx";
 import type { Row } from "./query.ts";
 import type { Notice } from "./use-override-save.ts";
 import { explain } from "./why.ts";
@@ -18,6 +20,7 @@ const orNothing = (value: string | null): string => value ?? sheetCopy.nothing;
 
 export function TransactionSheet({
   row,
+  lenses,
   rules,
   categories,
   names,
@@ -31,6 +34,8 @@ export function TransactionSheet({
   returnFocus,
 }: {
   row: Row;
+  // The person's lenses, for the owners of the account it was booked on.
+  lenses: readonly OwnerSet[];
   rules: readonly Rule[];
   categories: readonly Category[];
   // Category ids, and the uncategorised mark, to the words for them, for a rule in words.
@@ -99,6 +104,8 @@ export function TransactionSheet({
       onClose={onClose}
       returnFocus={returnFocus}
     >
+      <MoneyFlow transaction={t} lenses={lenses} />
+
       <dl className={styles.fields}>
         {fields.map(([label, value]) => (
           <div key={label} className={styles.field}>

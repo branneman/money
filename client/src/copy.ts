@@ -252,6 +252,14 @@ export const tableCopy = {
 export const sheetCopy = {
   close: "Close",
   untitled: "A transaction",
+  // The flow at the top: from whom, the amount, to whom.
+  from: "From",
+  to: "To",
+  noCounterparty: "No counterparty",
+  noAccountNumber: "No account number",
+  // A household account's owners: "Mila", "Mila and Tom".
+  owners: (names: readonly string[]) =>
+    names.map((n) => n.charAt(0).toUpperCase() + n.slice(1)).join(" and "),
   fields: {
     date: "Date",
     valueDate: "Value date",
