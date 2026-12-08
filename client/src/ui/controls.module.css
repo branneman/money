@@ -98,6 +98,42 @@
     cursor: progress;
   }
 
+  /* A select draws its own chevron, in its words' colour, as far in from its round end as
+     its words are from the other: the browser's own sits against the edge, where the round
+     end crowds it. Two hairline diagonals, a V. */
+  .select,
+  select.barKey {
+    appearance: none;
+    padding-inline-end: calc(0.875em + 0.625em + 0.5em);
+    background-image:
+      linear-gradient(
+        45deg,
+        transparent calc(50% - 0.75px),
+        currentColor calc(50% - 0.75px) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      ),
+      linear-gradient(
+        135deg,
+        transparent calc(50% - 0.75px),
+        currentColor calc(50% - 0.75px) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      );
+    background-position:
+      right calc(0.875em + 0.3125em) center,
+      right 0.875em center;
+    background-size: 0.3125em 0.3125em;
+    background-repeat: no-repeat;
+  }
+
+  /* Forced colours drop the drawn chevron: the browser's own comes back. */
+  @media (forced-colors: active) {
+    .select,
+    select.barKey {
+      appearance: auto;
+      padding-inline-end: 0.875em;
+    }
+  }
+
   /* The signal: a dot before what needs a hand (a problem, a failed save, a filter that is
      on, what is left in the inbox), always with words or a number beside it. The one place
      its size and colour are set; others take it with composes. Empty, it draws nothing. */
