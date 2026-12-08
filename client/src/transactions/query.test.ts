@@ -206,8 +206,8 @@ test("a group carries the one currency of all its rows, or null when they differ
 });
 
 test("shownCount pages", () => {
-  assert.equal(PAGE, 200);
-  assert.equal(shownCount(0, 450), 200);
-  assert.equal(shownCount(200, 450), 400);
-  assert.equal(shownCount(400, 450), 450);
+  assert.equal(PAGE, 50);
+  assert.equal(shownCount(0, 120), 50);
+  assert.equal(shownCount(50, 120), 100);
+  assert.equal(shownCount(100, 120), 120);
 });

@@ -31,7 +31,11 @@ export const EMPTY_FILTERS: Filters = {
 export type Sort = { by: "date" | "amount" | "counterparty"; descending: boolean };
 export type GroupBy = "none" | "month" | "year" | "category" | "counterparty" | "account";
 
-export const PAGE = 200;
+// How many rows are drawn at a time. Each row costs the browser its layout, its paint and,
+// where an app on the device has the accessibility tree turned on, its place in that tree,
+// all at once and for rows still below the screen; 200 at a time held the page for a fifth of
+// a second on a laptop. Drawing ahead as the end nears keeps up with scrolling.
+export const PAGE = 50;
 
 export const shownCount = (previous: number, total: number): number =>
   Math.min(previous + PAGE, total);
