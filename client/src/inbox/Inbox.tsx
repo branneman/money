@@ -1,7 +1,8 @@
 // The inbox: the lens's uncategorised transactions, one at a time, newest first, the largest
 // first, or the shop with the most waiting first. A choice
 // either sets that transaction by hand ("Just this one") or adds a rule at the end of the
-// lens's ruleset that also takes every similar one ("Always"). A skip lives in this
+// lens's ruleset that also takes every similar one ("Always"). The order is kept for the
+// next visit while the page lasts. A skip lives in this
 // component only, so a reload brings the card back.
 import { EMPTY_OVERRIDES, identityOf, suggest } from "@money/shared";
 import type { OwnerSet, Rule } from "@money/shared";
@@ -29,6 +30,8 @@ import {
   alwaysRule,
   endOfQueue,
   INBOX_ORDERS,
+  ORDER_KEY,
+  orderOf,
   sameShop,
   uncategorisedCount,
   uncategorisedQueue,
@@ -50,9 +53,12 @@ const told = (text: string): Notice => ({ ...toldNotice(text), again: null });
 const endLine = (end: EndOfQueue): string =>
   end.kind === "done" ? inboxCopy.empty : inboxCopy.skipped(end.waiting);
 
-export function Inbox({ store, lens, api, csrf, onStore, headingRef }: ScreenProps) {
+export function Inbox({ store, lens, api, csrf, onStore, headingRef, memory }: ScreenProps) {
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
-  const [order, setOrder] = useState<InboxOrder>("newest");
+  const [order, setOrder] = useState<InboxOrder>(() => orderOf(memory.recall(ORDER_KEY)));
+  useEffect(() => {
+    memory.keep(ORDER_KEY, order);
+  }, [memory, order]);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [confirm, setConfirm] = useState<Confirm | null>(null);

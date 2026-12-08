@@ -29,7 +29,8 @@ export const EMPTY_FILTERS: Filters = {
 };
 
 export type Sort = { by: "date" | "amount" | "counterparty"; descending: boolean };
-export type GroupBy = "none" | "month" | "year" | "category" | "counterparty" | "account";
+export const GROUP_BYS = ["none", "month", "year", "category", "counterparty", "account"] as const;
+export type GroupBy = (typeof GROUP_BYS)[number];
 
 // How many rows are drawn at a time. Each row costs the browser its layout, its paint and,
 // where an app on the device has the accessibility tree turned on, its place in that tree,

@@ -16,6 +16,7 @@ import type { Store } from "../data/store.ts";
 import { Inbox } from "../inbox/Inbox.tsx";
 import { uncategorisedCount } from "../inbox/queue.ts";
 import { readLens, writeLens } from "../lens.ts";
+import { pageMemory } from "../remember.ts";
 import { Rules } from "../rules/Rules.tsx";
 import { pathOf, screenOf } from "../router.ts";
 import type { Screen } from "../router.ts";
@@ -102,6 +103,7 @@ export function App({
   const [chosenLens, setChosenLens] = useState<string | null>(() =>
     readLens(() => globalThis.localStorage),
   );
+  const [memory] = useState(pageMemory);
   const shown = useRef(false);
   // Set when a screen is reached with a hash: the screen puts focus on what the hash names.
   const hashArrival = useRef(false);
@@ -304,6 +306,7 @@ export function App({
           }}
           navigate={navigate}
           headingRef={headingRef}
+          memory={memory}
         />
       </main>
     </>

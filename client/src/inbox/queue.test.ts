@@ -7,6 +7,7 @@ import {
   alwaysRule,
   endOfQueue,
   inUse,
+  orderOf,
   phraseProblem,
   sameShop,
   uncategorisedCount,
@@ -123,6 +124,12 @@ test("the same shop is counted by its key, and a row without one is alone", () =
   assert.equal(sameShop(queue, queue[0]), 2);
   assert.equal(sameShop(queue, queue[2]), 1);
   assert.equal(sameShop([...queue, nameless, row("m", "2026-01-05", null)], nameless), 1);
+});
+
+test("a kept order is read back, and anything else is newest first", () => {
+  assert.equal(orderOf("shop"), "shop");
+  assert.equal(orderOf("largest"), "largest");
+  for (const other of [null, "oldest", 3, ["shop"]]) assert.equal(orderOf(other), "newest");
 });
 
 test("uncategorisedCount", () => {

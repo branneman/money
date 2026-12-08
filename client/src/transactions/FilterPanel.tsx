@@ -12,13 +12,13 @@ import { formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { dateFilter, monthRange, periodOf, SORTS, tickedAccounts, yearRange } from "./filters.ts";
 import type { SortKey } from "./filters.ts";
+import { GROUP_BYS } from "./query.ts";
 import type { Filters, GroupBy } from "./query.ts";
 import styles from "./Transactions.module.css";
 
 // What the amount fields hold, as typed.
 export type AmountText = { min: string; max: string };
 
-const GROUPS: readonly GroupBy[] = ["none", "month", "year", "category", "counterparty", "account"];
 const SORT_KEYS = Object.keys(SORTS) as SortKey[];
 
 export const HOWS = {
@@ -116,12 +116,12 @@ export function FilterPanel({
           className={controls.select}
           value={groupBy}
           onChange={(event) => {
-            const group = GROUPS.find((g) => g === event.target.value);
+            const group = GROUP_BYS.find((g) => g === event.target.value);
             if (group === undefined) throw new Error("the group control offered an unknown group");
             onGroupBy(group);
           }}
         >
-          {GROUPS.filter((g) => g !== "account" || accountGroup).map((g) => (
+          {GROUP_BYS.filter((g) => g !== "account" || accountGroup).map((g) => (
             <option key={g} value={g}>
               {tableCopy.groups[g]}
             </option>

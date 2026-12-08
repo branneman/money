@@ -1,10 +1,10 @@
 // The table over the lens, opened on the lens's default account from the person's
-// preferences, or on every account without one: search, filters, sort and grouping; rows
-// drawn a page at a time;
-// a selection of rows, one at a time, a range with shift, or all that match, to set by hand, send back to the rules, or to
-// make a rule for the filtered dates from; and a sheet for one transaction. A change of the
-// search, a filter, the sort or the grouping starts the drawing again from the top and
-// clears the selection.
+// preferences, or on every account without one: search, filters, sort and grouping, kept for
+// the next visit while the page lasts (./remembered.ts); rows drawn a page at a time; a
+// selection of rows, one at a time, a range with shift, or all that match, to set by hand,
+// send back to the rules, or to make a rule for the filtered dates from; and a sheet for one
+// transaction. A change of the search, a filter, the sort or the grouping starts the drawing
+// again from the top and clears the selection.
 import { UNCATEGORISED, defaultAccountOf, identityOf } from "@money/shared";
 import type { Category } from "@money/shared";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -33,8 +33,9 @@ import {
 import type { SortKey } from "./filters.ts";
 import { forKey } from "./keyed.ts";
 import type { Keyed } from "./keyed.ts";
-import { EMPTY_FILTERS, PAGE, groupRows, query, shownCount } from "./query.ts";
+import { PAGE, groupRows, query, shownCount } from "./query.ts";
 import type { Filters, GroupBy } from "./query.ts";
+import { freshView, keptView, viewKey, viewOf } from "./remembered.ts";
 import { RowList } from "./RowList.tsx";
 import { SelectionBar } from "./SelectionBar.tsx";
 import {
@@ -57,13 +58,25 @@ type Open = { kind: "transaction"; identity: string } | { kind: "dated" } | null
 const NOTHING: ReadonlySet<string> = new Set();
 
 export function Transactions(props: ScreenProps) {
-  const { store, lens, api, csrf, onStore, navigate, headingRef } = props;
-  // Read once, as the screen opens: every visit, and every change of lens, opens afresh.
-  const [opening] = useState(() => openingAccounts(defaultAccountOf(store.data.preferences, lens)));
-  const [filters, setFilters] = useState<Filters>(() => ({ ...EMPTY_FILTERS, accounts: opening }));
-  const [amountText, setAmountText] = useState<AmountText>({ min: "", max: "" });
-  const [sortKey, setSortKey] = useState<SortKey>("date-desc");
-  const [groupBy, setGroupBy] = useState<GroupBy>("none");
+  const { store, lens, api, csrf, onStore, navigate, headingRef, memory } = props;
+  // Read once, as the screen opens: a visit, and a change of lens, opens on the view kept
+  // for the lens, or afresh.
+  const [start] = useState(() => {
+    const opening = openingAccounts(defaultAccountOf(store.data.preferences, lens));
+    const kept = viewOf(memory.recall(viewKey(lens.key)), lens.accounts, opening);
+    return { opening, view: kept ?? freshView(opening) };
+  });
+  const { opening } = start;
+  const [filters, setFilters] = useState<Filters>(start.view.filters);
+  const [amountText, setAmountText] = useState<AmountText>(start.view.amountText);
+  const [sortKey, setSortKey] = useState<SortKey>(start.view.sort);
+  const [groupBy, setGroupBy] = useState<GroupBy>(start.view.groupBy);
+  useEffect(() => {
+    memory.keep(
+      viewKey(lens.key),
+      keptView({ filters, amountText, sort: sortKey, groupBy }, opening),
+    );
+  }, [memory, lens.key, opening, filters, amountText, sortKey, groupBy]);
   const [open, setOpen] = useState<Open>(null);
   const opener = useRef<HTMLElement | null>(null);
   const { saving, statusAt, say, send } = useOverrideSave(props);

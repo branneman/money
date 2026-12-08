@@ -19,6 +19,12 @@ export const endOfQueue = (rows: readonly Row[]): EndOfQueue => {
 export const INBOX_ORDERS = ["newest", "largest", "shop"] as const;
 export type InboxOrder = (typeof INBOX_ORDERS)[number];
 
+// The order is kept for the next visit while the page lasts; anything else read back is the default.
+export const ORDER_KEY = "money.inbox.order";
+
+export const orderOf = (kept: unknown): InboxOrder =>
+  INBOX_ORDERS.find((order) => order === kept) ?? "newest";
+
 // Newest first. The same date keeps the identity's order, so the card does not jump about
 // between renders.
 const newestFirst = (a: Row, b: Row): number => {
