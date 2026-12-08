@@ -263,13 +263,9 @@ export const sheetCopy = {
   fields: {
     date: "Date",
     valueDate: "Value date",
-    amount: "Amount",
     original: "Original amount",
-    counterparty: "Counterparty",
-    counterpartyAccount: "Counterparty account",
     description: "Description",
     code: "Code",
-    account: "Account",
     source: "Source",
     id: "ID",
     firstSeen: "First seen",

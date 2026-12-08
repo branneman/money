@@ -1,7 +1,7 @@
 // Where the money went, at the top of a transaction's sheet: a strip of calculator tape, read
 // top to bottom. From, the amount on a rail between them, then To. A household account is
-// named by its key with its owners under it; the counterparty by its name with its account
-// number. The rail is drawing only: the words read in order without it.
+// named by its key with its owners under it, on either side; the counterparty by its name with
+// its account number. The rail is drawing only: the words read in order without it.
 import type { OwnerSet, Transaction } from "@money/shared";
 
 import { sheetCopy } from "../copy.ts";
@@ -30,11 +30,13 @@ function PartyLines({ label, party }: { label: string; party: Party }) {
 export function MoneyFlow({
   transaction: t,
   lenses,
+  accountNumbers,
 }: {
   transaction: Transaction;
   lenses: readonly OwnerSet[];
+  accountNumbers: Readonly<Record<string, string>>;
 }) {
-  const flow = flowOf(t, lenses);
+  const flow = flowOf(t, lenses, accountNumbers);
   return (
     <div className={styles.flow}>
       <div className={styles.rail} aria-hidden="true">

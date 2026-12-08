@@ -1,6 +1,7 @@
 // Where a transaction's money went: from whom, to whom. One side is always the household's
-// account it was booked on; the other is the counterparty. Money in is a positive amount, as
-// the table colours it; anything else, nothing moved included, goes out.
+// account it was booked on; the other is the counterparty, or, when its account number is one
+// of the person's own accounts, that account. Money in is a positive amount, as the table
+// colours it; anything else, nothing moved included, goes out.
 import { plainIban } from "@money/shared";
 import type { OwnerSet, Transaction } from "@money/shared";
 
@@ -17,17 +18,25 @@ const ownersOf = (account: string, lenses: readonly OwnerSet[]): string[] => {
   return lens.members;
 };
 
-export const flowOf = (t: Transaction, lenses: readonly OwnerSet[]): Flow => {
-  const household: Party = {
-    kind: "household",
-    account: t.account,
-    owners: ownersOf(t.account, lenses),
-  };
-  const counterparty: Party = {
-    kind: "counterparty",
-    name: t.counterparty_name,
-    account: t.counterparty_account,
-  };
+const householdParty = (account: string, lenses: readonly OwnerSet[]): Party => ({
+  kind: "household",
+  account,
+  owners: ownersOf(account, lenses),
+});
+
+export const flowOf = (
+  t: Transaction,
+  lenses: readonly OwnerSet[],
+  // The IBAN of each of the person's accounts, by account key, compact.
+  accountNumbers: Readonly<Record<string, string>>,
+): Flow => {
+  const household = householdParty(t.account, lenses);
+  const theirs = t.counterparty_account === null ? null : plainIban(t.counterparty_account);
+  const own = Object.entries(accountNumbers).find(([, iban]) => iban === theirs)?.[0];
+  const counterparty: Party =
+    own === undefined
+      ? { kind: "counterparty", name: t.counterparty_name, account: t.counterparty_account }
+      : householdParty(own, lenses);
   return t.amount > 0
     ? { direction: "in", from: counterparty, to: household }
     : { direction: "out", from: household, to: counterparty };

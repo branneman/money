@@ -33,6 +33,8 @@ export type Data = {
   categories: CategoriesDocument;
   rules: Record<string, RulesDocument>;
   overrides: Record<string, OverridesDocument>;
+  // The IBAN of each of the person's accounts that has one, by account key, compact.
+  accountNumbers: Record<string, string>;
 };
 
 export type DataResult =
@@ -126,10 +128,12 @@ const parseAll = <T>(
 
 const parseData = (body: unknown): Data | null => {
   if (!isRecord(body)) return null;
-  const { person, lenses, transactions } = body;
+  const { person, lenses, transactions, accountNumbers } = body;
   if (typeof person !== "string") return null;
   if (!Array.isArray(lenses) || !lenses.every(isLens)) return null;
   if (!Array.isArray(transactions) || !transactions.every(isTransaction)) return null;
+  if (!isRecord(accountNumbers)) return null;
+  if (!Object.values(accountNumbers).every((n) => typeof n === "string")) return null;
   const categories = parseCategories(body["categories"]);
   const rules = parseAll(body["rules"], parseRules);
   const overrides = parseAll(body["overrides"], parseOverrides);
@@ -142,6 +146,7 @@ const parseData = (body: unknown): Data | null => {
     categories: categories.value,
     rules,
     overrides,
+    accountNumbers: accountNumbers as Record<string, string>,
   };
 };
 

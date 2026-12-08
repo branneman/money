@@ -162,6 +162,7 @@ const emptyData = {
   categories: { version: 0, categories: [] },
   rules: { ana: { version: 0, rules: [] } },
   overrides: { ana: { version: 0, overrides: [] } },
+  accountNumbers: { a: "NL00BNKA0000000001" },
 };
 
 test("data parses a 200", async () => {
@@ -170,6 +171,16 @@ test("data parses a 200", async () => {
   assert.equal(world.calls[0]?.input, "/api/data");
   assert.equal(result.kind, "ok");
   if (result.kind === "ok") assert.equal(result.data.person, "ana");
+  if (result.kind === "ok")
+    assert.deepEqual(result.data.accountNumbers, { a: "NL00BNKA0000000001" });
+});
+
+test("data refuses account numbers that are not text, or missing", async () => {
+  const notText = { ...emptyData, accountNumbers: { a: 1 } };
+  assert.deepEqual(await makeApi(replying(200, notText).fetch).data(), { kind: "unavailable" });
+  const missing: Record<string, unknown> = { ...emptyData };
+  delete missing["accountNumbers"];
+  assert.deepEqual(await makeApi(replying(200, missing).fetch).data(), { kind: "unavailable" });
 });
 
 test("data of the wrong shape, a bad document, 401, 503 and a network failure", async () => {

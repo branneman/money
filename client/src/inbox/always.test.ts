@@ -50,6 +50,7 @@ const dataWith = (rules: Rule[]): Data => ({
   },
   rules: { ana: { version: 3, rules } },
   overrides: {},
+  accountNumbers: {},
 });
 const webshop = alwaysRule({
   id: "r-always0001",

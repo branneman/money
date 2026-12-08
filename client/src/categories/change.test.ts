@@ -43,6 +43,7 @@ const data: Data = {
     },
   },
   overrides: {},
+  accountNumbers: {},
 };
 const store = storeOf(data);
 

@@ -34,6 +34,7 @@ type Data = {
   categories: unknown;
   rules: Record<string, unknown>;
   overrides: Record<string, unknown>;
+  accountNumbers: Record<string, string>;
 };
 
 const dataOf = async (world: ServerWorld, cookie: string): Promise<Data> => {
@@ -56,6 +57,10 @@ describe("lenses", { concurrency: true }, () => {
       assert.equal(data.transactions.length, 5);
       assert.deepEqual(Object.keys(data.rules).toSorted(), ["ana", "ana+ben"]);
       assert.deepEqual(Object.keys(data.overrides).toSorted(), ["ana", "ana+ben"]);
+      assert.deepEqual(data.accountNumbers, {
+        "bnka-solo": "NL00BNKA0000000001",
+        "bnka-shared": "NL00BNKA0000000002",
+      });
     });
   });
 
@@ -72,6 +77,8 @@ describe("lenses", { concurrency: true }, () => {
       assert.deepEqual(Object.keys(data.rules), ["ana+ben"]);
       assert.deepEqual(Object.keys(data.overrides), ["ana+ben"]);
       assert.equal(response.body.includes("bnka-solo"), false);
+      assert.deepEqual(data.accountNumbers, { "bnka-shared": "NL00BNKA0000000002" });
+      assert.equal(response.body.includes("NL00BNKA0000000001"), false);
     });
   });
 

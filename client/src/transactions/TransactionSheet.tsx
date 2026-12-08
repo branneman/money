@@ -1,6 +1,7 @@
-// One transaction: where its money went, every field of the normalised view, its category and
-// why, and what can be done about it: change it by hand, send it back to its rule, or open the
-// rule that set it.
+// One transaction: where its money went, then every other field of the normalised view, its
+// category and why, and what can be done about it: change it by hand, send it back to its rule,
+// or open the rule that set it. The amount, the account and the counterparty are in the flow,
+// so the list does not repeat them.
 import type { Category, OwnerSet, Rule } from "@money/shared";
 
 import { SaveStatus } from "../app/SaveStatus.tsx";
@@ -21,6 +22,7 @@ const orNothing = (value: string | null): string => value ?? sheetCopy.nothing;
 export function TransactionSheet({
   row,
   lenses,
+  accountNumbers,
   rules,
   categories,
   names,
@@ -34,8 +36,9 @@ export function TransactionSheet({
   returnFocus,
 }: {
   row: Row;
-  // The person's lenses, for the owners of the account it was booked on.
+  // The person's lenses and their accounts' numbers, for where the money went.
   lenses: readonly OwnerSet[];
+  accountNumbers: Readonly<Record<string, string>>;
   rules: readonly Rule[];
   categories: readonly Category[];
   // Category ids, and the uncategorised mark, to the words for them, for a rule in words.
@@ -64,13 +67,9 @@ export function TransactionSheet({
       sheetCopy.fields.valueDate,
       t.value_date === null ? sheetCopy.nothing : formatDate(t.value_date),
     ],
-    [sheetCopy.fields.amount, formatAmount(t.amount, t.currency)],
     [sheetCopy.fields.original, orNothing(original)],
-    [sheetCopy.fields.counterparty, orNothing(t.counterparty_name)],
-    [sheetCopy.fields.counterpartyAccount, orNothing(t.counterparty_account)],
     [sheetCopy.fields.description, t.description === "" ? sheetCopy.nothing : t.description],
     [sheetCopy.fields.code, orNothing(t.code)],
-    [sheetCopy.fields.account, t.account],
     [sheetCopy.fields.source, sheetCopy.sources[t.source]],
     [sheetCopy.fields.id, t.id],
     [sheetCopy.fields.firstSeen, formatDateTime(t.first_seen)],
@@ -104,7 +103,7 @@ export function TransactionSheet({
       onClose={onClose}
       returnFocus={returnFocus}
     >
-      <MoneyFlow transaction={t} lenses={lenses} />
+      <MoneyFlow transaction={t} lenses={lenses} accountNumbers={accountNumbers} />
 
       <dl className={styles.fields}>
         {fields.map(([label, value]) => (

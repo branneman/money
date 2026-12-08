@@ -249,6 +249,7 @@ export function Transactions(props: ScreenProps) {
           key={identityOf(openRow.transaction)}
           row={openRow}
           lenses={store.data.lenses}
+          accountNumbers={store.data.accountNumbers}
           rules={store.data.rules[lens.key]?.rules ?? []}
           categories={categories}
           names={names}
