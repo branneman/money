@@ -20,9 +20,9 @@ import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
 import { Sheet } from "../ui/Sheet.tsx";
 import styles from "./Categories.module.css";
+import { CategoryOptions } from "./CategoryOptions.tsx";
 import { categoryPreview } from "./change.ts";
 import type { CategoryPreview } from "./change.ts";
-import { LOCALE } from "../format.ts";
 import { refusalNotice, refusalText } from "./use-category-save.ts";
 import type { CategorySaved } from "./use-category-save.ts";
 
@@ -151,9 +151,7 @@ export function CategoryEditor({
     return n === 0 ? categoriesCopy.previewNone : categoriesCopy.summary(n);
   };
   const refusedNow = change?.kind === "refused" ? change.reason : null;
-  const mergeTargets = categories
-    .filter((c) => inUse(c) && c.id !== targetId)
-    .sort((a, b) => a.name.localeCompare(b.name, LOCALE, { sensitivity: "base" }));
+  const mergeTargets = categories.filter((c) => inUse(c) && c.id !== targetId);
   const theirState = theirs === null ? null : stateWords(theirs, categories);
   const primary = (label: string) => (
     <button
@@ -244,11 +242,7 @@ export function CategoryEditor({
               onChange={(event) => setInto(event.target.value)}
             >
               <option value="">{categoriesCopy.chooseTarget}</option>
-              {mergeTargets.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
+              <CategoryOptions categories={mergeTargets} />
             </select>
           </div>
         </>

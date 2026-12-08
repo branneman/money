@@ -4,13 +4,10 @@ import type { Category } from "@money/shared";
 import { useId, useState } from "react";
 
 import { tableCopy } from "../copy.ts";
+import { CategoryOptions } from "../categories/CategoryOptions.tsx";
 import { inUse } from "../inbox/queue.ts";
-import { LOCALE } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./Transactions.module.css";
-
-const byName = (a: Category, b: Category): number =>
-  a.name.localeCompare(b.name, LOCALE, { sensitivity: "base" });
 
 export function CategoryPicker({
   categories,
@@ -26,7 +23,7 @@ export function CategoryPicker({
 }) {
   const id = useId();
   const [chosen, setChosen] = useState("");
-  const live = categories.filter(inUse).sort(byName);
+  const live = categories.filter(inUse);
   const category = live.find((c) => c.id === chosen);
 
   if (live.length === 0) return <p className={styles.hint}>{tableCopy.noCategories}</p>;
@@ -43,11 +40,7 @@ export function CategoryPicker({
           onChange={(event) => setChosen(event.target.value)}
         >
           <option value="">{tableCopy.chooseCategory}</option>
-          {live.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
+          <CategoryOptions categories={live} />
         </select>
         <button
           type="button"

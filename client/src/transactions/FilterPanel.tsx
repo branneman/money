@@ -5,6 +5,7 @@ import { UNCATEGORISED } from "@money/shared";
 import type { Category } from "@money/shared";
 import { useId } from "react";
 
+import { CategoryOptions } from "../categories/CategoryOptions.tsx";
 import { tableCopy } from "../copy.ts";
 import { formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
@@ -82,11 +83,7 @@ export function FilterPanel({
         >
           <option value="">{tableCopy.anyCategory}</option>
           <option value={UNCATEGORISED}>{tableCopy.uncategorised}</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
+          <CategoryOptions categories={categories} />
         </select>
       </label>
       <label className={styles.label}>

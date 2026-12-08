@@ -4,19 +4,16 @@
 import type { Category } from "@money/shared";
 
 import { rulesCopy, tableCopy } from "../copy.ts";
+import { CategoryOptions } from "../categories/CategoryOptions.tsx";
 import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
 import { categoryState } from "./change.ts";
 import type { Direction, HeldAsIs, Problems, RuleForm, TextField } from "./form.ts";
-import { LOCALE } from "../format.ts";
 import { categoryLabel } from "./RuleItem.tsx";
 import styles from "./Rules.module.css";
 
 export type Update = (change: Partial<RuleForm>) => void;
-
-const byName = (a: Category, b: Category): number =>
-  a.name.localeCompare(b.name, LOCALE, { sensitivity: "base" });
 
 export function FieldProblem({ id, text }: { id: string; text: string | undefined }) {
   return text === undefined ? null : (
@@ -98,7 +95,7 @@ export function RuleFields({
   categories: readonly Category[];
   onChange: Update;
 }) {
-  const live = categories.filter(inUse).sort(byName);
+  const live = categories.filter(inUse);
   // A rule whose category is no longer in use keeps it until another is chosen.
   const current = form.category === "" ? null : categoryState(form.category, categories);
   return (
@@ -153,11 +150,7 @@ export function RuleFields({
           {current === null || current.kind === "live" ? null : (
             <option value={form.category}>{categoryLabel(current)}</option>
           )}
-          {live.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
+          <CategoryOptions categories={live} />
         </select>
         {live.length === 0 ? <p className={sheet.hint}>{tableCopy.noCategories}</p> : null}
         <FieldProblem id={`${id}-category-problem`} text={problems.category} />

@@ -15,6 +15,7 @@ import { rowsOf } from "../data/rows.ts";
 import { newId, withRules } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
 import { formatDate } from "../format.ts";
+import { CategoryOptions } from "../categories/CategoryOptions.tsx";
 import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
 import { MovedList } from "../ui/MovedList.tsx";
@@ -176,11 +177,7 @@ export function DatedRuleSheet({
             onChange={(event) => setCategory(event.target.value)}
           >
             <option value="">{tableCopy.chooseCategory}</option>
-            {live.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
+            <CategoryOptions categories={live} />
           </select>
         </label>
       )}
