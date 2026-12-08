@@ -327,3 +327,64 @@ test("saveRules and saveOverrides send the CSRF token", async () => {
     "X-CSRF-Token": "tok",
   });
 });
+
+test("saving is true while a save is on its way, and false once it has an answer or failed", async () => {
+  let answer: (response: Response) => void = () => undefined;
+  const pending = fake(
+    () =>
+      new Promise<Response>((resolve) => {
+        answer = resolve;
+      }),
+  );
+  const api = makeApi(pending.fetch);
+  assert.equal(api.saving(), false);
+  const save = api.saveRules("tok", "ana", 0, []);
+  assert.equal(api.saving(), true);
+  answer(new Response(JSON.stringify({ version: 1, rules: [] }), { status: 200 }));
+  await save;
+  assert.equal(api.saving(), false);
+
+  const down = makeApi(fake(() => Promise.reject(new TypeError("offline"))).fetch);
+  await down.savePreferences("tok", { version: 0, defaultAccounts: {} });
+  assert.equal(down.saving(), false);
+});
+
+test("asking for data is not saving", () => {
+  const api = makeApi(fake(() => new Promise<Response>(() => undefined)).fetch);
+  void api.data();
+  assert.equal(api.saving(), false);
+});
+
+const page = (body: BodyInit, status = 200) =>
+  fake(() => Promise.resolve(new Response(body, { status })));
+
+test("servedAssets asks for / past every cache, same-origin with credentials", async () => {
+  const world = page('<script src="/assets/main-AAAAAAAA.js"></script>');
+  await makeApi(world.fetch).servedAssets();
+  assert.equal(world.calls[0]?.input, "/");
+  assert.equal(world.calls[0]?.init?.method, "GET");
+  assert.equal(world.calls[0]?.init?.cache, "no-store");
+  assert.equal(world.calls[0]?.init?.credentials, "same-origin");
+});
+
+test("servedAssets answers the assets the page names", async () => {
+  const world = page(
+    '<link href="/assets/main-BBBBBBBB.css"><script src="/assets/main-AAAAAAAA.js"></script>',
+  );
+  assert.deepEqual(await makeApi(world.fetch).servedAssets(), [
+    "/assets/main-AAAAAAAA.js",
+    "/assets/main-BBBBBBBB.css",
+  ]);
+});
+
+test("servedAssets answers null when the server could not be asked", async () => {
+  const down = fake(() => Promise.reject(new TypeError("offline")));
+  assert.equal(await makeApi(down.fetch).servedAssets(), null);
+  assert.equal(await makeApi(page("down", 503).fetch).servedAssets(), null);
+  const cut = new ReadableStream({
+    start(controller) {
+      controller.error(new TypeError("cut"));
+    },
+  });
+  assert.equal(await makeApi(page(cut).fetch).servedAssets(), null);
+});

@@ -29,6 +29,8 @@ export type Layers = {
   // is a layer's, rather than add one after it, so back from the new screen does not
   // land on an entry for a layer that is gone.
   beforeNavigate: () => "push" | "replace";
+  // Whether a layer is open now: a sheet, or the menu.
+  anyOpen: () => boolean;
 };
 
 type Layer = { id: number; onBack: () => void; closed: boolean; pushed: boolean };
@@ -127,5 +129,7 @@ export const createLayers = (port: HistoryPort, defer: Defer): Layers => {
     return "replace";
   };
 
-  return { open, popped, beforeNavigate };
+  const anyOpen = (): boolean => entries.some((layer) => !layer.closed);
+
+  return { open, popped, beforeNavigate, anyOpen };
 };

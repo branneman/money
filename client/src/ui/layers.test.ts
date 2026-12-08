@@ -141,3 +141,16 @@ test("a change of screen with a layer open replaces the layer's entry", () => {
   w.settle();
   assert.deepEqual(w.moves, [], "the layer's close then asks for nothing");
 });
+
+test("anyOpen is true while a layer is open, and false once back or its own close shuts it", () => {
+  const w = world();
+  assert.equal(w.layers.anyOpen(), false);
+  w.layers.open(() => undefined);
+  assert.equal(w.layers.anyOpen(), true);
+  w.back();
+  assert.equal(w.layers.anyOpen(), false);
+  const close = w.layers.open(() => undefined);
+  assert.equal(w.layers.anyOpen(), true);
+  close();
+  assert.equal(w.layers.anyOpen(), false);
+});

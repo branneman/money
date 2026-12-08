@@ -2,7 +2,7 @@
 
 `Money` is a small native Android app around the client: one screen holding a WebView that loads the production app, keeps its session, and updates itself from this repository's GitHub releases. It is for the two people who use the app, installed by sideloading. There is no Play Store and nothing from Google's services in it.
 
-What it does not do: it bundles no copy of the client (a deploy of the server is the next launch's client), keeps no bank data of its own (the client already keeps none on the device, [app.md](app.md)), sends no notifications, uploads and downloads no files, and works only online.
+What it does not do: it bundles no copy of the client (a deploy of the server reaches an open app at its next change of screen), keeps no bank data of its own (the client already keeps none on the device, [app.md](app.md)), sends no notifications, uploads and downloads no files, and works only online.
 
 ## What it is made of
 
@@ -128,7 +128,7 @@ gh run watch $(gh run list --workflow android-release.yml --limit 1 --json datab
 
 The workflow refuses a tag whose commit is not on `main` and a tag that is not `android-vX.Y.Z` (no leading zeros, X at least 1, Y and Z at most 99). The version code is X·10000 + Y·100 + Z, so it always rises with the tag, and the workflow refuses one that is not above the latest release's. It runs the tests and lint, builds and signs the APK, checks its signature, writes `android-manifest.json`, and publishes both as a GitHub release marked latest. `scripts/android-release.ts` does the version arithmetic and writes the manifest.
 
-Only native changes need a release. A change to the client is an ordinary deploy, and the app shows it at its next launch: the server sends `index.html` with `no-cache` and the hashed assets as immutable ([app.md](app.md)).
+Only native changes need a release. A change to the client is an ordinary deploy. An app that is open takes it at its next change of screen, and last night's data when it is first brought back after 06:00 (or at the next change of screen, if a sheet is open or something is being typed); a fresh launch loads it anyway, since the server sends `index.html` with `no-cache` and the hashed assets as immutable ([app.md](app.md), "A page that stays open catches up").
 
 **A push to `main` redeploys the server**, even when it changes only `android/`, because every push to `main` publishes the image. Push Android work as any other: not while an `auth` or an `import --write` runs, and not around the nightly sync and backup.
 
@@ -157,7 +157,7 @@ The login form gives a password manager what it looks for: a form, labels, and `
 On both phones, after an install:
 
 1. Install fresh, log in, force-stop the app, open it again: still logged in.
-2. Rotate the phone, and switch to another app and back: the page does not reload.
+2. Rotate the phone, and switch to another app and back: the page does not reload. (Two exceptions, on purpose: after a deploy that changes the client, the next change of screen loads a new page; and a page last loaded before 06:00 reloads when it is brought back.)
 3. Move through several screens; back steps through them one at a time, then puts the app in the background, with no animation from the app; opening it again shows the same page, not reloaded. Pull the page past its top and its end: it does not stretch.
 4. In a debug build, run `location.href = "https://example.org"` in `chrome://inspect`'s console: the page opens in the browser, and the app stays where it was. An `intent:` address shows "No app on this phone opens that link."
 5. In aeroplane mode, launch the app: the error view, and Try again loads the app once the phone is back online.

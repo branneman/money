@@ -1,7 +1,8 @@
 // The app behind the login: loads the person's data once and holds it in memory, shows the
 // top bar with the lens switch and the menu, with what the lens has left to categorise, and
 // the current screen. The screen is the address: the History API sets it, and back and
-// forward read it.
+// forward read it. Once a release has been seen or the data is a day old, the next screen is
+// loaded as a new page (../fresh.ts).
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { JSX, RefObject } from "react";
 
@@ -9,6 +10,7 @@ import type { Api, Data, LogoutResult, Session } from "../api.ts";
 import { Categories } from "../categories/Categories.tsx";
 import { copy, labels } from "../copy.ts";
 import { rowsOf } from "../data/rows.ts";
+import { assetsIn, isNewRelease, loadsInFull, reloadsOnReturn } from "../fresh.ts";
 import { storeOf } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
 import { Inbox } from "../inbox/Inbox.tsx";
@@ -22,7 +24,7 @@ import shell from "../shell/Shell.module.css";
 import { Settings } from "../settings/Settings.tsx";
 import { TopBar } from "../shell/TopBar.tsx";
 import { Transactions } from "../transactions/Transactions.tsx";
-import { enterScreen } from "../ui/backCloses.ts";
+import { enterScreen, layerOpen, loadScreen } from "../ui/backCloses.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./App.module.css";
 import type { ScreenProps } from "./screen.ts";
@@ -34,6 +36,28 @@ type Event =
   | { kind: "unavailable" }
   | { kind: "loaded"; data: Data }
   | { kind: "store"; update: (current: Store) => Store };
+
+// How often a page in view asks whether there has been a release.
+const RELEASE_CHECK_MS = 15 * 60 * 1000;
+
+// The kinds of <input> that take no typed text.
+const NOT_TYPED = new Set([
+  "button",
+  "checkbox",
+  "color",
+  "file",
+  "hidden",
+  "image",
+  "radio",
+  "range",
+  "reset",
+  "submit",
+]);
+
+// Whether focus is in a field that takes typed text, which a reload would empty.
+const typing = (element: Element | null): boolean =>
+  element instanceof HTMLTextAreaElement ||
+  (element instanceof HTMLInputElement && !NOT_TYPED.has(element.type));
 
 const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   inbox: Inbox,
@@ -81,6 +105,15 @@ export function App({
   const shown = useRef(false);
   // Set when a screen is reached with a hash: the screen puts focus on what the hash names.
   const hashArrival = useRef(false);
+  // When the data arrived, by the clock, or null before it has.
+  const loadedAt = useRef<number | null>(null);
+  // Whether the server has been seen serving assets other than this page's.
+  const releaseSeen = useRef(false);
+  // The screen shown, for the listeners added once.
+  const shownScreen = useRef(screen);
+  useEffect(() => {
+    shownScreen.current = screen;
+  }, [screen]);
 
   // Loading asks for the data: on the first render, and after every retry. An answer that
   // arrives after the app has moved on is dropped.
@@ -89,8 +122,10 @@ export function App({
     let current = true;
     void api.data().then((result) => {
       if (!current) return;
-      if (result.kind === "ok") dispatch({ kind: "loaded", data: result.data });
-      else if (result.kind === "signed-out") onSignedOut();
+      if (result.kind === "ok") {
+        loadedAt.current = Date.now();
+        dispatch({ kind: "loaded", data: result.data });
+      } else if (result.kind === "signed-out") onSignedOut();
       else dispatch({ kind: "unavailable" });
     });
     return () => {
@@ -98,16 +133,63 @@ export function App({
     };
   }, [api, phase.kind, onSignedOut]);
 
-  // Back and forward.
+  // Whether there has been a release: asked when the page comes back into view, and every
+  // so often while it is in view. Coming back to a day-old page reloads it at once, unless it
+  // holds something a reload would lose.
+  useEffect(() => {
+    // The whole document, as index.html is read whole: the main script is in <body>.
+    const running = assetsIn(document.documentElement.outerHTML);
+    const check = (): void => {
+      void api.servedAssets().then((served) => {
+        if (isNewRelease(running, served)) releaseSeen.current = true;
+      });
+    };
+    const onVisibility = (): void => {
+      if (document.visibilityState !== "visible") return;
+      const holding = layerOpen() || typing(document.activeElement) || api.saving();
+      if (reloadsOnReturn(loadedAt.current, Date.now(), holding)) location.reload();
+      else check();
+    };
+    // A page the browser kept as it was and shows again on back or forward (the back-forward
+    // cache) is the page that was left: if it was left because it had fallen behind, it still
+    // has, so it is loaded again rather than shown.
+    const onPageShow = (event: PageTransitionEvent): void => {
+      if (!event.persisted) return;
+      if (loadsInFull(releaseSeen.current, loadedAt.current, Date.now(), api.saving())) {
+        location.reload();
+      } else check();
+    };
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") check();
+    }, RELEASE_CHECK_MS);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pageshow", onPageShow);
+    };
+  }, [api]);
+
+  // Back and forward. A move to another screen loads it as a new page once the page has
+  // fallen behind; one that only closes a sheet or the menu stays on the screen.
   useEffect(() => {
     const onPop = (): void => {
-      setScreen(screenOf(location.pathname));
+      const next = screenOf(location.pathname);
+      if (
+        next !== shownScreen.current &&
+        loadsInFull(releaseSeen.current, loadedAt.current, Date.now(), api.saving())
+      ) {
+        location.reload();
+        return;
+      }
+      setScreen(next);
     };
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("popstate", onPop);
     };
-  }, []);
+  }, [api]);
 
   // After a change of page or screen, focus goes to the new heading, as in the shell. Not
   // for the first page of a load, unless a login brought us here, and not for a screen reached
@@ -124,7 +206,12 @@ export function App({
 
   const navigate = (next: Screen, hash?: string): void => {
     if (next === screen && hash === undefined) return;
-    enterScreen(pathOf(next) + (hash === undefined ? "" : `#${hash}`));
+    const url = pathOf(next) + (hash === undefined ? "" : `#${hash}`);
+    if (loadsInFull(releaseSeen.current, loadedAt.current, Date.now(), api.saving())) {
+      loadScreen(url);
+      return;
+    }
+    enterScreen(url);
     hashArrival.current = hash !== undefined && next !== screen;
     setScreen(next);
   };

@@ -64,3 +64,12 @@ export const enterScreen = (url: string): void => {
   if (layers().beforeNavigate() === "replace") history.replaceState({}, "", url);
   else history.pushState({}, "", url);
 };
+
+// As enterScreen, but the new screen is loaded in full, as a new page.
+export const loadScreen = (url: string): void => {
+  if (layers().beforeNavigate() === "replace") location.replace(url);
+  else location.assign(url);
+};
+
+// Whether a sheet or the menu is open now.
+export const layerOpen = (): boolean => layers().anyOpen();

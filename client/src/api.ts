@@ -15,6 +15,8 @@ import {
   type Transaction,
 } from "@money/shared";
 
+import { assetsIn } from "./fresh.ts";
+
 export type Session = { person: string; accounts: string[]; csrf: string };
 
 export type SessionResult =
@@ -219,87 +221,128 @@ export const makeApi = (
     csrf: string,
     preferences: PreferencesDocument,
   ): Promise<SaveResult<PreferencesDocument>>;
-} => ({
-  async session() {
-    const response = await send(fetch, "/api/session", { method: "GET" });
-    if (response === null) return unavailable;
-    if (response.status === 401) return { kind: "signed-out" };
-    if (response.status !== 200) return unavailable;
-    let body: unknown;
+  // The assets the server's index.html names now, or null when it could not be asked.
+  servedAssets(): Promise<string[] | null>;
+  // Whether a save is on its way: sent, and its answer not yet read.
+  saving(): boolean;
+} => {
+  let saves = 0;
+  const counted = async <T>(save: () => Promise<T>): Promise<T> => {
+    saves += 1;
     try {
-      body = await response.json();
-    } catch {
-      // A 200 that is not JSON is not the server's answer: unavailable.
+      return await save();
+    } finally {
+      saves -= 1;
+    }
+  };
+  return {
+    async session() {
+      const response = await send(fetch, "/api/session", { method: "GET" });
+      if (response === null) return unavailable;
+      if (response.status === 401) return { kind: "signed-out" };
+      if (response.status !== 200) return unavailable;
+      let body: unknown;
+      try {
+        body = await response.json();
+      } catch {
+        // A 200 that is not JSON is not the server's answer: unavailable.
+        return unavailable;
+      }
+      if (!isSession(body)) return unavailable;
+      const { person, accounts, csrf } = body;
+      return { kind: "signed-in", session: { person, accounts, csrf } };
+    },
+
+    async login(username, password) {
+      const response = await send(fetch, "/api/login", postJson({ username, password }));
+      if (response === null) return unavailable;
+      if (response.status === 204) return { kind: "ok" };
+      if (response.status === 401) return { kind: "refused" };
+      if (response.status === 429) {
+        return {
+          kind: "limited",
+          retryAfter: parseRetryAfter(response.headers.get("Retry-After")),
+        };
+      }
       return unavailable;
-    }
-    if (!isSession(body)) return unavailable;
-    const { person, accounts, csrf } = body;
-    return { kind: "signed-in", session: { person, accounts, csrf } };
-  },
+    },
 
-  async login(username, password) {
-    const response = await send(fetch, "/api/login", postJson({ username, password }));
-    if (response === null) return unavailable;
-    if (response.status === 204) return { kind: "ok" };
-    if (response.status === 401) return { kind: "refused" };
-    if (response.status === 429) {
-      return {
-        kind: "limited",
-        retryAfter: parseRetryAfter(response.headers.get("Retry-After")),
-      };
-    }
-    return unavailable;
-  },
+    async logout(csrf) {
+      const response = await send(fetch, "/api/logout", postJson({}, { "X-CSRF-Token": csrf }));
+      if (response === null) return unavailable;
+      if (response.status === 204) return { kind: "ok" };
+      if (response.status === 401) return { kind: "signed-out" };
+      return unavailable;
+    },
 
-  async logout(csrf) {
-    const response = await send(fetch, "/api/logout", postJson({}, { "X-CSRF-Token": csrf }));
-    if (response === null) return unavailable;
-    if (response.status === 204) return { kind: "ok" };
-    if (response.status === 401) return { kind: "signed-out" };
-    return unavailable;
-  },
+    async data() {
+      const response = await send(fetch, "/api/data", { method: "GET" });
+      if (response === null) return unavailable;
+      if (response.status === 401) return { kind: "signed-out" };
+      if (response.status !== 200) return unavailable;
+      const data = parseData(await readJson(response));
+      return data === null ? unavailable : { kind: "ok", data };
+    },
 
-  async data() {
-    const response = await send(fetch, "/api/data", { method: "GET" });
-    if (response === null) return unavailable;
-    if (response.status === 401) return { kind: "signed-out" };
-    if (response.status !== 200) return unavailable;
-    const data = parseData(await readJson(response));
-    return data === null ? unavailable : { kind: "ok", data };
-  },
+    saveCategories(csrf, version, categories) {
+      return counted(async () => {
+        const response = await send(
+          fetch,
+          "/api/categories",
+          saveJson("PUT", csrf, { version, categories }),
+        );
+        return saved(response, parseCategories);
+      });
+    },
 
-  async saveCategories(csrf, version, categories) {
-    const response = await send(
-      fetch,
-      "/api/categories",
-      saveJson("PUT", csrf, { version, categories }),
-    );
-    return saved(response, parseCategories);
-  },
+    saveRules(csrf, set, version, rules) {
+      return counted(async () => {
+        const response = await send(
+          fetch,
+          `/api/rules/${encodeURIComponent(set)}`,
+          saveJson("PUT", csrf, { version, rules }),
+        );
+        return saved(response, parseRules);
+      });
+    },
 
-  async saveRules(csrf, set, version, rules) {
-    const response = await send(
-      fetch,
-      `/api/rules/${encodeURIComponent(set)}`,
-      saveJson("PUT", csrf, { version, rules }),
-    );
-    return saved(response, parseRules);
-  },
+    saveOverrides(csrf, set, change) {
+      return counted(async () => {
+        const response = await send(
+          fetch,
+          `/api/overrides/${encodeURIComponent(set)}`,
+          saveJson("POST", csrf, change),
+        );
+        return saved(response, parseOverrides);
+      });
+    },
 
-  async saveOverrides(csrf, set, change) {
-    const response = await send(
-      fetch,
-      `/api/overrides/${encodeURIComponent(set)}`,
-      saveJson("POST", csrf, change),
-    );
-    return saved(response, parseOverrides);
-  },
+    savePreferences(csrf, preferences) {
+      return counted(async () => {
+        const response = await send(fetch, "/api/preferences", saveJson("PUT", csrf, preferences));
+        return saved(response, parsePreferences);
+      });
+    },
 
-  async savePreferences(csrf, preferences) {
-    const response = await send(fetch, "/api/preferences", saveJson("PUT", csrf, preferences));
-    return saved(response, parsePreferences);
-  },
-});
+    async servedAssets() {
+      // Past the browser's cache too, so the answer is the page the server serves now.
+      const response = await send(fetch, "/", { method: "GET", cache: "no-store" });
+      if (response === null || !response.ok) return null;
+      let html: string;
+      try {
+        html = await response.text();
+      } catch {
+        // A body cut off on the way learns nothing; the next check asks again.
+        return null;
+      }
+      return assetsIn(html);
+    },
+
+    saving() {
+      return saves > 0;
+    },
+  };
+};
 
 // What makeApi returns, for the components that are handed it.
 export type Api = ReturnType<typeof makeApi>;
