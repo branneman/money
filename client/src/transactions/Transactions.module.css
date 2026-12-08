@@ -204,6 +204,11 @@
     color: var(--color-ink-muted);
   }
 
+  /* What is uncategorised: a signal dot before the word, which says what it is. */
+  .uncategorised {
+    composes: signalDot from "../ui/controls.module.css";
+  }
+
   /* Not on a phone: the description and the account are in the sheet. */
   .description,
   .account {

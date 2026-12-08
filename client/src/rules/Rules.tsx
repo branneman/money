@@ -59,6 +59,7 @@ export function Rules(props: ScreenProps) {
   const wordsOf = useCallback((rule: Rule): string => describeMatch(rule.match, names), [names]);
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
+  const uncategorisedLeft = useMemo(() => uncategorisedCount(rows), [rows]);
   const stats = useMemo(() => ruleStats(rules, rows, categories), [rules, rows, categories]);
   const positions = new Map(rules.map((rule, index) => [rule.id, index + 1]));
 
@@ -237,7 +238,13 @@ export function Rules(props: ScreenProps) {
         </button>
       </div>
 
-      <p className={styles.line}>{rulesCopy.uncategorised(uncategorisedCount(rows))}</p>
+      <p
+        className={
+          uncategorisedLeft === 0 ? styles.line : `${styles.line} ${styles.uncategorisedLine}`
+        }
+      >
+        {rulesCopy.uncategorised(uncategorisedLeft)}
+      </p>
 
       {editor === null ? null : (
         <RuleEditor

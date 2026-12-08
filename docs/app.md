@@ -421,7 +421,7 @@ When two people save at once:
 - **A small router of the client's own, on the History API.** The screen is the address: `/inbox`, `/transactions`, `/rules` and `/categories`, and any other path is the inbox. The server already answers a path without an extension with `index.html`. Back and forward work. Navigating to a screen with a hash can put focus on something there: `/rules#<rule id>` focuses that rule.
 - **Every request** goes to the same origin with `credentials: "same-origin"`, through `client/src/api.ts`, which takes `fetch` as a parameter so Node can test it.
 - **Every word the app shows is written once in `client/src/copy.ts`**, in Money's voice and in British English ([visual-design.md](visual-design.md)). `copy.test.ts` refuses an exclamation mark, an emoji and a few American spellings. The page's title is the name, Money, and its language `en-GB`.
-- **A notice says whether it is a problem.** A save that failed, was refused, was too large or met a newer version shows the signal dot before its words; a save where the other person's choice stands, and "that rule is already there", are information and show none.
+- **A notice says whether it is a problem.** A save that failed, was refused, was too large or met a newer version shows the signal dot before its words; a save where the other person's choice stands (a conflict, a rule or category that no longer applies, a category already gone), and "that rule is already there", are information and show none. A category name that is taken still shows it.
 
 ### The frontend's principles
 

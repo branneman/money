@@ -9,10 +9,18 @@ import { categoriesCopy } from "../copy.ts";
 import type { CategoryEdit } from "../data/edits.ts";
 import { withCategories } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
+import { refused, told } from "../transactions/use-override-save.ts";
+import type { Notice } from "../transactions/use-override-save.ts";
 import { saveCategoryEdit } from "./save-edit.ts";
 import type { CategorySaved } from "./save-edit.ts";
 
 export type { CategorySaved } from "./save-edit.ts";
+
+// A refusal as a notice. Only a taken name needs the person to act, so only it carries the
+// signal dot; a category already gone, or no longer in use, is the other person's change
+// standing, which is information.
+export const refusalNotice = (reason: "gone" | "name-taken" | "not-in-use", name: string): Notice =>
+  (reason === "name-taken" ? refused : told)(refusalText(reason, name));
 
 // A refusal in words; `name` is the one the edit was about.
 export const refusalText = (reason: "gone" | "name-taken" | "not-in-use", name: string): string => {

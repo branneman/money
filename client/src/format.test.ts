@@ -36,6 +36,15 @@ test("dates in the British form, with September as Sep", () => {
   assert.equal(formatMonth("2026-11"), "Nov 2026");
 });
 
+test("a date or month that is not one is refused, not printed", () => {
+  assert.throws(() => formatDate("2026-13-04"), /not a month/);
+  assert.throws(() => formatDate("2026-00-04"), /not a month/);
+  assert.throws(() => formatDate("24 Nov 2026"), /not a date/);
+  assert.throws(() => formatDate(""), /not a date/);
+  assert.throws(() => formatMonth("2026-13"), /not a month/);
+  assert.throws(() => formatMonth("2026"), /not a month/);
+});
+
 test("a UTC time on the clock of the tests' time zone, in 24 hours", () => {
   assert.equal(formatDateTime("2026-11-24T02:10:00Z"), "24 Nov 2026, 03:10");
   assert.equal(formatDateTime("2026-07-31T22:30:00Z"), "1 Aug 2026, 00:30");

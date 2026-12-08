@@ -35,12 +35,16 @@ export const formatCount = (n: number): string => n.toLocaleString(LOCALE);
 // Our own month names, so no ICU version can print "Sept".
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const monthName = (month: string | undefined): string => MONTHS[Number(month) - 1] ?? "";
+const monthName = (month: string): string => {
+  if (!/^(0[1-9]|1[0-2])$/.test(month)) throw new Error("a month to show is not a month");
+  return MONTHS[Number(month) - 1];
+};
 
 // "2026-11-24" as "24 Nov 2026", read from the text so no time zone moves it.
 export const formatDate = (iso: string): string => {
-  const [year, month, day] = iso.split("-");
-  return `${Number(day)} ${monthName(month)} ${year}`;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (match === null) throw new Error("a date to show is not a date");
+  return `${Number(match[3])} ${monthName(match[2])} ${match[1]}`;
 };
 
 // "24 Nov" in this year, "24 Nov 2025" in another.
@@ -58,6 +62,7 @@ export const formatDateTime = (timestamp: string): string => {
 
 // "2026-11" as "Nov 2026".
 export const formatMonth = (month: string): string => {
-  const [year, number] = month.split("-");
-  return `${monthName(number)} ${year}`;
+  const match = /^(\d{4})-(\d{2})$/.exec(month);
+  if (match === null) throw new Error("a month to show is not a month");
+  return `${monthName(match[2])} ${match[1]}`;
 };

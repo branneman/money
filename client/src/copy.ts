@@ -131,7 +131,7 @@ export const inboxCopy = {
       : `${formatCount(others)} more set to ${category}.`,
   applyAgain: "Apply again",
   movesCategorised:
-    "This rule also moves transactions that already have a category: a rule above it takes what is left uncategorised on certain days, and this rule leaves less of it. What changes is below.",
+    "This rule would also move transactions that already have a category: a rule above it takes what is left uncategorised on certain days, and this rule leaves less of it. What changes is below.",
   saveAnyway: "Save the rule",
   cancel: "Cancel",
   conflict: "Not saved: the other person had already set this one. Theirs stands.",

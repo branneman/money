@@ -15,7 +15,6 @@ import type { Store } from "../data/store.ts";
 import { inUse } from "../inbox/queue.ts";
 import { categoryState } from "../rules/change.ts";
 import { Preview } from "../rules/Preview.tsx";
-import { refused } from "../transactions/use-override-save.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
@@ -24,7 +23,7 @@ import styles from "./Categories.module.css";
 import { categoryPreview } from "./change.ts";
 import type { CategoryPreview } from "./change.ts";
 import { LOCALE } from "../format.ts";
-import { refusalText } from "./use-category-save.ts";
+import { refusalNotice, refusalText } from "./use-category-save.ts";
 import type { CategorySaved } from "./use-category-save.ts";
 
 type Mode = "edit" | "merge" | "delete";
@@ -113,7 +112,7 @@ export function CategoryEditor({
         onDone(doneText(pending));
         return;
       case "refused":
-        setNotice(refused(refusalText(outcome.reason, aboutName(pending))));
+        setNotice(refusalNotice(outcome.reason, aboutName(pending)));
         return;
       case "stale":
         setAgain(true);
@@ -174,7 +173,7 @@ export function CategoryEditor({
       returnFocus={returnFocus}
     >
       {editing !== null && theirs === null && current === undefined ? (
-        <p className={sheet.problem}>{categoriesCopy.gone}</p>
+        <p className={sheet.line}>{categoriesCopy.gone}</p>
       ) : null}
       {theirs === null ? null : (
         <section className={styles.meanwhile}>

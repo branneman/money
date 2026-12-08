@@ -70,8 +70,9 @@ Every colour has one job. Neutrals are warm greys, in light and in dark; colour 
 **The signal, in practice.** One dot, `.signalDot` in `client/src/ui/controls.module.css`, the only place its size and colour are set; every other use takes it with `composes`. It goes before the words or the number it belongs to, and an empty element draws none. It marks:
 
 - what is left in the inbox, beside its count in the menu;
+- what is uncategorised: the word "Uncategorised" in a transaction's category cell, and the Rules screen's line saying how many transactions are, when any are;
 - a filter that is on, on its chip;
-- a problem: a field that needs changing, a refused login, the unavailable line, and a save that did not happen because it failed, was refused, was too large or met a newer version. A notice says whether it is a problem (`problem` on a notice and on `SaveStatus`). A save where the other person's choice stands, and "that rule is already there", are information, and carry no dot.
+- a problem: a field that needs changing, a refused login, the unavailable line, and a save that did not happen because it failed, was refused, was too large or met a newer version. A notice says whether it is a problem (`problem` on a notice and on `SaveStatus`). A save where the other person's choice stands (a conflict, a rule or category that no longer applies, a category already gone) and "that rule is already there" are information, and carry no dot. A category name that is taken is a problem, as the person must change it.
 
 What is chosen is not something that needs a hand, so it never takes the signal: a selected row is ringed in ink, a key that is down (the chosen category, a pressed toggle) is lit in ink, as the current screen is lit in the bar's text colour on the bar, and a ticked box is ink (`accent-color`). The primary key, the one that gives the answer, is the yellow key.
 
@@ -108,7 +109,7 @@ What is chosen is not something that needs a hand, so it never takes the signal:
 
   Screen titles (`<h1>`) still take the browser's own heading size, twice the body, in bold. `--text-sm` and `--text-xl` are declared for secondary text and titles, and nothing uses them yet.
 
-- **Weights:** 400 for text, 500 for emphasis in rows and on keys, 700 for titles, figures and the wordmark. A select on the bar is 400, so its larger size does not make it the loudest key. A few subheads, group heads and the inbox's amount still use 600, from before the identity.
+- **Weights:** 400 for text, 500 for emphasis on the bar's keys and in a row's counterparty, 700 for titles, figures and the wordmark. A select on the bar is 400, so its larger size does not make it the loudest key. A few subheads, group heads and the inbox's amount still use 600, from before the identity.
 
 ## Density and touch
 

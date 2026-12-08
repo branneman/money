@@ -10,14 +10,14 @@ import { SaveStatus } from "../app/SaveStatus.tsx";
 import { categoriesCopy, labels, tableCopy } from "../copy.ts";
 import type { CategoryEdit } from "../data/edits.ts";
 import { formatAmount } from "../format.ts";
-import { refused, told } from "../transactions/use-override-save.ts";
+import { told } from "../transactions/use-override-save.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./Categories.module.css";
 import { CategoryEditor } from "./CategoryEditor.tsx";
 import { Retired } from "./Retired.tsx";
 import { groupsOf, retiredOf, thisYear, yearTotals } from "./totals.ts";
-import { refusalText, useCategorySave } from "./use-category-save.ts";
+import { refusalNotice, useCategorySave } from "./use-category-save.ts";
 
 export function Categories(props: ScreenProps) {
   const { store, headingRef } = props;
@@ -69,7 +69,7 @@ export function Categories(props: ScreenProps) {
         );
         return;
       case "refused":
-        setNotice(refused(refusalText(outcome.reason, category.name)));
+        setNotice(refusalNotice(outcome.reason, category.name));
         return;
       case "stale":
         // Their categories are in the store; the list shows them, and the button is still there.

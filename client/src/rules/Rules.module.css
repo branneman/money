@@ -18,6 +18,11 @@
     color: var(--color-ink-muted);
   }
 
+  /* What is uncategorised, when any is: a signal dot before the words. */
+  .uncategorisedLine {
+    composes: signalDot from "../ui/controls.module.css";
+  }
+
   .problem {
     composes: signalDot from "../ui/controls.module.css";
     color: var(--color-ink);

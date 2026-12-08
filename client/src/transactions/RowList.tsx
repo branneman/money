@@ -64,7 +64,11 @@ const TransactionRow = memo(function TransactionRow({
         </span>
         <span className={styles.account}>{t.account}</span>
         <span className={styles.category}>
-          {nameOf(c.category)}
+          {c.category === null ? (
+            <span className={styles.uncategorised}>{nameOf(null)}</span>
+          ) : (
+            nameOf(c.category)
+          )}
           {mark === null ? null : (
             <span className={styles.mark}>
               {tableCopy.dot}
