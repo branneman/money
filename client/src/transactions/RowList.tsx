@@ -5,6 +5,7 @@
 // is a button too, for a keyboard or a browser without IntersectionObserver.
 import { identityOf, UNCATEGORISED } from "@money/shared";
 import { memo, useEffect, useId, useRef } from "react";
+import type { CSSProperties } from "react";
 
 import { tableCopy } from "../copy.ts";
 import { formatAmount, formatColumnAmount, formatMonth, formatShortDate } from "../format.ts";
@@ -109,6 +110,7 @@ export function RowList({
   total,
   chosen,
   accountNumbers,
+  accountChars,
   nameOf,
   onToggle,
   onOpen,
@@ -120,6 +122,8 @@ export function RowList({
   total: number;
   chosen: ReadonlySet<string>;
   accountNumbers: Readonly<Record<string, string>>;
+  // The length of the longest account key shown, which the account column is as wide as.
+  accountChars: number;
   nameOf: (category: string | null) => string;
   onToggle: (identity: string) => void;
   onOpen: (identity: string, opener: HTMLElement) => void;
@@ -183,7 +187,11 @@ export function RowList({
   );
 
   return (
-    <div className={styles.table}>
+    <div
+      className={styles.table}
+      // A key's lowercase letters average a little under 0.9 of a ch, the width of a 0.
+      style={{ "--account-width": `${accountChars * 0.9}ch` } as CSSProperties}
+    >
       <div className={styles.list}>
         <div className={styles.columns} aria-hidden="true">
           <span />
@@ -193,7 +201,7 @@ export function RowList({
             <span />
             <span>{tableCopy.columns.counterparty}</span>
             <span className={styles.amount}>{tableCopy.columns.amount}</span>
-            <span>{tableCopy.columns.description}</span>
+            <span className={styles.afterAmount}>{tableCopy.columns.description}</span>
             <span>{tableCopy.columns.category}</span>
           </span>
         </div>

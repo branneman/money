@@ -236,6 +236,11 @@ export function Transactions(props: ScreenProps) {
           total={result.length}
           chosen={chosen}
           accountNumbers={store.data.accountNumbers}
+          accountChars={Math.max(
+            ...(filters.accounts.length > 0 ? filters.accounts : lens.accounts).map(
+              (account) => account.length,
+            ),
+          )}
           nameOf={nameOf}
           onToggle={toggle}
           onOpen={openTransaction}

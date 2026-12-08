@@ -120,10 +120,17 @@
 
   /* The table. On a phone each row is two lines inside the button that opens it; with room,
      the same cells line up under the column heads. The columns are a knob of this
-     component, shared by the heads and every row. */
+     component, shared by the heads and every row.
+
+     Each column is as wide as what it holds, so the four read together, date, account,
+     arrow and counterparty, and the amount after them, stay together: the date as wide as
+     one with a year, the account as the longest key shown (the screen sets it), the
+     counterparty up to a long name, the amount up to a large one. What is
+     left goes to the description, which is read last, and not across. */
   .table {
-    --columns: 6.5em minmax(7em, 0.9fr) 1.25em minmax(8em, 1.3fr) 8em minmax(8em, 1.5fr)
-      minmax(8em, 1fr);
+    --account-width: 10em;
+    --columns: 6em min(var(--account-width), 14em) 1.25em minmax(8em, 15em) 7em minmax(8em, 1fr)
+      minmax(8em, 13em);
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
@@ -368,6 +375,14 @@
 
     .description {
       color: var(--color-ink-muted);
+    }
+
+    /* A right-aligned column against a left-aligned one: the amount's last digit and the
+       description's first letter would touch across the one gap, so the description stands
+       a gap further off. Its head with it. */
+    .description,
+    .heads > .afterAmount {
+      padding-inline-start: var(--space-4);
     }
 
     .amount {
