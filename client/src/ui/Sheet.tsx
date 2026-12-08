@@ -1,10 +1,11 @@
 // A sheet over a screen: a modal <dialog>, so the page behind it is inert. Focus moves to
-// its heading when it opens; Escape, the close button and a press on the backdrop close it;
-// once it is gone, focus goes back to whatever the screen says opened it.
+// its heading when it opens; Escape, the close button, a press on the backdrop and back
+// close it; once it is gone, focus goes back to whatever the screen says opened it.
 import { useEffect, useId, useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import { outsideBox } from "./backdrop.ts";
+import { useBackCloses } from "./backCloses.ts";
 
 import { sheetCopy } from "../copy.ts";
 import controls from "./controls.module.css";
@@ -30,6 +31,8 @@ export function Sheet({
   const pressedBackdrop = useRef(false);
   // The latest, for the cleanup, which runs with what the sheet was opened with otherwise.
   const returnRef = useRef(returnFocus);
+  // Back, the phone's included, closes the sheet rather than leaving the screen under it.
+  useBackCloses(true, onClose);
   useEffect(() => {
     returnRef.current = returnFocus;
   });

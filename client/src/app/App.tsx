@@ -21,6 +21,7 @@ import { LensSwitch } from "../shell/LensSwitch.tsx";
 import shell from "../shell/Shell.module.css";
 import { TopBar } from "../shell/TopBar.tsx";
 import { Transactions } from "../transactions/Transactions.tsx";
+import { enterScreen } from "../ui/backCloses.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./App.module.css";
 import type { ScreenProps } from "./screen.ts";
@@ -121,7 +122,7 @@ export function App({
 
   const navigate = (next: Screen, hash?: string): void => {
     if (next === screen && hash === undefined) return;
-    history.pushState({}, "", pathOf(next) + (hash === undefined ? "" : `#${hash}`));
+    enterScreen(pathOf(next) + (hash === undefined ? "" : `#${hash}`));
     hashArrival.current = hash !== undefined && next !== screen;
     setScreen(next);
   };
