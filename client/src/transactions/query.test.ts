@@ -20,6 +20,7 @@ const row = (
     date,
     amount,
     counterparty_name: null,
+    counterparty_account: null,
     description: "",
     ...extra,
   } as Transaction,
@@ -27,19 +28,21 @@ const row = (
 });
 const ids = (rows: readonly Row[]) => rows.map((r) => r.transaction.id);
 const sort = { by: "date", descending: false } as const;
+// The person's own accounts' numbers, by key: none, where a test is not about them.
+const noOwn: Readonly<Record<string, string>> = {};
 
 test("search finds a word in the description, ignoring case", () => {
   const rows = [
     row("a", "2025-07-01", -1, { description: "Weekly GROCERIES run" }),
     row("b", "2025-07-02", -1, { description: "rent" }),
   ];
-  assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, search: "groceries" }, sort)), ["a"]);
-  assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, search: "" }, sort)), ["a", "b"]);
+  assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, search: "groceries" }, sort, noOwn)), ["a"]);
+  assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, search: "" }, sort, noOwn)), ["a", "b"]);
 });
 
 test("search finds the counterparty name", () => {
   const rows = [row("a", "2025-07-01", -1, { counterparty_name: "Lidl" })];
-  assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, search: "LID" }, sort)), ["a"]);
+  assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, search: "LID" }, sort, noOwn)), ["a"]);
 });
 
 test("search folds NFKC forms", () => {
@@ -47,9 +50,37 @@ test("search folds NFKC forms", () => {
     row("a", "2025-07-01", -1, { description: "CAFE\u0301 stop" }),
     row("b", "2025-07-02", -1, { description: "other" }),
   ];
-  const q = (search: string) => ids(query(rows, { ...EMPTY_FILTERS, search }, sort));
+  const q = (search: string) => ids(query(rows, { ...EMPTY_FILTERS, search }, sort, noOwn));
   assert.deepEqual(q("caf\u00e9"), ["a"]);
   assert.deepEqual(q("\uff53\uff54\uff4f\uff50"), ["a"]);
+});
+
+test("search finds another of the person's own accounts by its key, as the table names it", () => {
+  const own = { "bnka-joint": "NL00BNKA0000000001", "bnka-mila": "NL00BNKA0000000002" };
+  const transfer = (id: string, date: string, account: string, theirs: string): Row =>
+    row(id, date, -50, {
+      account,
+      counterparty_name: "M. Example",
+      counterparty_account: theirs,
+    });
+  const rows = [
+    transfer("mila-to-joint", "2025-07-01", "bnka-mila", "NL00 BNKA 0000 0000 01"),
+    transfer("mila-to-joint-again", "2025-07-02", "bnka-mila", "nl00bnka0000000001"),
+    transfer("joint-to-mila", "2025-07-03", "bnka-joint", "NL00BNKA0000000002"),
+    transfer("joint-to-someone", "2025-07-04", "bnka-joint", "NL00BNKA0000000003"),
+  ];
+  const q = (search: string, accounts: string[] = []) =>
+    ids(query(rows, { ...EMPTY_FILTERS, search, accounts }, sort, own));
+  // The counterparty's key, not the account a transaction is booked on.
+  assert.deepEqual(q("bnka-joint"), ["mila-to-joint", "mila-to-joint-again"]);
+  assert.deepEqual(q("BNKA-MILA"), ["joint-to-mila"]);
+  // With one account shown, another's key finds the transfers between the two.
+  assert.deepEqual(q("bnka-joint", ["bnka-mila"]), ["mila-to-joint", "mila-to-joint-again"]);
+  assert.deepEqual(q("joint", ["bnka-joint"]), []);
+  // An account number that is none of the person's own has no key to find.
+  assert.deepEqual(q("bnka"), ["mila-to-joint", "mila-to-joint-again", "joint-to-mila"]);
+  // Without the person's accounts, only the name and the description are searched.
+  assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, search: "bnka" }, sort, noOwn)), []);
 });
 
 test("counterparty sort puts nulls last, descending too", () => {
@@ -58,11 +89,10 @@ test("counterparty sort puts nulls last, descending too", () => {
     row("a", "2025-07-01", -1, { counterparty_name: "alpha" }),
     row("z", "2025-07-01", -1, { counterparty_name: "Zed" }),
   ];
-  assert.deepEqual(ids(query(rows, EMPTY_FILTERS, { by: "counterparty", descending: true })), [
-    "z",
-    "a",
-    "n",
-  ]);
+  assert.deepEqual(
+    ids(query(rows, EMPTY_FILTERS, { by: "counterparty", descending: true }, noOwn)),
+    ["z", "a", "n"],
+  );
 });
 
 test("groups with equal absolute totals are ordered by key", () => {
@@ -88,7 +118,7 @@ test("date filter is inclusive and independent of the timezone", () => {
   try {
     for (const tz of ["Pacific/Kiritimati", "Pacific/Pago_Pago"]) {
       process.env.TZ = tz;
-      assert.deepEqual(ids(query(rows, filters, sort)), ["jul1", "jul31"], tz);
+      assert.deepEqual(ids(query(rows, filters, sort, noOwn)), ["jul1", "jul31"], tz);
     }
   } finally {
     if (was === undefined) delete process.env.TZ;
@@ -105,7 +135,7 @@ test("account, category, how, direction and amount filters", () => {
     row("c", "2025-07-03", -50, { account: "own" }),
   ];
   const q = (f: Partial<typeof EMPTY_FILTERS>) =>
-    ids(query(rows, { ...EMPTY_FILTERS, ...f }, sort));
+    ids(query(rows, { ...EMPTY_FILTERS, ...f }, sort, noOwn));
   assert.deepEqual(q({ accounts: ["own"] }), ["b", "c"]);
   assert.deepEqual(q({ categories: ["c-1", null] }), ["a", "c"]);
   assert.deepEqual(q({ how: ["rule", "none"] }), ["b", "c"]);
@@ -121,22 +151,21 @@ test("sorting: ties are stable by identity, descending flips the primary key onl
     row("a", "2025-07-01", -1, { counterparty_name: "alpha" }),
     row("c", "2025-07-02", 5, { counterparty_name: null }),
   ];
-  assert.deepEqual(ids(query(rows, EMPTY_FILTERS, sort)), ["a", "b", "c"]);
-  assert.deepEqual(ids(query(rows, EMPTY_FILTERS, { by: "date", descending: true })), [
+  assert.deepEqual(ids(query(rows, EMPTY_FILTERS, sort, noOwn)), ["a", "b", "c"]);
+  assert.deepEqual(ids(query(rows, EMPTY_FILTERS, { by: "date", descending: true }, noOwn)), [
     "c",
     "a",
     "b",
   ]);
-  assert.deepEqual(ids(query(rows, EMPTY_FILTERS, { by: "amount", descending: false })), [
+  assert.deepEqual(ids(query(rows, EMPTY_FILTERS, { by: "amount", descending: false }, noOwn)), [
     "a",
     "b",
     "c",
   ]);
-  assert.deepEqual(ids(query(rows, EMPTY_FILTERS, { by: "counterparty", descending: false })), [
-    "a",
-    "b",
-    "c",
-  ]);
+  assert.deepEqual(
+    ids(query(rows, EMPTY_FILTERS, { by: "counterparty", descending: false }, noOwn)),
+    ["a", "b", "c"],
+  );
 });
 
 test("groups: keys, totals, and order", () => {

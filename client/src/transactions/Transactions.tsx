@@ -119,7 +119,11 @@ export function Transactions(props: ScreenProps) {
   const queryKey = JSON.stringify([effective, sortKey, grouping]);
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
-  const result = useMemo(() => query(rows, effective, SORTS[sortKey]), [rows, effective, sortKey]);
+  const { accountNumbers } = store.data;
+  const result = useMemo(
+    () => query(rows, effective, SORTS[sortKey], accountNumbers),
+    [rows, effective, sortKey, accountNumbers],
+  );
   const groups = useMemo(() => groupRows(result, grouping), [result, grouping]);
   // The columns that never cut their words short, as wide as the widest in the whole result.
   // `faces` changes when a face arrives, which changes what textWidth answers.
