@@ -9,7 +9,7 @@ import {
   inUse,
   orderOf,
   phraseProblem,
-  sameShop,
+  sameCounterparty,
   uncategorisedCount,
   uncategorisedQueue,
   wouldTake,
@@ -80,7 +80,7 @@ test("largest first orders by the size of the amount, in or out, then newest fir
   assert.deepEqual(ids(uncategorisedQueue(rows, new Set(), "largest")), ["c", "b", "d", "a"]);
 });
 
-test("by shop puts the shop with the most waiting first, each shop newest first", () => {
+test("by counterparty puts the one with the most waiting first, each one newest first", () => {
   const rows = [
     row("a1", "2026-01-01", "Shop A 12"),
     row("b1", "2026-03-01", "Shop B"),
@@ -93,7 +93,7 @@ test("by shop puts the shop with the most waiting first, each shop newest first"
     row("n2", "2026-06-02", null),
   ];
   // A has three; B two; C and the two without a name one each, newest first.
-  assert.deepEqual(ids(uncategorisedQueue(rows, new Set(), "shop")), [
+  assert.deepEqual(ids(uncategorisedQueue(rows, new Set(), "counterparty")), [
     "a2",
     "a3",
     "a1",
@@ -104,7 +104,7 @@ test("by shop puts the shop with the most waiting first, each shop newest first"
     "c1",
   ]);
   const skipped = new Set([identityOf(rows[0].transaction), identityOf(rows[2].transaction)]);
-  assert.deepEqual(ids(uncategorisedQueue(rows, skipped, "shop")), [
+  assert.deepEqual(ids(uncategorisedQueue(rows, skipped, "counterparty")), [
     "b1",
     "b2",
     "n2",
@@ -114,22 +114,23 @@ test("by shop puts the shop with the most waiting first, each shop newest first"
   ]);
 });
 
-test("the same shop is counted by its key, and a row without one is alone", () => {
+test("the same counterparty is counted by its key, and a row without one is alone", () => {
   const queue = [
     row("a", "2026-01-01", "Shop A 1"),
     row("b", "2026-01-02", "SHOP A"),
     row("c", "2026-01-03", "Shop B"),
   ];
   const nameless = row("n", "2026-01-04", null);
-  assert.equal(sameShop(queue, queue[0]), 2);
-  assert.equal(sameShop(queue, queue[2]), 1);
-  assert.equal(sameShop([...queue, nameless, row("m", "2026-01-05", null)], nameless), 1);
+  assert.equal(sameCounterparty(queue, queue[0]), 2);
+  assert.equal(sameCounterparty(queue, queue[2]), 1);
+  assert.equal(sameCounterparty([...queue, nameless, row("m", "2026-01-05", null)], nameless), 1);
 });
 
 test("a kept order is read back, and anything else is newest first", () => {
-  assert.equal(orderOf("shop"), "shop");
+  assert.equal(orderOf("counterparty"), "counterparty");
   assert.equal(orderOf("largest"), "largest");
-  for (const other of [null, "oldest", 3, ["shop"]]) assert.equal(orderOf(other), "newest");
+  for (const other of [null, "oldest", "shop", 3, ["counterparty"]])
+    assert.equal(orderOf(other), "newest");
 });
 
 test("uncategorisedCount", () => {
@@ -164,7 +165,7 @@ test("an empty queue with skipped rows still uncategorised says how many wait", 
 });
 
 test("a skipped row a rule categorised since does not wait", () => {
-  // A skipped, then "Always" on b from the same shop: the new rule takes a as well.
+  // A skipped, then "Always" on b from the same counterparty: the new rule takes a as well.
   const a = row("a", "2026-01-01", "Shop", {
     category: "c-x",
     why: { kind: "rule", ruleId: "r-1", index: 0 },

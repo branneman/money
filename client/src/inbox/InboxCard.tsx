@@ -18,7 +18,7 @@ export function InboxCard({
   rows,
   categories,
   suggestion,
-  fromShop,
+  fromCounterparty,
   saving,
   onAlways,
   onOnce,
@@ -29,8 +29,8 @@ export function InboxCard({
   rows: readonly Row[];
   categories: readonly Category[];
   suggestion: Suggestion | null;
-  // How many from this shop wait, when the order puts the shop with most first.
-  fromShop: number | null;
+  // How many from this counterparty wait, when the order puts the one with most first.
+  fromCounterparty: number | null;
   saving: boolean;
   onAlways: (phrase: string, category: Category) => void;
   onOnce: (category: Category) => void;
@@ -58,7 +58,9 @@ export function InboxCard({
       <p className={styles.description}>
         {t.description === "" ? inboxCopy.noDescription : t.description}
       </p>
-      {fromShop === null ? null : <p className={styles.meta}>{inboxCopy.fromShop(fromShop)}</p>}
+      {fromCounterparty === null ? null : (
+        <p className={styles.meta}>{inboxCopy.fromCounterparty(fromCounterparty)}</p>
+      )}
       {suggestion !== null && suggested !== undefined ? (
         <p className={styles.suggestion}>
           {inboxCopy.suggestion(suggested.name, suggestion.count, suggestion.how)}

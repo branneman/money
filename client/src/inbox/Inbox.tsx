@@ -1,5 +1,5 @@
 // The inbox: the lens's uncategorised transactions, one at a time, newest first, the largest
-// first, or the shop with the most waiting first. A choice
+// first, or the counterparty with the most waiting first. A choice
 // either sets that transaction by hand ("Just this one") or adds a rule at the end of the
 // lens's ruleset that also takes every similar one ("Always"). The order is kept for the
 // next visit while the page lasts. A skip lives in this
@@ -32,7 +32,7 @@ import {
   INBOX_ORDERS,
   ORDER_KEY,
   orderOf,
-  sameShop,
+  sameCounterparty,
   uncategorisedCount,
   uncategorisedQueue,
 } from "./queue.ts";
@@ -236,7 +236,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef, memory }: S
             rows={rows}
             categories={categories}
             suggestion={suggestion}
-            fromShop={order === "shop" ? sameShop(queue, current) : null}
+            fromCounterparty={order === "counterparty" ? sameCounterparty(queue, current) : null}
             saving={saving || confirm !== null}
             onAlways={(phrase, category) => always(phrase, category.id, category.name)}
             onOnce={(category) => void once(category.id, category.name)}

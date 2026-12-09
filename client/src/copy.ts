@@ -89,10 +89,12 @@ export const saveCopy = {
 export const inboxCopy = {
   left: (n: number) => `${formatCount(n)} left`,
   orders: "Show first",
-  order: { newest: "Newest", largest: "Largest", shop: "Most from one shop" },
-  // On the card when the shop with the most waiting is shown first.
-  fromShop: (n: number) =>
-    n === 1 ? "The only one from this shop waiting." : `${formatCount(n)} from this shop waiting.`,
+  order: { newest: "Newest", largest: "Largest", counterparty: "Most from one counterparty" },
+  // On the card when the counterparty with the most waiting is shown first.
+  fromCounterparty: (n: number) =>
+    n === 1
+      ? "The only one from this counterparty waiting."
+      : `${formatCount(n)} from this counterparty waiting.`,
   // After "Inbox" in the menu, for a screen reader; the eye sees the number and its dot.
   menuLeft: (n: string) => `, ${n} left`,
   empty: "Nothing left to categorise.",
@@ -108,8 +110,8 @@ export const inboxCopy = {
   // tie included, so only "hand" is said of several.
   suggestion: (category: string, count: number, how: "hand" | "rule") => {
     if (count === 1)
-      return `1 other from this shop is ${category}, set ${how === "hand" ? "by hand" : "by a rule"}.`;
-    const others = `${formatCount(count)} others from this shop are ${category}`;
+      return `1 other from this counterparty is ${category}, set ${how === "hand" ? "by hand" : "by a rule"}.`;
+    const others = `${formatCount(count)} others from this counterparty are ${category}`;
     return how === "hand" ? `${others}, most set by hand.` : `${others}.`;
   },
   category: "Category",
@@ -118,11 +120,11 @@ export const inboxCopy = {
   reach: (category: string) => `${category}: how far should this reach?`,
   dateAndAccount: (date: string, account: string) => `${date} · ${account}`,
   always: "Always",
-  alwaysHelp: "A new rule at the end of your rules, for this shop.",
-  phrase: "Shop name contains",
+  alwaysHelp: "A new rule at the end of your rules, for this counterparty.",
+  phrase: "Counterparty contains",
   takes: (n: number) => `Would take ${formatCount(n)} uncategorised.`,
   phraseEmpty: "The phrase needs some letters.",
-  phraseNotInName: "The phrase has to be part of this shop's name.",
+  phraseNotInName: "The phrase has to be part of this counterparty's name.",
   once: "Just this one",
   onceHelp: "Only this transaction.",
   skip: "Skip",

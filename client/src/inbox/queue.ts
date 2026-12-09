@@ -15,8 +15,8 @@ export const endOfQueue = (rows: readonly Row[]): EndOfQueue => {
 };
 
 // The orders the queue can be shown in: newest first, the largest amount first, in or out,
-// or the shop with the most uncategorised first, so one "Always" takes as many as it can.
-export const INBOX_ORDERS = ["newest", "largest", "shop"] as const;
+// or the counterparty with the most uncategorised first, so one "Always" takes as many as it can.
+export const INBOX_ORDERS = ["newest", "largest", "counterparty"] as const;
 export type InboxOrder = (typeof INBOX_ORDERS)[number];
 
 // The order is kept for the next visit while the page lasts; anything else read back is the default.
@@ -38,20 +38,20 @@ const newestFirst = (a: Row, b: Row): number => {
 const largestFirst = (a: Row, b: Row): number =>
   Math.abs(b.transaction.amount) - Math.abs(a.transaction.amount) || newestFirst(a, b);
 
-// The shops by how many of theirs wait, most first, each shop's newest first. A tie goes to the
-// shop with the newer transaction. A transaction without a counterparty key is a shop of its
-// own, since "Always" cannot take it with others.
-const byShop = (rows: readonly Row[]): Row[] => {
-  const shops = new Map<string, Row[]>();
+// The counterparties by how many of theirs wait, most first, each one's newest first. A tie
+// goes to the one with the newer transaction. A transaction without a counterparty key is a
+// counterparty of its own, since "Always" cannot take it with others.
+const byCounterparty = (rows: readonly Row[]): Row[] => {
+  const counterparties = new Map<string, Row[]>();
   for (const r of [...rows].sort(newestFirst)) {
     const key = counterpartyKey(r.transaction);
-    const shop = key === null ? `\u0000${identityOf(r.transaction)}` : key;
-    const found = shops.get(shop);
-    if (found === undefined) shops.set(shop, [r]);
+    const counterparty = key === null ? `\u0000${identityOf(r.transaction)}` : key;
+    const found = counterparties.get(counterparty);
+    if (found === undefined) counterparties.set(counterparty, [r]);
     else found.push(r);
   }
-  // Map keeps the order of first arrival, so shops of the same size stay newest first.
-  return [...shops.values()].sort((a, b) => b.length - a.length).flat();
+  // Map keeps the order of first arrival, so counterparties with as many waiting stay newest first.
+  return [...counterparties.values()].sort((a, b) => b.length - a.length).flat();
 };
 
 // The uncategorised rows that were not skipped, in the order chosen.
@@ -68,13 +68,13 @@ export const uncategorisedQueue = (
       return waiting.sort(newestFirst);
     case "largest":
       return waiting.sort(largestFirst);
-    case "shop":
-      return byShop(waiting);
+    case "counterparty":
+      return byCounterparty(waiting);
   }
 };
 
 // How many in the queue share the row's counterparty key; a row without one is alone.
-export const sameShop = (queue: readonly Row[], row: Row): number => {
+export const sameCounterparty = (queue: readonly Row[], row: Row): number => {
   const key = counterpartyKey(row.transaction);
   return key === null ? 1 : queue.filter((r) => counterpartyKey(r.transaction) === key).length;
 };
