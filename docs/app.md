@@ -260,7 +260,7 @@ category = the override for the transaction, if there is one
 - **Rules are an ordered list**, and the order is the user's to set. The first match wins. A specific rule placed above a general one is how exceptions are made.
 - **An override beats every rule.** A category set by hand on one transaction stays, whatever happens to the rules later.
 - **Uncategorised is a first-class category**, shown prominently, but it is not in the list of categories. It is what a transaction has when nothing sets one, and it is the to-do list.
-- **Nothing is built in.** A transfer between two of the user's own accounts is not special to this app. It is a rule like any other: "counterparty account is one of these, category `transfer`". Categorising has no idea which accounts are whose.
+- **A transfer between own accounts is a rule today, and built in from 5d.** Until then it is a rule like any other: "counterparty account is one of these", into a category in `not-spending`. From 5d the app recognises it from the configuration, and it has no category at all ([Between own accounts](#between-own-accounts)). Nothing else is built in.
 - **Every assignment can be explained.** Categorising returns, with the category, why: by hand (who, and when), by which rule, or nothing matched. The screens show it.
 
 ### Owner sets
@@ -270,6 +270,18 @@ category = the override for the transaction, if there is one
 - **A person reads and writes the documents of the sets they are a member of**, and no others. A set they are not in does not exist for them, as an account outside their lens does not: `404`. A private set is seen only by its owner.
 - **The categories are one list for the household**, so the totals add up per category whoever's rule set them. Either person may change it.
 - **When the configuration moves an account to another set**, its transactions follow the new set's rules from the next request. Rules and overrides in the old set that name it are kept and do nothing: a rule's `accounts` entry for an account outside its set never matches, and an override for a transaction outside its set is never applied. They work again if the account returns. The same holds when a person is added to or removed from an account, which changes its set's key: the old set's files stay, untouched.
+
+### Between own accounts
+
+Decided on 2026-12-09, not built: it is where 5d starts, since every total is built on it. The rule behind it is [principle 19](ux-principles.md): a cost is counted once, where it leaves the household. Moving money into savings, or back out to pay for something, is not a cost, and a purchase paid from savings is counted at the shop, not again on the transfer that paid for it.
+
+- **A transfer between two accounts of one owner set is between own accounts.** It is recognised from the configuration, not by a rule: the transaction's counterparty account, ignoring spaces and case, is the IBAN of another configured account of the same set, closed or not, fetched or not. Both accounts belong to the same people, so the money stays theirs: it is never spending or income, in any view.
+- **It has no category, and nothing can give it one.** No rule is consulted and it never reaches the inbox. An override on it is refused when it is saved; one saved before the configuration made it so is kept and does nothing, as an override outside its set does. The calculation above gains a first line, `nothing, if the transaction is between own accounts`, so every transaction is either between own accounts or has exactly one category.
+- **It is still shown.** The transactions table shows it as between own accounts where a category would be, a filter can choose it as it can choose Uncategorised, and its sheet says why. A total that leaves it out says how much it left out (principle 8).
+- **What the configuration cannot recognise stays a rule.** An account with no IBAN, such as a credit card, cannot be named by a counterparty account, so paying it off is categorised by a rule, into a category in `not-spending`; its own transactions are the spending.
+- **Money between owner sets is not between own accounts.** A contribution to the shared accounts, a loan from the shared savings to one person and its repayment, and money between the two people are the household's own money at both ends, but each leaves one lens and arrives in another. They keep a category, in the group `between-us` (below).
+- **It needs no more than the browser already has.** A person receives the IBANs of every account in each set they are a member of, which is every account a transfer between own accounts can name. Another person's private account numbers still never reach them.
+- **Savings accounts are marked in the configuration**, `"savings": true` on the account, so a lens can show what it moved to savings ([user-stories.md](user-stories.md), D11): per period, the transfers between own accounts into a savings account, less those out of one. Each transfer is counted once, from the side of the account that is not the savings account, since a savings account the API cannot reach may have no side of its own in the archive. Interest is income, not money moved. The field is documented in [sync.md](sync.md) once it is built.
 
 ### The categories
 
@@ -295,7 +307,8 @@ category = the override for the transaction, if there is one
 ```
 
 - **A category has an `id`**, `c-` and 8 to 16 lower-case letters and digits. Rules and overrides refer to a category by it, never by name, so a rename changes nothing anywhere else.
-- **`group`** is one of `fixed-costs`, `day-to-day`, `irregular`, `not-spending` and `income`. The list is fixed in code. The year plan and the monthly set-aside amount are built on the groups.
+- **`group`** is one of `fixed-costs`, `day-to-day`, `irregular`, `not-spending` and `income`, and from 5d `between-us`. The list is fixed in code. The year plan and the monthly set-aside amount are built on the groups.
+- **What the groups count**, decided on 2026-12-09 for 5d. Spending is `fixed-costs`, `day-to-day` and `irregular`, and income is `income`. `not-spending` is neither, and is left out of both. `between-us` is money between the household's own lenses: a contribution, a loan between the shared accounts and one person and its repayment, money between the two people. In a lens it is a line of its own, in and out, apart from spending and income, so what a lens kept is its income and what came in from the other lenses, less its spending and what went out to them. Across the household the lines cancel out. Counted as the shared lens's income, a contribution would count the same pay twice in the household; counted as neither, it would look kept in the lens it left.
 - **A name is required**, and unique among the categories in use (neither deleted nor merged), ignoring case and surrounding spaces. A description may be empty.
 - **Any category can be renamed, regrouped, deleted or merged, and a deletion or a merge can be undone.** None is ever removed from the document: a save that drops an id is refused, and "deleted" is a mark.
 - **Deleting and merging mark the category; they never rewrite what refers to it.** A person's private rules and overrides may refer to any category, and only their owner may see or write them.

@@ -2,7 +2,7 @@
 
 What the app is for, seen from the two people who use it. [ux-principles.md](ux-principles.md) holds the rules its design follows, and [app.md](app.md) how it is built.
 
-> **Status.** First draft, 2026-11-26, from two separate interviews and from desk research into banking apps, budgeting apps and the frugal and financial-independence communities. The raw material is private and not in this repository. Priorities revised 2026-12-02, after we talked it through together: the first version is the homework our decisions wait on.
+> **Status.** First draft, 2026-11-26, from two separate interviews and from desk research into banking apps, budgeting apps and the frugal and financial-independence communities. The raw material is private and not in this repository. Priorities revised 2026-12-02, after we talked it through together: the first version is the homework our decisions wait on. Revised 2026-12-09 for money moved between our own accounts: two words, D8's definition and D11.
 
 ## Two ways of looking
 
@@ -27,16 +27,18 @@ Neither of us wants notifications, digests or a chat interface.
 
 ## Words
 
-| Word              | Meaning                                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| **Lens**          | Whose money a screen shows: one person's own accounts, or the shared ones.                                               |
-| **Period**        | A month from payday to payday. Each lens has its own.                                                                    |
-| **Plan**          | What a period is expected to hold: fixed costs with the day they're due, estimates for costs that vary, expected income. |
-| **Still to come** | What remains of the plan from today until the end of the period.                                                         |
-| **Headroom**      | The balance minus what is still to come.                                                                                 |
-| **Pot**           | Savings set aside for a purpose, kept on paper in the app.                                                               |
-| **Source**        | The budget or pot a cost is paid from. Day-to-day spending has its budget; any other cost names its source.              |
-| **One-off**       | A transaction marked as not part of normal spending, so comparisons leave it out.                                        |
+| Word                     | Meaning                                                                                                                                                                                                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lens**                 | Whose money a screen shows: one person's own accounts, or the shared ones.                                                                                                                                       |
+| **Period**               | A month from payday to payday. Each lens has its own.                                                                                                                                                            |
+| **Plan**                 | What a period is expected to hold: fixed costs with the day they're due, estimates for costs that vary, expected income.                                                                                         |
+| **Still to come**        | What remains of the plan from today until the end of the period.                                                                                                                                                 |
+| **Headroom**             | The balance minus what is still to come.                                                                                                                                                                         |
+| **Pot**                  | Savings set aside for a purpose, kept on paper in the app.                                                                                                                                                       |
+| **Source**               | The budget or pot a cost is paid from. Day-to-day spending has its budget; any other cost names its source.                                                                                                      |
+| **One-off**              | A transaction marked as not part of normal spending, so comparisons leave it out.                                                                                                                                |
+| **Between own accounts** | A transfer between two accounts with the same owners, such as into the shared savings. Neither spending nor income, anywhere.                                                                                    |
+| **Between us**           | Money between the household's own lenses: a contribution to the shared accounts, a loan from the shared savings to one of us, its repayment. In a lens, a line of its own; across the household, it cancels out. |
 
 ## The first version: homework
 
@@ -102,9 +104,10 @@ Each story has an identifier, a priority and a source.
 - **D5. Marking one-offs.** We can mark a transaction as one-off, with a note, so averages aren't swamped by it. _First; both._
 - **D6. Better or worse.** Year on year, allowing for inflation: are we spending more on normal things than before? _Later; one._
 - **D7. Year in review.** The year in totals, the biggest changes, the one-offs. Part of the yearly review (G2). _Next; both._
-- **D8. Savings rate.** The share of income not spent, per period and per year, under a definition shown on screen. _Later; one._
+- **D8. Savings rate.** The share of income not spent, per period and per year, under a definition shown on screen: income less spending, over income, where in a lens what came in from the other lenses counts with its income. Never a total of transfers into savings, which leaves out what came back out. _Later; one._
 - **D9. Search.** I can find when something was last paid and what it cost. _Now; one._
 - **D10. Income over time.** For each person, income per month over the last years: each month's total, the average, the lowest months and how often they come. A month opens onto its payments. _First; both._
+- **D11. Moved to savings.** In each lens, per period and per year, how much moved into savings, how much came back out, and the difference. _First; one._
 
 ### E. Categorising and trust
 
