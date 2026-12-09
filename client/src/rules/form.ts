@@ -6,6 +6,7 @@ import type { Match, Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
 import { formatAmount } from "../format.ts";
 import { parseAmountText } from "../transactions/filters.ts";
+import { ownKeyOf } from "../transactions/flow.ts";
 
 export type TextField = { text: string; regex: boolean };
 export type Direction = "both" | "in" | "out";
@@ -91,6 +92,20 @@ const accountsOf = (text: string): string[] =>
     .map((account) => account.trim())
     .filter((account) => account !== "");
 
+// The person's own accounts are given by key and shown by key; a rule holds account numbers,
+// which is what it matches, so both people see it take the same transactions. `accountNumbers`
+// is the number of each of the person's own accounts, by key, compact.
+type Numbers = Readonly<Record<string, string>>;
+
+const accountsText = (stored: readonly string[], accountNumbers: Numbers): string =>
+  stored.map((account) => ownKeyOf(account, accountNumbers) ?? account).join(", ");
+
+// Keys are lower case, so a key typed in capitals is still read as one.
+const numberOf = (entry: string, accountNumbers: Numbers): string => {
+  const key = entry.toLowerCase();
+  return Object.hasOwn(accountNumbers, key) ? accountNumbers[key] : entry;
+};
+
 const textOf = (phrases: string[] | undefined, pattern: string | undefined): TextField | null => {
   if (phrases !== undefined && pattern !== undefined) return null;
   if (pattern !== undefined) return { text: pattern, regex: true };
@@ -98,7 +113,7 @@ const textOf = (phrases: string[] | undefined, pattern: string | undefined): Tex
 };
 
 // Null for a rule this form cannot hold: phrases and an expression on the same text.
-export const formOf = (rule: Rule): RuleForm | null => {
+export const formOf = (rule: Rule, accountNumbers: Numbers): RuleForm | null => {
   const m = rule.match;
   const counterparty = textOf(m.counterparty_contains, m.counterparty_name);
   const description = textOf(m.description_contains, m.description);
@@ -113,7 +128,7 @@ export const formOf = (rule: Rule): RuleForm | null => {
     amountTo: m.amount_max === undefined ? "" : amountText(m.amount_max),
     dateFrom: m.date_from ?? "",
     dateTo: m.date_to ?? "",
-    counterpartyAccounts: (m.counterparty_accounts ?? []).join(", "),
+    counterpartyAccounts: accountsText(m.counterparty_accounts ?? [], accountNumbers),
     name: rule.name ?? "",
     takesFrom: m.takes_from ?? [],
   };
@@ -170,6 +185,7 @@ export const ruleOf = (
   form: RuleForm,
   id: string,
   accounts: readonly string[],
+  accountNumbers: Numbers,
   base: Rule | null = null,
 ): Made => {
   const problems: Problems = {};
@@ -182,9 +198,10 @@ export const ruleOf = (
 
   const storedAccounts = base?.match.counterparty_accounts;
   const counterpartyAccounts =
-    storedAccounts !== undefined && form.counterpartyAccounts === storedAccounts.join(", ")
+    storedAccounts !== undefined &&
+    form.counterpartyAccounts === accountsText(storedAccounts, accountNumbers)
       ? storedAccounts
-      : accountsOf(form.counterpartyAccounts);
+      : accountsOf(form.counterpartyAccounts).map((entry) => numberOf(entry, accountNumbers));
   const match: Match = {
     ...(form.accounts.length === 0 ? {} : { accounts: form.accounts }),
     ...(form.direction === "both" ? {} : { direction: form.direction }),

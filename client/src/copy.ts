@@ -391,7 +391,8 @@ export const rulesCopy = {
   dateFrom: "From",
   dateTo: "To",
   counterpartyAccounts: "Counterparty account",
-  counterpartyAccountsHint: "One or more, separated by commas.",
+  counterpartyAccountsHint:
+    "One or more, separated by commas. One of your own accounts can be given by its key.",
   name: "Name",
   takesOver: "On those days it takes over",
   takesOverHint: "None ticked: every transaction on those days.",

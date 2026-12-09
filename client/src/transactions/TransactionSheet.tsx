@@ -90,7 +90,11 @@ export function TransactionSheet({
         ];
       case "rule":
         return [
-          sheetCopy.byRule(why.position, why.rule.name, describeMatch(why.rule.match, names)),
+          sheetCopy.byRule(
+            why.position,
+            why.rule.name,
+            describeMatch(why.rule.match, names, accountNumbers),
+          ),
         ];
       case "none":
         return [sheetCopy.byNothing];

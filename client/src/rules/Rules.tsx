@@ -56,7 +56,11 @@ export function Rules(props: ScreenProps) {
       category === null ? tableCopy.uncategorised : (names.get(category) ?? category),
     [names],
   );
-  const wordsOf = useCallback((rule: Rule): string => describeMatch(rule.match, names), [names]);
+  const { accountNumbers } = store.data;
+  const wordsOf = useCallback(
+    (rule: Rule): string => describeMatch(rule.match, names, accountNumbers),
+    [names, accountNumbers],
+  );
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
   const uncategorisedLeft = useMemo(() => uncategorisedCount(rows), [rows]);

@@ -24,16 +24,23 @@ const householdParty = (account: string, lenses: readonly OwnerSet[]): Party => 
   owners: ownersOf(account, lenses),
 });
 
+// The key of the person's own account with this account number, written any way, or null for
+// anyone else's.
+export const ownKeyOf = (
+  account: string,
+  accountNumbers: Readonly<Record<string, string>>,
+): string | null => {
+  const plain = plainIban(account);
+  return Object.entries(accountNumbers).find(([, iban]) => iban === plain)?.[0] ?? null;
+};
+
 // The key of the person's own account that a transaction's counterparty account is, or null
 // for anyone else's, or none.
 export const ownAccountOf = (
   t: Transaction,
   accountNumbers: Readonly<Record<string, string>>,
-): string | null => {
-  if (t.counterparty_account === null) return null;
-  const theirs = plainIban(t.counterparty_account);
-  return Object.entries(accountNumbers).find(([, iban]) => iban === theirs)?.[0] ?? null;
-};
+): string | null =>
+  t.counterparty_account === null ? null : ownKeyOf(t.counterparty_account, accountNumbers);
 
 export const flowOf = (
   t: Transaction,

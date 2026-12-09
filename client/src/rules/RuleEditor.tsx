@@ -74,7 +74,7 @@ export function RuleEditor({
   );
   // Null for a rule the fields cannot hold; it can still be deleted.
   const [initial] = useState<RuleForm | null>(() =>
-    editing === null ? emptyForm() : formOf(editing.rule),
+    editing === null ? emptyForm() : formOf(editing.rule, store.data.accountNumbers),
   );
   const [form, setForm] = useState<RuleForm>(() => initial ?? emptyForm());
   const [mode, setMode] = useState<Mode>("edit");
@@ -101,14 +101,15 @@ export function RuleEditor({
 
   // The fields say their problems as they are typed, once Save has been tried; the preview
   // follows the typing as soon as it can.
-  const now = ruleOf(form, ruleId, lens.accounts, base);
+  const { accountNumbers } = store.data;
+  const now = ruleOf(form, ruleId, lens.accounts, accountNumbers, base);
   const problems = tried && !now.ok ? now.problems : {};
   // Save was tried with fields to change: the status line says so, as a problem.
   const summaryShown = tried && !now.ok && mode === "edit";
   const deferred = useDeferredValue(form);
   const made = useMemo(
-    () => ruleOf(deferred, ruleId, lens.accounts, base),
-    [deferred, ruleId, lens.accounts, base],
+    () => ruleOf(deferred, ruleId, lens.accounts, accountNumbers, base),
+    [deferred, ruleId, lens.accounts, accountNumbers, base],
   );
   const change = useMemo((): RulePreview | null => {
     if (mode === "delete") return previewOf({ kind: "remove", id: ruleId });

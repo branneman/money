@@ -1,9 +1,17 @@
 import type { Match } from "@money/shared";
 import { copy, matchWords } from "../copy.ts";
 import { formatAmount, formatDate } from "../format.ts";
+import { ownKeyOf } from "../transactions/flow.ts";
 
-export const describeMatch = (match: Match, names: ReadonlyMap<string, string>): string => {
+// `accountNumbers` is the account number of each of the person's own accounts, by key: a
+// counterparty account that is one of them is named by its key, as the table names it.
+export const describeMatch = (
+  match: Match,
+  names: ReadonlyMap<string, string>,
+  accountNumbers: Readonly<Record<string, string>>,
+): string => {
   const name = (key: string): string => names.get(key) ?? key;
+  const account = (number: string): string => ownKeyOf(number, accountNumbers) ?? number;
   const quoted = (list: readonly string[]): string =>
     list.map(matchWords.quote).join(matchWords.or);
   const phrases: string[] = [];
@@ -16,7 +24,9 @@ export const describeMatch = (match: Match, names: ReadonlyMap<string, string>):
   if (match.counterparty_name !== undefined)
     phrases.push(matchWords.counterpartyMatches(match.counterparty_name));
   if (match.counterparty_accounts !== undefined)
-    phrases.push(matchWords.counterpartyAccounts(match.counterparty_accounts.join(matchWords.or)));
+    phrases.push(
+      matchWords.counterpartyAccounts(match.counterparty_accounts.map(account).join(matchWords.or)),
+    );
   if (match.description_contains !== undefined)
     phrases.push(matchWords.descriptionContains(quoted(match.description_contains)));
   if (match.description !== undefined)
