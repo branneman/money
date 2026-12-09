@@ -244,14 +244,16 @@ export const tableCopy = {
   chooseCategory: "Choose a category",
   noCategories: "No categories yet. Add some under Categories.",
   setByHand: "Set by hand",
-  backToRules: "Back to the rules",
+  // Clears the category set by hand, so the rules apply again.
+  removeHand: (n: number) =>
+    n === 1 ? "Remove the hand-set category" : "Remove the hand-set categories",
   noneByHand: "None of these was set by hand.",
   datedRule: "A rule for these dates",
   saving: "Saving",
   setTo: (n: number, category: string) =>
     n === 1 ? `Set to ${category}.` : `${formatCount(n)} set to ${category}.`,
-  backTo: (n: number) =>
-    n === 1 ? "Back to its rules." : `${formatCount(n)} back to their rules.`,
+  removed: (n: number) =>
+    n === 1 ? "Hand-set category removed." : `${formatCount(n)} hand-set categories removed.`,
   conflicts: (n: number) =>
     n === 1
       ? "1 not saved: the other person had already set it. Theirs stands."
@@ -299,7 +301,6 @@ export const sheetCopy = {
   withoutRule: (position: number) => `by rule ${position}`,
   withoutNothing: "as no rule matches it",
   changeByHand: "Change it by hand",
-  backToRule: "Back to the rule",
   openRule: "Open the rule that set it",
 } as const;
 

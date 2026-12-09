@@ -57,7 +57,7 @@ export function SelectionBar({
               disabled={saving || handCount === 0}
               onClick={onBackToRules}
             >
-              {tableCopy.backToRules}
+              {tableCopy.removeHand(handCount)}
             </button>
             {handCount === 0 ? <p className={styles.hint}>{tableCopy.noneByHand}</p> : null}
           </div>

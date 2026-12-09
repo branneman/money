@@ -195,7 +195,7 @@ export function Transactions(props: ScreenProps) {
     const madeFrom = chosen;
     const ok =
       category === null
-        ? await send("screen", (version) => backToRules(these, version), tableCopy.backTo)
+        ? await send("screen", (version) => backToRules(these, version), tableCopy.removed)
         : await send(
             "screen",
             (version) => setByHand(these, version, category.id),
@@ -337,7 +337,7 @@ export function Transactions(props: ScreenProps) {
             )
           }
           onBackToRule={() =>
-            void send("sheet", (version) => backToRules([openRow], version), tableCopy.backTo)
+            void send("sheet", (version) => backToRules([openRow], version), tableCopy.removed)
           }
           onOpenRule={(ruleId) => navigate("rules", ruleId)}
           onClose={closeSheet}

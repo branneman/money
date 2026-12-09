@@ -140,7 +140,7 @@ export function TransactionSheet({
               disabled={saving}
               onClick={onBackToRule}
             >
-              {sheetCopy.backToRule}
+              {tableCopy.removeHand(1)}
             </button>
           ) : null}
           {why.kind === "rule" ? (
