@@ -35,6 +35,7 @@ const data: Data = {
   rules: {},
   overrides: {},
   accountNumbers: {},
+  otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },
 };
 

@@ -163,6 +163,7 @@ const emptyData = {
   rules: { ana: { version: 0, rules: [] } },
   overrides: { ana: { version: 0, overrides: [] } },
   accountNumbers: { a: "NL00BNKA0000000001" },
+  otherAccounts: { b: { owners: ["ben"], number: "NL00BNKA0000000002" } },
   preferences: { version: 2, defaultAccounts: { ana: "a" } },
 };
 
@@ -174,6 +175,27 @@ test("data parses a 200", async () => {
   if (result.kind === "ok") assert.equal(result.data.person, "ana");
   if (result.kind === "ok")
     assert.deepEqual(result.data.accountNumbers, { a: "NL00BNKA0000000001" });
+  if (result.kind === "ok")
+    assert.deepEqual(result.data.otherAccounts, {
+      b: { owners: ["ben"], number: "NL00BNKA0000000002" },
+    });
+});
+
+test("data with otherAccounts of the wrong shape is unavailable", async () => {
+  for (const otherAccounts of [
+    { b: { owners: "ben", number: "x" } },
+    { b: { owners: [], number: "x" } },
+    { b: { owners: ["ben"] } },
+  ]) {
+    const body = { ...emptyData, otherAccounts };
+    assert.deepEqual(await makeApi(replying(200, body).fetch).data(), { kind: "unavailable" });
+  }
+});
+
+test("data without otherAccounts is unavailable", async () => {
+  const missing: Record<string, unknown> = { ...emptyData };
+  delete missing["otherAccounts"];
+  assert.deepEqual(await makeApi(replying(200, missing).fetch).data(), { kind: "unavailable" });
 });
 
 test("data refuses account numbers that are not text, or missing", async () => {

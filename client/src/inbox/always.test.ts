@@ -51,6 +51,7 @@ const dataWith = (rules: Rule[]): Data => ({
   rules: { ana: { version: 3, rules } },
   overrides: {},
   accountNumbers: {},
+  otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },
 });
 const webshop = alwaysRule({

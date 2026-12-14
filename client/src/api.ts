@@ -6,6 +6,7 @@ import {
   type CategoriesDocument,
   type Category,
   type OverrideChange,
+  type OtherAccount,
   type OverridesDocument,
   type OwnerSet,
   type Parsed,
@@ -39,6 +40,8 @@ export type Data = {
   overrides: Record<string, OverridesDocument>;
   // The IBAN of each of the person's accounts that has one, by account key, compact.
   accountNumbers: Record<string, string>;
+  // The accounts of other people who share a set with the person, by account key.
+  otherAccounts: Record<string, OtherAccount>;
   // The person's own choices: the account each lens opens on.
   preferences: PreferencesDocument;
 };
@@ -108,6 +111,13 @@ const isLens = (value: unknown): value is OwnerSet =>
   isStrings(value["members"]) &&
   isStrings(value["accounts"]);
 
+const isOtherAccount = (value: unknown): value is OtherAccount =>
+  isRecord(value) &&
+  Array.isArray(value["owners"]) &&
+  value["owners"].length > 0 &&
+  isStrings(value["owners"]) &&
+  typeof value["number"] === "string";
+
 const readJson = async (response: Response): Promise<unknown> => {
   try {
     return await response.json();
@@ -134,12 +144,13 @@ const parseAll = <T>(
 
 const parseData = (body: unknown): Data | null => {
   if (!isRecord(body)) return null;
-  const { person, lenses, transactions, accountNumbers } = body;
+  const { person, lenses, transactions, accountNumbers, otherAccounts } = body;
   if (typeof person !== "string") return null;
   if (!Array.isArray(lenses) || !lenses.every(isLens)) return null;
   if (!Array.isArray(transactions) || !transactions.every(isTransaction)) return null;
   if (!isRecord(accountNumbers)) return null;
   if (!Object.values(accountNumbers).every((n) => typeof n === "string")) return null;
+  if (!isRecord(otherAccounts) || !Object.values(otherAccounts).every(isOtherAccount)) return null;
   const categories = parseCategories(body["categories"]);
   const rules = parseAll(body["rules"], parseRules);
   const overrides = parseAll(body["overrides"], parseOverrides);
@@ -154,6 +165,7 @@ const parseData = (body: unknown): Data | null => {
     rules,
     overrides,
     accountNumbers: accountNumbers as Record<string, string>,
+    otherAccounts: otherAccounts as Record<string, OtherAccount>,
     preferences: preferences.value,
   };
 };

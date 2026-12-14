@@ -44,6 +44,7 @@ const data: Data = {
   },
   overrides: {},
   accountNumbers: {},
+  otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },
 };
 const store = storeOf(data);
