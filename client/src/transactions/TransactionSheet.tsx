@@ -86,19 +86,13 @@ export function TransactionSheet({
           sheetCopy.byHand(why.by, formatDate(why.day)),
           sheetCopy.without(
             nameOf(why.without.category),
-            why.without.why.kind === "rule"
-              ? sheetCopy.withoutRule(why.without.why.index + 1)
-              : sheetCopy.withoutNothing,
+            why.without.rule === null
+              ? sheetCopy.withoutNothing
+              : sheetCopy.withoutRule(why.without.rule),
           ),
         ];
       case "rule":
-        return [
-          sheetCopy.byRule(
-            why.position,
-            why.rule.name,
-            describeMatch(why.rule.match, names, household),
-          ),
-        ];
+        return [sheetCopy.byRule(why.title, describeMatch(why.rule.match, names, household))];
       case "none":
         return [sheetCopy.byNothing];
     }

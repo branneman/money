@@ -299,13 +299,11 @@ export const sheetCopy = {
   category: "Category",
   why: "Why",
   byHand: (by: string, day: string) => `Set by hand by ${by} on ${day}.`,
-  byRule: (position: number, name: string | undefined, words: string) =>
-    name === undefined
-      ? `By rule ${position}: ${words}.`
-      : `By rule ${position}, ${name}: ${words}.`,
+  // A rule by its title, its name or else its category's, as the Rules screen names it.
+  byRule: (title: string, words: string) => `By ${title}: ${words}.`,
   byNothing: "No rule matches it.",
   without: (category: string, how: string) => `Without it: ${category}, ${how}.`,
-  withoutRule: (position: number) => `by rule ${position}`,
+  withoutRule: (title: string) => `by ${title}`,
   withoutNothing: "as no rule matches it",
   changeByHand: "Change it by hand",
   openRule: "Open the rule that set it",

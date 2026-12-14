@@ -1,18 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Categorised, Category, Rule, Transaction } from "@money/shared";
+import { sheetCopy } from "../copy.ts";
 import type { Row } from "./query.ts";
 import { explain } from "./why.ts";
 
-const category = (id: string): Category => ({
+const category = (id: string, name: string): Category => ({
   id,
-  name: id,
+  name,
   description: "",
   group: "day-to-day",
 });
-const categories = [category("c-groceries"), category("c-holidays")];
+const categories = [category("c-groceries", "Groceries"), category("c-holidays", "Holidays")];
 const rules: Rule[] = [
-  { id: "r-rent", category: "c-holidays", match: { description_contains: ["rent"] } },
+  {
+    id: "r-rent",
+    name: "The rent",
+    category: "c-holidays",
+    match: { description_contains: ["rent"] },
+  },
   { id: "r-shop", category: "c-groceries", match: { counterparty_contains: ["shop"] } },
 ];
 const transaction = {
@@ -27,7 +33,7 @@ const transaction = {
 } as Transaction;
 const row = (categorised: Categorised): Row => ({ transaction, categorised });
 
-test("by hand: who, the day, and what the rules would give without it", () => {
+test("by hand: who, the day, and what the rules would give without it, by which rule", () => {
   const why = explain(
     row({
       category: "c-holidays",
@@ -40,7 +46,8 @@ test("by hand: who, the day, and what the rules would give without it", () => {
     kind: "hand",
     by: "mila",
     day: "2026-12-02",
-    without: { category: "c-groceries", why: { kind: "rule", ruleId: "r-shop", index: 1 } },
+    // An unnamed rule is called by its category, as the Rules screen calls it.
+    without: { category: "c-groceries", rule: "Groceries" },
   });
 });
 
@@ -54,17 +61,34 @@ test("by hand, with no rule that would take it", () => {
     kind: "hand",
     by: "tom",
     day: "2026-01-05",
-    without: { category: null, why: { kind: "none" } },
+    without: { category: null, rule: null },
   });
 });
 
-test("by a rule: its place, counted from one, and the rule itself", () => {
+test("by a rule: the rule, and its title rather than its place in the list", () => {
   const why = explain(
     row({ category: "c-groceries", why: { kind: "rule", ruleId: "r-shop", index: 1 } }),
     rules,
     categories,
   );
-  assert.deepEqual(why, { kind: "rule", position: 2, rule: rules[1] });
+  assert.deepEqual(why, { kind: "rule", rule: rules[1], title: "Groceries" });
+  const named = explain(
+    row({ category: "c-holidays", why: { kind: "rule", ruleId: "r-rent", index: 0 } }),
+    rules,
+    categories,
+  );
+  assert.equal(named.kind === "rule" && named.title, "The rent");
+});
+
+test("the sheet's words name the rule by its title", () => {
+  assert.equal(
+    sheetCopy.byRule("Groceries", 'counterparty contains "shop"'),
+    'By Groceries: counterparty contains "shop".',
+  );
+  assert.equal(
+    sheetCopy.without("Groceries", sheetCopy.withoutRule("Groceries")),
+    "Without it: Groceries, by Groceries.",
+  );
 });
 
 test("a rule that is not where the categorising said is a bug", () => {
