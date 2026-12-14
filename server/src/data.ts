@@ -1,6 +1,6 @@
 // GET /api/data: everything the browser needs for one person, cut to the owner sets they
 // belong to. Nothing of any other set is read into the answer.
-import { plainIban, setsOfPerson } from "@money/shared";
+import { otherAccountsOf, plainIban, setsOfPerson } from "@money/shared";
 
 import { withSession } from "./api.ts";
 import type { Context } from "./api.ts";
@@ -17,7 +17,8 @@ export const data = (context: Context): Promise<Reply> =>
     const lenses = setsOfPerson(config, person.key);
     const accounts = [...new Set(lenses.flatMap((lens) => lens.accounts))];
     // The IBAN of each of those accounts that has one, so the browser can tell a payment to or
-    // from one of them. Another person's own account is not among them.
+    // from one of them. The accounts of other people are not among them; `otherAccounts` below
+    // holds those the person may name.
     const accountNumbers = Object.fromEntries(
       accounts.flatMap((key) => {
         const iban = config.accounts[key]?.iban;
@@ -55,6 +56,9 @@ export const data = (context: Context): Promise<Reply> =>
         rules: keyed(ruleDocs),
         overrides: keyed(overrideDocs),
         accountNumbers,
+        // The key, owners and number of each account of a person they share a set with, outside
+        // their own sets, so a payment to or from it can be named. Nothing of its transactions.
+        otherAccounts: otherAccountsOf(config, person.key),
         preferences: preferences.document,
       },
       VARY,

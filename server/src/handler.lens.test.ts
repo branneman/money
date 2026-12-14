@@ -35,6 +35,7 @@ type Data = {
   rules: Record<string, unknown>;
   overrides: Record<string, unknown>;
   accountNumbers: Record<string, string>;
+  otherAccounts: Record<string, { owners: string[]; number: string }>;
 };
 
 const dataOf = async (world: ServerWorld, cookie: string): Promise<Data> => {
@@ -61,10 +62,11 @@ describe("lenses", { concurrency: true }, () => {
         "bnka-solo": "NL00BNKA0000000001",
         "bnka-shared": "NL00BNKA0000000002",
       });
+      assert.deepEqual(data.otherAccounts, {});
     });
   });
 
-  test("ben's data holds only ana+ben, and nothing of ana's set anywhere", async () => {
+  test("ben's data holds only ana+ben, and of ana's set only her account's key, owners and number", async () => {
     await withWorld(async (world) => {
       const response = await get(world, await loggedIn(world, "ben"), "/api/data");
       const data = JSON.parse(response.body) as Data;
@@ -76,9 +78,13 @@ describe("lenses", { concurrency: true }, () => {
       assert.equal(countOf(data, "bnka-solo"), 0);
       assert.deepEqual(Object.keys(data.rules), ["ana+ben"]);
       assert.deepEqual(Object.keys(data.overrides), ["ana+ben"]);
-      assert.equal(response.body.includes("bnka-solo"), false);
       assert.deepEqual(data.accountNumbers, { "bnka-shared": "NL00BNKA0000000002" });
-      assert.equal(response.body.includes("NL00BNKA0000000001"), false);
+      assert.deepEqual(data.otherAccounts, {
+        "bnka-solo": { owners: ["ana"], number: "NL00BNKA0000000001" },
+      });
+      const elsewhere = JSON.stringify({ ...data, otherAccounts: null });
+      assert.equal(elsewhere.includes("bnka-solo"), false);
+      assert.equal(elsewhere.includes("NL00BNKA0000000001"), false);
     });
   });
 
@@ -179,7 +185,8 @@ describe("lenses", { concurrency: true }, () => {
       assert.ok(own.includes("r-zqleak01") && own.includes("zqleakphrase"));
       const ben = await loggedIn(world, "ben");
       const body = (await get(world, ben, "/api/data")).body;
-      for (const planted of ["r-zqleak01", "zqleakphrase", "solo-1", "bnka-solo"]) {
+      // The account's own key is not planted: ben may name it, as `otherAccounts` shows.
+      for (const planted of ["r-zqleak01", "zqleakphrase", "solo-1"]) {
         assert.equal(body.includes(planted), false, planted);
       }
       await writeFile(join(world.appDataDir, "categories.json"), "{ not json");

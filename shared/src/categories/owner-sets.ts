@@ -1,4 +1,5 @@
 import type { Config } from "../config/config.ts";
+import { plainIban } from "../util/iban.ts";
 
 export const OWNER_SET_KEY = /^[a-z][a-z0-9-]*(\+[a-z][a-z0-9-]*)*$/;
 
@@ -24,3 +25,26 @@ export const ownerSetsOf = (config: Config): OwnerSet[] => {
 
 export const setsOfPerson = (config: Config, person: string): OwnerSet[] =>
   ownerSetsOf(config).filter((set) => set.members.includes(person));
+
+export type OtherAccount = { owners: string[]; number: string };
+
+// The accounts outside a person's sets that they may still name a payment by: those whose
+// owners each share a set with the person, and that have an IBAN. Only the key, the owners
+// and the number: nothing of their transactions.
+export const otherAccountsOf = (config: Config, person: string): Record<string, OtherAccount> => {
+  const own = setsOfPerson(config, person);
+  const ownKeys = new Set(own.map((set) => set.key));
+  const people = new Set(own.flatMap((set) => set.members));
+  return Object.fromEntries(
+    ownerSetsOf(config)
+      .filter((set) => !ownKeys.has(set.key) && set.members.every((member) => people.has(member)))
+      .flatMap((set) =>
+        set.accounts.flatMap((key) => {
+          const iban = config.accounts[key]?.iban;
+          return iban === undefined
+            ? []
+            : [[key, { owners: set.members, number: plainIban(iban) }]];
+        }),
+      ),
+  );
+};
