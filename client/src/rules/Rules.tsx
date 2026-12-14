@@ -45,6 +45,7 @@ import {
   placeOfRule,
   resolveRules,
   settledPlace,
+  sheetRules,
   sheetSeen,
 } from "./place.ts";
 import type { LensRules } from "./place.ts";
@@ -273,8 +274,9 @@ export function Rules(props: ScreenProps) {
     if (settled !== null && urlOf(settled) !== key) replace(settled);
   });
 
-  // "Open" on an overlap, from the panel: once the other rule is drawn, it is shown as an
-  // arrival is. In a sheet, the sheet moves focus itself.
+  // "Open" on an overlap: the other rule is read in its place. On a laptop, once it is drawn,
+  // focus goes to its title beside the list and its row is scrolled into view; in a sheet, the
+  // sheet moves focus itself.
   const openOther = (id: string): void => {
     const other = rules.find((r) => r.id === id);
     if (other === undefined) throw new Error("an overlap named a rule the lens does not have");
@@ -295,12 +297,15 @@ export function Rules(props: ScreenProps) {
   };
 
   // Close, Escape, the backdrop or Back: the address names the tab alone, on the entry under
-  // the sheet once its own is gone. Back that jumped further, to another screen or an older
-  // entry of Rules, leaves the entry it reached as it was.
+  // the sheet once its own is gone. That entry names the rule the sheet opened on, which after
+  // "Open <other>" is not the one it shows, so every rule it has shown counts. Back that jumped
+  // further, to another screen or an older entry of Rules, leaves the entry it reached as it
+  // was.
   const closeSheet = (): void => {
     if (named === null) throw new Error("a sheet was closed with no rule named");
     setGone(null);
-    const next = afterSheet(placeOf(location.pathname, location.search, location.hash), named, tab);
+    const here = placeOf(location.pathname, location.search, location.hash);
+    const next = afterSheet(here, shownInSheet.current, tab);
     if (next !== null) replace(next);
   };
 
@@ -386,6 +391,13 @@ export function Rules(props: ScreenProps) {
       : gone !== null
         ? goneSide(gone)
         : null);
+  // On a phone, the sheet: the rule read, or its edit, or a new rule's.
+  const sheetShown = wide === false && side !== null && (edit !== null || sheetOpen);
+  // The rules the sheet has shown since it opened, for closing it (closeSheet).
+  const shownInSheet = useRef<readonly string[]>([]);
+  useEffect(() => {
+    shownInSheet.current = sheetRules(shownInSheet.current, sheetShown, sheetOpen ? named : null);
+  });
   // While a rule is edited, the rest of the screen rests: dimmed, and out of reach.
   const resting = editing !== null;
   const restClass = resting ? styles.resting : undefined;
@@ -495,7 +507,7 @@ export function Rules(props: ScreenProps) {
         />
       ) : null}
 
-      {wide === false && side !== null && (edit !== null || sheetOpen) ? (
+      {sheetShown ? (
         <RuleSheet side={side} onClose={closeSheet} returnFocus={() => focusBack(opener.current)} />
       ) : null}
     </div>

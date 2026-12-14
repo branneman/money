@@ -63,12 +63,28 @@ export const sheetSeen = (was: SheetSeen, key: string, wide: boolean | null): Sh
   return was.key === key ? was : { key, open: key };
 };
 
+// The rules a phone's sheet has shown since it opened, oldest first, or none once it is
+// closed. "Open <other>" reads another rule in the same sheet by changing the address of the
+// sheet's own entry, so the entry under the sheet still names the rule it opened on. The same
+// array when nothing changed.
+export const sheetRules = (
+  was: readonly string[],
+  open: boolean,
+  rule: string | null,
+): readonly string[] => {
+  if (!open) return was.length === 0 ? was : [];
+  return rule === null || was.includes(rule) ? was : [...was, rule];
+};
+
 // What a phone's sheet that closes writes on the entry the browser is at: the tab alone, when
-// that entry names the sheet's rule. Back one step, or a close of the sheet's own, is at such
-// an entry. Back can jump further, from the browser's history menu, to another screen or an
-// older entry of Rules; that entry is left as it was, so null.
-export const afterSheet = (here: Place, rule: string, tab: Tab): Place | null =>
-  here.screen === "rules" && here.rule === rule ? { screen: "rules", tab, rule: null } : null;
+// that entry names a rule the sheet has shown. Back one step, or a close of the sheet's own,
+// is at such an entry: the sheet's own names the rule it shows last, and the one under it the
+// rule it opened on. Back can jump further, from the browser's history menu, to another screen
+// or an older entry of Rules; that entry is left as it was, so null.
+export const afterSheet = (here: Place, shown: readonly string[], tab: Tab): Place | null =>
+  here.screen === "rules" && here.rule !== null && shown.includes(here.rule)
+    ? { screen: "rules", tab, rule: null }
+    : null;
 
 // The address the screen settles on. On a laptop, the tab and the rule read beside the list;
 // on a phone, the tab and the rule whose sheet is open, which may be one just deleted whose

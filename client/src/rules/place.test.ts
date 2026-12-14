@@ -9,6 +9,7 @@ import {
   placeOfRule,
   resolveRules,
   settledPlace,
+  sheetRules,
   sheetSeen,
 } from "./place.ts";
 
@@ -156,20 +157,53 @@ test("closing a sheet by Back rewrites the entry only when it names that sheet's
   // One step back, or a close of the sheet's own: the entry names the rule, and is left
   // naming the tab alone.
   assert.deepEqual(
-    afterSheet({ screen: "rules", tab: "common", rule: "r-shop" }, "r-shop", "common"),
+    afterSheet({ screen: "rules", tab: "common", rule: "r-shop" }, ["r-shop"], "common"),
     { screen: "rules", tab: "common", rule: null },
   );
   // A jump back to another screen, one naming the same rule included, leaves its entry as it
   // was.
-  assert.equal(afterSheet({ screen: "inbox" }, "r-shop", "common"), null);
-  assert.equal(afterSheet({ screen: "transactions", rule: "r-shop" }, "r-shop", "common"), null);
+  assert.equal(afterSheet({ screen: "inbox" }, ["r-shop"], "common"), null);
+  assert.equal(afterSheet({ screen: "transactions", rule: "r-shop" }, ["r-shop"], "common"), null);
   // So does a jump to an older entry of Rules, naming another rule or another tab alone.
   assert.equal(
-    afterSheet({ screen: "rules", tab: "between-us", rule: "r-ours" }, "r-shop", "common"),
+    afterSheet({ screen: "rules", tab: "between-us", rule: "r-ours" }, ["r-shop"], "common"),
     null,
   );
   assert.equal(
-    afterSheet({ screen: "rules", tab: "date-ranges", rule: null }, "r-shop", "common"),
+    afterSheet({ screen: "rules", tab: "date-ranges", rule: null }, ["r-shop"], "common"),
     null,
   );
+});
+
+test("Back after Open <other> in a sheet closes it on the entry naming the first rule", () => {
+  // The sheet opened on r-shop and then read r-other on its own entry, so the entry under it
+  // still names r-shop. Back lands there, and it is left naming the tab alone.
+  const shown = sheetRules(sheetRules(sheetRules([], true, "r-shop"), true, "r-other"), true, null);
+  assert.deepEqual(shown, ["r-shop", "r-other"]);
+  assert.deepEqual(
+    afterSheet({ screen: "rules", tab: "common", rule: "r-shop" }, shown, "common"),
+    {
+      screen: "rules",
+      tab: "common",
+      rule: null,
+    },
+  );
+  // Closed by its own means instead, it is at its own entry, which names the rule read last.
+  assert.deepEqual(
+    afterSheet({ screen: "rules", tab: "common", rule: "r-other" }, shown, "common"),
+    { screen: "rules", tab: "common", rule: null },
+  );
+  // A rule it never showed is an older entry, left as it was.
+  assert.equal(
+    afterSheet({ screen: "rules", tab: "common", rule: "r-third" }, shown, "common"),
+    null,
+  );
+});
+
+test("a closed sheet has shown no rules, and an unchanged one keeps its list", () => {
+  const shown = sheetRules([], true, "r-shop");
+  assert.equal(sheetRules(shown, true, "r-shop"), shown);
+  assert.deepEqual(sheetRules(shown, false, "r-shop"), []);
+  const none = sheetRules([], false, null);
+  assert.equal(sheetRules(none, false, null), none);
 });
