@@ -2,6 +2,8 @@ name: ci
 
 on:
   push:
+    # The branch demo holds the demo film and no code (docs/demo.md).
+    branches-ignore: [demo]
   pull_request:
 
 # Every job reads the repository and nothing else, except `publish`, which may also write

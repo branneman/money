@@ -1,0 +1,68 @@
+name: demo
+
+# Records the demo film over the synthetic fixtures (docs/demo.md) and publishes it on the
+# branch `demo`, which holds the film and nothing else: one commit, replaced on every run, so
+# the README shows the latest film without a commit on main for each recording, and old films
+# do not pile up in the history. It runs when what the film shows may have changed, and by
+# hand. The image is not involved: Chrome and ffmpeg are the runner's.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "client/**"
+      - "fixtures/**"
+      - "scripts/demo/**"
+      - ".github/workflows/demo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer commit's film replaces an older one's, so an older run still going is stopped.
+concurrency:
+  group: demo
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # to replace the branch demo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+
+      # The runner has Google Chrome; ffmpeg comes from Ubuntu's own archive.
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+
+      - name: Record the film
+        run: node scripts/demo/record.ts --out "$RUNNER_TEMP/demo"
+
+      # A branch of one commit with no parent, pushed over the last one.
+      - name: Publish on the branch demo
+        working-directory: ${{ runner.temp }}/demo
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          printf '%s\n' \
+            "# The demo film" \
+            "" \
+            "Recorded from $GITHUB_SHA by .github/workflows/demo.yml, over the synthetic fixtures." \
+            "This branch is replaced on every recording. How it is made: docs/demo.md on main." \
+            > README.md
+          git init --quiet --initial-branch demo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md money.gif money.mp4
+          git commit --quiet --message "The demo film of $GITHUB_SHA"
+          git push --force --quiet \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" demo

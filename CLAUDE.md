@@ -24,6 +24,7 @@ The production system handles real bank data. That data must stay in the EU, so 
 - `npm run typecheck`: type-check (`tsc --noEmit`)
 - `npm run lint`: ESLint. `npm run format`: Prettier, writing. `npm run format:check`: Prettier, checking. All three take their files from git, so whatever a checkout keeps out of git, `.git/info/exclude` and the worktrees under `.claude/worktrees/` included, is never read. `tsc` and `npm test` reach only the folders they name.
 - `npm run fixtures`: regenerate `fixtures/archive/` after changing the generator. Never edit the year files by hand; a test fails if they drift from the generator.
+- `npm run demo`: record the README's demo film over the fixtures, into `tmp/demo/out/` (docs/demo.md). It needs Chrome and `ffmpeg`, which are not dependencies. CI records it from `main` and publishes it on the branch `demo`.
 - The pre-commit hook (`.githooks/pre-commit`) runs typecheck, lint, format check and tests on the whole repo. Never bypass it with `--no-verify`.
 - `npm run dev`: the client, rebuilt on change, and the app's server over the fixtures, on `http://localhost:8080`, with their data under `tmp/dev/`. Reload the page after a change. The fixture logins are in docs/app.md.
 - `npm run build:client`: the client's production build, into `client/dist/`.
@@ -94,7 +95,8 @@ android/           the Android app: a WebView around the client, its
                    self-update
 bin/money          the command the image puts on the path
 Dockerfile         the image; .dockerignore lets in only what it needs
-scripts/           repository checks, and the image check
+scripts/           repository checks, the image check, and the demo
+                   film's recorder (demo/)
 docs/              durable design docs, flat
   specs/           one dated spec per slice
 tmp/               gitignored: sandbox data, state and key; the

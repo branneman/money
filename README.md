@@ -2,6 +2,10 @@
 
 A household's own app over its own bank history: to see where the money actually went, to decide together what to change, and to plan the year ahead. It keeps every transaction from the household's bank accounts in an archive of its own, and puts an app on top that categorises them by rules and, later, holds the household's budgets, pots and year plan.
 
+![Money over invented data: the inbox in each person's view, one choice that makes a rule for 81 transactions, the transactions grouped by month, one transaction opened, the rules and the categories.](https://raw.githubusercontent.com/branneman/money/demo/money.gif)
+
+Recorded from the synthetic data, by a script, after every change to the app ([docs/demo.md](docs/demo.md)). [The same as an MP4](https://github.com/branneman/money/blob/demo/money.mp4), to send on.
+
 ## What it is for
 
 Most of a household's money decisions wait on knowing what the past actually cost: a grocery budget, what to set aside each month for the costs that come once a year, a budget for the summer holiday, whether to spend less and on what. Money answers those first, from a year or more of history, and then helps keep to what was decided.
@@ -46,6 +50,7 @@ And around all of it:
 - [docs/android.md](docs/android.md): the Android app: building, releasing and installing it, and how it updates itself.
 - [docs/infra.md](docs/infra.md): how this is hosted, backed up and monitored.
 - [docs/testing.md](docs/testing.md): how this is tested.
+- [docs/demo.md](docs/demo.md): the demo film above: what it shows, and how it is recorded.
 - [docs/sandbox.md](docs/sandbox.md): running the sync against the Enable Banking sandbox.
 
 ## Development data
