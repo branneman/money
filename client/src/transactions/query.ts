@@ -6,6 +6,13 @@ import { counterpartyAccountOf } from "./flow.ts";
 
 export type Row = { transaction: Transaction; categorised: Categorised };
 
+// Where a category would be, the key of a transfer between own accounts: in the category
+// filter, beside the categories and null for uncategorised, and as a group. No category id
+// takes this form.
+export const OWN_ACCOUNTS = "own-accounts";
+
+export const categoryKeyOf = (c: Categorised): string | null => (c.own ? OWN_ACCOUNTS : c.category);
+
 export type Filters = {
   search: string;
   accounts: string[];
@@ -65,13 +72,18 @@ const keeps =
     const { transaction: t, categorised: c } = row;
     if (needle !== "" && !found(t, needle, household)) return false;
     if (filters.accounts.length > 0 && !filters.accounts.includes(t.account)) return false;
-    if (filters.categories.length > 0 && !filters.categories.includes(c.category)) return false;
-    if (filters.how.length > 0 && !filters.how.includes(c.why.kind)) return false;
+    if (filters.categories.length > 0 && !filters.categories.includes(categoryKeyOf(c)))
+      return false;
+    // How a category was set: a transfer between own accounts has none, so it is never one.
+    if (filters.how.length > 0 && (c.own || !filters.how.includes(c.why.kind))) return false;
     if (filters.direction === "in" && !(t.amount > 0)) return false;
     if (filters.direction === "out" && !(t.amount < 0)) return false;
     if (filters.from !== null && t.date < filters.from) return false;
     if (filters.to !== null && t.date > filters.to) return false;
-    if (filters.rule !== null && !(c.why.kind === "rule" && c.why.ruleId === filters.rule))
+    if (
+      filters.rule !== null &&
+      !(!c.own && c.why.kind === "rule" && c.why.ruleId === filters.rule)
+    )
       return false;
     const size = Math.abs(t.amount);
     if (filters.amountMin !== null && size < filters.amountMin) return false;
@@ -137,7 +149,7 @@ const keyOf = (by: GroupBy, row: Row): string => {
     case "year":
       return t.date.slice(0, 4);
     case "category":
-      return row.categorised.category ?? UNCATEGORISED;
+      return categoryKeyOf(row.categorised) ?? UNCATEGORISED;
     case "counterparty":
       return t.counterparty_name ?? "";
     case "account":

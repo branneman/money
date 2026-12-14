@@ -6,6 +6,7 @@ import { householdOf } from "../household.ts";
 import { datedRule, datedRulePreview, defaultTakesFrom } from "./dated-rule.ts";
 
 const household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
+const noOwn: ReadonlySet<string> = new Set();
 
 test("datedRule puts the dates and takes_from in match", () => {
   assert.deepEqual(
@@ -71,6 +72,7 @@ test("the preview of a dated rule moves what it takes over and leaves a salary a
       amount,
       currency: "EUR",
       counterparty_name: counterparty,
+      counterparty_account: null,
       description: "",
     }) as Transaction;
   const transactions = [
@@ -101,9 +103,9 @@ test("the preview of a dated rule moves what it takes over and leaves a salary a
     takesFrom: defaultTakesFrom(categories),
   });
   // "Before" is what the store already holds; the preview works out only "after".
-  const before = categoriseAll(transactions, rules, overrides, categories);
+  const before = categoriseAll(transactions, rules, overrides, categories, noOwn);
   const moves = datedRulePreview(
-    { transactions, rules, overrides, categories, household, before },
+    { transactions, rules, overrides, categories, household, own: noOwn, before },
     rule,
   );
   assert.deepEqual(
@@ -125,6 +127,7 @@ test("the preview of a rule whose id is already there is null", () => {
         overrides: [],
         categories: [],
         household,
+        own: noOwn,
         before: new Map(),
       },
       rule,
@@ -145,6 +148,7 @@ test("a first dated rule on an older list shows the moves of putting it in order
       amount: -100,
       currency: "EUR",
       counterparty_name: "Corner Shop",
+      counterparty_account: null,
       description: "",
     }) as Transaction;
   const transactions = [t("july", "2025-07-14"), t("august", "2025-08-14")];
@@ -164,7 +168,8 @@ test("a first dated rule on an older list shows the moves of putting it in order
       overrides: [],
       categories,
       household,
-      before: categoriseAll(transactions, older, [], categories),
+      own: noOwn,
+      before: categoriseAll(transactions, older, [], categories, noOwn),
     },
     datedRule({
       id: "r-nothing",
@@ -178,5 +183,49 @@ test("a first dated rule on an older list shows the moves of putting it in order
   assert.deepEqual(
     moves?.map((m) => ({ from: m.from, to: m.to, ids: m.transactions.map((x) => x.id) })),
     [{ from: "c-groceries", to: "c-holidays", ids: ["july"] }],
+  );
+});
+
+test("the preview of a dated rule moves nothing between own accounts", () => {
+  const categories: Category[] = [
+    { id: "c-holidays", name: "c-holidays", description: "", group: "irregular" },
+  ];
+  const savings = "NL00BNKA0000000002";
+  const own: ReadonlySet<string> = new Set([savings]);
+  const t = (id: string, counterpartyAccount: string | null) =>
+    ({
+      account: "joint",
+      source: "api",
+      id,
+      date: "2025-07-14",
+      amount: -100,
+      currency: "EUR",
+      counterparty_name: "Corner Shop",
+      counterparty_account: counterpartyAccount,
+      description: "",
+    }) as Transaction;
+  const transactions = [t("shop", null), t("transfer", savings)];
+  const moves = datedRulePreview(
+    {
+      transactions,
+      rules: [],
+      overrides: [],
+      categories,
+      household,
+      own,
+      before: categoriseAll(transactions, [], [], categories, own),
+    },
+    datedRule({
+      id: "r-summer25",
+      name: "Summer 2025",
+      from: "2025-07-12",
+      to: "2025-07-20",
+      category: "c-holidays",
+      takesFrom: ["uncategorised"],
+    }),
+  );
+  assert.deepEqual(
+    moves?.map((m) => ({ from: m.from, to: m.to, ids: m.transactions.map((x) => x.id) })),
+    [{ from: null, to: "c-holidays", ids: ["shop"] }],
   );
 });

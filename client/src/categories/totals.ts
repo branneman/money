@@ -12,6 +12,7 @@ export const thisYear = (now: Date): string => now.toISOString().slice(0, 4);
 export type Total = { amount: number; currency: string | null };
 
 // For each category that has some, the total of this year's transactions categorised as it.
+// A transfer between own accounts has no category, so it adds to none.
 export const yearTotals = (
   transactions: readonly Transaction[],
   categorised: ReadonlyMap<string, Categorised>,
@@ -20,8 +21,9 @@ export const yearTotals = (
   const totals = new Map<string, Total>();
   for (const t of transactions) {
     if (t.date.slice(0, 4) !== year) continue;
-    const category = categorised.get(identityOf(t))?.category ?? null;
-    if (category === null) continue;
+    const c = categorised.get(identityOf(t));
+    if (c === undefined || c.own || c.category === null) continue;
+    const category = c.category;
     const so_far = totals.get(category);
     totals.set(
       category,

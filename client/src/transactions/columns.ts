@@ -7,10 +7,11 @@
 // until it arrives, so every digit is as wide as any other: a date is as wide as any other
 // with as many digits in its day, the same month and a year or none, and an amount as wide as
 // any other with as many digits and the same sign and currency, so the largest stands for all.
-import type { Categorised, Transaction } from "@money/shared";
+import type { Transaction, Why } from "@money/shared";
 
 import { tableCopy } from "../copy.ts";
 import { formatColumnAmount, formatShortDate } from "../format.ts";
+import { categoryKeyOf } from "./query.ts";
 import type { Row } from "./query.ts";
 
 // Widths in em, at the rows' text size.
@@ -32,8 +33,9 @@ const DOT_EM = 1;
 // A little over what the words measure, so rounding in the layout never cuts the last letter.
 const SLACK_EM = 0.05;
 
-// How a category was given, which decides the mark after its name.
-type Kind = Categorised["why"]["kind"];
+// How a category was given, which decides the mark after its name. A transfer between own
+// accounts carries no mark, as an uncategorised one does not, and no dot.
+type Kind = Why["kind"];
 const KINDS: readonly Kind[] = ["none", "rule", "hand"];
 
 const markOf = (kind: Kind): string =>
@@ -72,12 +74,14 @@ export const samplesOf = (
     const before = sides[side];
     if (before === undefined || Math.abs(t.amount) > Math.abs(before.amount)) sides[side] = t;
 
-    let kinds = categories.get(c.category);
+    const key = categoryKeyOf(c);
+    let kinds = categories.get(key);
     if (kinds === undefined) {
       kinds = [undefined, undefined, undefined];
-      categories.set(c.category, kinds);
+      categories.set(key, kinds);
     }
-    kinds[KINDS.indexOf(c.why.kind)] = c.why.kind;
+    const kind = c.own ? "none" : c.why.kind;
+    kinds[KINDS.indexOf(kind)] = kind;
   }
 
   const shown = <T>(items: readonly (T | undefined)[]): T[] =>

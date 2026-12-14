@@ -1,9 +1,16 @@
-import { cleanText, counterpartyKey, identityOf, phraseMatches } from "@money/shared";
+import {
+  cleanText,
+  counterpartyKey,
+  identityOf,
+  isUncategorised,
+  phraseMatches,
+} from "@money/shared";
 import type { Category, Rule, Transaction } from "@money/shared";
 import type { Row } from "../transactions/query.ts";
 
+// A transfer between own accounts has no category, and is not waiting for one.
 export const uncategorisedCount = (rows: readonly Row[]): number =>
-  rows.filter((r) => r.categorised.category === null).length;
+  rows.filter((r) => isUncategorised(r.categorised)).length;
 
 // What the inbox says once its queue is empty. What still waits is whatever is uncategorised:
 // the skipped rows, less any a rule or the other person categorised since they were skipped.
@@ -61,7 +68,7 @@ export const uncategorisedQueue = (
   order: InboxOrder = "newest",
 ): Row[] => {
   const waiting = rows.filter(
-    (r) => r.categorised.category === null && !skipped.has(identityOf(r.transaction)),
+    (r) => isUncategorised(r.categorised) && !skipped.has(identityOf(r.transaction)),
   );
   switch (order) {
     case "newest":
@@ -90,7 +97,7 @@ export const alwaysRule = (input: { id: string; phrase: string; category: string
 export const wouldTake = (phrase: string, rows: readonly Row[]): number =>
   rows.filter(
     (r) =>
-      r.categorised.category === null &&
+      isUncategorised(r.categorised) &&
       r.transaction.counterparty_name !== null &&
       phraseMatches(phrase, r.transaction.counterparty_name),
   ).length;

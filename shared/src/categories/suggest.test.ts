@@ -9,10 +9,12 @@ import { suggest } from "./suggest.ts";
 import { counterpartyKey } from "./text.ts";
 
 const hand: Categorised = {
+  own: false,
   category: "g",
   why: { kind: "hand", by: "alex", at: "2026-01-01T00:00:00Z" },
 };
 const rule = (category: string): Categorised => ({
+  own: false,
   category,
   why: { kind: "rule", ruleId: "r1", index: 0 },
 });
@@ -52,7 +54,7 @@ test("two by hand and one by rule is by hand; exactly half is by rule", () => {
 });
 
 test("hand-set transactions in a losing category do not change the winner's how", () => {
-  const handFun: Categorised = { category: "fun", why: hand.why };
+  const handFun: Categorised = { own: false, category: "fun", why: hand.why };
   const { transactions, categorised } = world([
     [shop("a"), rule("g")],
     [shop("b"), rule("g")],
@@ -83,7 +85,7 @@ test("null without a key, and for a key nobody else has", () => {
 
 test("uncategorised and unknown transactions are not counted", () => {
   const { transactions, categorised } = world([
-    [shop("a"), { category: null, why: { kind: "none" } }],
+    [shop("a"), { own: false, category: null, why: { kind: "none" } }],
   ]);
   assert.equal(suggest(shop("s"), [...transactions, shop("b")], categorised), null);
 });
@@ -109,6 +111,19 @@ test("how is rule unless most of the winner's are by hand", () => {
   assert.deepEqual(suggest(shop("s"), transactions, categorised), {
     category: "g",
     count: 3,
+    how: "rule",
+  });
+});
+
+test("transfers between own accounts are not counted", () => {
+  const { transactions, categorised } = world([
+    [shop("a"), { own: true }],
+    [shop("b"), { own: true }],
+    [shop("c"), rule("g")],
+  ]);
+  assert.deepEqual(suggest(shop("s"), transactions, categorised), {
+    category: "g",
+    count: 1,
     how: "rule",
   });
 });

@@ -18,7 +18,7 @@ import {
 import { EMPTY_FILTERS } from "./query.ts";
 import type { Row } from "./query.ts";
 
-const none: Categorised = { category: null, why: { kind: "none" } };
+const none: Categorised = { own: false, category: null, why: { kind: "none" } };
 const row = (date: string): Row => ({
   transaction: { account: "joint", source: "api", id: date, date, amount: -1 } as Transaction,
   categorised: none,

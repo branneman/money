@@ -21,6 +21,8 @@ export const ruleStats = (
   const handBy = new Map<string, number>();
   const bump = (map: Map<string, number>, id: string) => map.set(id, (map.get(id) ?? 0) + 1);
   for (const { transaction, categorised } of rows) {
+    // No rule sees a transfer between own accounts, and no hand sets its category.
+    if (categorised.own) continue;
     if (categorised.why.kind === "rule") bump(takenBy, categorised.why.ruleId);
     else if (categorised.why.kind === "hand") {
       const would = categoriseOne(transaction, rules, new Map(), categories).why;

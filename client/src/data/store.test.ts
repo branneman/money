@@ -1,9 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { CATEGORY_ID, RULE_ID, identityOf, type Transaction } from "@money/shared";
+import {
+  CATEGORY_ID,
+  RULE_ID,
+  identityOf,
+  type Categorised,
+  type Transaction,
+} from "@money/shared";
 import type { Data } from "../api.ts";
 import {
   newId,
+  ownNumbersOf,
   storeOf,
   withCategories,
   withOverrides,
@@ -60,13 +67,18 @@ const data: Data = {
   otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },
 };
+// What a transaction was given, which a test here expects to be a category or uncategorised.
+const categoryOf = (c: Categorised | undefined): string | null => {
+  assert.ok(c !== undefined && !c.own, "expected a category or uncategorised");
+  return c.category;
+};
 const first = data.transactions[0];
 const second = data.transactions[1];
 
 test("storeOf categorises each set's transactions with that set's rules", () => {
   const store = storeOf(data);
-  assert.equal(store.categorised.get(identityOf(first))?.category, "c-aaaaaaaa");
-  assert.equal(store.categorised.get(identityOf(second))?.category, null);
+  assert.equal(categoryOf(store.categorised.get(identityOf(first))), "c-aaaaaaaa");
+  assert.equal(categoryOf(store.categorised.get(identityOf(second))), null);
 });
 
 test("withRules recategorises only that set", () => {
@@ -77,7 +89,7 @@ test("withRules recategorises only that set", () => {
       { id: "r-cccccccc", category: "c-bbbbbbbb", match: { counterparty_contains: ["shop"] } },
     ],
   });
-  assert.equal(next.categorised.get(identityOf(second))?.category, "c-bbbbbbbb");
+  assert.equal(categoryOf(next.categorised.get(identityOf(second))), "c-bbbbbbbb");
   assert.equal(next.categorised.get(identityOf(first)), store.categorised.get(identityOf(first)));
   assert.equal(next.data.rules["ana+bo"]?.version, 1);
   assert.equal(store.data.rules["ana+bo"], undefined);
@@ -104,7 +116,7 @@ test("withSavedRules takes the planned categorising when the saved rules are the
     next.categorised.get(identityOf(second)),
     planned.categorised.get(identityOf(second)),
   );
-  assert.equal(next.categorised.get(identityOf(second))?.category, "c-bbbbbbbb");
+  assert.equal(categoryOf(next.categorised.get(identityOf(second))), "c-bbbbbbbb");
   assert.equal(next.categorised.get(identityOf(first)), store.categorised.get(identityOf(first)));
   assert.equal(next.data.rules["ana+bo"]?.version, 1);
 });
@@ -113,9 +125,9 @@ test("withSavedRules works the set out again when the saved rules are not the pl
   const store = storeOf(data);
   const theirs = [{ ...shopRules[0], category: "c-aaaaaaaa" }];
   const next = withSavedRules(store, data.lenses[1], { version: 2, rules: theirs }, planFor(store));
-  assert.equal(next.categorised.get(identityOf(second))?.category, "c-aaaaaaaa");
+  assert.equal(categoryOf(next.categorised.get(identityOf(second))), "c-aaaaaaaa");
   const unplanned = withSavedRules(store, data.lenses[1], { version: 2, rules: theirs }, null);
-  assert.equal(unplanned.categorised.get(identityOf(second))?.category, "c-aaaaaaaa");
+  assert.equal(categoryOf(unplanned.categorised.get(identityOf(second))), "c-aaaaaaaa");
 });
 
 test("withOverrides applies a hand choice to that set only", () => {
@@ -131,7 +143,7 @@ test("withOverrides applies a hand choice to that set only", () => {
       },
     ],
   });
-  assert.equal(next.categorised.get(identityOf(first))?.category, "c-bbbbbbbb");
+  assert.equal(categoryOf(next.categorised.get(identityOf(first))), "c-bbbbbbbb");
   assert.equal(next.categorised.get(identityOf(second)), store.categorised.get(identityOf(second)));
 });
 
@@ -144,7 +156,7 @@ test("withCategories recategorises every set", () => {
       category("c-bbbbbbbb", "Fun"),
     ],
   });
-  assert.equal(next.categorised.get(identityOf(first))?.category, null);
+  assert.equal(categoryOf(next.categorised.get(identityOf(first))), null);
   assert.equal(next.data.categories.version, 2);
 });
 
@@ -171,4 +183,51 @@ test("newId skips bytes of 252 and over, and refills", () => {
   assert.match(id, CATEGORY_ID);
   assert.equal(id.length, 14);
   assert.equal(id.slice(2), "abcdefghijkl");
+});
+
+test("a transfer between a set's own accounts is own; one to another set's account is not, in either set", () => {
+  const numbers = {
+    "ana-current": "NL00BNKA0000000001",
+    "ana-savings": "NL00BNKA0000000002",
+    "ana-bo-joint": "NL00BNKA0000000003",
+  };
+  const ana = { key: "ana", members: ["ana"], accounts: ["ana-current", "ana-savings"] };
+  const joint = { key: "ana+bo", members: ["ana", "bo"], accounts: ["ana-bo-joint"] };
+  const toSavings = {
+    ...tx("ana-current", "s", "Savings"),
+    counterparty_account: "nl00 bnka 0000 0000 02",
+  };
+  const toJoint = {
+    ...tx("ana-current", "j", "Shop"),
+    counterparty_account: numbers["ana-bo-joint"],
+  };
+  const fromAna = {
+    ...tx("ana-bo-joint", "a", "Shop"),
+    amount: 1000,
+    counterparty_account: numbers["ana-current"],
+  };
+  const store = storeOf({
+    ...data,
+    lenses: [ana, joint],
+    transactions: [toSavings, toJoint, fromAna],
+    accountNumbers: numbers,
+  });
+  assert.deepEqual([...ownNumbersOf(store.data, ana)].sort(), [
+    numbers["ana-current"],
+    numbers["ana-savings"],
+  ]);
+  assert.deepEqual([...ownNumbersOf(store.data, joint)], [numbers["ana-bo-joint"]]);
+  assert.deepEqual(store.categorised.get(identityOf(toSavings)), { own: true });
+  // The contribution to the shared account keeps its category in the private set, and is
+  // uncategorised in the shared one: neither set holds the other's numbers.
+  assert.deepEqual(store.categorised.get(identityOf(toJoint)), {
+    own: false,
+    category: "c-aaaaaaaa",
+    why: { kind: "rule", ruleId: "r-aaaaaaaa", index: 0 },
+  });
+  assert.deepEqual(store.categorised.get(identityOf(fromAna)), {
+    own: false,
+    category: null,
+    why: { kind: "none" },
+  });
 });

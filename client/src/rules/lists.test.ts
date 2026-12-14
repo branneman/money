@@ -132,6 +132,7 @@ const row = (id: string, date: string, categorised: Categorised): Row => ({
   categorised,
 });
 const byRule = (ruleId: string): Categorised => ({
+  own: false,
   category: "c-1",
   why: { kind: "rule", ruleId, index: 0 },
 });
@@ -141,7 +142,11 @@ test("the latest a rule takes: its newest rows, newest first", () => {
     row("a", "2025-01-01", byRule("r-1")),
     row("b", "2025-03-01", byRule("r-1")),
     row("c", "2025-06-01", byRule("r-2")),
-    row("d", "2025-05-01", { category: "c-1", why: { kind: "hand", by: "mila", at: "t" } }),
+    row("d", "2025-05-01", {
+      own: false,
+      category: "c-1",
+      why: { kind: "hand", by: "mila", at: "t" },
+    }),
     row("e", "2025-02-01", byRule("r-1")),
     row("f", "2025-04-01", byRule("r-1")),
     row("g", "2024-12-01", byRule("r-1")),

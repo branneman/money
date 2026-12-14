@@ -1,18 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { isUncategorised } from "@money/shared";
 import type { Categorised, Transaction } from "@money/shared";
 
 import { tableCopy } from "../copy.ts";
 import { formatColumnAmount, formatShortDate } from "../format.ts";
 import { samplesOf, widthsOf } from "./columns.ts";
+import { OWN_ACCOUNTS } from "./query.ts";
 import type { Row } from "./query.ts";
 
-const none: Categorised = { category: null, why: { kind: "none" } };
+const none: Categorised = { own: false, category: null, why: { kind: "none" } };
 const byRule = (category: string): Categorised => ({
+  own: false,
   category,
   why: { kind: "rule", ruleId: "r1", index: 0 },
 });
 const byHand = (category: string): Categorised => ({
+  own: false,
   category,
   why: { kind: "hand", by: "mila", at: "2026-01-01T00:00:00Z" },
 });
@@ -34,7 +38,11 @@ const row = (
   } as Transaction,
   categorised,
 });
-const names: Record<string, string> = { food: "Food", home: "Home and garden" };
+const names: Record<string, string> = {
+  food: "Food",
+  home: "Home and garden",
+  [OWN_ACCOUNTS]: tableCopy.ownAccounts,
+};
 const nameOf = (category: string | null): string =>
   category === null ? tableCopy.uncategorised : (names[category] ?? category);
 
@@ -131,7 +139,8 @@ test("a column is as wide as its widest text, the dot included, and a little ove
 test("the samples are as wide as every row measured one by one", () => {
   // A year of days, amounts of every size and sign, and every way of being categorised.
   const rows: Row[] = [];
-  const whys = [none, byRule("food"), byHand("food"), byRule("home"), byHand("home")];
+  const own: Categorised = { own: true };
+  const whys = [none, byRule("food"), byHand("food"), byRule("home"), byHand("home"), own];
   for (let i = 0; i < 800; i++) {
     const day = new Date(Date.UTC(2025, 6, 1) + i * 86_400_000).toISOString().slice(0, 10);
     const amount = ((i * 7919) % 2_000_003) * (i % 3 === 0 ? 1 : -1);
@@ -143,6 +152,7 @@ test("the samples are as wide as every row measured one by one", () => {
   const slack = 0.05;
   const widest = (texts: string[]): number => Math.max(...texts.map(measure)) + slack;
   const categoryText = ({ categorised: c }: Row): string => {
+    if (c.own) return nameOf(OWN_ACCOUNTS);
     const mark =
       c.why.kind === "hand"
         ? tableCopy.markHand
@@ -164,8 +174,16 @@ test("the samples are as wide as every row measured one by one", () => {
     category: Math.max(
       measure(tableCopy.columns.category) + slack,
       ...rows.map(
-        (r) => measure(categoryText(r)) + (r.categorised.category === null ? 1 : 0) + slack,
+        (r) => measure(categoryText(r)) + (isUncategorised(r.categorised) ? 1 : 0) + slack,
       ),
     ),
   });
+});
+
+test("a transfer between own accounts reads Own accounts, without the dot or a mark", () => {
+  const samples = samplesOf([row("2026-03-12", -1, { own: true })], [], 2026, nameOf);
+  assert.deepEqual(samples.category, [
+    { text: tableCopy.columns.category, dot: false },
+    { text: "Own accounts", dot: false },
+  ]);
 });

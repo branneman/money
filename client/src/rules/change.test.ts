@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { categoriseAll } from "@money/shared";
+import { categoriseAll, identityOf } from "@money/shared";
 import type { Category, Override, Rule, Transaction } from "@money/shared";
 import { householdOf } from "../household.ts";
 import {
@@ -53,6 +53,7 @@ const transactions = [tx("1", "corner shop"), tx("2", "corner shop"), tx("3", "b
 const food = rule("r-food0001", "c-food0001", "shop");
 const everything: Rule = { id: "r-all00001", category: "c-shop0001", match: {} };
 const rules = [food, everything];
+const noOwn: ReadonlySet<string> = new Set();
 
 const lens = (overrides: Override[] = []) => ({
   transactions,
@@ -60,7 +61,8 @@ const lens = (overrides: Override[] = []) => ({
   overrides,
   categories,
   household: householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} }),
-  before: categoriseAll(transactions, rules, overrides, categories),
+  own: noOwn,
+  before: categoriseAll(transactions, rules, overrides, categories, noOwn),
 });
 
 test("an edit previews what changes category, and the rules it would save", () => {
@@ -73,7 +75,7 @@ test("an edit previews what changes category, and the rules it would save", () =
   assert.equal(result.moves[0]?.to, "c-shop0001");
   assert.equal(movedCount(result.moves), 2);
   // What the lens is after the change, so a save of these very rules need not work it out again.
-  assert.deepEqual(result.after, categoriseAll(transactions, [everything], [], categories));
+  assert.deepEqual(result.after, categoriseAll(transactions, [everything], [], categories, noOwn));
 });
 
 test("an override stands in the preview", () => {
@@ -141,7 +143,7 @@ test("putting an older list in order shows what moves and what changes", () => {
   const withOlder = {
     ...lens(),
     rules: older,
-    before: categoriseAll(transactions, older, [], categories),
+    before: categoriseAll(transactions, older, [], categories, noOwn),
   };
   const result = rulePreview(withOlder, { kind: "order" });
   assert.equal(result.kind, "change");
@@ -177,7 +179,7 @@ const summer: Rule = {
 const olderLens = () => ({
   ...lens(),
   rules: [shop, summer],
-  before: categoriseAll(transactions, [shop, summer], [], categories),
+  before: categoriseAll(transactions, [shop, summer], [], categories, noOwn),
 });
 const ALSO_IN_ORDER =
   "Saving also puts the rules in the order the tabs describe, which moves these. “Put in order” on Rules does only that, on its own.";
@@ -260,4 +262,26 @@ test("Put in order lists what moves as the tabs say it, one rule a line", () => 
     },
   ]);
   assert.deepEqual(orderMoved([may, ours, shop], household, titleOfId), []);
+});
+
+test("a rule change moves nothing between own accounts", () => {
+  const savings = "NL00BNKA0000000002";
+  const own: ReadonlySet<string> = new Set([savings]);
+  const transfer = { ...tx("4", "corner shop"), counterparty_account: savings };
+  const all = [...transactions, transfer];
+  const result = rulePreview(
+    {
+      ...lens(),
+      transactions: all,
+      own,
+      before: categoriseAll(all, rules, [], categories, own),
+    },
+    { kind: "remove", id: "r-food0001" },
+  );
+  assert.ok(result.kind === "change");
+  assert.deepEqual(
+    result.moves.flatMap((m) => m.transactions.map((t) => t.id)),
+    ["1", "2"],
+  );
+  assert.deepEqual(result.after.get(identityOf(transfer)), { own: true });
 });

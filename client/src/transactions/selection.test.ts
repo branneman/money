@@ -14,8 +14,13 @@ import {
   totalOf,
 } from "./selection.ts";
 
-const byRule: Categorised = { category: "c-a", why: { kind: "rule", ruleId: "r-1", index: 0 } };
+const byRule: Categorised = {
+  own: false,
+  category: "c-a",
+  why: { kind: "rule", ruleId: "r-1", index: 0 },
+};
 const byHand: Categorised = {
+  own: false,
   category: "c-b",
   why: { kind: "hand", by: "mila", at: "2026-12-02T20:14:05Z" },
 };

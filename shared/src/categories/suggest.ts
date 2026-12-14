@@ -22,7 +22,7 @@ export const suggest = (
     const identity = identityOf(other);
     if (identity === own || counterpartyKey(other) !== key) continue;
     const result = categorised.get(identity);
-    if (result === undefined || result.category === null) continue;
+    if (result === undefined || result.own || result.category === null) continue;
     const tally = tallies.get(result.category) ?? { count: 0, hand: 0, latest: "" };
     tally.count += 1;
     if (result.why.kind === "hand") tally.hand += 1;

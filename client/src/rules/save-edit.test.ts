@@ -15,7 +15,15 @@ const b = rule("r-bbbbbbbb");
 // The preview of an edit over these rules, as the screen works it out before saving.
 const previewed = (rules: Rule[], edit: RuleEdit) =>
   rulePreview(
-    { transactions: [], rules, overrides: [], categories: [], household, before: new Map() },
+    {
+      transactions: [],
+      rules,
+      overrides: [],
+      categories: [],
+      household,
+      own: new Set(),
+      before: new Map(),
+    },
     edit,
   );
 

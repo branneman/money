@@ -140,7 +140,7 @@ test("the latest it takes are its four newest", () => {
   const shop = rule("r-1", { counterparty_contains: ["shop"] });
   const byShop = (t: Transaction): Row => ({
     transaction: t,
-    categorised: { category: "c-food", why: { kind: "rule", ruleId: "r-1", index: 0 } },
+    categorised: { own: false, category: "c-food", why: { kind: "rule", ruleId: "r-1", index: 0 } },
   });
   const rows = ["01", "05", "03", "02", "04"].map((day) => byShop(tx(day, `2025-06-${day}`)));
   const reading = readingOf(shop, lensOf([shop], { rows }));

@@ -287,6 +287,11 @@
     composes: signalDot from "../ui/controls.module.css";
   }
 
+  /* Between own accounts, where a category would be: quiet, and without the dot. */
+  .ownAccounts {
+    color: var(--color-ink-muted);
+  }
+
   /* Not on a phone: the description is in the sheet. */
   .description {
     display: none;

@@ -4,10 +4,18 @@ import { UNCATEGORISED } from "@money/shared";
 import type { Categorised, Transaction } from "@money/shared";
 import { householdOf } from "../household.ts";
 import type { Household } from "../household.ts";
-import { EMPTY_FILTERS, PAGE, groupRows, query, shownCount } from "./query.ts";
+import {
+  EMPTY_FILTERS,
+  OWN_ACCOUNTS,
+  PAGE,
+  categoryKeyOf,
+  groupRows,
+  query,
+  shownCount,
+} from "./query.ts";
 import type { Row } from "./query.ts";
 
-const none: Categorised = { category: null, why: { kind: "none" } };
+const none: Categorised = { own: false, category: null, why: { kind: "none" } };
 const row = (
   id: string,
   date: string,
@@ -159,8 +167,16 @@ test("date filter is inclusive and independent of the timezone", () => {
 });
 
 test("account, category, how, direction and amount filters", () => {
-  const hand: Categorised = { category: "c-1", why: { kind: "hand", by: "x", at: "t" } };
-  const byRule: Categorised = { category: "c-2", why: { kind: "rule", ruleId: "r-1", index: 0 } };
+  const hand: Categorised = {
+    own: false,
+    category: "c-1",
+    why: { kind: "hand", by: "x", at: "t" },
+  };
+  const byRule: Categorised = {
+    own: false,
+    category: "c-2",
+    why: { kind: "rule", ruleId: "r-1", index: 0 },
+  };
   const rows = [
     row("a", "2025-07-01", -500, { account: "joint" }, hand),
     row("b", "2025-07-02", 1000, { account: "own" }, byRule),
@@ -178,8 +194,13 @@ test("account, category, how, direction and amount filters", () => {
 });
 
 test("a rule filter keeps what that rule categorised", () => {
-  const hand: Categorised = { category: "c-1", why: { kind: "hand", by: "x", at: "t" } };
+  const hand: Categorised = {
+    own: false,
+    category: "c-1",
+    why: { kind: "hand", by: "x", at: "t" },
+  };
   const byRule = (ruleId: string): Categorised => ({
+    own: false,
     category: "c-2",
     why: { kind: "rule", ruleId, index: 0 },
   });
@@ -222,7 +243,11 @@ test("sorting: ties are stable by identity, descending flips the primary key onl
 });
 
 test("groups: keys, totals, and order", () => {
-  const cat = (c: string | null): Categorised => ({ category: c, why: { kind: "none" } });
+  const cat = (c: string | null): Categorised => ({
+    own: false,
+    category: c,
+    why: { kind: "none" },
+  });
   const rows = [
     row("a", "2025-06-30", -100, { counterparty_name: "X" }, cat("c-1")),
     row("b", "2025-07-01", -300, { account: "own" }, cat(null)),
@@ -292,4 +317,33 @@ test("shownCount pages", () => {
   assert.equal(shownCount(0, 120), 50);
   assert.equal(shownCount(50, 120), 100);
   assert.equal(shownCount(100, 120), 120);
+});
+
+test("a transfer between own accounts is its own key: the category filter, how and the groups", () => {
+  const byRule: Categorised = {
+    own: false,
+    category: "c-1",
+    why: { kind: "rule", ruleId: "r-1", index: 0 },
+  };
+  const rows = [
+    row("a", "2025-07-01", -500, {}, { own: true }),
+    row("b", "2025-07-02", -100, {}, byRule),
+    row("c", "2025-07-03", -50),
+  ];
+  const q = (f: Partial<typeof EMPTY_FILTERS>) =>
+    ids(query(rows, { ...EMPTY_FILTERS, ...f }, sort, noOwn));
+  assert.deepEqual(q({ categories: [OWN_ACCOUNTS] }), ["a"]);
+  assert.deepEqual(q({ categories: [null] }), ["c"]);
+  assert.deepEqual(q({ how: ["hand", "rule", "none"] }), ["b", "c"]);
+  assert.deepEqual(q({ rule: "r-1" }), ["b"]);
+  assert.deepEqual(
+    groupRows(rows, "category").map((g) => [g.key, ids(g.rows)]),
+    [
+      [OWN_ACCOUNTS, ["a"]],
+      ["c-1", ["b"]],
+      [UNCATEGORISED, ["c"]],
+    ],
+  );
+  assert.equal(categoryKeyOf({ own: true }), OWN_ACCOUNTS);
+  assert.equal(categoryKeyOf(byRule), "c-1");
 });

@@ -12,6 +12,7 @@ import { inboxCopy, rulesCopy } from "../copy.ts";
 import { applyRuleEdit } from "../data/edits.ts";
 import { rowsOf } from "../data/rows.ts";
 import { householdOf } from "../household.ts";
+import { ownNumbersOf } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
 import { alsoPutsInOrder } from "../rules/change.ts";
 
@@ -46,6 +47,7 @@ export const alwaysPlan = (store: Store, lens: OwnerSet, rule: Rule): AlwaysPlan
     rules,
     overrides,
     store.data.categories.categories,
+    ownNumbersOf(store.data, lens),
   );
   const moves = preview(transactions, store.categorised, categorised);
   const unseen = moves.filter((m) => m.from !== null);

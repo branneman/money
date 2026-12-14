@@ -13,6 +13,7 @@ const compareNullFirst = (a: string | null, b: string | null): number => {
 
 // What a change would do: the transactions whose category differs between the
 // two categorisations, grouped by where they come from and go to, largest first.
+// A transfer between own accounts on either side has no category to move from or to.
 export const preview = (
   transactions: readonly Transaction[],
   before: Map<string, Categorised>,
@@ -23,7 +24,8 @@ export const preview = (
     const identity = identityOf(transaction);
     const was = before.get(identity);
     const now = after.get(identity);
-    if (was === undefined || now === undefined || was.category === now.category) continue;
+    if (was === undefined || now === undefined || was.own || now.own) continue;
+    if (was.category === now.category) continue;
     const key = JSON.stringify([was.category, now.category]);
     const move = groups.get(key) ?? { from: was.category, to: now.category, transactions: [] };
     move.transactions.push(transaction);

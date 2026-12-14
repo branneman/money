@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { identityOf } from "@money/shared";
-import type { Category, Rule, Transaction } from "@money/shared";
+import type { Categorised, Category, Rule, Transaction } from "@money/shared";
 import type { Data } from "../api.ts";
 import { storeOf } from "../data/store.ts";
 import { alwaysPlan, confirmWords } from "./always.ts";
@@ -26,6 +26,11 @@ const tx = (id: string, date: string, name: string): Transaction => ({
   revised: false,
 });
 
+// What a transaction was given, which a test here expects to be a category or uncategorised.
+const categoryOf = (c: Categorised | undefined): string | null => {
+  assert.ok(c !== undefined && !c.own, "expected a category or uncategorised");
+  return c.category;
+};
 const lens = { key: "ana", members: ["ana"], accounts: ["NL00A"] };
 const onHoliday = tx("1", "2025-07-15", "Webshop Example");
 const atHome = tx("2", "2025-09-01", "Webshop Example");
@@ -67,13 +72,13 @@ test("Always over plain rules takes only the uncategorised", () => {
   assert.deepEqual(plan.rules, [webshop]);
   assert.deepEqual(plan.unseen, []);
   assert.equal(plan.taken, 2);
-  assert.equal(plan.categorised.get(identityOf(atHome))?.category, "c-clothes001");
-  assert.equal(plan.categorised.get(identityOf(elsewhere))?.category, null);
+  assert.equal(categoryOf(plan.categorised.get(identityOf(atHome))), "c-clothes001");
+  assert.equal(categoryOf(plan.categorised.get(identityOf(elsewhere))), null);
 });
 
 test("Always under a takes-over rule that lists uncategorised shows what it moves from it", () => {
   const store = storeOf(dataWith([holiday]));
-  assert.equal(store.categorised.get(identityOf(onHoliday))?.category, "c-holidays01");
+  assert.equal(categoryOf(store.categorised.get(identityOf(onHoliday))), "c-holidays01");
   const plan = alwaysPlan(store, lens, webshop);
   assert.ok(plan !== null);
   // The summer's rule no longer sees the holiday purchase as uncategorised, so lets it go.
@@ -101,7 +106,7 @@ test("a first save on an older list shows the moves of putting it in order", () 
     match: { counterparty_contains: ["webshop"] },
   };
   const store = storeOf(dataWith([groceries, holiday]));
-  assert.equal(store.categorised.get(identityOf(onHoliday))?.category, "c-groceries1");
+  assert.equal(categoryOf(store.categorised.get(identityOf(onHoliday))), "c-groceries1");
   const bakery = alwaysRule({
     id: "r-always0002",
     phrase: "bakery",
@@ -124,4 +129,25 @@ test("a first save on an older list shows the moves of putting it in order", () 
     confirmWords(plan),
     "Saving also puts the rules in the order the tabs describe, which moves these. “Put in order” on Rules does only that, on its own.",
   );
+});
+
+test("Always moves nothing between own accounts", () => {
+  const savings = "NL00BNKA0000000002";
+  const ownLens = { ...lens, accounts: ["NL00A", "NL00S"] };
+  // The new rule's phrase matches the transfer, as a shop named like the savings might.
+  const transfer = { ...tx("4", "2025-09-03", "Webshop Example"), counterparty_account: savings };
+  const store = storeOf({
+    ...dataWith([]),
+    lenses: [ownLens],
+    transactions: [onHoliday, atHome, elsewhere, transfer],
+    accountNumbers: { NL00A: "NL00BNKA0000000001", NL00S: savings },
+  });
+  const plan = alwaysPlan(store, ownLens, webshop);
+  assert.ok(plan !== null);
+  assert.deepEqual(
+    plan.moves.flatMap((m) => m.transactions.map((t) => t.id)),
+    ["1", "2"],
+  );
+  assert.equal(plan.taken, 2);
+  assert.deepEqual(plan.categorised.get(identityOf(transfer)), { own: true });
 });

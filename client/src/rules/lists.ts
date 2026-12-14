@@ -132,6 +132,6 @@ export const byNewest = (x: Transaction, y: Transaction): number => {
 // The n newest rows this rule categorised, newest first.
 export const latestTaken = (rows: readonly Row[], ruleId: string, n: number): Row[] =>
   rows
-    .filter((row) => row.categorised.why.kind === "rule" && row.categorised.why.ruleId === ruleId)
+    .filter(({ categorised: c }) => !c.own && c.why.kind === "rule" && c.why.ruleId === ruleId)
     .sort((a, b) => byNewest(a.transaction, b.transaction))
     .slice(0, n);

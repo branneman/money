@@ -16,6 +16,8 @@ export type Lens = {
   overrides: readonly Override[];
   categories: readonly Category[];
   household: Household;
+  // The numbers of the set's own accounts (ownNumbersOf), the same before and after.
+  own: ReadonlySet<string>;
   // The categorising of `transactions` under `rules`, which the store already holds.
   before: Map<string, Categorised>;
 };
@@ -54,8 +56,8 @@ export const rulePreview = (lens: Lens, edit: RuleEdit): RulePreview => {
   const rules = applyRuleEdit(lens.rules, edit, lens.household);
   if (rules === null) return { kind: "gone" };
   if (deepEqual(rules, lens.rules)) return { kind: "same" };
-  const { transactions, overrides, categories, before } = lens;
-  const after = categoriseAll(transactions, rules, overrides, categories);
+  const { transactions, overrides, categories, own, before } = lens;
+  const after = categoriseAll(transactions, rules, overrides, categories, own);
   return {
     kind: "change",
     rules,

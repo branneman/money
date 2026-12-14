@@ -12,7 +12,7 @@ import { failedNotice } from "../app/save-outcome.ts";
 import { datedCopy, inboxCopy, tableCopy } from "../copy.ts";
 import { applyRuleEdit } from "../data/edits.ts";
 import { rowsOf } from "../data/rows.ts";
-import { newId, withRules } from "../data/store.ts";
+import { newId, ownNumbersOf, withRules } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
 import { formatDate } from "../format.ts";
 import { householdOf } from "../household.ts";
@@ -87,6 +87,7 @@ export function DatedRuleSheet({
   const overrides = (store.data.overrides[lens.key] ?? EMPTY_OVERRIDES).overrides;
   const transactions = useMemo(() => rowsOf(store, lens).map((r) => r.transaction), [store, lens]);
   const household = useMemo(() => householdOf(store.data), [store.data]);
+  const own = useMemo(() => ownNumbersOf(store.data, lens), [store.data, lens]);
 
   const moves = useMemo(() => {
     if (category === "" || takesKey === "") return null;
@@ -101,7 +102,7 @@ export function DatedRuleSheet({
     // "Before" is the store's own categorising, which already covers the lens under `rules`.
     const before = store.categorised;
     return datedRulePreview(
-      { transactions, rules, overrides, categories, household, before },
+      { transactions, rules, overrides, categories, household, own, before },
       rule,
     );
   }, [
@@ -115,6 +116,7 @@ export function DatedRuleSheet({
     overrides,
     categories,
     household,
+    own,
     store,
   ]);
   const moving = (moves ?? []).reduce((n, m) => n + m.transactions.length, 0);

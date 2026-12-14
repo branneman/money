@@ -34,12 +34,17 @@ export const datedRulePreview = (
     overrides: readonly Override[];
     categories: readonly Category[];
     household: Household;
+    own: ReadonlySet<string>;
     before: Map<string, Categorised>;
   },
   rule: Rule,
 ): Move[] | null => {
   const after = applyRuleEdit(lens.rules, { kind: "add", rule }, lens.household);
   if (after === null) return null;
-  const { transactions, overrides, categories, before } = lens;
-  return preview(transactions, before, categoriseAll(transactions, after, overrides, categories));
+  const { transactions, overrides, categories, own, before } = lens;
+  return preview(
+    transactions,
+    before,
+    categoriseAll(transactions, after, overrides, categories, own),
+  );
 };

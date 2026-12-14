@@ -15,8 +15,9 @@ import {
   wouldTake,
 } from "./queue.ts";
 
-const none: Categorised = { category: null, why: { kind: "none" } };
+const none: Categorised = { own: false, category: null, why: { kind: "none" } };
 const by = (category: string): Categorised => ({
+  own: false,
   category,
   why: { kind: "hand", by: "ana", at: "2026-01-01T00:00:00Z" },
 });
@@ -167,6 +168,7 @@ test("an empty queue with skipped rows still uncategorised says how many wait", 
 test("a skipped row a rule categorised since does not wait", () => {
   // A skipped, then "Always" on b from the same counterparty: the new rule takes a as well.
   const a = row("a", "2026-01-01", "Shop", {
+    own: false,
     category: "c-x",
     why: { kind: "rule", ruleId: "r-1", index: 0 },
   });
@@ -227,4 +229,12 @@ test("inUse: not deleted and not merged", () => {
   assert.equal(inUse(cat("c-a", "A")), true);
   assert.equal(inUse(cat("c-b", "B", { deleted: true })), false);
   assert.equal(inUse(cat("c-c", "C", { merged_into: "c-a" })), false);
+});
+
+test("a transfer between own accounts is neither in the queue nor in its count", () => {
+  const rows = [row("a", "2026-01-01", "Savings", { own: true }), row("b", "2026-01-02", "Shop")];
+  assert.deepEqual(ids(uncategorisedQueue(rows, new Set())), ["b"]);
+  assert.equal(uncategorisedCount(rows), 1);
+  assert.equal(wouldTake("savings", rows), 0);
+  assert.deepEqual(endOfQueue([rows[0]]), { kind: "done" });
 });

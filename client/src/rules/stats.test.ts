@@ -26,6 +26,7 @@ const rule = (id: string, category: string, word: string): Rule => ({
   match: { description_contains: [word] },
 });
 const byRule = (ruleId: string, category: string, index: number): Categorised => ({
+  own: false,
   category,
   why: { kind: "rule", ruleId, index },
 });
@@ -34,9 +35,9 @@ test("takes, byHand and shadowedBy", () => {
   const rules = [rule("r-1", "c-1", "shop"), rule("r-2", "c-2", "shop"), rule("r-3", "c-2", "bar")];
   const rows = [
     row("a", "shop", byRule("r-1", "c-1", 0)),
-    row("b", "shop", { category: "c-2", why: { kind: "hand", by: "x", at: "t" } }),
+    row("b", "shop", { own: false, category: "c-2", why: { kind: "hand", by: "x", at: "t" } }),
     row("c", "bar", byRule("r-3", "c-2", 2)),
-    row("d", "other", { category: null, why: { kind: "none" } }),
+    row("d", "other", { own: false, category: null, why: { kind: "none" } }),
   ];
   assert.deepEqual(ruleStats(rules, rows, cats), [
     { id: "r-1", takes: 1, byHand: 1, shadowedBy: null },
@@ -60,7 +61,7 @@ test("a dated takes_from rule above an ordinary rule", () => {
   const rules = [dated, rule("r-1", "c-1", "shop")];
   const rows = [
     row("a", "shop", byRule("r-d", "c-2", 0)),
-    row("b", "bar", { category: null, why: { kind: "none" } }),
+    row("b", "bar", { own: false, category: null, why: { kind: "none" } }),
   ];
   assert.deepEqual(ruleStats(rules, rows, cats), [
     { id: "r-d", takes: 1, byHand: 0, shadowedBy: null },

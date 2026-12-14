@@ -6,8 +6,9 @@ import { identityOf } from "../archive/record.ts";
 import type { Categorised } from "./categorise.ts";
 import { preview } from "./preview.ts";
 
-const none: Categorised = { category: null, why: { kind: "none" } };
+const none: Categorised = { own: false, category: null, why: { kind: "none" } };
 const byRule = (category: string, ruleId = "r1"): Categorised => ({
+  own: false,
   category,
   why: { kind: "rule", ruleId, index: 0 },
 });
@@ -112,4 +113,12 @@ test("equal-sized groups are ordered by from then to, null first", () => {
     preview(ts, before, after).map((m) => m.from),
     [null, "a", "z"],
   );
+});
+
+test("a transfer between own accounts is no move", () => {
+  const t = aTransaction();
+  const own = new Map<string, Categorised>([[identityOf(t), { own: true }]]);
+  assert.deepEqual(preview([t], own, own), []);
+  assert.deepEqual(preview([t], own, new Map([[identityOf(t), byRule("g")]])), []);
+  assert.deepEqual(preview([t], new Map([[identityOf(t), none]]), own), []);
 });

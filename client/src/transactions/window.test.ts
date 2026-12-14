@@ -4,7 +4,7 @@ import type { Categorised, Transaction } from "@money/shared";
 import type { Group, Row } from "./query.ts";
 import { drawnGroups } from "./window.ts";
 
-const none: Categorised = { category: null, why: { kind: "none" } };
+const none: Categorised = { own: false, category: null, why: { kind: "none" } };
 const row = (id: string, amount: number): Row => ({
   transaction: { account: "joint", source: "api", id, date: "2025-07-01", amount } as Transaction,
   categorised: none,

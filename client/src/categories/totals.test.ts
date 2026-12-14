@@ -29,7 +29,9 @@ const tx = (id: string, date: string, amount: number, currency = "EUR"): Transac
   revised: false,
 });
 const into = (rows: [Transaction, string | null][]): Map<string, Categorised> =>
-  new Map(rows.map(([t, category]) => [identityOf(t), { category, why: { kind: "none" } }]));
+  new Map(
+    rows.map(([t, category]) => [identityOf(t), { own: false, category, why: { kind: "none" } }]),
+  );
 
 test("the year is today's, read from the clock's own text", () => {
   assert.equal(thisYear(new Date("2026-12-03T10:00:00Z")), "2026");
@@ -117,4 +119,15 @@ test("a takes-over list offers Uncategorised first, then each group in order, by
       ["income", ["c-aaaaaaaa"]],
     ],
   );
+});
+
+test("a transfer between own accounts adds to no category", () => {
+  const shop = tx("1", "2026-01-02", -1000);
+  const transfer = tx("2", "2026-01-03", -5000);
+  const categorised = new Map<string, Categorised>([
+    ...into([[shop, "c-food0001"]]),
+    [identityOf(transfer), { own: true }],
+  ]);
+  const totals = yearTotals([shop, transfer], categorised, "2026");
+  assert.deepEqual([...totals], [["c-food0001", { amount: -1000, currency: "EUR" }]]);
 });

@@ -6,7 +6,9 @@ import { test } from "node:test";
 import {
   categoriseAll,
   EMPTY_RULES,
+  isUncategorised,
   ownerSetsOf,
+  ownNumbers,
   parseCategories,
   parsePreferences,
   parseRules,
@@ -44,6 +46,13 @@ test("the categories parse, cover the five groups, and each has a description", 
 
 const records = await readArchive(ARCHIVE_DIR);
 
+// Each account's IBAN, as the server hands them to the browser.
+const accountNumbers = Object.fromEntries(
+  Object.entries(config.accounts).flatMap(([key, account]) =>
+    account.iban === undefined ? [] : [[key, account.iban]],
+  ),
+);
+
 for (const set of ownerSetsOf(config)) {
   const path = join(APP_DATA_DIR, "rules", `${set.key}.json`);
   if (!existsSync(path)) continue;
@@ -66,8 +75,9 @@ for (const set of ownerSetsOf(config)) {
       records.filter((record) => set.accounts.includes(record.account)),
       config,
     );
-    const result = categoriseAll(transactions, parsed.value.rules, [], categories.categories);
-    const categorised = [...result.values()].filter((item) => item.category !== null).length;
+    const own = ownNumbers(set.accounts, accountNumbers);
+    const result = categoriseAll(transactions, parsed.value.rules, [], categories.categories, own);
+    const categorised = [...result.values()].filter((item) => !isUncategorised(item)).length;
     const uncategorised = transactions.length - categorised;
     assert.ok(uncategorised >= 20, `only ${uncategorised} left uncategorised`);
     assert.ok(categorised * 2 >= transactions.length, `only ${categorised} categorised`);

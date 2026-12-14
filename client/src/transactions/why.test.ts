@@ -36,6 +36,7 @@ const row = (categorised: Categorised): Row => ({ transaction, categorised });
 test("by hand: who, the day, and what the rules would give without it, by which rule", () => {
   const why = explain(
     row({
+      own: false,
       category: "c-holidays",
       why: { kind: "hand", by: "mila", at: "2026-12-02T20:14:05Z" },
     }),
@@ -53,7 +54,11 @@ test("by hand: who, the day, and what the rules would give without it, by which 
 
 test("by hand, with no rule that would take it", () => {
   const why = explain(
-    row({ category: "c-holidays", why: { kind: "hand", by: "tom", at: "2026-01-05T08:00:00Z" } }),
+    row({
+      own: false,
+      category: "c-holidays",
+      why: { kind: "hand", by: "tom", at: "2026-01-05T08:00:00Z" },
+    }),
     [],
     categories,
   );
@@ -67,13 +72,13 @@ test("by hand, with no rule that would take it", () => {
 
 test("by a rule: the rule, and its title rather than its place in the list", () => {
   const why = explain(
-    row({ category: "c-groceries", why: { kind: "rule", ruleId: "r-shop", index: 1 } }),
+    row({ own: false, category: "c-groceries", why: { kind: "rule", ruleId: "r-shop", index: 1 } }),
     rules,
     categories,
   );
   assert.deepEqual(why, { kind: "rule", rule: rules[1], title: "Groceries" });
   const named = explain(
-    row({ category: "c-holidays", why: { kind: "rule", ruleId: "r-rent", index: 0 } }),
+    row({ own: false, category: "c-holidays", why: { kind: "rule", ruleId: "r-rent", index: 0 } }),
     rules,
     categories,
   );
@@ -94,7 +99,11 @@ test("the sheet's words name the rule by its title", () => {
 test("a rule that is not where the categorising said is a bug", () => {
   assert.throws(() =>
     explain(
-      row({ category: "c-groceries", why: { kind: "rule", ruleId: "r-shop", index: 0 } }),
+      row({
+        own: false,
+        category: "c-groceries",
+        why: { kind: "rule", ruleId: "r-shop", index: 0 },
+      }),
       rules,
       categories,
     ),
@@ -102,7 +111,14 @@ test("a rule that is not where the categorising said is a bug", () => {
 });
 
 test("nothing matched", () => {
-  assert.deepEqual(explain(row({ category: null, why: { kind: "none" } }), rules, categories), {
-    kind: "none",
-  });
+  assert.deepEqual(
+    explain(row({ own: false, category: null, why: { kind: "none" } }), rules, categories),
+    {
+      kind: "none",
+    },
+  );
+});
+
+test("between own accounts, though an override is stored on it", () => {
+  assert.deepEqual(explain(row({ own: true }), rules, categories), { kind: "own" });
 });

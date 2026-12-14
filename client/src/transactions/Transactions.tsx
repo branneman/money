@@ -38,7 +38,7 @@ import {
 import type { SortKey } from "./filters.ts";
 import { forKey } from "./keyed.ts";
 import type { Keyed } from "./keyed.ts";
-import { PAGE, groupRows, query, shownCount } from "./query.ts";
+import { OWN_ACCOUNTS, PAGE, groupRows, query, shownCount } from "./query.ts";
 import type { Filters, GroupBy } from "./query.ts";
 import { freshView, keptView, ruleKept, viewForRule, viewKey, viewOf } from "./remembered.ts";
 import { RowList } from "./RowList.tsx";
@@ -159,6 +159,7 @@ export function Transactions(props: ScreenProps) {
       new Map([
         ...categories.map((c) => [c.id, c.name] as const),
         [UNCATEGORISED, tableCopy.uncategorised] as const,
+        [OWN_ACCOUNTS, tableCopy.ownAccounts] as const,
       ]),
     [categories],
   );

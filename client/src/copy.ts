@@ -163,6 +163,8 @@ export const tableCopy = {
   category: "Category",
   anyCategory: "Any category",
   uncategorised: "Uncategorised",
+  // Where a category would be, for a transfer between two accounts of the same owners.
+  ownAccounts: "Own accounts",
   how: "How it was set",
   anyHow: "Any way",
   howHand: "By hand",
@@ -302,6 +304,8 @@ export const sheetCopy = {
   // A rule by its title, its name or else its category's, as the Rules screen names it.
   byRule: (title: string, words: string) => `By ${title}: ${words}.`,
   byNothing: "No rule matches it.",
+  byOwn:
+    "Between two accounts with the same owners, so it is neither spending nor income, and has no category.",
   without: (category: string, how: string) => `Without it: ${category}, ${how}.`,
   withoutRule: (title: string) => `by ${title}`,
   withoutNothing: "as no rule matches it",

@@ -2,6 +2,7 @@ import type { Transaction } from "../archive/normalise.ts";
 import { identityOf } from "../archive/record.ts";
 import { UNCATEGORISED } from "./documents.ts";
 import type { Category, Override, Rule } from "./documents.ts";
+import { isBetweenOwn } from "./own.ts";
 import { cleanText } from "./text.ts";
 
 export type Why =
@@ -9,8 +10,14 @@ export type Why =
   | { kind: "rule"; ruleId: string; index: number }
   | { kind: "none" };
 
-// `category` is the resolved id, or null for uncategorised.
-export type Categorised = { category: string | null; why: Why };
+// What the overrides and rules give: `category` is the resolved id, or null for uncategorised.
+export type Assigned = { own: false; category: string | null; why: Why };
+
+// A transfer between two accounts of the same owner set has no category at all, so every
+// reader decides what it is there rather than reading it as uncategorised.
+export type Categorised = Assigned | { own: true };
+
+export const isUncategorised = (c: Categorised): boolean => !c.own && c.category === null;
 
 // A merge is followed once (validators allow no chains). Deleted or unknown gives null.
 export const resolveCategory = (id: string, categories: readonly Category[]): string | null => {
@@ -157,32 +164,51 @@ const scan = (
   return hit;
 };
 
+const assign = (
+  clean: Clean,
+  transaction: Transaction,
+  rules: readonly CompiledRule[],
+  overrides: ReadonlyMap<string, Override>,
+  resolved: Resolved,
+): Assigned => {
+  const override = overrides.get(identityOf(transaction));
+  if (override !== undefined) {
+    const category = resolved.get(override.category) ?? null;
+    if (category !== null)
+      return { own: false, category, why: { kind: "hand", by: override.by, at: override.at } };
+  }
+  const texts = textsOf(clean, transaction);
+  const hit = scan(transaction, texts, rules, resolved, 0, new Map());
+  if (hit === null) return { own: false, category: null, why: { kind: "none" } };
+  return {
+    own: false,
+    category: hit.category,
+    why: { kind: "rule", ruleId: hit.ruleId, index: hit.index },
+  };
+};
+
+// Own accounts are answered first, so no override or rule ever sees such a transfer.
 const categoriseCompiled = (
   clean: Clean,
   transaction: Transaction,
   rules: readonly CompiledRule[],
   overrides: ReadonlyMap<string, Override>,
   resolved: Resolved,
-): Categorised => {
-  const override = overrides.get(identityOf(transaction));
-  if (override !== undefined) {
-    const category = resolved.get(override.category) ?? null;
-    if (category !== null)
-      return { category, why: { kind: "hand", by: override.by, at: override.at } };
-  }
-  const texts = textsOf(clean, transaction);
-  const hit = scan(transaction, texts, rules, resolved, 0, new Map());
-  if (hit === null) return { category: null, why: { kind: "none" } };
-  return { category: hit.category, why: { kind: "rule", ruleId: hit.ruleId, index: hit.index } };
-};
+  own: ReadonlySet<string>,
+): Categorised =>
+  isBetweenOwn(transaction, own)
+    ? { own: true }
+    : assign(clean, transaction, rules, overrides, resolved);
 
+// The overrides' and rules' answer for one transaction; its callers have already ruled out
+// a transfer between own accounts.
 export const categoriseOne = (
   transaction: Transaction,
   rules: readonly Rule[],
   overrides: ReadonlyMap<string, Override>,
   categories: readonly Category[],
-): Categorised =>
-  categoriseCompiled(
+): Assigned =>
+  assign(
     cleanText,
     transaction,
     rules.map((r) => compile(cleanText, r)),
@@ -191,6 +217,7 @@ export const categoriseOne = (
   );
 
 // The cleanup is passed in only so a test can count it; the package exports categoriseAll.
+// `own` is the plain numbers of the transactions' owner set (ownNumbers).
 export const categoriseAllWith =
   (clean: Clean) =>
   (
@@ -198,6 +225,7 @@ export const categoriseAllWith =
     rules: readonly Rule[],
     overrides: readonly Override[],
     categories: readonly Category[],
+    own: ReadonlySet<string>,
   ): Map<string, Categorised> => {
     const compiled = rules.map((r) => compile(clean, r));
     const resolved = resolveAll(categories);
@@ -205,7 +233,10 @@ export const categoriseAllWith =
     return new Map(
       transactions.map(
         (t) =>
-          [identityOf(t), categoriseCompiled(clean, t, compiled, byIdentity, resolved)] as const,
+          [
+            identityOf(t),
+            categoriseCompiled(clean, t, compiled, byIdentity, resolved, own),
+          ] as const,
       ),
     );
   };

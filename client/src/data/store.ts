@@ -1,6 +1,7 @@
 import {
   categoriseAll,
   deepEqual,
+  ownNumbers,
   type CategoriesDocument,
   type Categorised,
   type OverridesDocument,
@@ -14,14 +15,20 @@ import type { Data } from "../api.ts";
 
 export type Store = { data: Data; categorised: Map<string, Categorised> };
 
+// The numbers of the set's own accounts, and never those of the person's other sets: a
+// contribution from a private account to the shared one keeps its category in both.
+export const ownNumbersOf = (data: Data, set: OwnerSet): ReadonlySet<string> =>
+  ownNumbers(set.accounts, data.accountNumbers);
+
 const categoriseSet = (data: Data, set: OwnerSet): Map<string, Categorised> => {
   const accounts = new Set(set.accounts);
-  const own: Transaction[] = data.transactions.filter((t) => accounts.has(t.account));
+  const transactions: Transaction[] = data.transactions.filter((t) => accounts.has(t.account));
   return categoriseAll(
-    own,
+    transactions,
     data.rules[set.key]?.rules ?? [],
     data.overrides[set.key]?.overrides ?? [],
     data.categories.categories,
+    ownNumbersOf(data, set),
   );
 };
 

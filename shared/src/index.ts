@@ -20,8 +20,10 @@ export * from "./categories/text.ts";
 export {
   categoriseAll,
   categoriseOne,
+  isUncategorised,
   resolveCategory,
   ruleMatches,
+  type Assigned,
   type Categorised,
   type Why,
 } from "./categories/categorise.ts";

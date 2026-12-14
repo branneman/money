@@ -14,6 +14,7 @@ import { Sheet } from "../ui/Sheet.tsx";
 import styles from "../ui/Sheet.module.css";
 import { CategoryPicker } from "./CategoryPicker.tsx";
 import { MoneyFlow } from "./MoneyFlow.tsx";
+import { categoryKeyOf } from "./query.ts";
 import type { Row } from "./query.ts";
 import type { Notice } from "./use-override-save.ts";
 import { explain } from "./why.ts";
@@ -95,6 +96,8 @@ export function TransactionSheet({
         return [sheetCopy.byRule(why.title, describeMatch(why.rule.match, names, household))];
       case "none":
         return [sheetCopy.byNothing];
+      case "own":
+        return [sheetCopy.byOwn];
     }
   })();
 
@@ -117,7 +120,7 @@ export function TransactionSheet({
 
       <section className={styles.section}>
         <h3 className={styles.heading}>{sheetCopy.category}</h3>
-        <p className={styles.line}>{nameOf(categorised.category)}</p>
+        <p className={styles.line}>{nameOf(categoryKeyOf(categorised))}</p>
         {because.map((line) => (
           <p key={line} className={styles.hint}>
             {line}

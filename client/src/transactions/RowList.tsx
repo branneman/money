@@ -13,7 +13,7 @@ import type { ColumnWidths } from "./columns.ts";
 import { formatAmount, formatColumnAmount, formatMonth, formatShortDate } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { counterpartyAccountOf } from "./flow.ts";
-import { shownCount } from "./query.ts";
+import { OWN_ACCOUNTS, shownCount } from "./query.ts";
 import type { Group, GroupBy, Row } from "./query.ts";
 import styles from "./Transactions.module.css";
 
@@ -55,8 +55,13 @@ const TransactionRow = memo(function TransactionRow({
   // for another currency, and the money in in its colour.
   const amount = formatColumnAmount(t.amount, t.currency);
   const amountClass = moneyIn ? `${styles.amount} ${styles.in}` : styles.amount;
-  const mark =
-    c.why.kind === "hand" ? tableCopy.markHand : c.why.kind === "rule" ? tableCopy.markRule : null;
+  const mark = c.own
+    ? null
+    : c.why.kind === "hand"
+      ? tableCopy.markHand
+      : c.why.kind === "rule"
+        ? tableCopy.markRule
+        : null;
   return (
     <li className={chosen ? `${styles.row} ${styles.chosen}` : styles.row}>
       {/* Shift held keeps the browser from selecting the text between two ticks. */}
@@ -101,7 +106,9 @@ const TransactionRow = memo(function TransactionRow({
           {t.description === "" ? tableCopy.noDescription : t.description}
         </span>
         <span className={styles.category}>
-          {c.category === null ? (
+          {c.own ? (
+            <span className={styles.ownAccounts}>{nameOf(OWN_ACCOUNTS)}</span>
+          ) : c.category === null ? (
             <span className={styles.uncategorised}>{nameOf(null)}</span>
           ) : (
             nameOf(c.category)

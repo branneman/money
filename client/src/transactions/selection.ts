@@ -54,7 +54,7 @@ export const currencyOf = (rows: readonly Row[]): string | null => {
 };
 
 const setByHandRows = (rows: readonly Row[]) =>
-  rows.filter((r) => r.categorised.why.kind === "hand");
+  rows.filter((r) => !r.categorised.own && r.categorised.why.kind === "hand");
 
 export const handCount = (rows: readonly Row[]): number => setByHandRows(rows).length;
 

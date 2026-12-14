@@ -1,5 +1,6 @@
 // Why a transaction has its category, for the sheet: by hand (who, the day, and what the
-// rules would give without it, and by which rule), by which rule, or nothing matched. A rule is
+// rules would give without it, and by which rule), by which rule, or nothing matched; or that
+// it has none, being between own accounts, whatever override is stored on it. A rule is
 // named by its title, as the Rules screen names it, and never by its place in the stored list:
 // the screen numbers only Between us, and putting an older list in order moves every place.
 import { categoriseOne } from "@money/shared";
@@ -17,7 +18,8 @@ export type Explanation =
       without: { category: string | null; rule: string | null };
     }
   | { kind: "rule"; rule: Rule; title: string }
-  | { kind: "none" };
+  | { kind: "none" }
+  | { kind: "own" };
 
 // The rule the categorising names, where it says it is.
 const ruleAt = (rules: readonly Rule[], index: number, id: string): Rule => {
@@ -31,6 +33,7 @@ export const explain = (
   rules: readonly Rule[],
   categories: readonly Category[],
 ): Explanation => {
+  if (row.categorised.own) return { kind: "own" };
   const { why } = row.categorised;
   switch (why.kind) {
     case "hand": {
