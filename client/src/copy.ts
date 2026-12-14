@@ -392,6 +392,8 @@ export const rulesCopy = {
   columns: { rule: "Rule", category: "Category", when: "When", takes: "Takes" },
   // A Common rule that matches transactions another one matches too.
   alsoMatched: (other: string, n: number) => `Also matched by ${other}: ${formatCount(n)}`,
+  // An unnamed rule where an overlap names it: its category's name and its first phrase.
+  titleWithPhrase: (title: string, phrase: string) => `${title} (${phrase})`,
   add: "Add a rule",
   category: (name: string) => `Category: ${name}`,
   deleted: (name: string) => `${name} (deleted, so this rule is skipped)`,

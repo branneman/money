@@ -27,6 +27,17 @@ export const titleOf = (rule: Rule, categories: readonly Category[]): string => 
   return state.kind === "unknown" ? rulesCopy.untitled : state.name;
 };
 
+// A rule's title in an overlap's words, where it is named beside another Common rule. An
+// unnamed rule, as every inbox "Always" rule is, is titled by its category, so a Groceries row
+// could read "Also matched by Groceries: 3", with a key "Open Groceries". There an unnamed rule
+// adds its first phrase, "Groceries (albert heijn)", or none when it has no phrase.
+export const overlapTitleOf = (rule: Rule, categories: readonly Category[]): string => {
+  const title = titleOf(rule, categories);
+  if (rule.name !== undefined && rule.name !== "") return title;
+  const phrase = rule.match.counterparty_contains?.[0] ?? rule.match.description_contains?.[0];
+  return phrase === undefined ? title : rulesCopy.titleWithPhrase(title, phrase);
+};
+
 // Another Common rule that matches some of the same transactions, and whether this one comes
 // first and keeps them.
 export type SharedWith = {
@@ -36,13 +47,15 @@ export type SharedWith = {
   transactions: Transaction[];
 };
 
-// Each rule's title by its id, among these rules. A rule named that is not among them is a
-// fault upstream: counts and overlaps are worked out from the same rules.
+// Each rule's title by its id, among these rules: as titleOf gives it, or as `title` does. A
+// rule named that is not among them is a fault upstream: counts and overlaps are worked out from
+// the same rules.
 export const titlesIn = (
   rules: readonly Rule[],
   categories: readonly Category[],
+  title: (rule: Rule, categories: readonly Category[]) => string = titleOf,
 ): ((id: string) => string) => {
-  const titles = new Map(rules.map((r) => [r.id, titleOf(r, categories)]));
+  const titles = new Map(rules.map((r) => [r.id, title(r, categories)]));
   return (id) => {
     const title = titles.get(id);
     if (title === undefined) throw new Error("a rule named is not among the lens's rules");
@@ -50,15 +63,22 @@ export const titlesIn = (
   };
 };
 
+// The titles overlaps name rules by (overlapTitleOf), by id, among these rules.
+export const overlapTitlesIn = (
+  rules: readonly Rule[],
+  categories: readonly Category[],
+): ((id: string) => string) => titlesIn(rules, categories, overlapTitleOf);
+
 // A rule's overlaps, each with the other rule's title and the transactions newest first: the
 // one place they are worked out, for its row in the list, the rule read and the edit's warning.
+// `overlapTitleOfId` is overlapTitlesIn's, so two unnamed rules of one category read apart.
 export const sharedOf = (
   overlaps: readonly RuleOverlap[],
-  titleOfId: (id: string) => string,
+  overlapTitleOfId: (id: string) => string,
 ): SharedWith[] =>
   overlaps.map((o) => ({
     other: o.other,
-    title: titleOfId(o.other),
+    title: overlapTitleOfId(o.other),
     keeps: o.keeps,
     transactions: [...o.transactions].sort(byNewest),
   }));
@@ -104,7 +124,10 @@ export const readingOf = (rule: Rule, lens: ReadingLens): Reading => {
     tab === "between-us"
       ? rulesCopy.checked(band.findIndex((r) => r.id === rule.id) + 1, band.length)
       : null;
-  const shared = tab === "common" ? sharedOf(overlapsOfRule(overlaps, rule.id), titleOfId) : [];
+  const shared =
+    tab === "common"
+      ? sharedOf(overlapsOfRule(overlaps, rule.id), overlapTitlesIn(rules, categories))
+      : [];
   // In Common the overlap with the rule that catches it says why it takes none. A rule of
   // another tab can catch it too, and then nothing else says so.
   const { shadowedBy } = counts;

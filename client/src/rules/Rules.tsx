@@ -49,7 +49,7 @@ import {
   sheetSeen,
 } from "./place.ts";
 import type { LensRules } from "./place.ts";
-import { readingOf, sharedOf, titleOf, titlesIn } from "./reading.ts";
+import { overlapTitlesIn, readingOf, sharedOf, titleOf, titlesIn } from "./reading.ts";
 import { useRuleEdit } from "./RuleEdit.tsx";
 import type { EditDone } from "./RuleEdit.tsx";
 import { CommonFind, RuleList } from "./RuleList.tsx";
@@ -179,6 +179,7 @@ export function Rules(props: ScreenProps) {
   const look = useMemo((): ListLook => {
     const takes = new Map(stats.map((s) => [s.id, s.takes]));
     const titleOfId = titlesIn(rules, categories);
+    const overlapTitleOfId = overlapTitlesIn(rules, categories);
     return {
       titleOf: (rule) => titleOfId(rule.id),
       wordsOf,
@@ -188,7 +189,7 @@ export function Rules(props: ScreenProps) {
         if (n === undefined) throw new Error("a rule has no counts");
         return n;
       },
-      sharedOf: (rule) => sharedOf(overlapsOfRule(overlaps, rule.id), titleOfId),
+      sharedOf: (rule) => sharedOf(overlapsOfRule(overlaps, rule.id), overlapTitleOfId),
     };
   }, [rules, stats, overlaps, categories, wordsOf]);
   const commonLook = useMemo(

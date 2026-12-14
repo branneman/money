@@ -4,7 +4,7 @@ import type { Category, Rule, Transaction } from "@money/shared";
 
 import { householdOf } from "../household.ts";
 import type { Row } from "../transactions/query.ts";
-import { readingOf, titleOf } from "./reading.ts";
+import { overlapTitleOf, readingOf, titleOf } from "./reading.ts";
 import type { ReadingLens } from "./reading.ts";
 import type { RuleStats } from "./stats.ts";
 
@@ -95,6 +95,32 @@ test("in Common, the overlap says why a rule takes none, and the other's name is
     [{ other: "r-1", title: "Corner shop", keeps: false, transactions: ["a", "b"] }],
   );
   assert.equal(readingOf(first, lens).shared[0]?.keeps, true);
+  // The unnamed one is named by its category and its first phrase.
+  assert.equal(readingOf(first, lens).shared[0]?.title, "Groceries (shop)");
+});
+
+test("in an overlap's words an unnamed rule adds its first phrase to its category", () => {
+  // Two unnamed Groceries rules, as "Always" makes them, read apart.
+  const always = rule("r-1", { counterparty_contains: ["albert heijn", "ah to go"] });
+  assert.equal(overlapTitleOf(always, categories), "Groceries (albert heijn)");
+  assert.equal(
+    overlapTitleOf(rule("r-2", { description_contains: ["market"] }), categories),
+    "Groceries (market)",
+  );
+  // A name says it all, and a rule with no phrase has only its category.
+  assert.equal(
+    overlapTitleOf(
+      rule("r-3", { counterparty_contains: ["shop"] }, { name: "Corner" }),
+      categories,
+    ),
+    "Corner",
+  );
+  assert.equal(
+    overlapTitleOf(rule("r-4", { counterparty_name: "^Shop" }), categories),
+    "Groceries",
+  );
+  // Elsewhere the title stays the category's.
+  assert.equal(titleOf(always, categories), "Groceries");
 });
 
 test("elsewhere, a rule that takes none names the rule that catches what it matches", () => {

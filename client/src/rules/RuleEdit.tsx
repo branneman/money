@@ -39,7 +39,7 @@ import type { RuleForm } from "./form.ts";
 import { Meanwhile } from "./Meanwhile.tsx";
 import { overlapsAfter } from "./overlaps.ts";
 import { Preview } from "./Preview.tsx";
-import { sharedOf, titleOf, titlesIn } from "./reading.ts";
+import { overlapTitlesIn, sharedOf, titleOf } from "./reading.ts";
 import type { SharedWith } from "./reading.ts";
 import { Overlapping } from "./RulePanel.tsx";
 import type { Side } from "./RulePanel.tsx";
@@ -112,7 +112,7 @@ export function useRuleEdit({
     if (after === null) return [];
     return sharedOf(
       overlapsAfter(after, transactions, household, lagging.id),
-      titlesIn(after, categories),
+      overlapTitlesIn(after, categories),
     );
   }, [lagging, change, rules, transactions, household, categories]);
 
