@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Rule } from "@money/shared";
 
 import { householdOf } from "../household.ts";
-import { inBands, tabOf } from "./bands.ts";
+import { inBandOrder, inBands, tabOf } from "./bands.ts";
 
 const household = householdOf({
   lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-personal"] }],
@@ -48,4 +48,16 @@ test("the bands keep the stored order within each", () => {
   const b2 = rule("b2", own);
   const ids = inBands([c1, b1, d1, c2, b2], household).map((r) => r.id);
   assert.deepEqual(ids, ["d1", "b1", "b2", "c1", "c2"]);
+});
+
+test("a list in bands is in band order", () => {
+  const list = [rule("d1", { date_from: "2026-01-01" }), rule("b1", own), rule("c1"), rule("c2")];
+  assert.equal(inBandOrder(list, household), true);
+  assert.equal(inBandOrder([], household), true);
+});
+
+test("a Common rule above a Date range is not", () => {
+  const list = [rule("c1"), rule("d1", { date_from: "2026-01-01" })];
+  assert.equal(inBandOrder(list, household), false);
+  assert.equal(inBandOrder([rule("c1"), rule("b1", own)], household), false);
 });

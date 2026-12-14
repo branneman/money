@@ -16,7 +16,9 @@ import { bandsOf, inBands, tabOf } from "./bands.ts";
 export type RuleEdit =
   | { kind: "add"; rule: Rule; checked?: number }
   | { kind: "replace"; rule: Rule; checked?: number }
-  | { kind: "remove"; id: string };
+  | { kind: "remove"; id: string }
+  // The list as it is, in bands: the one step that puts an older order right.
+  | { kind: "order" };
 
 // A new rule's place: a Date range first of all, a Between us rule at `checked` (by default the
 // end of its band), a Common rule last. `rules` is the list without the rule.
@@ -64,6 +66,8 @@ export const applyRuleEdit = (
         household,
       );
     }
+    case "order":
+      return inBands(rules, household);
     case "remove":
       return rules.some((r) => r.id === edit.id)
         ? inBands(

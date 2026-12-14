@@ -132,3 +132,51 @@ test("the preview of a rule whose id is already there is null", () => {
     null,
   );
 });
+
+test("a first dated rule on an older list shows the moves of putting it in order", () => {
+  const c = (id: string): Category => ({ id, name: id, description: "", group: "day-to-day" });
+  const categories = [c("c-groceries"), c("c-holidays")];
+  const t = (id: string, date: string) =>
+    ({
+      account: "joint",
+      source: "api",
+      id,
+      date,
+      amount: -100,
+      currency: "EUR",
+      counterparty_name: "Corner Shop",
+      description: "",
+    }) as Transaction;
+  const transactions = [t("july", "2025-07-14"), t("august", "2025-08-14")];
+  // The Date range sits below the Common rule, as lists written before the bands do.
+  const older: Rule[] = [
+    { id: "r-shop", category: "c-groceries", match: { counterparty_contains: ["shop"] } },
+    {
+      id: "r-july",
+      category: "c-holidays",
+      match: { date_from: "2025-07-01", date_to: "2025-07-31", takes_from: ["c-groceries"] },
+    },
+  ];
+  const moves = datedRulePreview(
+    {
+      transactions,
+      rules: older,
+      overrides: [],
+      categories,
+      household,
+      before: categoriseAll(transactions, older, [], categories),
+    },
+    datedRule({
+      id: "r-nothing",
+      name: "Empty",
+      from: "2024-01-01",
+      to: "2024-01-02",
+      category: "c-holidays",
+      takesFrom: ["c-groceries"],
+    }),
+  );
+  assert.deepEqual(
+    moves?.map((m) => ({ from: m.from, to: m.to, ids: m.transactions.map((x) => x.id) })),
+    [{ from: "c-groceries", to: "c-holidays", ids: ["july"] }],
+  );
+});

@@ -89,3 +89,29 @@ test("Always that is already there plans nothing", () => {
   const store = storeOf(dataWith([webshop]));
   assert.equal(alwaysPlan(store, lens, webshop), null);
 });
+
+test("a first save on an older list shows the moves of putting it in order", () => {
+  // The Common rule sits above the Date range, as lists written before the bands do.
+  const groceries: Rule = {
+    id: "r-grocer001",
+    category: "c-groceries1",
+    match: { counterparty_contains: ["webshop"] },
+  };
+  const store = storeOf(dataWith([groceries, holiday]));
+  assert.equal(store.categorised.get(identityOf(onHoliday))?.category, "c-groceries1");
+  const bakery = alwaysRule({
+    id: "r-always0002",
+    phrase: "bakery",
+    category: "c-clothes001",
+  });
+  const plan = alwaysPlan(store, lens, bakery);
+  assert.ok(plan !== null);
+  assert.deepEqual(
+    plan.rules.map((r) => r.id),
+    ["r-holiday001", "r-grocer001", "r-always0002"],
+  );
+  assert.deepEqual(
+    plan.unseen.map((m) => [m.from, m.to, m.transactions.map((t) => t.id)]),
+    [["c-groceries1", "c-holidays01", ["1"]]],
+  );
+});

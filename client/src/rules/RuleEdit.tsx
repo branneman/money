@@ -51,7 +51,7 @@ import { useRuleSave } from "./use-rule-save.ts";
 // null when it was deleted.
 export type EditDone = { id: string; text: string; chosen: { id: string; tab: Tab } | null };
 
-const summaryOf = (change: RulePreview | null): string => {
+export const summaryOf = (change: RulePreview | null): string => {
   if (change === null) return rulesCopy.previewIncomplete;
   if (change.kind === "gone") return rulesCopy.noLonger;
   if (change.kind === "same") return rulesCopy.previewSame;

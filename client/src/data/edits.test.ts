@@ -23,6 +23,15 @@ const banded = [rule("d1", dated), rule("b1", own), rule("b2", own), rule("c1"),
 const apply = (list: readonly Rule[], edit: Parameters<typeof applyRuleEdit>[1]) =>
   applyRuleEdit(list, edit, household);
 
+test("rules: putting in order returns the bands and nothing else changes", () => {
+  const older = [banded[3], banded[1], banded[4], banded[0], banded[2]];
+  const next = apply(older, { kind: "order" });
+  assert.deepEqual(ids(next), ["d1", "b1", "b2", "c1", "c2"]);
+  // The same rule objects, only moved.
+  assert.ok(next?.every((r) => older.includes(r)));
+  assert.deepEqual(apply(banded, { kind: "order" }), banded);
+});
+
 test("rules: a new Date range goes first", () => {
   const next = apply(banded, { kind: "add", rule: rule("d2", dated) });
   assert.deepEqual(ids(next), ["d2", "d1", "b1", "b2", "c1", "c2"]);

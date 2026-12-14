@@ -34,3 +34,8 @@ export const inBands = (rules: readonly Rule[], household: Household): Rule[] =>
   const bands = bandsOf(rules, household);
   return STORED.flatMap((tab) => bands[tab]);
 };
+
+// Whether the stored list already reads Date ranges, Between us, Common, as every save writes
+// it. A list written before the bands may not, until it is put in order.
+export const inBandOrder = (rules: readonly Rule[], household: Household): boolean =>
+  inBands(rules, household).every((rule, i) => rule === rules[i]);

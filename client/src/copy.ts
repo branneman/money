@@ -520,6 +520,13 @@ export const rulesCopy = {
   added: (n: number) => `Rule added. ${formatCount(n)} moved.`,
   deletedRule: (n: number) => `Deleted. ${formatCount(n)} moved.`,
   unchanged: "Nothing to save: the rules are already like this.",
+  // An older list, written before the bands, put in order in one step.
+  olderOrder: "These rules are stored in an older order, not the order the tabs describe.",
+  putInOrder: "Put in order",
+  putInOrderTitle: "Put the rules in order",
+  putInOrderHelp:
+    "Date ranges first, then Between us, then Common. Each keeps its place within its tab.",
+  putInOrderDone: (n: number) => `Rules put in order. ${formatCount(n)} moved.`,
   meanwhile: "The other person changed this rule since you opened it. It now reads:",
   meanwhileReplace: "Applying your change replaces their version.",
   meanwhileDelete: "Deleting it deletes their version.",

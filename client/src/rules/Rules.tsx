@@ -13,7 +13,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import type { ScreenProps } from "../app/screen.ts";
 import { SaveStatus } from "../app/SaveStatus.tsx";
 import { labels, rulesCopy, tableCopy } from "../copy.ts";
-import { bandsOf, tabOf } from "../data/bands.ts";
+import { bandsOf, inBandOrder, tabOf } from "../data/bands.ts";
 import type { Tab } from "../data/bands.ts";
 import { rowsOf } from "../data/rows.ts";
 import { newId } from "../data/store.ts";
@@ -32,6 +32,7 @@ import type { EditState } from "./editing.ts";
 import { commonView, newestFirst, rulesOfTab } from "./lists.ts";
 import type { CommonLook, CommonSort } from "./lists.ts";
 import { commonOverlaps, overlapsOfRule } from "./overlaps.ts";
+import { PutInOrder } from "./PutInOrder.tsx";
 import { readingOf, sharedOf, titleOf, titlesIn } from "./reading.ts";
 import { useRuleEdit } from "./RuleEdit.tsx";
 import type { EditDone } from "./RuleEdit.tsx";
@@ -94,6 +95,9 @@ export function Rules(props: ScreenProps) {
   const [editing, setEditing] = useState<EditState | null>(null);
   // The chosen rule, when the other person's deletion of it arrived while it was open.
   const [gone, setGone] = useState<Gone | null>(null);
+  // Whether the sheet that puts an older list in order is open.
+  const [ordering, setOrdering] = useState(false);
+  const orderKey = useRef<HTMLButtonElement>(null);
   // What opened the sheet, or the editor for a new rule, for focus to go back to.
   const opener = useRef<HTMLElement | null>(null);
   const panelHeading = useRef<HTMLHeadingElement>(null);
@@ -356,6 +360,22 @@ export function Rules(props: ScreenProps) {
         </button>
       </div>
 
+      {/* An older list, one step from the order the tabs describe. While a rule is edited the
+          tabs are out of reach, and the line goes with them. */}
+      {resting || inBandOrder(rules, household) ? null : (
+        <div className={styles.older}>
+          <p className={styles.line}>{rulesCopy.olderOrder}</p>
+          <button
+            ref={orderKey}
+            type="button"
+            className={controls.button}
+            onClick={() => setOrdering(true)}
+          >
+            {rulesCopy.putInOrder}
+          </button>
+        </div>
+      )}
+
       <div className={restClass} inert={resting}>
         <RuleTabs tab={tab} counts={counts} overlapping={overlaps.length} onTab={chooseTab} />
       </div>
@@ -410,6 +430,24 @@ export function Rules(props: ScreenProps) {
       >
         {rulesCopy.uncategorised(uncategorisedLeft)}
       </p>
+
+      {ordering ? (
+        <PutInOrder
+          store={store}
+          lens={lens}
+          api={props.api}
+          csrf={props.csrf}
+          onStore={props.onStore}
+          household={household}
+          nameOf={nameOf}
+          onClose={() => setOrdering(false)}
+          onDone={(text) => {
+            setOrdering(false);
+            setNotice(told(text));
+          }}
+          returnFocus={() => focusBack(orderKey.current)}
+        />
+      ) : null}
 
       {wide === false && side !== null && (edit !== null || sheetOpen) ? (
         <RuleSheet side={side} onClose={closeSheet} returnFocus={() => focusBack(opener.current)} />

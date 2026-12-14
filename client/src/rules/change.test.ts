@@ -121,3 +121,39 @@ test("changedMeanwhile is the other person's version of the rule, when it differ
   // Gone is said elsewhere: the edit no longer applies.
   assert.equal(changedMeanwhile(food, [everything]), null);
 });
+
+test("putting an older list in order shows what moves and what changes", () => {
+  const shop = rule("r-shop0001", "c-food0001", "shop");
+  const summer: Rule = {
+    id: "r-summer001",
+    category: "c-shop0001",
+    match: { date_from: "2025-06-01", date_to: "2025-07-31", takes_from: ["c-food0001"] },
+  };
+  const older = [shop, summer];
+  const withOlder = {
+    ...lens(),
+    rules: older,
+    before: categoriseAll(transactions, older, [], categories),
+  };
+  const result = rulePreview(withOlder, { kind: "order" });
+  assert.equal(result.kind, "change");
+  if (result.kind !== "change") return;
+  assert.deepEqual(
+    result.rules.map((r) => r.id),
+    ["r-summer001", "r-shop0001"],
+  );
+  assert.equal(result.moves.length, 1);
+  assert.equal(result.moves[0]?.from, "c-food0001");
+  assert.equal(result.moves[0]?.to, "c-shop0001");
+  assert.deepEqual(
+    result.moves[0]?.transactions.map((t) => t.id),
+    ["1", "2"],
+  );
+  // Once saved, putting in order again changes nothing.
+  const ordered = {
+    ...withOlder,
+    rules: result.rules,
+    before: result.after,
+  };
+  assert.deepEqual(rulePreview(ordered, { kind: "order" }), { kind: "same" });
+});
