@@ -9,6 +9,7 @@ import {
   changedMeanwhile,
   inOrderLine,
   movedCount,
+  orderMoved,
   rulePreview,
 } from "./change.ts";
 
@@ -221,4 +222,42 @@ test("whether a save also puts the list in order follows the stored list alone",
 test("the line is said only under moves, which it explains", () => {
   assert.equal(inOrderLine(true, []), null);
   assert.equal(inOrderLine(true, null), null);
+});
+
+test("Put in order lists what moves as the tabs say it, one rule a line", () => {
+  const household = householdOf({
+    lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-mila"] }],
+    accountNumbers: { "bnka-mila": "NL00BNKA0000000011" },
+    otherAccounts: {},
+  });
+  const may: Rule = { ...summer, id: "r-may00001", name: "A week away, May 2025" };
+  const october: Rule = { ...summer, id: "r-oct00001", name: "A week away, October 2025" };
+  const ours: Rule = {
+    id: "r-ours0001",
+    category: "c-food0001",
+    match: { counterparty_accounts: ["NL00BNKA0000000011"] },
+  };
+  const titles = new Map([
+    ["r-may00001", "A week away, May 2025"],
+    ["r-oct00001", "A week away, October 2025"],
+    ["r-ours0001", "From our own"],
+  ]);
+  const titleOfId = (id: string): string => titles.get(id) ?? "";
+  // Between us first, as the tabs are checked, though the Date ranges are stored first.
+  assert.deepEqual(orderMoved([shop, may, ours, october], household, titleOfId), [
+    {
+      tab: "between-us",
+      line: "1 Between us rule is now checked before Common:",
+      rules: [{ id: "r-ours0001", title: "From our own" }],
+    },
+    {
+      tab: "date-ranges",
+      line: "2 Date ranges now take over on their days:",
+      rules: [
+        { id: "r-may00001", title: "A week away, May 2025" },
+        { id: "r-oct00001", title: "A week away, October 2025" },
+      ],
+    },
+  ]);
+  assert.deepEqual(orderMoved([may, ours, shop], household, titleOfId), []);
 });

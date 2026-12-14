@@ -534,19 +534,22 @@ export const rulesCopy = {
   olderOrder: "These rules are stored in an older order, not the order the tabs describe.",
   putInOrder: "Put in order",
   putInOrderTitle: "Put the rules in order",
+  // Said as the tabs say it, in the order the rules are checked, and not as the list is
+  // stored, which has the Date ranges first.
   putInOrderHelp:
-    "Date ranges first, then Between us, then Common. Each keeps its place within its tab.",
-  // Which rules move up, one line per tab.
-  movesToTop: (n: number, names: string) =>
+    "Between us is checked first, then Common, then Date ranges, which take over on their days. Each rule keeps its place within its tab.",
+  // Which rules move, one line per tab over their names, one name a line: a name can hold a
+  // comma, as "A week away, May 2025" does.
+  nowTakeOver: (n: number) =>
     n === 1
-      ? `1 Date range moves to the top: ${names}`
-      : `${formatCount(n)} Date ranges move to the top: ${names}`,
-  movesAboveCommon: (n: number, names: string) =>
+      ? "1 Date range now takes over on its days:"
+      : `${formatCount(n)} Date ranges now take over on their days:`,
+  nowBeforeCommon: (n: number) =>
     n === 1
-      ? `1 Between us rule moves above Common: ${names}`
-      : `${formatCount(n)} Between us rules move above Common: ${names}`,
+      ? "1 Between us rule is now checked before Common:"
+      : `${formatCount(n)} Between us rules are now checked before Common:`,
   putInOrderDone: (rules: number, transactions: number) =>
-    `Rules put in order: ${formatCount(rules)} moved up. ${
+    `Rules put in order: ${formatCount(rules)} moved. ${
       transactions === 0
         ? "No transaction changed category."
         : transactions === 1

@@ -4,7 +4,8 @@
 import { categoriseAll, deepEqual, preview } from "@money/shared";
 import type { Categorised, Category, Move, Override, Rule, Transaction } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
-import { inBandOrder } from "../data/bands.ts";
+import { inBandOrder, rulesMovedUp, TABS } from "../data/bands.ts";
+import type { Tab } from "../data/bands.ts";
 import { applyRuleEdit } from "../data/edits.ts";
 import type { RuleEdit } from "../data/edits.ts";
 import type { Household } from "../household.ts";
@@ -63,6 +64,27 @@ export const rulePreview = (lens: Lens, edit: RuleEdit): RulePreview => {
     alsoInOrder: alsoPutsInOrder(lens.rules, lens.household, edit),
   };
 };
+
+// What "Put in order" says moves: for each tab with rules that move, in the order the tabs are
+// checked, a line from the tabs' point of view over the rules' titles, in stored order, one a
+// line. Nothing moves in Common: its rules only shift down the stored list.
+export type OrderMoved = { tab: Tab; line: string; rules: { id: string; title: string }[] };
+
+export const orderMoved = (
+  stored: readonly Rule[],
+  household: Household,
+  titleOfId: (id: string) => string,
+): OrderMoved[] =>
+  rulesMovedUp(stored, household)
+    .toSorted((x, y) => TABS.indexOf(x.tab) - TABS.indexOf(y.tab))
+    .map(({ tab, rules }) => ({
+      tab,
+      line:
+        tab === "date-ranges"
+          ? rulesCopy.nowTakeOver(rules.length)
+          : rulesCopy.nowBeforeCommon(rules.length),
+      rules: rules.map((rule) => ({ id: rule.id, title: titleOfId(rule.id) })),
+    }));
 
 export const movedCount = (moves: readonly Move[]): number =>
   moves.reduce((n, move) => n + move.transactions.length, 0);

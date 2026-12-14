@@ -395,6 +395,26 @@
     gap: var(--space-2);
   }
 
+  /* Put in order: each tab's rules that move, a line over their names, one a line, with a rule
+     between them as the moved transactions have. */
+  .moved {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .movedRules {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .movedRule {
+    padding-block: var(--space-1);
+    border-block-start: var(--border-width) solid var(--color-rule);
+    overflow-wrap: anywhere;
+  }
+
   /* While a rule is edited, the tabs, the list and "Add a rule" rest: dimmed, and inert, so
      nothing in them can be reached. */
   .resting {

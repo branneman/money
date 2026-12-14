@@ -178,6 +178,25 @@ test("Checked offers each place as the panel says it, starting with a capital", 
   assert.equal(rulesCopy.checkedOption(11, 23), "11th of 23");
 });
 
+test("putting in order says what moved as the tabs say it", () => {
+  assert.equal(
+    rulesCopy.putInOrderHelp,
+    "Between us is checked first, then Common, then Date ranges, which take over on their days. Each rule keeps its place within its tab.",
+  );
+  assert.equal(rulesCopy.nowTakeOver(1), "1 Date range now takes over on its days:");
+  assert.equal(rulesCopy.nowTakeOver(20), "20 Date ranges now take over on their days:");
+  assert.equal(rulesCopy.nowBeforeCommon(1), "1 Between us rule is now checked before Common:");
+  assert.equal(rulesCopy.nowBeforeCommon(2), "2 Between us rules are now checked before Common:");
+  assert.equal(
+    rulesCopy.putInOrderDone(21, 17),
+    "Rules put in order: 21 moved. 17 transactions changed category.",
+  );
+  assert.equal(
+    rulesCopy.putInOrderDone(1, 0),
+    "Rules put in order: 1 moved. No transaction changed category.",
+  );
+});
+
 test("owners are named by first name, and several as Ours", () => {
   assert.equal(rulesCopy.owners(["mila"]), "Mila");
   assert.equal(rulesCopy.owners(["mila", "tom"]), "Ours");
