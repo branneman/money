@@ -63,6 +63,13 @@ export const sheetSeen = (was: SheetSeen, key: string, wide: boolean | null): Sh
   return was.key === key ? was : { key, open: key };
 };
 
+// What a phone's sheet that closes writes on the entry the browser is at: the tab alone, when
+// that entry names the sheet's rule. Back one step, or a close of the sheet's own, is at such
+// an entry. Back can jump further, from the browser's history menu, to another screen or an
+// older entry of Rules; that entry is left as it was, so null.
+export const afterSheet = (here: Place, rule: string, tab: Tab): Place | null =>
+  here.screen === "rules" && here.rule === rule ? { screen: "rules", tab, rule: null } : null;
+
 // The address the screen settles on. On a laptop, the tab and the rule read beside the list;
 // on a phone, the tab and the rule whose sheet is open, which may be one just deleted whose
 // sheet says so, or the tab alone. A tab of null is Common, unnamed, so a phone's `/rules`

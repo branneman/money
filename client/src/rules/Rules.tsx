@@ -23,7 +23,7 @@ import { rowsOf } from "../data/rows.ts";
 import { newId } from "../data/store.ts";
 import { householdOf } from "../household.ts";
 import { uncategorisedCount } from "../inbox/queue.ts";
-import { urlOf } from "../router.ts";
+import { placeOf, urlOf } from "../router.ts";
 import type { Place } from "../router.ts";
 import { told } from "../transactions/use-override-save.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
@@ -39,7 +39,14 @@ import { commonView, newestFirst, ruleRead, rulesOfTab } from "./lists.ts";
 import type { CommonLook, CommonSort } from "./lists.ts";
 import { commonOverlaps, overlapsOfRule } from "./overlaps.ts";
 import { PutInOrder } from "./PutInOrder.tsx";
-import { NOT_SEEN, placeOfRule, resolveRules, settledPlace, sheetSeen } from "./place.ts";
+import {
+  afterSheet,
+  NOT_SEEN,
+  placeOfRule,
+  resolveRules,
+  settledPlace,
+  sheetSeen,
+} from "./place.ts";
 import type { LensRules } from "./place.ts";
 import { readingOf, sharedOf, titleOf, titlesIn } from "./reading.ts";
 import { useRuleEdit } from "./RuleEdit.tsx";
@@ -288,10 +295,13 @@ export function Rules(props: ScreenProps) {
   };
 
   // Close, Escape, the backdrop or Back: the address names the tab alone, on the entry under
-  // the sheet once its own is gone.
+  // the sheet once its own is gone. Back that jumped further, to another screen or an older
+  // entry of Rules, leaves the entry it reached as it was.
   const closeSheet = (): void => {
+    if (named === null) throw new Error("a sheet was closed with no rule named");
     setGone(null);
-    replace({ screen: "rules", tab, rule: null });
+    const next = afterSheet(placeOf(location.pathname, location.search, location.hash), named, tab);
+    if (next !== null) replace(next);
   };
 
   // Edit, on the rule read: the panel or the sheet becomes its editor.

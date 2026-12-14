@@ -3,7 +3,14 @@ import { test } from "node:test";
 import type { Rule } from "@money/shared";
 
 import { householdOf } from "../household.ts";
-import { NOT_SEEN, placeOfRule, resolveRules, settledPlace, sheetSeen } from "./place.ts";
+import {
+  afterSheet,
+  NOT_SEEN,
+  placeOfRule,
+  resolveRules,
+  settledPlace,
+  sheetSeen,
+} from "./place.ts";
 
 const HOUSEHOLD = householdOf({
   lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-mila"] }],
@@ -143,4 +150,26 @@ test("an address that names no tab is left naming none", () => {
     tab: null,
     rule: "r-shop",
   });
+});
+
+test("closing a sheet by Back rewrites the entry only when it names that sheet's rule", () => {
+  // One step back, or a close of the sheet's own: the entry names the rule, and is left
+  // naming the tab alone.
+  assert.deepEqual(
+    afterSheet({ screen: "rules", tab: "common", rule: "r-shop" }, "r-shop", "common"),
+    { screen: "rules", tab: "common", rule: null },
+  );
+  // A jump back to another screen, one naming the same rule included, leaves its entry as it
+  // was.
+  assert.equal(afterSheet({ screen: "inbox" }, "r-shop", "common"), null);
+  assert.equal(afterSheet({ screen: "transactions", rule: "r-shop" }, "r-shop", "common"), null);
+  // So does a jump to an older entry of Rules, naming another rule or another tab alone.
+  assert.equal(
+    afterSheet({ screen: "rules", tab: "between-us", rule: "r-ours" }, "r-shop", "common"),
+    null,
+  );
+  assert.equal(
+    afterSheet({ screen: "rules", tab: "date-ranges", rule: null }, "r-shop", "common"),
+    null,
+  );
 });
