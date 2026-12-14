@@ -89,7 +89,7 @@ export function useRuleEdit({
 }): Side | null {
   const id = useId();
   const categories = store.data.categories.categories;
-  const { saving, rules, transactions, previewOf, save } = useRuleSave({
+  const { saving, rules, rows, previewOf, save } = useRuleSave({
     store,
     lens,
     api,
@@ -111,10 +111,10 @@ export function useRuleEdit({
     const after = change.kind === "change" ? change.rules : change.kind === "same" ? rules : null;
     if (after === null) return [];
     return sharedOf(
-      overlapsAfter(after, transactions, household, lagging.id),
+      overlapsAfter(after, rows, household, lagging.id),
       overlapTitlesIn(after, categories),
     );
-  }, [lagging, change, rules, transactions, household, categories]);
+  }, [lagging, change, rules, rows, household, categories]);
 
   // A Save that found problems: once they are drawn, focus goes to the first.
   const body = useRef<HTMLDivElement>(null);

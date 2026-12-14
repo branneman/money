@@ -36,7 +36,8 @@ export const useRuleSave = ({
   const overrides = (store.data.overrides[lens.key] ?? EMPTY_OVERRIDES).overrides;
   const categories = store.data.categories.categories;
   const household = useMemo(() => householdOf(store.data), [store.data]);
-  const transactions = useMemo(() => rowsOf(store, lens).map((r) => r.transaction), [store, lens]);
+  const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
+  const transactions = useMemo(() => rows.map((r) => r.transaction), [rows]);
   const own = useMemo(() => ownNumbersOf(store.data, lens), [store.data, lens]);
   const current = useMemo(
     (): Lens => ({
@@ -85,5 +86,5 @@ export const useRuleSave = ({
     }
   };
 
-  return { saving, rules: doc.rules, transactions, previewOf, save };
+  return { saving, rules: doc.rules, rows, previewOf, save };
 };
