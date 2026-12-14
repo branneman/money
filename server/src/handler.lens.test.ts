@@ -47,6 +47,24 @@ const dataOf = async (world: ServerWorld, cookie: string): Promise<Data> => {
 const countOf = (data: Data, account: string): number =>
   data.transactions.filter((transaction) => transaction.account === account).length;
 
+// A rule of the ana+ben set naming bnka-solo's number: it reaches ben, so bnka-solo is seen.
+const nameSoloInSharedRules = async (world: ServerWorld): Promise<void> => {
+  await mkdir(join(world.appDataDir, "rules"), { recursive: true });
+  await writeFile(
+    join(world.appDataDir, "rules", "ana+ben.json"),
+    JSON.stringify({
+      version: 1,
+      rules: [
+        {
+          id: "r-seen0001",
+          category: "c-aaaaaaaa",
+          match: { counterparty_accounts: ["NL00 BNKA 0000 0000 01"] },
+        },
+      ],
+    }),
+  );
+};
+
 describe("lenses", { concurrency: true }, () => {
   test("ana's data holds the sets ana and ana+ben, and both accounts' transactions", async () => {
     await withWorld(async (world) => {
@@ -68,6 +86,7 @@ describe("lenses", { concurrency: true }, () => {
 
   test("ben's data holds only ana+ben, and of ana's set only her account's key, owners and number", async () => {
     await withWorld(async (world) => {
+      await nameSoloInSharedRules(world);
       const response = await get(world, await loggedIn(world, "ben"), "/api/data");
       const data = JSON.parse(response.body) as Data;
       assert.deepEqual(
@@ -85,6 +104,14 @@ describe("lenses", { concurrency: true }, () => {
       const elsewhere = JSON.stringify({ ...data, otherAccounts: null });
       assert.equal(elsewhere.includes("bnka-solo"), false);
       assert.equal(elsewhere.includes("NL00BNKA0000000001"), false);
+    });
+  });
+
+  test("an account of ana's that nothing of ben's shows is not sent to ben", async () => {
+    await withWorld(async (world) => {
+      const data = await dataOf(world, await loggedIn(world, "ben"));
+      assert.deepEqual(data.otherAccounts, {});
+      assert.equal(JSON.stringify(data).includes("NL00BNKA0000000001"), false);
     });
   });
 
@@ -205,6 +232,7 @@ describe("lenses", { concurrency: true }, () => {
       assert.deepEqual(data.transactions, []);
       assert.deepEqual(data.lenses, []);
       assert.deepEqual((await world.session(ben)).accounts, []);
+      assert.deepEqual(data.otherAccounts, {});
     });
   });
 

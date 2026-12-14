@@ -1,6 +1,7 @@
 // GET /api/data: everything the browser needs for one person, cut to the owner sets they
-// belong to. Nothing of any other set is read into the answer.
-import { otherAccountsOf, plainIban, setsOfPerson } from "@money/shared";
+// belong to. Nothing of any other set is read into the answer, except the key, owners and
+// number of another person's account whose number already reaches them.
+import { numbersSeen, otherAccountsOf, plainIban, setsOfPerson } from "@money/shared";
 
 import { withSession } from "./api.ts";
 import type { Context } from "./api.ts";
@@ -57,8 +58,16 @@ export const data = (context: Context): Promise<Reply> =>
         overrides: keyed(overrideDocs),
         accountNumbers,
         // The key, owners and number of each account of a person they share a set with, outside
-        // their own sets, so a payment to or from it can be named. Nothing of its transactions.
-        otherAccounts: otherAccountsOf(config, person.key),
+        // their own sets, whose number they have already seen, so a payment to or from it can be
+        // named. Nothing of its transactions.
+        otherAccounts: otherAccountsOf(
+          config,
+          person.key,
+          numbersSeen(
+            transactions,
+            ruleDocs.flatMap((document) => document.rules),
+          ),
+        ),
         preferences: preferences.document,
       },
       VARY,

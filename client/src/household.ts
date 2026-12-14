@@ -10,7 +10,7 @@ export type Household = {
   byKey: ReadonlyMap<string, HouseholdAccount>;
 };
 
-const ownAccountOf = (key: string, number: string, lenses: Data["lenses"]): HouseholdAccount => {
+const lensAccountOf = (key: string, number: string, lenses: Data["lenses"]): HouseholdAccount => {
   const lens = lenses.find((l) => l.accounts.includes(key));
   // An account the person owns is in one of their lenses; a missing one is a bug upstream.
   if (lens === undefined) throw new Error("an account number has no lens");
@@ -21,7 +21,7 @@ export const householdOf = (
   data: Pick<Data, "lenses" | "accountNumbers" | "otherAccounts">,
 ): Household => {
   const own = Object.entries(data.accountNumbers).map(([key, number]) =>
-    ownAccountOf(key, number, data.lenses),
+    lensAccountOf(key, number, data.lenses),
   );
   const others = Object.entries(data.otherAccounts).map(([key, a]): HouseholdAccount => ({
     key,

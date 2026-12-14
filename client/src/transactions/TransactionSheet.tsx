@@ -37,9 +37,10 @@ export function TransactionSheet({
   returnFocus,
 }: {
   row: Row;
-  // The person's lenses and their accounts' numbers, for where the money went.
+  // The person's lenses, for the owners of an account.
   lenses: readonly OwnerSet[];
-  // Every household account, for the words of a rule.
+  // Every household account by number and by key: it names the words of a rule, and where the
+  // money went.
   household: Household;
   rules: readonly Rule[];
   categories: readonly Category[];

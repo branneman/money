@@ -28,10 +28,31 @@ export const setsOfPerson = (config: Config, person: string): OwnerSet[] =>
 
 export type OtherAccount = { owners: string[]; number: string };
 
+// Every account number that already reaches a person, compact: the counterparty of each of
+// their transactions, and each number a rule of theirs names. `otherAccountsOf` sends nothing
+// beyond these.
+export const numbersSeen = (
+  transactions: readonly { counterparty_account: string | null }[],
+  rules: readonly { match: { counterparty_accounts?: readonly string[] } }[],
+): Set<string> =>
+  new Set([
+    ...transactions.flatMap((transaction) =>
+      transaction.counterparty_account === null
+        ? []
+        : [plainIban(transaction.counterparty_account)],
+    ),
+    ...rules.flatMap((rule) => (rule.match.counterparty_accounts ?? []).map(plainIban)),
+  ]);
+
 // The accounts outside a person's sets that they may still name a payment by: those whose
-// owners each share a set with the person, and that have an IBAN. Only the key, the owners
-// and the number: nothing of their transactions.
-export const otherAccountsOf = (config: Config, person: string): Record<string, OtherAccount> => {
+// owners each share a set with the person, that have an IBAN, and whose number is in `seen`,
+// the compact numbers that already reach the person. The key and the owners are all that is
+// new to them: a number they had never seen, and so the account's existence, is not revealed.
+export const otherAccountsOf = (
+  config: Config,
+  person: string,
+  seen: ReadonlySet<string>,
+): Record<string, OtherAccount> => {
   const own = setsOfPerson(config, person);
   const ownKeys = new Set(own.map((set) => set.key));
   const people = new Set(own.flatMap((set) => set.members));
@@ -41,7 +62,7 @@ export const otherAccountsOf = (config: Config, person: string): Record<string, 
       .flatMap((set) =>
         set.accounts.flatMap((key) => {
           const iban = config.accounts[key]?.iban;
-          return iban === undefined
+          return iban === undefined || !seen.has(plainIban(iban))
             ? []
             : [[key, { owners: set.members, number: plainIban(iban) }]];
         }),

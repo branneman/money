@@ -297,3 +297,9 @@ Each slice updates `docs/app.md` before it is called done:
   made there and not in Common), the Rules screen, "Moving is with ▲ and ▼", and anything visual in `visual-design.md` (the panel
   beside a list, the tabs).
 - Slice 3: the router, the history and Back, the Transactions screen's rule filter.
+
+## What moved in slice 1
+
+- **The words.** One owner reads as their name with a possessive, and several as "our": `counterparty account Mila's bnka-mila or bnkb-mila or Tom's bnka-tom`. The spec's `Mila bnka-mila, bnkb-mila; Tom …` would clash with the "; " that already joins a rule's conditions.
+- **`otherAccounts` is narrowed to numbers the person already sees.** These are a number on a transaction in their lenses or in a rule of their sets. As first written, the rule sent every account of anyone sharing a set with them, which revealed accounts and IBANs the person had never seen. That broke the spec's own "nothing new but the key and the owners". The consequence: an account that has never paid into a shared one is named by its number until it does, and slice 2's ticks offer only the accounts the browser knows.
+- **Not changed, left as found:** a rule's `counterparty_accounts` match the number exactly as the bank wrote it. So a number typed with spaces, or in another case than the bank's, matches nothing, as before this slice. Typing a key stores the compact number.

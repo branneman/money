@@ -1,7 +1,7 @@
 // Where a transaction's money went: from whom, to whom. One side is always the household's
 // account it was booked on; the other is the counterparty, or, when its account number is one
-// of the household's accounts, the other person's included, that account. Money in is a positive amount, as the table
-// colours it; anything else, nothing moved included, goes out.
+// of the household's accounts, the other person's included, that account. Money in is a
+// positive amount, as the table colours it; anything else, nothing moved included, goes out.
 import { plainIban } from "@money/shared";
 import type { OwnerSet, Transaction } from "@money/shared";
 
