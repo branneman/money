@@ -76,6 +76,10 @@ android {
     // findings, which is where CI's log shows them.
     lint {
         warningsAsErrors = true
+        // These two fail on the calendar, not on the code: a release upstream turned main
+        // red with nothing changed here, and an old commit would no longer build. Newer
+        // versions arrive as Dependabot pull requests instead (.github/dependabot.yml).
+        disable += setOf("AndroidGradlePluginVersion", "NewerVersionAvailable")
     }
 
     signingConfigs {

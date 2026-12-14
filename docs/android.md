@@ -62,9 +62,11 @@ cd android && ./gradlew test lint assembleDebug
 
 `test` runs the JVM unit tests (the update decisions and the origin check). The pre-commit hook does not build the app; CI does.
 
-**A warning fails the build.** Lint's warnings and the Kotlin compiler's are errors, so a passing build prints only Gradle's own lines, and a new warning is dealt with when it appears: fixed, or suppressed where it occurs with the reason beside it. Two are suppressed that way: JavaScript being on (the client is a JavaScript app, on our own origin only), and the layout's root not being a `<merge>` (its padding is set in code). A failing lint prints its findings; it writes no report files. The build's configuration is cached (Gradle's configuration cache), so a second run starts at once.
+**A warning fails the build.** Lint's warnings and the Kotlin compiler's are errors, so a passing build prints only Gradle's own lines, and a new warning is dealt with when it appears: fixed, or suppressed where it occurs with the reason beside it. Two are suppressed that way: JavaScript being on (the client is a JavaScript app, on our own origin only), and the layout's root not being a `<merge>` (its padding is set in code). Two checks are off for the whole app: a newer Gradle or AGP (`AndroidGradlePluginVersion`) and a newer library (`NewerVersionAvailable`). They fail on the calendar, not on the code: in December 2026 a Gradle release turned `main` red with nothing changed here, and an old commit would no longer build. Dependabot proposes newer versions instead. A failing lint prints its findings; it writes no report files. The build's configuration is cached (Gradle's configuration cache), so a second run starts at once.
 
 ### Changing a dependency
+
+Dependabot proposes newer versions of Gradle, its plugins and the test library once a week, a week after their release ([`.github/dependabot.yml`](../.github/dependabot.yml)). Its pull request cannot write the verification metadata, so its CI fails until that is written again as below, on its branch.
 
 Every Gradle artifact is in `gradle/verification-metadata.xml`. After changing AGP, Kotlin, Gradle or a test library, write it again from an empty cache, every task rerun (a task that is up to date resolves nothing, and its artifacts would be missing), on the Mac and on Linux, since some artifacts (aapt2) differ per platform and Gradle merges what each run adds:
 

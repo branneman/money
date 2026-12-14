@@ -1,6 +1,7 @@
-# Keeps the SHA-pinned actions in .github/workflows from rotting. One grouped PR a
-# week; a release must be a week old before it is proposed, so a hijacked tag is
-# likelier to be caught and pulled before it lands here.
+# Keeps the SHA-pinned actions in .github/workflows, and the Android app's Gradle
+# dependencies, from rotting. One grouped PR a week for each; a release must be a week
+# old before it is proposed, so a hijacked tag is likelier to be caught and pulled
+# before it lands here.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -11,4 +12,17 @@ updates:
       default-days: 7
     groups:
       actions:
+        patterns: ["*"]
+  # The Android app's Gradle, its plugins and its test library. Android lint no longer
+  # fails on a newer version (android/app/build.gradle.kts), so this is how one is
+  # noticed. A proposal cannot rewrite gradle/verification-metadata.xml, so its CI fails
+  # until that is written again by hand (docs/android.md, "Changing a dependency").
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      android:
         patterns: ["*"]
