@@ -24,6 +24,7 @@ export {
   type Categorised,
   type Why,
 } from "./categories/categorise.ts";
+export { overlapsOf, type Overlap } from "./categories/overlaps.ts";
 export * from "./categories/preview.ts";
 export * from "./categories/suggest.ts";
 export * from "./categories/validate.ts";

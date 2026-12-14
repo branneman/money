@@ -28,7 +28,7 @@ type Resolved = ReadonlyMap<string, string | null>;
 const resolveAll = (categories: readonly Category[]): Resolved =>
   new Map(categories.map((c) => [c.id, resolveCategory(c.id, categories)] as const));
 
-type Clean = (text: string) => string;
+export type Clean = (text: string) => string;
 
 // Phrase conditions match exactly as phraseMatches (text.ts) does: the cleaned phrase,
 // padded with a space each side, is a substring of the cleaned text padded the same way.
@@ -44,7 +44,7 @@ const compilePhrases = (
 ): readonly string[] | null =>
   phrases === undefined ? null : phrases.map((p) => padded(clean, p)).filter((p) => p !== "  ");
 
-type CompiledRule = {
+export type CompiledRule = {
   rule: Rule;
   counterpartyName: RegExp | null;
   description: RegExp | null;
@@ -52,7 +52,7 @@ type CompiledRule = {
   descriptionPhrases: readonly string[] | null;
 };
 
-const compile = (clean: Clean, rule: Rule): CompiledRule => ({
+export const compile = (clean: Clean, rule: Rule): CompiledRule => ({
   rule,
   counterpartyName:
     rule.match.counterparty_name === undefined
@@ -67,7 +67,7 @@ const compile = (clean: Clean, rule: Rule): CompiledRule => ({
 // One transaction's cleaned, padded texts, each cleaned the first time a rule asks.
 type Texts = { name: () => string | null; description: () => string };
 
-const textsOf = (clean: Clean, t: Transaction): Texts => {
+export const textsOf = (clean: Clean, t: Transaction): Texts => {
   let name: string | null | undefined;
   let description: string | undefined;
   return {
@@ -84,7 +84,7 @@ const textsOf = (clean: Clean, t: Transaction): Texts => {
 };
 
 // Every condition but takes_from.
-const compiledMatches = (
+export const compiledMatches = (
   { rule, counterpartyName, description, counterpartyPhrases, descriptionPhrases }: CompiledRule,
   t: Transaction,
   texts: Texts,
