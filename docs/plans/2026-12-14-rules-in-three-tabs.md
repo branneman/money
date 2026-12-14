@@ -5,7 +5,7 @@
 > checkbox (`- [ ]`) syntax for tracking.
 
 This plan holds the slices one at a time. Slice 1 landed on `main` on 2026-12-14; slices 2
-and 3 follow it, Tasks 5 to 13.
+and 3 follow it, Tasks 5 to 14; Task 14 runs after Task 10.
 
 ## Slice 1: every household account by its key
 
@@ -958,6 +958,68 @@ reads and edits a rule, shared with the phone's sheet. Slice 3 makes the router 
 - [ ] **Step 2:** they fail. **Step 3:** implement. **Step 4:** tests and the four checks.
 - [ ] **Step 5: Docs.** The Transactions bullet gains the rule filter.
 - [ ] **Step 6: Commit** `feat(client): a rule's transactions in one step, and its place from a transaction`.
+
+### Task 14: An older order put right in one step
+
+Runs after Task 10, which builds the "What changes" preview this task reuses, and before Task
+11, whose fixtures are already in bands. The household asked for it on 2026-12-14, in place of
+the spec's "put right by the next save, not by a step of its own": a list with many Date
+ranges far below the Common rules would otherwise wait for one unrelated save, such as
+"Always" in the inbox, whose preview would suddenly list every trip's transactions. Any save
+still writes the bands, as before; this adds a deliberate way to do it first.
+
+**Files:**
+
+- Modify: `client/src/data/bands.ts` and its test (`inBandOrder`), `client/src/data/edits.ts`
+  and its test (the `order` edit), `client/src/rules/change.ts` and its test,
+  `client/src/rules/Rules.tsx` (the line and the sheet), `client/src/rules/Rules.module.css`,
+  `client/src/copy.ts`, `client/src/inbox/always.ts`'s test and
+  `client/src/transactions/dated-rule.ts`'s test (the first save's moves, below), `docs/app.md`
+  ("Rules are an ordered list" and the Rules bullet)
+
+**Interfaces:**
+
+- Consumes: `inBands`, `Household` (Task 6); `applyRuleEdit`, `rulePreview`, `useRuleSave`;
+  the editor's "What changes" preview (Task 10).
+- Produces:
+
+  ```ts
+  // bands.ts. True when the stored list already reads Date ranges, Between us, Common.
+  export const inBandOrder = (rules: readonly Rule[], household: Household): boolean;
+  // edits.ts: RuleEdit gains
+  //   | { kind: "order" }
+  // which returns inBands(rules, household) and is never null.
+  ```
+
+  When the lens's stored list is not `inBandOrder`, the Rules screen shows one line above the
+  tabs, on every tab: "These rules are stored in an older order, not the order the tabs
+  describe." with a key "Put in order". The key opens a `Sheet` (a layer: Back and Escape close
+  it), titled "Put the rules in order", with the line "Date ranges first, then Between us, then
+  Common. Each keeps its place within its tab.", then the same "What changes" the editor shows
+  (the rules that move, and every transaction whose category changes), then "Cancel" and "Put
+  in order". Saving goes through `useRuleSave` like any edit, so a newer version from the other
+  person is handled as the editor handles it; the order edit applied to their list is still the
+  bands. Once saved, the line is gone. No signal dot: it is a one-time step, not something that
+  keeps needing a hand.
+
+- [ ] **Step 1: Write the failing tests:**
+  - bands: "a list in bands is in band order", and "a Common rule above a Date range is not".
+  - edits: "putting in order returns the bands and nothing else changes": the same rule
+    objects, in band order.
+  - change (`rulePreview`): "putting an older list in order shows what moves and what changes".
+    A Common rule for a shop above a Date range that takes over that shop's category: after the
+    order edit, the moves list the Date range, and a transaction on its days moves from the
+    shop's category to the Date range's. On a list already in order the preview is `same`.
+  - always and dated-rule, from the Task 6 review: "a first save on an older list shows the
+    moves of putting it in order". With an unsorted list, the preview of "Always" (and of the
+    dated rule) lists the rules that move.
+- [ ] **Step 2:** they fail. **Step 3:** implement. **Step 4:** tests and the four checks.
+- [ ] **Step 5: Check it in a browser** with `npm run dev`. Until Task 11, Mila's fixture rules
+      are not in band order (two dated shop rules sit below the Common ones), so the line shows
+      as the fixtures come: open it, read what changes, put them in order, and see the line go.
+- [ ] **Step 6: Docs.** `docs/app.md`: an older list is put in order by "Put in order" on the
+      Rules screen, or by any save; both show what changes first.
+- [ ] **Step 7: Commit** `feat(client): an older order is put right in one step`.
 
 ### Finishing slices 2 and 3
 
