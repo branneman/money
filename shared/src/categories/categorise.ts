@@ -3,6 +3,7 @@ import { identityOf } from "../archive/record.ts";
 import { UNCATEGORISED } from "./documents.ts";
 import type { Category, Override, Rule } from "./documents.ts";
 import { isBetweenOwn } from "./own.ts";
+import type { OwnNumbers } from "./own.ts";
 import { cleanText } from "./text.ts";
 
 export type Why =
@@ -194,7 +195,7 @@ const categoriseCompiled = (
   rules: readonly CompiledRule[],
   overrides: ReadonlyMap<string, Override>,
   resolved: Resolved,
-  own: ReadonlySet<string>,
+  own: OwnNumbers,
 ): Categorised =>
   isBetweenOwn(transaction, own)
     ? { own: true }
@@ -225,7 +226,7 @@ export const categoriseAllWith =
     rules: readonly Rule[],
     overrides: readonly Override[],
     categories: readonly Category[],
-    own: ReadonlySet<string>,
+    own: OwnNumbers,
   ): Map<string, Categorised> => {
     const compiled = rules.map((r) => compile(clean, r));
     const resolved = resolveAll(categories);

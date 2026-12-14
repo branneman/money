@@ -2,7 +2,15 @@
 // also puts an older list in order; a rule's category, and whether it is still in use; and the
 // other person's version of a rule being edited.
 import { categoriseAll, deepEqual, preview } from "@money/shared";
-import type { Categorised, Category, Move, Override, Rule, Transaction } from "@money/shared";
+import type {
+  Categorised,
+  Category,
+  Move,
+  OwnNumbers,
+  Override,
+  Rule,
+  Transaction,
+} from "@money/shared";
 import { rulesCopy } from "../copy.ts";
 import { inBandOrder, rulesMovedUp, TABS } from "../data/bands.ts";
 import type { Tab } from "../data/bands.ts";
@@ -17,7 +25,7 @@ export type Lens = {
   categories: readonly Category[];
   household: Household;
   // The numbers of the set's own accounts (ownNumbersOf), the same before and after.
-  own: ReadonlySet<string>;
+  own: OwnNumbers;
   // The categorising of `transactions` under `rules`, which the store already holds.
   before: Map<string, Categorised>;
 };

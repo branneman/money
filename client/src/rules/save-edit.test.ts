@@ -21,7 +21,7 @@ const previewed = (rules: Rule[], edit: RuleEdit) =>
       overrides: [],
       categories: [],
       household,
-      own: new Set(),
+      own: new Map(),
       before: new Map(),
     },
     edit,

@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { categoriseAll } from "@money/shared";
-import type { Category, Rule, Transaction } from "@money/shared";
+import type { Category, OwnNumbers, Rule, Transaction } from "@money/shared";
 import { householdOf } from "../household.ts";
 import { datedRule, datedRulePreview, defaultTakesFrom } from "./dated-rule.ts";
 
 const household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
-const noOwn: ReadonlySet<string> = new Set();
+const noOwn: OwnNumbers = new Map();
 
 test("datedRule puts the dates and takes_from in match", () => {
   assert.deepEqual(
@@ -191,7 +191,7 @@ test("the preview of a dated rule moves nothing between own accounts", () => {
     { id: "c-holidays", name: "c-holidays", description: "", group: "irregular" },
   ];
   const savings = "NL00BNKA0000000002";
-  const own: ReadonlySet<string> = new Set([savings]);
+  const own: OwnNumbers = new Map([[savings, "savings"]]);
   const t = (id: string, counterpartyAccount: string | null) =>
     ({
       account: "joint",

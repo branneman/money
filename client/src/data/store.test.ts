@@ -212,11 +212,11 @@ test("a transfer between a set's own accounts is own; one to another set's accou
     transactions: [toSavings, toJoint, fromAna],
     accountNumbers: numbers,
   });
-  assert.deepEqual([...ownNumbersOf(store.data, ana)].sort(), [
+  assert.deepEqual([...ownNumbersOf(store.data, ana).keys()].sort(), [
     numbers["ana-current"],
     numbers["ana-savings"],
   ]);
-  assert.deepEqual([...ownNumbersOf(store.data, joint)], [numbers["ana-bo-joint"]]);
+  assert.deepEqual([...ownNumbersOf(store.data, joint).keys()], [numbers["ana-bo-joint"]]);
   assert.deepEqual(store.categorised.get(identityOf(toSavings)), { own: true });
   // The contribution to the shared account keeps its category in the private set, and is
   // uncategorised in the shared one: neither set holds the other's numbers.

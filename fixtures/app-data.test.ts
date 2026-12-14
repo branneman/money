@@ -6,7 +6,6 @@ import { test } from "node:test";
 import {
   categoriseAll,
   EMPTY_RULES,
-  isUncategorised,
   ownerSetsOf,
   ownNumbers,
   parseCategories,
@@ -77,7 +76,9 @@ for (const set of ownerSetsOf(config)) {
     );
     const own = ownNumbers(set.accounts, accountNumbers);
     const result = categoriseAll(transactions, parsed.value.rules, [], categories.categories, own);
-    const categorised = [...result.values()].filter((item) => !isUncategorised(item)).length;
+    const categorised = [...result.values()].filter(
+      (item) => !item.own && item.category !== null,
+    ).length;
     const uncategorised = transactions.length - categorised;
     assert.ok(uncategorised >= 20, `only ${uncategorised} left uncategorised`);
     assert.ok(categorised * 2 >= transactions.length, `only ${categorised} categorised`);

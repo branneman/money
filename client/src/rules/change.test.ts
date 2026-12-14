@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { categoriseAll, identityOf } from "@money/shared";
-import type { Category, Override, Rule, Transaction } from "@money/shared";
+import type { Category, OwnNumbers, Override, Rule, Transaction } from "@money/shared";
 import { householdOf } from "../household.ts";
 import {
   alsoPutsInOrder,
@@ -53,7 +53,7 @@ const transactions = [tx("1", "corner shop"), tx("2", "corner shop"), tx("3", "b
 const food = rule("r-food0001", "c-food0001", "shop");
 const everything: Rule = { id: "r-all00001", category: "c-shop0001", match: {} };
 const rules = [food, everything];
-const noOwn: ReadonlySet<string> = new Set();
+const noOwn: OwnNumbers = new Map();
 
 const lens = (overrides: Override[] = []) => ({
   transactions,
@@ -266,7 +266,7 @@ test("Put in order lists what moves as the tabs say it, one rule a line", () => 
 
 test("a rule change moves nothing between own accounts", () => {
   const savings = "NL00BNKA0000000002";
-  const own: ReadonlySet<string> = new Set([savings]);
+  const own: OwnNumbers = new Map([[savings, "savings"]]);
   const transfer = { ...tx("4", "corner shop"), counterparty_account: savings };
   const all = [...transactions, transfer];
   const result = rulePreview(

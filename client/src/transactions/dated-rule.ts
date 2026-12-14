@@ -1,5 +1,13 @@
 import { UNCATEGORISED, categoriseAll, preview } from "@money/shared";
-import type { Categorised, Category, Move, Override, Rule, Transaction } from "@money/shared";
+import type {
+  Categorised,
+  Category,
+  Move,
+  OwnNumbers,
+  Override,
+  Rule,
+  Transaction,
+} from "@money/shared";
 import { applyRuleEdit } from "../data/edits.ts";
 import type { Household } from "../household.ts";
 
@@ -34,7 +42,7 @@ export const datedRulePreview = (
     overrides: readonly Override[];
     categories: readonly Category[];
     household: Household;
-    own: ReadonlySet<string>;
+    own: OwnNumbers;
     before: Map<string, Categorised>;
   },
   rule: Rule,

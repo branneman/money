@@ -14,6 +14,7 @@ import {
 } from "./categorise.ts";
 import type { Assigned, Categorised } from "./categorise.ts";
 import type { Category, Match, Override, Rule } from "./documents.ts";
+import type { OwnNumbers } from "./own.ts";
 import { cleanText, phraseMatches } from "./text.ts";
 
 const cat = (id: string, extra: Partial<Category> = {}): Category => ({
@@ -34,7 +35,7 @@ const overrideFor = (t: Transaction, category: string): Override => ({
   by: "alex",
   at: "2026-02-01T10:00:00Z",
 });
-const noOwn: ReadonlySet<string> = new Set();
+const noOwn: OwnNumbers = new Map();
 const assigned = (c: Categorised | undefined): Assigned => {
   assert.ok(c !== undefined && !c.own, "expected a category or uncategorised");
   return c;
@@ -348,7 +349,7 @@ test("categoriseAll matches phrases exactly as phraseMatches does", () => {
 });
 
 const savings = "NL00BNKA0000000002";
-const own: ReadonlySet<string> = new Set([savings]);
+const own: OwnNumbers = new Map([[savings, "savings"]]);
 const toSavings = aTransaction({ id: "s", counterparty_account: savings });
 
 test("a transfer between own accounts has no category, though an override is stored on it", () => {
@@ -369,6 +370,15 @@ test("no rule sees a transfer between own accounts, not even one taking over unc
     const all = categoriseAll([toSavings], rules, [], categories, own);
     assert.deepEqual(all.get(identityOf(toSavings)), { own: true });
   }
+});
+
+test("a booking against its own account is categorised by the rules, and reaches the inbox without one", () => {
+  const ownAccount = aTransaction({ id: "o", account: "main", counterparty_account: savings });
+  const both = new Map([[savings, "main"]]);
+  const matched = categoriseAll([ownAccount], [rule("r1", "groceries")], [], categories, both);
+  assert.equal(categoryIn(matched, ownAccount), "groceries");
+  const unmatched = categoriseAll([ownAccount], [], [], categories, both);
+  assert.ok(isUncategorised(unmatched.get(identityOf(ownAccount))!));
 });
 
 test("a transfer to an account outside the set is categorised as before", () => {

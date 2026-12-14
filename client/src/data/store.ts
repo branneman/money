@@ -2,6 +2,7 @@ import {
   categoriseAll,
   deepEqual,
   ownNumbers,
+  type OwnNumbers,
   type CategoriesDocument,
   type Categorised,
   type OverridesDocument,
@@ -17,7 +18,7 @@ export type Store = { data: Data; categorised: Map<string, Categorised> };
 
 // The numbers of the set's own accounts, and never those of the person's other sets: a
 // contribution from a private account to the shared one keeps its category in both.
-export const ownNumbersOf = (data: Data, set: OwnerSet): ReadonlySet<string> =>
+export const ownNumbersOf = (data: Data, set: OwnerSet): OwnNumbers =>
   ownNumbers(set.accounts, data.accountNumbers);
 
 const categoriseSet = (data: Data, set: OwnerSet): Map<string, Categorised> => {
