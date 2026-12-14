@@ -9,7 +9,7 @@ A short, silent film of the app at the top of the README: a person catching up o
 People the household tells about Money, who may want it too: friends first, shown it without anyone's real login or real numbers. So the film:
 
 - **Shows what a person would do, at a person's pace.** A pointer moves, clicks and types. Within a scene nothing is sped up; only the login happens off camera.
-- **Leads with what Money does that a bank's app does not.** One choice makes a rule that categorises 81 transactions, and the count drops from 556 to 475.
+- **Leads with what Money does that a bank's app does not.** One choice makes a rule that categorises 81 transactions, and the count drops from 493 to 412.
 - **Carries its own words.** It has no sound, and a README plays it muted. A caption at the foot of the page, in Money's voice ([visual-design.md](visual-design.md)), says what each scene shows. `story.test.ts` holds the captions to the same voice rules as `copy.ts`.
 - **Shows invented data only.** It runs over `fixtures/archive/` and `fixtures/app-data/`, never a real archive.
 
@@ -22,7 +22,7 @@ About 45 seconds, at 1024 by 640 CSS pixels, in the light theme:
 3. "Most from one counterparty", a category chosen for the first card, the count of what the rule would take, and Always. The count in the menu drops.
 4. The transactions: a search typed for one shop, then grouped by month, each month's total in its header.
 5. One transaction opened: where the money went, and why it has its category.
-6. The rules, down to the new one at the end, in plain words.
+6. The rules, on Common, sorted by category, in plain words and with how many each takes: the pointer goes to the new one, among its category's rules.
 7. The categories, with this year's totals.
 8. A closing card: "No notifications. No red and no green." and what comes next.
 

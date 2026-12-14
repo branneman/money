@@ -13,7 +13,7 @@ export const CAPTIONS = {
   table: "Every transaction, in one table.",
   months: "What one shop cost, month by month.",
   sheet: "Each one says where the money went, and why it has its category.",
-  rules: "The rules, in plain words and in the order you set.",
+  rules: "The rules, in plain words, and how many each one takes.",
   categories: "One list for the household, with what each cost this year.",
 } as const;
 
@@ -37,7 +37,7 @@ export const story = async (stage: Stage): Promise<void> => {
   // The shared view.
   await stage.say(CAPTIONS.lens);
   await stage.choose({ role: "field", name: "Whose money" }, "Ours");
-  await stage.waitFor({ role: "text", name: "556 left" });
+  await stage.waitFor({ role: "text", name: "493 left" });
   await stage.hold(READ);
 
   // Catching up: the counterparty with the most waiting, and one choice for all of them.
@@ -51,7 +51,7 @@ export const story = async (stage: Stage): Promise<void> => {
   await stage.moveTo({ role: "text", name: "Would take", exact: false });
   await stage.hold(1400);
   await stage.click({ role: "button", name: "Always" });
-  await stage.waitFor({ role: "text", name: "475 left" });
+  await stage.waitFor({ role: "text", name: "412 left" });
   await stage.hold(READ);
 
   // The table, one shop, and its months.
@@ -75,8 +75,9 @@ export const story = async (stage: Stage): Promise<void> => {
   await stage.hold(READ + 400);
   await stage.click({ role: "button", name: "Close" });
 
-  // The rules, the new one last.
-  await stage.click({ role: "link", name: "Rules" });
+  // The rules: Common, sorted by category, the new one among its category's. The menu's link
+  // carries how many Common rules overlap, when any do, so its words start with "Rules".
+  await stage.click({ role: "link", name: "Rules", exact: false });
   await stage.waitFor({ role: "heading", name: "Rules" });
   await stage.say(CAPTIONS.rules);
   await stage.hold(1500);
