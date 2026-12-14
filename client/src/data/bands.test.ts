@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Rule } from "@money/shared";
 
 import { householdOf } from "../household.ts";
-import { inBandOrder, inBands, tabOf } from "./bands.ts";
+import { inBandOrder, inBands, rulesMovedUp, tabOf } from "./bands.ts";
 
 const household = householdOf({
   lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-personal"] }],
@@ -60,4 +60,33 @@ test("a Common rule above a Date range is not", () => {
   const list = [rule("c1"), rule("d1", { date_from: "2026-01-01" })];
   assert.equal(inBandOrder(list, household), false);
   assert.equal(inBandOrder([rule("c1"), rule("b1", own)], household), false);
+});
+
+const movedIds = (list: Rule[]) =>
+  rulesMovedUp(list, household).map((m) => [m.tab, m.rules.map((r) => r.id)]);
+
+test("a Date range below a Common rule moves up, and one already first does not", () => {
+  const list = [
+    rule("d1", { date_from: "2026-01-01" }),
+    rule("c1"),
+    rule("d2", { date_from: "2026-02-01" }),
+    rule("d3", { date_to: "2026-03-01" }),
+  ];
+  assert.deepEqual(movedIds(list), [["date-ranges", ["d2", "d3"]]]);
+});
+
+test("a Between us rule below a Common rule moves up", () => {
+  assert.deepEqual(movedIds([rule("c1"), rule("b1", own)]), [["between-us", ["b1"]]]);
+});
+
+test("a Common rule never appears, and a list in bands gives nothing", () => {
+  assert.deepEqual(movedIds([rule("b1", own), rule("c1"), rule("c2")]), []);
+  assert.deepEqual(
+    movedIds([rule("c1"), rule("b1", own)])
+      .flat()
+      .flat()
+      .includes("c1"),
+    false,
+  );
+  assert.deepEqual(movedIds([]), []);
 });

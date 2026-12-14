@@ -39,3 +39,23 @@ export const inBands = (rules: readonly Rule[], household: Household): Rule[] =>
 // it. A list written before the bands may not, until it is put in order.
 export const inBandOrder = (rules: readonly Rule[], household: Household): boolean =>
   inBands(rules, household).every((rule, i) => rule === rules[i]);
+
+// The rules that move up when the list is put in order: a rule moves up when a rule stored
+// before it belongs to a later band. Only Date ranges and Between us can; Common rules only
+// shift down. Tabs with nothing moved are left out, and rules keep their stored order.
+export const rulesMovedUp = (
+  rules: readonly Rule[],
+  household: Household,
+): { tab: Tab; rules: Rule[] }[] => {
+  const rank = (tab: Tab): number => STORED.indexOf(tab);
+  const moved: Record<Tab, Rule[]> = { "between-us": [], common: [], "date-ranges": [] };
+  let latest = -1;
+  for (const rule of rules) {
+    const tab = tabOf(rule, household);
+    if (rank(tab) < latest) moved[tab].push(rule);
+    latest = Math.max(latest, rank(tab));
+  }
+  return (["date-ranges", "between-us"] as const)
+    .filter((tab) => moved[tab].length > 0)
+    .map((tab) => ({ tab, rules: moved[tab] }));
+};

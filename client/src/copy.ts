@@ -526,7 +526,23 @@ export const rulesCopy = {
   putInOrderTitle: "Put the rules in order",
   putInOrderHelp:
     "Date ranges first, then Between us, then Common. Each keeps its place within its tab.",
-  putInOrderDone: (n: number) => `Rules put in order. ${formatCount(n)} moved.`,
+  // Which rules move up, one line per tab.
+  movesToTop: (n: number, names: string) =>
+    n === 1
+      ? `1 Date range moves to the top: ${names}`
+      : `${formatCount(n)} Date ranges move to the top: ${names}`,
+  movesAboveCommon: (n: number, names: string) =>
+    n === 1
+      ? `1 Between us rule moves above Common: ${names}`
+      : `${formatCount(n)} Between us rules move above Common: ${names}`,
+  putInOrderDone: (rules: number, transactions: number) =>
+    `Rules put in order: ${formatCount(rules)} moved up. ${
+      transactions === 0
+        ? "No transaction changed category."
+        : transactions === 1
+          ? "1 transaction changed category."
+          : `${formatCount(transactions)} transactions changed category.`
+    }`,
   meanwhile: "The other person changed this rule since you opened it. It now reads:",
   meanwhileReplace: "Applying your change replaces their version.",
   meanwhileDelete: "Deleting it deletes their version.",
