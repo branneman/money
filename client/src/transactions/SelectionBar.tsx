@@ -1,5 +1,7 @@
 // The bar under the table while something is selected, or while a date range is filtered:
-// how many are selected and their total, and what can be done with them.
+// how many are selected and their total, and what can be done with them. A category set by
+// hand leaves out the transfers between own accounts, and the bar says how many; with only
+// those selected there is none to set.
 import type { Category } from "@money/shared";
 
 import { tableCopy } from "../copy.ts";
@@ -11,6 +13,7 @@ export function SelectionBar({
   count,
   total,
   handCount,
+  ownCount,
   datedRule,
   categories,
   saving,
@@ -24,6 +27,8 @@ export function SelectionBar({
   total: string;
   // How many of the selected were set by hand.
   handCount: number;
+  // How many of the selected are between own accounts.
+  ownCount: number;
   // Whether the filtered dates allow a dated rule.
   datedRule: boolean;
   categories: readonly Category[];
@@ -44,12 +49,15 @@ export function SelectionBar({
               {tableCopy.clearSelection}
             </button>
           </div>
-          <CategoryPicker
-            categories={categories}
-            action={tableCopy.setByHand}
-            saving={saving}
-            onPick={onSetByHand}
-          />
+          {count === ownCount ? null : (
+            <CategoryPicker
+              categories={categories}
+              action={tableCopy.setByHand}
+              saving={saving}
+              onPick={onSetByHand}
+            />
+          )}
+          {ownCount === 0 ? null : <p className={styles.hint}>{tableCopy.ownLeft(ownCount)}</p>}
           <div className={styles.inline}>
             <button
               type="button"

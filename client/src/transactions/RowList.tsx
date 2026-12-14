@@ -47,7 +47,8 @@ const TransactionRow = memo(function TransactionRow({
   onOpen: (identity: string, opener: HTMLElement) => void;
 }) {
   const { transaction: t, categorised: c } = row;
-  const own = counterpartyAccountOf(t, household)?.key ?? null;
+  // The counterparty's key, when it is one of the household's accounts.
+  const householdKey = counterpartyAccountOf(t, household)?.key ?? null;
   const moneyIn = t.amount > 0;
   const counterparty = t.counterparty_name ?? tableCopy.noCounterparty;
   const date = formatShortDate(t.date, thisYear);
@@ -55,13 +56,12 @@ const TransactionRow = memo(function TransactionRow({
   // for another currency, and the money in in its colour.
   const amount = formatColumnAmount(t.amount, t.currency);
   const amountClass = moneyIn ? `${styles.amount} ${styles.in}` : styles.amount;
-  const mark = c.own
-    ? null
-    : c.why.kind === "hand"
-      ? tableCopy.markHand
-      : c.why.kind === "rule"
-        ? tableCopy.markRule
-        : null;
+  const mark =
+    c.own || c.why.kind === "none"
+      ? null
+      : c.why.kind === "hand"
+        ? tableCopy.markHand
+        : tableCopy.markRule;
   return (
     <li className={chosen ? `${styles.row} ${styles.chosen}` : styles.row}>
       {/* Shift held keeps the browser from selecting the text between two ticks. */}
@@ -97,9 +97,11 @@ const TransactionRow = memo(function TransactionRow({
           </span>
         </span>
         <span
-          className={own === null ? styles.counterparty : `${styles.counterparty} ${styles.own}`}
+          className={
+            householdKey === null ? styles.counterparty : `${styles.counterparty} ${styles.own}`
+          }
         >
-          {own ?? counterparty}
+          {householdKey ?? counterparty}
         </span>
         <span className={`${amountClass} tabular`}>{amount}</span>
         <span className={styles.description}>
@@ -238,7 +240,16 @@ export function RowList({
           : groups.map((group, index) => (
               <section key={group.key} aria-labelledby={`${baseId}-${index}`}>
                 <h2 id={`${baseId}-${index}`} className={styles.groupHead}>
-                  <span>{label(group.key)}</span>
+                  {/* Own accounts is in the quiet weight here too. */}
+                  <span
+                    className={
+                      groupBy === "category" && group.key === OWN_ACCOUNTS
+                        ? styles.ownAccounts
+                        : undefined
+                    }
+                  >
+                    {label(group.key)}
+                  </span>
                   <span className={styles.groupSum}>
                     {tableCopy.count(group.count)}
                     {tableCopy.dot}

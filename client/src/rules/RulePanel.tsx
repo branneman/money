@@ -139,6 +139,7 @@ function RuleBody({
             onOpen={onOpen}
           />
         ))}
+        {reading.ownOnly ? <p className={styles.problem}>{rulesCopy.ownOnly}</p> : null}
         {reading.shadowedBy === null ? null : (
           <p className={styles.problem}>{rulesCopy.shadowed(reading.shadowedBy)}</p>
         )}

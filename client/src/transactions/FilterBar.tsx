@@ -3,7 +3,8 @@
 // one tap. The accounts the screen opened on are not a filter that is on: they have no chip,
 // and clearing the accounts' chip goes back to them.
 import type { Category } from "@money/shared";
-import { useId, useState } from "react";
+import { Fragment, useId, useState } from "react";
+import type { ReactNode } from "react";
 
 import { rulesCopy, tableCopy } from "../copy.ts";
 import { formatAmount, formatDate, formatMonth } from "../format.ts";
@@ -12,6 +13,7 @@ import { activeFilters, periodOf } from "./filters.ts";
 import type { FilterKey, SortKey } from "./filters.ts";
 import { FilterPanel, HOWS } from "./FilterPanel.tsx";
 import type { AmountText } from "./FilterPanel.tsx";
+import { OWN_ACCOUNTS } from "./query.ts";
 import type { Filters, GroupBy } from "./query.ts";
 import styles from "./Transactions.module.css";
 
@@ -93,6 +95,27 @@ export function FilterBar({
     }
   };
 
+  // What a chip shows: its label, except that Own accounts among the categories is in the
+  // quiet weight, as it is in the table.
+  const chipContent = (key: FilterKey, label: string): ReactNode =>
+    key === "categories" && filters.categories.includes(OWN_ACCOUNTS) ? (
+      <>
+        {tableCopy.chipCategory("")}
+        {filters.categories.map((category, index) => (
+          <Fragment key={category ?? ""}>
+            {index === 0 ? null : tableCopy.list}
+            {category === OWN_ACCOUNTS ? (
+              <span className={styles.ownAccounts}>{nameOf(category)}</span>
+            ) : (
+              nameOf(category)
+            )}
+          </Fragment>
+        ))}
+      </>
+    ) : (
+      label
+    );
+
   const active = activeFilters(filters, opening);
 
   return (
@@ -129,7 +152,7 @@ export function FilterBar({
                     aria-label={tableCopy.clearFilter(label)}
                     onClick={() => onClear(key)}
                   >
-                    {label}
+                    {chipContent(key, label)}
                     <span className={styles.clear} aria-hidden="true">
                       {tableCopy.clearMark}
                     </span>

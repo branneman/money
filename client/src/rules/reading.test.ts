@@ -44,6 +44,7 @@ const counts = (id: string, takes: number, shadowedBy: string | null = null): Ru
   id,
   takes,
   byHand: 0,
+  ownOnly: false,
   shadowedBy,
 });
 
@@ -134,6 +135,14 @@ test("elsewhere, a rule that takes none names the rule that catches what it matc
   // A Common rule caught by a rule of another tab: no overlap says it, so the line does.
   assert.equal(readingOf(caught, lens).shadowedBy, "Between our own accounts");
   assert.deepEqual(readingOf(caught, lens).shared, []);
+});
+
+test("a rule that matches only transfers between own accounts says so", () => {
+  const savings = rule("r-1", OURS, { category: "c-move" });
+  const lens = lensOf([savings], { stats: [{ ...counts("r-1", 0), ownOnly: true }] });
+  assert.equal(readingOf(savings, lens).ownOnly, true);
+  assert.equal(readingOf(savings, lens).shadowedBy, null);
+  assert.equal(readingOf(savings, lensOf([savings])).ownOnly, false);
 });
 
 test("the latest it takes are its four newest", () => {

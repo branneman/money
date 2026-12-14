@@ -257,6 +257,11 @@ export const tableCopy = {
   removeHand: (n: number) =>
     n === 1 ? "Remove the hand-set category" : "Remove the hand-set categories",
   noneByHand: "None of these was set by hand.",
+  // The selected transfers between own accounts, which a category set by hand leaves out.
+  ownLeft: (n: number) =>
+    n === 1
+      ? "1 between own accounts is left as it is."
+      : `${formatCount(n)} between own accounts are left as they are.`,
   datedRule: "A rule for these dates",
   saving: "Saving",
   setTo: (n: number, category: string) =>
@@ -407,6 +412,7 @@ export const rulesCopy = {
   byHand: (n: number) => `${formatCount(n)} set by hand instead`,
   shadowed: (other: string) =>
     `Takes none: ${other} comes first and catches everything this one matches.`,
+  ownOnly: "Takes none: everything it matches is between own accounts.",
   uncategorised: (n: number) =>
     n === 1
       ? "1 transaction is uncategorised."

@@ -1,7 +1,8 @@
 // One transaction: where its money went, then every other field of the normalised view, its
 // category and why, and what can be done about it: change it by hand, send it back to its rule,
-// or open the rule that set it. The amount, the account and the counterparty are in the flow,
-// so the list does not repeat them.
+// or open the rule that set it. A transfer between own accounts has no category, and none of
+// these is offered for it. The amount, the account and the counterparty are in the flow, so
+// the list does not repeat them.
 import type { Category, OwnerSet, Rule } from "@money/shared";
 
 import { SaveStatus } from "../app/SaveStatus.tsx";
@@ -17,7 +18,7 @@ import { MoneyFlow } from "./MoneyFlow.tsx";
 import { categoryKeyOf } from "./query.ts";
 import type { Row } from "./query.ts";
 import type { Notice } from "./use-override-save.ts";
-import { explain } from "./why.ts";
+import { actionsOf, explain } from "./why.ts";
 
 const orNothing = (value: string | null): string => value ?? sheetCopy.nothing;
 
@@ -60,6 +61,7 @@ export function TransactionSheet({
 }) {
   const { transaction: t, categorised } = row;
   const why = explain(row, rules, categories);
+  const { byHand, backToRule, openRule } = actionsOf(why);
   const original =
     t.original_amount !== null && t.original_currency !== null
       ? formatAmount(t.original_amount, t.original_currency)
@@ -128,32 +130,38 @@ export function TransactionSheet({
         ))}
       </section>
 
-      <section className={styles.section}>
-        <h3 className={styles.heading}>{sheetCopy.changeByHand}</h3>
-        <CategoryPicker
-          categories={categories}
-          action={tableCopy.setByHand}
-          saving={saving}
-          onPick={onSetByHand}
-        />
-        <div className={styles.actions}>
-          {why.kind === "hand" ? (
-            <button
-              type="button"
-              className={controls.button}
-              disabled={saving}
-              onClick={onBackToRule}
-            >
-              {tableCopy.removeHand(1)}
-            </button>
-          ) : null}
-          {why.kind === "rule" ? (
-            <button type="button" className={controls.button} onClick={() => onOpenRule(why.rule)}>
-              {sheetCopy.openRule}
-            </button>
-          ) : null}
-        </div>
-      </section>
+      {byHand ? (
+        <section className={styles.section}>
+          <h3 className={styles.heading}>{sheetCopy.changeByHand}</h3>
+          <CategoryPicker
+            categories={categories}
+            action={tableCopy.setByHand}
+            saving={saving}
+            onPick={onSetByHand}
+          />
+          <div className={styles.actions}>
+            {backToRule ? (
+              <button
+                type="button"
+                className={controls.button}
+                disabled={saving}
+                onClick={onBackToRule}
+              >
+                {tableCopy.removeHand(1)}
+              </button>
+            ) : null}
+            {openRule === null ? null : (
+              <button
+                type="button"
+                className={controls.button}
+                onClick={() => onOpenRule(openRule)}
+              >
+                {sheetCopy.openRule}
+              </button>
+            )}
+          </div>
+        </section>
+      ) : null}
 
       <SaveStatus
         message={status?.text ?? null}

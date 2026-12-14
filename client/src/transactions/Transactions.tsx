@@ -47,6 +47,7 @@ import {
   backToRules,
   currencyOf,
   handCount,
+  ownCount,
   rangeToggled,
   selectedRows,
   setByHand,
@@ -378,6 +379,7 @@ export function Transactions(props: ScreenProps) {
         count={selected.length}
         total={selectedTotal}
         handCount={handCount(selected)}
+        ownCount={ownCount(selected)}
         datedRule={datedRuleOffered}
         categories={categories}
         saving={saving}

@@ -12,7 +12,7 @@ import { formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { dateFilter, monthRange, periodOf, SORTS, tickedAccounts, yearRange } from "./filters.ts";
 import type { SortKey } from "./filters.ts";
-import { GROUP_BYS } from "./query.ts";
+import { GROUP_BYS, OWN_ACCOUNTS } from "./query.ts";
 import type { Filters, GroupBy } from "./query.ts";
 import styles from "./Transactions.module.css";
 
@@ -140,6 +140,7 @@ export function FilterPanel({
         >
           <option value="">{tableCopy.anyCategory}</option>
           <option value={UNCATEGORISED}>{tableCopy.uncategorised}</option>
+          <option value={OWN_ACCOUNTS}>{tableCopy.ownAccounts}</option>
           <CategoryOptions categories={categories} />
         </select>
       </label>

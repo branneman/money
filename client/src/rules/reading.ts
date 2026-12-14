@@ -94,6 +94,8 @@ export type Reading = {
   byHand: number;
   // In Common only; the other tabs have no overlaps.
   shared: SharedWith[];
+  // It takes none, and everything it matches is between own accounts: it can be deleted.
+  ownOnly: boolean;
   // The title of the earlier rule that catches everything this one matches, unless an overlap
   // already says so.
   shadowedBy: string | null;
@@ -140,6 +142,7 @@ export const readingOf = (rule: Rule, lens: ReadingLens): Reading => {
     takes: counts.takes,
     byHand: counts.byHand,
     shared,
+    ownOnly: counts.ownOnly,
     shadowedBy:
       shadowedBy === null || shared.some((s) => s.other === shadowedBy)
         ? null

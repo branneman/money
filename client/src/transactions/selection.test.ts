@@ -7,6 +7,7 @@ import {
   backToRules,
   currencyOf,
   handCount,
+  ownCount,
   rangeToggled,
   selectedRows,
   setByHand,
@@ -106,6 +107,18 @@ test("setting by hand is a set entry per row, naming the transaction only", () =
     ],
     clear: [],
   });
+});
+
+test("setting by hand leaves out the rows between own accounts, and counts them", () => {
+  const own: Categorised = { own: true };
+  const rows = [row("5", -100, own), one, row("6", 100, own)];
+  assert.deepEqual(setByHand(rows, 7, "c-z"), {
+    version: 7,
+    set: [{ transaction: { account: "joint", source: "api", id: "1" }, category: "c-z" }],
+    clear: [],
+  });
+  assert.equal(ownCount(rows), 2);
+  assert.equal(ownCount([one, two]), 0);
 });
 
 test("back to the rules clears only the rows set by hand", () => {

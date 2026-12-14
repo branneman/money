@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Categorised, Category, Rule, Transaction } from "@money/shared";
 import { sheetCopy } from "../copy.ts";
 import type { Row } from "./query.ts";
-import { explain } from "./why.ts";
+import { actionsOf, explain } from "./why.ts";
 
 const category = (id: string, name: string): Category => ({
   id,
@@ -121,4 +121,33 @@ test("nothing matched", () => {
 
 test("between own accounts, though an override is stored on it", () => {
   assert.deepEqual(explain(row({ own: true }), rules, categories), { kind: "own" });
+});
+
+test("the sheet offers no category by hand on a transfer between own accounts", () => {
+  assert.deepEqual(actionsOf({ kind: "own" }), {
+    byHand: false,
+    backToRule: false,
+    openRule: null,
+  });
+  assert.deepEqual(actionsOf({ kind: "none" }), {
+    byHand: true,
+    backToRule: false,
+    openRule: null,
+  });
+  const hand = explain(
+    row({
+      own: false,
+      category: "c-holidays",
+      why: { kind: "hand", by: "mila", at: "2026-12-02T20:14:05Z" },
+    }),
+    rules,
+    categories,
+  );
+  assert.deepEqual(actionsOf(hand), { byHand: true, backToRule: true, openRule: null });
+  const byRule = explain(
+    row({ own: false, category: "c-groceries", why: { kind: "rule", ruleId: "r-shop", index: 1 } }),
+    rules,
+    categories,
+  );
+  assert.deepEqual(actionsOf(byRule), { byHand: true, backToRule: false, openRule: rules[1] });
 });

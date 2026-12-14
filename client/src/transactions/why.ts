@@ -60,3 +60,14 @@ export const explain = (
       return { kind: "none" };
   }
 };
+
+// What the sheet offers about the category: to set one by hand, to send one set by hand back
+// to the rules, and the rule to open. A transfer between own accounts has no category, so
+// none: an override on it would do nothing.
+export type Actions = { byHand: boolean; backToRule: boolean; openRule: Rule | null };
+
+export const actionsOf = (why: Explanation): Actions => ({
+  byHand: why.kind !== "own",
+  backToRule: why.kind === "hand",
+  openRule: why.kind === "rule" ? why.rule : null,
+});

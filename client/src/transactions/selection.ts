@@ -58,13 +58,20 @@ const setByHandRows = (rows: readonly Row[]) =>
 
 export const handCount = (rows: readonly Row[]): number => setByHandRows(rows).length;
 
+// A transfer between own accounts has no category, so none is set on it by hand: it is left
+// out, and the selection bar says how many were.
+export const ownCount = (rows: readonly Row[]): number =>
+  rows.filter((r) => r.categorised.own).length;
+
 export const setByHand = (
   rows: readonly Row[],
   version: number,
   category: string,
 ): OverrideChange => ({
   version,
-  set: rows.map((r) => ({ transaction: refOf(r.transaction), category })),
+  set: rows
+    .filter((r) => !r.categorised.own)
+    .map((r) => ({ transaction: refOf(r.transaction), category })),
   clear: [],
 });
 

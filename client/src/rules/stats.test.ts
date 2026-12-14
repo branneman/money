@@ -40,9 +40,9 @@ test("takes, byHand and shadowedBy", () => {
     row("d", "other", { own: false, category: null, why: { kind: "none" } }),
   ];
   assert.deepEqual(ruleStats(rules, rows, cats), [
-    { id: "r-1", takes: 1, byHand: 1, shadowedBy: null },
-    { id: "r-2", takes: 0, byHand: 0, shadowedBy: "r-1" },
-    { id: "r-3", takes: 1, byHand: 0, shadowedBy: null },
+    { id: "r-1", takes: 1, byHand: 1, ownOnly: false, shadowedBy: null },
+    { id: "r-2", takes: 0, byHand: 0, ownOnly: false, shadowedBy: "r-1" },
+    { id: "r-3", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
   ]);
 });
 
@@ -64,7 +64,57 @@ test("a dated takes_from rule above an ordinary rule", () => {
     row("b", "bar", { own: false, category: null, why: { kind: "none" } }),
   ];
   assert.deepEqual(ruleStats(rules, rows, cats), [
-    { id: "r-d", takes: 1, byHand: 0, shadowedBy: null },
-    { id: "r-1", takes: 0, byHand: 0, shadowedBy: "r-d" },
+    { id: "r-d", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
+    { id: "r-1", takes: 0, byHand: 0, ownOnly: false, shadowedBy: "r-d" },
+  ]);
+});
+
+// Between own accounts: the set's own savings account, as the counterparty.
+const SAVINGS = "NL00BNKA0000000022";
+const own: Categorised = { own: true };
+const transfer = (id: string, counterparty: string): Row => {
+  const { transaction } = row(id, "transfer", own);
+  return { transaction: { ...transaction, counterparty_account: counterparty }, categorised: own };
+};
+const toSavings = (id: string, category = "c-1"): Rule => ({
+  id,
+  category,
+  match: { counterparty_accounts: [SAVINGS] },
+});
+
+test("a rule that matches only transfers between own accounts takes none, and says so", () => {
+  const rows = [transfer("a", SAVINGS), transfer("b", SAVINGS)];
+  assert.deepEqual(ruleStats([toSavings("r-1")], rows, cats), [
+    { id: "r-1", takes: 0, byHand: 0, ownOnly: true, shadowedBy: null },
+  ]);
+});
+
+test("below a rule that matches the same transfers, it is still only own, not shadowed", () => {
+  const rows = [transfer("a", SAVINGS), transfer("b", SAVINGS)];
+  assert.deepEqual(ruleStats([toSavings("r-1"), toSavings("r-2", "c-2")], rows, cats), [
+    { id: "r-1", takes: 0, byHand: 0, ownOnly: true, shadowedBy: null },
+    { id: "r-2", takes: 0, byHand: 0, ownOnly: true, shadowedBy: null },
+  ]);
+});
+
+test("a rule that matches a transfer between own accounts and another is not only own", () => {
+  // The word matches the transfer to savings and a payment to someone else.
+  const rows = [transfer("a", SAVINGS), row("b", "transfer", byRule("r-1", "c-1", 0))];
+  assert.deepEqual(ruleStats([rule("r-1", "c-1", "transfer")], rows, cats), [
+    { id: "r-1", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
+  ]);
+});
+
+test("a transfer between own accounts does not keep a rule from being shadowed", () => {
+  // r-2 matches the shop and the transfer; r-1 takes the shop, and no rule sees the transfer.
+  const shopOrSavings: Rule = {
+    id: "r-2",
+    category: "c-2",
+    match: { description_contains: ["shop", "transfer"] },
+  };
+  const rows = [row("a", "shop", byRule("r-1", "c-1", 0)), transfer("b", SAVINGS)];
+  assert.deepEqual(ruleStats([rule("r-1", "c-1", "shop"), shopOrSavings], rows, cats), [
+    { id: "r-1", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
+    { id: "r-2", takes: 0, byHand: 0, ownOnly: false, shadowedBy: "r-1" },
   ]);
 });

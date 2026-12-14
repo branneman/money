@@ -200,8 +200,8 @@ const categoriseCompiled = (
     ? { own: true }
     : assign(clean, transaction, rules, overrides, resolved);
 
-// The overrides' and rules' answer for one transaction; its callers have already ruled out
-// a transfer between own accounts.
+// The overrides' and rules' answer for one transaction. It does not check for a transfer
+// between own accounts, which has no category: its callers rule that out first.
 export const categoriseOne = (
   transaction: Transaction,
   rules: readonly Rule[],
