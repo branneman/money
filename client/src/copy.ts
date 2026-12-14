@@ -126,7 +126,7 @@ export const inboxCopy = {
   reach: (category: string) => `${category}: how far should this reach?`,
   dateAndAccount: (date: string, account: string) => `${date} · ${account}`,
   always: "Always",
-  alwaysHelp: "A new rule at the end of your rules, for this counterparty.",
+  alwaysHelp: "A new rule at the end of Common, for this counterparty.",
   phrase: "Counterparty contains",
   takes: (n: number) => `Would take ${formatCount(n)} uncategorised.`,
   phraseEmpty: "The phrase needs some letters.",
