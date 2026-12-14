@@ -8,7 +8,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
-import { inboxCopy, labels } from "../copy.ts";
+import { inboxCopy, labels, rulesCopy } from "../copy.ts";
 import { formatCount } from "../format.ts";
 import { pathOf } from "../router.ts";
 import type { Screen } from "../router.ts";
@@ -29,6 +29,7 @@ const isPlainClick = (event: MouseEvent): boolean =>
 export function Menu({
   screen,
   inboxLeft,
+  rulesOverlapping,
   onNavigate,
   account,
   logout,
@@ -37,6 +38,9 @@ export function Menu({
   // What is left to categorise, shown after "Inbox" with a signal dot; nothing when it is
   // nought, or null while there is nothing to count.
   inboxLeft: number | null;
+  // How many pairs of Common rules share transactions, shown after "Rules" with a signal
+  // dot; nothing when it is nought, or null while there is nothing to count.
+  rulesOverlapping: number | null;
   onNavigate: (screen: Screen) => void;
   // The person's name, the theme control and logout.
   account: ReactNode;
@@ -126,6 +130,16 @@ export function Menu({
                       </span>
                       <span className="visually-hidden">
                         {inboxCopy.menuLeft(formatCount(inboxLeft))}
+                      </span>
+                    </>
+                  ) : null}
+                  {target === "rules" && rulesOverlapping !== null && rulesOverlapping > 0 ? (
+                    <>
+                      <span className={styles.count} aria-hidden="true">
+                        {formatCount(rulesOverlapping)}
+                      </span>
+                      <span className="visually-hidden">
+                        {rulesCopy.menuOverlapping(formatCount(rulesOverlapping))}
                       </span>
                     </>
                   ) : null}

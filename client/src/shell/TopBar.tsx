@@ -20,6 +20,7 @@ export function TopBar({
   lensSwitch,
   screen,
   inboxLeft,
+  rulesOverlapping,
   onNavigate,
   onLogOut,
 }: {
@@ -28,6 +29,8 @@ export function TopBar({
   screen: Screen;
   // What is left to categorise in the lens, or null while there is nothing to count.
   inboxLeft: number | null;
+  // How many pairs of Common rules overlap, or null while there is nothing to count.
+  rulesOverlapping: number | null;
   onNavigate: (screen: Screen) => void;
   onLogOut: () => Promise<LogoutResult>;
 }) {
@@ -53,6 +56,7 @@ export function TopBar({
       <Menu
         screen={screen}
         inboxLeft={inboxLeft}
+        rulesOverlapping={rulesOverlapping}
         onNavigate={onNavigate}
         account={
           <>

@@ -17,6 +17,7 @@ import { Inbox } from "../inbox/Inbox.tsx";
 import { uncategorisedCount } from "../inbox/queue.ts";
 import { readLens, writeLens } from "../lens.ts";
 import { pageMemory } from "../remember.ts";
+import { commonOverlaps } from "../rules/overlaps.ts";
 import { Rules } from "../rules/Rules.tsx";
 import { pathOf, screenOf } from "../router.ts";
 import type { Screen } from "../router.ts";
@@ -267,6 +268,7 @@ export function App({
           lensSwitch={null}
           screen={screen}
           inboxLeft={null}
+          rulesOverlapping={null}
           onNavigate={navigate}
           onLogOut={logOut}
         />
@@ -290,6 +292,7 @@ export function App({
         }
         screen={screen}
         inboxLeft={uncategorisedCount(rowsOf(store, lens))}
+        rulesOverlapping={commonOverlaps(store, lens).length}
         onNavigate={navigate}
         onLogOut={logOut}
       />

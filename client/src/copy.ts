@@ -339,6 +339,8 @@ export const datedCopy = {
 
 // The rules: the list, moving, the editor and the preview of every change.
 export const rulesCopy = {
+  // After "Rules" in the menu, for a screen reader; the eye sees the number and its dot.
+  menuOverlapping: (n: string) => `, ${n} overlapping`,
   views: "Show the rules",
   inOrder: "In order",
   byCategory: "By category",
