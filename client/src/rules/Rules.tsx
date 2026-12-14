@@ -381,6 +381,7 @@ export function Rules(props: ScreenProps) {
           editRef: editKey,
           onEdit: startEdit,
           onOpen: openOther,
+          onShowAll: () => props.navigate({ screen: "transactions", rule: reading.rule.id }),
         })
       : gone !== null
         ? goneSide(gone)

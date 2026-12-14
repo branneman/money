@@ -19,7 +19,8 @@ export const SORTS = {
 
 export type SortKey = keyof typeof SORTS;
 
-export type FilterKey = "accounts" | "categories" | "how" | "direction" | "dates" | "amount";
+export type FilterKey =
+  "rule" | "accounts" | "categories" | "how" | "direction" | "dates" | "amount";
 
 // The accounts the screen opens on: the lens's default account, or none, which is every
 // account.
@@ -33,6 +34,7 @@ const sameAccounts = (a: readonly string[], b: readonly string[]): boolean =>
 // only when they are not those the screen opened on.
 export const activeFilters = (filters: Filters, opening: readonly string[]): FilterKey[] => {
   const on: FilterKey[] = [];
+  if (filters.rule !== null) on.push("rule");
   if (!sameAccounts(filters.accounts, opening)) on.push("accounts");
   if (filters.categories.length > 0) on.push("categories");
   if (filters.how.length > 0) on.push("how");
@@ -49,6 +51,8 @@ export const withoutFilter = (
   opening: readonly string[],
 ): Filters => {
   switch (key) {
+    case "rule":
+      return { ...filters, rule: null };
     case "accounts":
       return { ...filters, accounts: [...opening] };
     case "categories":

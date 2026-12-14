@@ -6,19 +6,22 @@
 // transaction. A change of the search, a filter, the sort or the grouping starts the drawing
 // again from the top and clears the selection.
 import { UNCATEGORISED, defaultAccountOf, identityOf } from "@money/shared";
-import type { Category } from "@money/shared";
+import type { Category, Rule } from "@money/shared";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ScreenProps } from "../app/screen.ts";
 import { SaveStatus } from "../app/SaveStatus.tsx";
 import { labels, tableCopy } from "../copy.ts";
+import type { Store } from "../data/store.ts";
 import { rowsOf } from "../data/rows.ts";
 import { formatAmount } from "../format.ts";
 import { householdOf } from "../household.ts";
 import { inUse } from "../inbox/queue.ts";
 import { placeOfRule } from "../rules/place.ts";
+import { titleOf } from "../rules/reading.ts";
 import controls from "../ui/controls.module.css";
 import { textWidth, useFaces } from "../ui/text-width.ts";
+import { arrivalOf } from "./arrival.ts";
 import { samplesOf, widthsOf } from "./columns.ts";
 import { DatedRuleSheet } from "./DatedRuleSheet.tsx";
 import { FilterBar } from "./FilterBar.tsx";
@@ -37,7 +40,7 @@ import { forKey } from "./keyed.ts";
 import type { Keyed } from "./keyed.ts";
 import { PAGE, groupRows, query, shownCount } from "./query.ts";
 import type { Filters, GroupBy } from "./query.ts";
-import { freshView, keptView, viewKey, viewOf } from "./remembered.ts";
+import { freshView, keptView, ruleKept, viewForRule, viewKey, viewOf } from "./remembered.ts";
 import { RowList } from "./RowList.tsx";
 import { SelectionBar } from "./SelectionBar.tsx";
 import {
@@ -58,15 +61,46 @@ import { drawnGroups } from "./window.ts";
 type Open = { kind: "transaction"; identity: string } | { kind: "dated" } | null;
 
 const NOTHING: ReadonlySet<string> = new Set();
+const NO_RULES: readonly Rule[] = [];
+
+// Each of the person's lenses with its rules, to say where an arriving rule is.
+const lensRulesOf = (store: Store) =>
+  store.data.lenses.map((l) => ({ key: l.key, rules: store.data.rules[l.key]?.rules ?? NO_RULES }));
 
 export function Transactions(props: ScreenProps) {
-  const { store, lens, api, csrf, onStore, navigate, headingRef, memory } = props;
+  const {
+    store,
+    lens,
+    api,
+    csrf,
+    onStore,
+    navigate,
+    replace,
+    showLens,
+    place,
+    headingRef,
+    memory,
+  } = props;
+  const lensRules = store.data.rules[lens.key]?.rules ?? NO_RULES;
+  const ruleIds = useMemo(() => lensRules.map((r) => r.id), [lensRules]);
   // Read once, as the screen opens: a visit, and a change of lens, opens on the view kept
-  // for the lens, or afresh.
+  // for the lens, or afresh. A rule the address names, and the lens has, replaces it with that
+  // rule's transactions; a remembered rule the lens no longer has is dropped.
   const [start] = useState(() => {
     const opening = openingAccounts(defaultAccountOf(store.data.preferences, lens));
     const kept = viewOf(memory.recall(viewKey(lens.key)), lens.accounts, opening);
-    return { opening, view: kept ?? freshView(opening) };
+    const arriving =
+      place.screen === "transactions" &&
+      place.rule !== null &&
+      arrivalOf(place.rule, lens.key, lensRulesOf(store)).kind === "here"
+        ? place.rule
+        : null;
+    return {
+      opening,
+      arriving,
+      view:
+        arriving !== null ? viewForRule(arriving) : ruleKept(kept ?? freshView(opening), ruleIds),
+    };
   });
   const { opening } = start;
   const [filters, setFilters] = useState<Filters>(start.view.filters);
@@ -79,6 +113,41 @@ export function Transactions(props: ScreenProps) {
       keptView({ filters, amountText, sort: sortKey, groupBy }, opening),
     );
   }, [memory, lens.key, opening, filters, amountText, sortKey, groupBy]);
+  // The rule the address named that the view was last made for, so a place reached again, by Back
+  // or Forward, is answered once and a chip cleared is not put back.
+  const handled = useRef<string | null>(start.arriving);
+  useEffect(() => {
+    const rule = place.screen === "transactions" ? place.rule : null;
+    if (rule === null) {
+      handled.current = null;
+      return;
+    }
+    if (handled.current === rule) return;
+    const where = arrivalOf(rule, lens.key, lensRulesOf(store));
+    // Another of the person's lenses is shown, and this screen opens again on it.
+    if (where.kind === "lens") {
+      showLens(where.key);
+      return;
+    }
+    // A rule in none is dropped: the view stays as it is, and the address says so.
+    if (where.kind === "none") {
+      replace({ screen: "transactions", rule: null });
+      return;
+    }
+    handled.current = rule;
+    const arrived = viewForRule(rule);
+    setFilters(arrived.filters);
+    setAmountText(arrived.amountText);
+    setSortKey(arrived.sort);
+    setGroupBy(arrived.groupBy);
+    // The place is read when it changes, not followed as the store does.
+  }, [place.screen === "transactions" ? place.rule : null]);
+  // A rule the other person deleted while it is the filter goes quietly.
+  useEffect(() => {
+    if (filters.rule !== null && !ruleIds.includes(filters.rule))
+      setFilters((current) => ({ ...current, rule: null }));
+  }, [filters.rule, ruleIds]);
+  const ruleOnShow = lensRules.find((r) => r.id === filters.rule);
   const [open, setOpen] = useState<Open>(null);
   const opener = useRef<HTMLElement | null>(null);
   const { saving, statusAt, say, send } = useOverrideSave(props);
@@ -260,11 +329,15 @@ export function Transactions(props: ScreenProps) {
         months={months}
         years={years}
         nameOf={nameOf}
+        ruleTitle={ruleOnShow === undefined ? null : titleOf(ruleOnShow, categories)}
         onFilters={(next) => setFilters({ ...next, amountMin: null, amountMax: null })}
         onAmountText={setAmountText}
         onClear={(key) => {
           if (key === "amount") setAmountText({ min: "", max: "" });
           else setFilters(withoutFilter(filters, key, opening));
+          // Back still returns to the rule: the entry is the one the rule's link made.
+          if (key === "rule" && place.screen === "transactions" && place.rule !== null)
+            replace({ screen: "transactions", rule: null });
         }}
         onSort={setSortKey}
         onGroupBy={setGroupBy}

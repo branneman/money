@@ -14,6 +14,9 @@ export type Filters = {
   direction: "in" | "out" | null;
   from: string | null;
   to: string | null;
+  // The rule that categorised the rows. It arrives by a link, and is not offered in the filter
+  // panel.
+  rule: string | null;
   amountMin: number | null;
   amountMax: number | null;
 };
@@ -26,6 +29,7 @@ export const EMPTY_FILTERS: Filters = {
   direction: null,
   from: null,
   to: null,
+  rule: null,
   amountMin: null,
   amountMax: null,
 };
@@ -67,6 +71,8 @@ const keeps =
     if (filters.direction === "out" && !(t.amount < 0)) return false;
     if (filters.from !== null && t.date < filters.from) return false;
     if (filters.to !== null && t.date > filters.to) return false;
+    if (filters.rule !== null && !(c.why.kind === "rule" && c.why.ruleId === filters.rule))
+      return false;
     const size = Math.abs(t.amount);
     if (filters.amountMin !== null && size < filters.amountMin) return false;
     if (filters.amountMax !== null && size > filters.amountMax) return false;

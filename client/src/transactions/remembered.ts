@@ -46,7 +46,7 @@ const sameAccounts = (a: readonly string[], b: readonly string[]): boolean =>
 
 const filtersOf = (value: unknown, lensAccounts: readonly string[]): Filters | null => {
   if (!isRecord(value)) return null;
-  const { search, accounts, categories, how, direction, from, to } = value;
+  const { search, accounts, categories, how, direction, from, to, rule } = value;
   const accountList = strings(accounts);
   const fromDate = date(from);
   const toDate = date(to);
@@ -60,7 +60,8 @@ const filtersOf = (value: unknown, lensAccounts: readonly string[]): Filters | n
     !how.every((h) => HOWS.includes(h as never)) ||
     (direction !== null && direction !== "in" && direction !== "out") ||
     fromDate === undefined ||
-    toDate === undefined
+    toDate === undefined ||
+    (rule !== null && typeof rule !== "string")
   )
     return null;
   return {
@@ -72,6 +73,7 @@ const filtersOf = (value: unknown, lensAccounts: readonly string[]): Filters | n
     direction,
     from: fromDate,
     to: toDate,
+    rule,
   };
 };
 
@@ -105,6 +107,20 @@ export const viewOf = (
     groupBy: groupBy as GroupBy,
   };
 };
+
+// The view with its rule filter dropped when that rule is not among the lens's rules any more,
+// deleted or moved out of the lens. Dropped quietly: the rest of the view stays.
+export const ruleKept = (view: View, ruleIds: readonly string[]): View =>
+  view.filters.rule === null || ruleIds.includes(view.filters.rule)
+    ? view
+    : { ...view, filters: { ...view.filters, rule: null } };
+
+// What arriving from a rule opens on, in place of whatever was kept: every account of the lens,
+// no other filter, and the rule's own, so the count is the one the rule's panel gave.
+export const viewForRule = (rule: string): View => ({
+  ...freshView([]),
+  filters: { ...EMPTY_FILTERS, rule },
+});
 
 export const freshView = (opening: readonly string[]): View => ({
   filters: { ...EMPTY_FILTERS, accounts: [...opening] },

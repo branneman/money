@@ -95,12 +95,14 @@ function RuleBody({
   gone,
   household,
   onOpen,
+  onShowAll,
 }: {
   reading: Reading;
   // On a laptop, the rule the other person deleted, read until then in this one's place.
   gone: Gone | null;
   household: Household;
   onOpen: (ruleId: string) => void;
+  onShowAll: () => void;
 }) {
   const { category } = reading;
   return (
@@ -151,6 +153,13 @@ function RuleBody({
             />
           </section>
         )}
+        {reading.takes === 0 ? null : (
+          <div className={styles.actions}>
+            <button type="button" className={controls.button} onClick={onShowAll}>
+              {rulesCopy.showAllInTransactions(reading.takes)}
+            </button>
+          </div>
+        )}
       </div>
     </>
   );
@@ -164,6 +173,7 @@ export const readSide = ({
   editRef,
   onEdit,
   onOpen,
+  onShowAll,
 }: {
   reading: Reading;
   gone: Gone | null;
@@ -173,6 +183,8 @@ export const readSide = ({
   onEdit: () => void;
   // Another rule, chosen from this one.
   onOpen: (ruleId: string) => void;
+  // Every transaction the rule takes, in Transactions.
+  onShowAll: () => void;
 }): Side => ({
   place: reading.place,
   title: reading.title,
@@ -188,6 +200,7 @@ export const readSide = ({
       gone={gone}
       household={household}
       onOpen={onOpen}
+      onShowAll={onShowAll}
     />
   ),
   shows: reading.rule.id,

@@ -5,7 +5,7 @@
 import type { Category } from "@money/shared";
 import { useId, useState } from "react";
 
-import { tableCopy } from "../copy.ts";
+import { rulesCopy, tableCopy } from "../copy.ts";
 import { formatAmount, formatDate, formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { activeFilters, periodOf } from "./filters.ts";
@@ -28,6 +28,7 @@ export function FilterBar({
   months,
   years,
   nameOf,
+  ruleTitle,
   onFilters,
   onAmountText,
   onClear,
@@ -49,6 +50,8 @@ export function FilterBar({
   months: readonly string[];
   years: readonly string[];
   nameOf: (category: string | null) => string;
+  // The title of the rule the rows are filtered on, when they are.
+  ruleTitle: string | null;
   onFilters: (filters: Filters) => void;
   onAmountText: (text: AmountText) => void;
   onClear: (key: FilterKey) => void;
@@ -65,6 +68,8 @@ export function FilterBar({
 
   const chipLabel = (key: FilterKey): string => {
     switch (key) {
+      case "rule":
+        return tableCopy.chipRule(ruleTitle ?? rulesCopy.untitled);
       case "accounts":
         return filters.accounts.length === 0
           ? tableCopy.anyAccount

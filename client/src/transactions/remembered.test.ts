@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { freshView, keptView, viewKey, viewOf } from "./remembered.ts";
+import { EMPTY_FILTERS } from "./query.ts";
+import { freshView, keptView, ruleKept, viewForRule, viewKey, viewOf } from "./remembered.ts";
 import type { View } from "./remembered.ts";
 
 const lensAccounts = ["joint", "mine", "card"];
@@ -14,6 +15,7 @@ const view: View = {
     direction: "out",
     from: "2025-01-01",
     to: "2025-12-31",
+    rule: null,
     amountMin: null,
     amountMax: null,
   },
@@ -73,4 +75,34 @@ test("a fresh view opens on the opening accounts, newest first, ungrouped", () =
   assert.deepEqual(fresh.filters.accounts, ["joint"]);
   assert.equal(fresh.sort, "date-desc");
   assert.equal(fresh.groupBy, "none");
+});
+
+test("a view with a rule is kept and read back", () => {
+  const withRule: View = { ...view, filters: { ...view.filters, rule: "r-1" } };
+  assert.deepEqual(viewOf(stored(keptView(withRule, [])), lensAccounts, []), withRule);
+});
+
+test("a rule that is not a name, or is missing, is not read back", () => {
+  const kept = stored(keptView(view, [])) as Record<string, unknown>;
+  const filters = kept.filters as Record<string, unknown>;
+  assert.equal(viewOf({ ...kept, filters: { ...filters, rule: 3 } }, lensAccounts, []), null);
+  assert.equal(
+    viewOf({ ...kept, filters: { ...filters, rule: undefined } }, lensAccounts, []),
+    null,
+  );
+});
+
+test("a remembered rule of a rule now gone is dropped, and the rest of the view stays", () => {
+  const withRule: View = { ...view, filters: { ...view.filters, rule: "r-1" } };
+  assert.deepEqual(ruleKept(withRule, ["r-1", "r-2"]), withRule);
+  assert.deepEqual(ruleKept(withRule, ["r-2"]), view);
+  assert.equal(ruleKept(view, []), view);
+});
+
+test("arriving with a rule replaces the view: every account, no other filter, the chip", () => {
+  const arrived = viewForRule("r-1");
+  assert.deepEqual(arrived.filters, { ...EMPTY_FILTERS, rule: "r-1" });
+  assert.deepEqual(arrived.amountText, { min: "", max: "" });
+  assert.equal(arrived.sort, "date-desc");
+  assert.equal(arrived.groupBy, "none");
 });

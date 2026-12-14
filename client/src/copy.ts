@@ -205,6 +205,7 @@ export const tableCopy = {
   // Between the parts of one line, and between the items of a list.
   dot: " · ",
   list: ", ",
+  chipRule: (title: string) => `Rule: ${title}`,
   chipAccount: (name: string) => `Account: ${name}`,
   chipCategory: (name: string) => `Category: ${name}`,
   chipHow: (how: string) => `Set: ${how}`,
@@ -432,6 +433,8 @@ export const rulesCopy = {
   otherKeeps: (other: string, n: number) =>
     n === 1 ? `${other} comes first and keeps it.` : `${other} comes first and keeps them.`,
   showShared: (n: number) => (n === 1 ? "Show it" : `Show the ${formatCount(n)}`),
+  showAllInTransactions: (n: number) =>
+    n === 1 ? "Show it in Transactions" : `Show all ${formatCount(n)} in Transactions`,
   hideShared: (n: number) => (n === 1 ? "Hide it" : "Hide them"),
   openRule: (name: string) => `Open ${name}`,
   latest: "The latest it takes",

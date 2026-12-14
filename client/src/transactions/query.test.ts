@@ -177,6 +177,27 @@ test("account, category, how, direction and amount filters", () => {
   assert.deepEqual(q({ amountMin: 100 }), ["a", "b"]);
 });
 
+test("a rule filter keeps what that rule categorised", () => {
+  const hand: Categorised = { category: "c-1", why: { kind: "hand", by: "x", at: "t" } };
+  const byRule = (ruleId: string): Categorised => ({
+    category: "c-2",
+    why: { kind: "rule", ruleId, index: 0 },
+  });
+  const rows = [
+    row("a", "2025-07-01", -500, {}, byRule("r-1")),
+    row("b", "2025-07-02", -500, {}, byRule("r-2")),
+    row("c", "2025-07-03", -500, {}, hand),
+    row("d", "2025-07-04", -500),
+    row("e", "2025-07-05", -500, {}, byRule("r-1")),
+  ];
+  const q = (f: Partial<typeof EMPTY_FILTERS>) =>
+    ids(query(rows, { ...EMPTY_FILTERS, ...f }, sort, noOwn));
+  assert.equal(EMPTY_FILTERS.rule, null);
+  assert.deepEqual(q({ rule: "r-1" }), ["a", "e"]);
+  assert.deepEqual(q({ rule: "r-9" }), []);
+  assert.deepEqual(q({}), ["a", "b", "c", "d", "e"]);
+});
+
 test("sorting: ties are stable by identity, descending flips the primary key only", () => {
   const rows = [
     row("b", "2025-07-01", -1, { counterparty_name: "Zed" }),

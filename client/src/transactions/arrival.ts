@@ -1,0 +1,12 @@
+// Where a rule named by an arriving address is, among the person's lenses: in the one shown, in
+// another of theirs, which is then shown, or in none, in which case it is dropped.
+import type { LensRules } from "../rules/place.ts";
+
+export type Arrival = { kind: "here" } | { kind: "lens"; key: string } | { kind: "none" };
+
+export const arrivalOf = (rule: string, lens: string, lenses: readonly LensRules[]): Arrival => {
+  const has = (l: LensRules): boolean => l.rules.some((r) => r.id === rule);
+  if (lenses.some((l) => l.key === lens && has(l))) return { kind: "here" };
+  const other = lenses.find((l) => l.key !== lens && has(l));
+  return other === undefined ? { kind: "none" } : { kind: "lens", key: other.key };
+};
