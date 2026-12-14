@@ -20,6 +20,7 @@ import { CategoryOptions } from "../categories/CategoryOptions.tsx";
 import { TakesTicks } from "../categories/TakesTicks.tsx";
 import { takesSections } from "../categories/totals.ts";
 import { inUse } from "../inbox/queue.ts";
+import { alsoPutsInOrder, inOrderLine } from "../rules/change.ts";
 import controls from "../ui/controls.module.css";
 import { MovedList } from "../ui/MovedList.tsx";
 import { Sheet } from "../ui/Sheet.tsx";
@@ -117,6 +118,8 @@ export function DatedRuleSheet({
     store,
   ]);
   const moving = (moves ?? []).reduce((n, m) => n + m.transactions.length, 0);
+  // On a list stored in an older order, the save puts it in order too, and says so.
+  const inOrder = inOrderLine(alsoPutsInOrder(rules, household), moves);
 
   const nameProblem = name.trim() === "";
 
@@ -256,6 +259,7 @@ export function DatedRuleSheet({
             })}
           </ul>
         )}
+        {inOrder === null ? null : <p className={styles.hint}>{inOrder}</p>}
       </section>
 
       <div className={styles.actions}>

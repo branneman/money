@@ -21,7 +21,7 @@ import { Preview } from "../rules/Preview.tsx";
 import { told as toldNotice } from "../transactions/use-override-save.ts";
 import type { Notice as SaveNotice } from "../transactions/use-override-save.ts";
 import controls from "../ui/controls.module.css";
-import { alwaysPlan } from "./always.ts";
+import { alwaysPlan, confirmWords } from "./always.ts";
 import type { AlwaysPlan } from "./always.ts";
 import styles from "./Inbox.module.css";
 import { InboxCard } from "./InboxCard.tsx";
@@ -267,7 +267,7 @@ export function Inbox({ store, lens, api, csrf, onStore, headingRef, memory }: S
           className={styles.confirm}
           aria-labelledby={confirmId}
         >
-          <p id={confirmId}>{inboxCopy.movesCategorised}</p>
+          <p id={confirmId}>{confirmWords(confirm.plan)}</p>
           <Preview
             moves={confirm.plan.moves}
             summary={rulesCopy.summary(movedCount(confirm.plan.moves))}

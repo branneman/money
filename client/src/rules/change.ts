@@ -1,7 +1,10 @@
-// What a change to the rules would do, worked out before it is saved; a rule's category, and
-// whether it is still in use; and the other person's version of a rule being edited.
+// What a change to the rules would do, worked out before it is saved, and whether saving it
+// also puts an older list in order; a rule's category, and whether it is still in use; and the
+// other person's version of a rule being edited.
 import { categoriseAll, deepEqual, preview } from "@money/shared";
 import type { Categorised, Category, Move, Override, Rule, Transaction } from "@money/shared";
+import { rulesCopy } from "../copy.ts";
+import { inBandOrder } from "../data/bands.ts";
 import { applyRuleEdit } from "../data/edits.ts";
 import type { RuleEdit } from "../data/edits.ts";
 import type { Household } from "../household.ts";
@@ -22,7 +25,29 @@ export type RulePreview =
   // The rules would be just as they are.
   | { kind: "same" }
   // `after` is the lens's categorising under `rules`, kept so a save of them can reuse it.
-  | { kind: "change"; rules: Rule[]; moves: Move[]; after: Map<string, Categorised> };
+  // `alsoInOrder`: the save also puts an older list in order (alsoPutsInOrder).
+  | {
+      kind: "change";
+      rules: Rule[];
+      moves: Move[];
+      after: Map<string, Categorised>;
+      alsoInOrder: boolean;
+    };
+
+// Whether a save over the stored list also puts it in the order the tabs describe. Every save
+// writes the bands, so on a list stored in an older order every save does, whatever it
+// changes, and the moves its preview shows may be the reordering's rather than the change's.
+// "Put in order" is that step alone, so it is not "also".
+export const alsoPutsInOrder = (
+  stored: readonly Rule[],
+  household: Household,
+  edit: RuleEdit | null = null,
+): boolean => edit?.kind !== "order" && !inBandOrder(stored, household);
+
+// The line a preview adds under its moves when the save also puts the list in order, or null.
+// Without a move there is nothing for it to explain.
+export const inOrderLine = (alsoInOrder: boolean, moves: readonly Move[] | null): string | null =>
+  alsoInOrder && moves !== null && moves.length > 0 ? rulesCopy.alsoPutsInOrder : null;
 
 export const rulePreview = (lens: Lens, edit: RuleEdit): RulePreview => {
   const rules = applyRuleEdit(lens.rules, edit, lens.household);
@@ -30,7 +55,13 @@ export const rulePreview = (lens: Lens, edit: RuleEdit): RulePreview => {
   if (deepEqual(rules, lens.rules)) return { kind: "same" };
   const { transactions, overrides, categories, before } = lens;
   const after = categoriseAll(transactions, rules, overrides, categories);
-  return { kind: "change", rules, moves: preview(transactions, before, after), after };
+  return {
+    kind: "change",
+    rules,
+    moves: preview(transactions, before, after),
+    after,
+    alsoInOrder: alsoPutsInOrder(lens.rules, lens.household, edit),
+  };
 };
 
 export const movedCount = (moves: readonly Move[]): number =>

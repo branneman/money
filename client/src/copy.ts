@@ -503,6 +503,10 @@ export const rulesCopy = {
   previewSame: "Nothing has changed yet.",
   summary: (n: number) =>
     n === 1 ? "1 transaction changes category." : `${formatCount(n)} transactions change category.`,
+  // Under the moves of any save on a list stored in an older order, which the save puts in the
+  // order the tabs describe: those moves may be the reordering's rather than the change's.
+  alsoPutsInOrder:
+    "Saving also puts the rules in the order the tabs describe, which moves these. “Put in order” on Rules does only that, on its own.",
   // Before saving, a Common rule that would match transactions another Common rule matches.
   sharesAfter: (other: string, n: number) =>
     n === 1

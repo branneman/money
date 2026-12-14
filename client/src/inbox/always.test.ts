@@ -4,7 +4,7 @@ import { identityOf } from "@money/shared";
 import type { Category, Rule, Transaction } from "@money/shared";
 import type { Data } from "../api.ts";
 import { storeOf } from "../data/store.ts";
-import { alwaysPlan } from "./always.ts";
+import { alwaysPlan, confirmWords } from "./always.ts";
 import { alwaysRule } from "./queue.ts";
 
 const cat = (id: string): Category => ({ id, name: id, description: "", group: "irregular" });
@@ -83,6 +83,9 @@ test("Always under a takes-over rule that lists uncategorised shows what it move
   );
   assert.equal(plan.moves.length, 2);
   assert.equal(plan.taken, 1);
+  // The list is in band order, so the confirmation says how the rule above leads to the move.
+  assert.equal(plan.alsoInOrder, false);
+  assert.match(confirmWords(plan), /a rule above it takes what is left uncategorised/);
 });
 
 test("Always that is already there plans nothing", () => {
@@ -113,5 +116,12 @@ test("a first save on an older list shows the moves of putting it in order", () 
   assert.deepEqual(
     plan.unseen.map((m) => [m.from, m.to, m.transactions.map((t) => t.id)]),
     [["c-groceries1", "c-holidays01", ["1"]]],
+  );
+  // That move is the reordering's, not the new rule's: the confirmation says the save also
+  // puts the rules in order, in place of the rule above that takes what is left uncategorised.
+  assert.equal(plan.alsoInOrder, true);
+  assert.equal(
+    confirmWords(plan),
+    "Saving also puts the rules in the order the tabs describe, which moves these. “Put in order” on Rules does only that, on its own.",
   );
 });

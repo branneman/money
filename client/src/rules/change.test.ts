@@ -3,7 +3,14 @@ import { test } from "node:test";
 import { categoriseAll } from "@money/shared";
 import type { Category, Override, Rule, Transaction } from "@money/shared";
 import { householdOf } from "../household.ts";
-import { categoryState, changedMeanwhile, movedCount, rulePreview } from "./change.ts";
+import {
+  alsoPutsInOrder,
+  categoryState,
+  changedMeanwhile,
+  inOrderLine,
+  movedCount,
+  rulePreview,
+} from "./change.ts";
 
 const cat = (id: string, name: string, extra: Partial<Category> = {}): Category => ({
   id,
@@ -156,4 +163,62 @@ test("putting an older list in order shows what moves and what changes", () => {
     before: result.after,
   };
   assert.deepEqual(rulePreview(ordered, { kind: "order" }), { kind: "same" });
+});
+
+// A list stored in an older order: a Common rule above a Date range that takes over Food on its
+// days. Putting it in order lets the summer's rule take the corner shop's two from Food.
+const shop = rule("r-shop0001", "c-food0001", "shop");
+const summer: Rule = {
+  id: "r-summer001",
+  category: "c-shop0001",
+  match: { date_from: "2025-06-01", date_to: "2025-07-31", takes_from: ["c-food0001"] },
+};
+const olderLens = () => ({
+  ...lens(),
+  rules: [shop, summer],
+  before: categoriseAll(transactions, [shop, summer], [], categories),
+});
+const ALSO_IN_ORDER =
+  "Saving also puts the rules in the order the tabs describe, which moves these. “Put in order” on Rules does only that, on its own.";
+
+test("a preview on an older list says the save also puts it in order", () => {
+  // A rule that takes nothing: every move shown is the reordering's, and the line says so.
+  const added = rulePreview(olderLens(), {
+    kind: "add",
+    rule: rule("r-none0001", "c-food0001", "nowhere"),
+  });
+  assert.equal(added.kind, "change");
+  if (added.kind !== "change") return;
+  assert.equal(added.alsoInOrder, true);
+  assert.equal(movedCount(added.moves), 2);
+  assert.equal(inOrderLine(added.alsoInOrder, added.moves), ALSO_IN_ORDER);
+  // Edit then Save with nothing changed saves the order, so it is a change too, and says so.
+  const unchanged = rulePreview(olderLens(), { kind: "replace", rule: { ...shop } });
+  assert.equal(unchanged.kind === "change" && unchanged.alsoInOrder, true);
+  // So does a deletion.
+  const removed = rulePreview(olderLens(), { kind: "remove", id: "r-shop0001" });
+  assert.equal(removed.kind === "change" && removed.alsoInOrder, true);
+});
+
+test("putting in order on its own, or a list already in order, says nothing of order", () => {
+  const ordered = rulePreview(olderLens(), { kind: "order" });
+  assert.equal(ordered.kind === "change" && ordered.alsoInOrder, false);
+  const removed = rulePreview(lens(), { kind: "remove", id: "r-food0001" });
+  assert.equal(removed.kind, "change");
+  if (removed.kind !== "change") return;
+  assert.equal(removed.alsoInOrder, false);
+  assert.equal(inOrderLine(removed.alsoInOrder, removed.moves), null);
+});
+
+test("whether a save also puts the list in order follows the stored list alone", () => {
+  const household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
+  assert.equal(alsoPutsInOrder([shop, summer], household), true);
+  assert.equal(alsoPutsInOrder([shop, summer], household, { kind: "order" }), false);
+  assert.equal(alsoPutsInOrder([summer, shop], household), false);
+  assert.equal(alsoPutsInOrder([], household), false);
+});
+
+test("the line is said only under moves, which it explains", () => {
+  assert.equal(inOrderLine(true, []), null);
+  assert.equal(inOrderLine(true, null), null);
 });

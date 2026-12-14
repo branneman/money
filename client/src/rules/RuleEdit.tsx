@@ -20,7 +20,7 @@ import type { Household } from "../household.ts";
 import { told } from "../transactions/use-override-save.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
-import { changedMeanwhile, movedCount } from "./change.ts";
+import { changedMeanwhile, inOrderLine, movedCount } from "./change.ts";
 import type { RulePreview } from "./change.ts";
 import { ConditionFields } from "./ConditionFields.tsx";
 import {
@@ -148,6 +148,8 @@ export function useRuleEdit({
   const theirs = base === null ? null : changedMeanwhile(base, rules);
   const deleted = base !== null && !rules.some((r) => r.id === base.id);
   const blocked = change?.kind === "gone";
+  // On a list stored in an older order, the save puts it in order too, and says so.
+  const inOrder = change?.kind === "change" ? inOrderLine(change.alsoInOrder, change.moves) : null;
 
   const finish = (outcome: RuleSaved, done: (moved: number) => string): void => {
     switch (outcome.kind) {
@@ -271,6 +273,7 @@ export function useRuleEdit({
           nameOf={nameOf}
           household={household}
         >
+          {inOrder === null ? null : <p className={styles.hint}>{inOrder}</p>}
           {shares.map((shared) => (
             <Overlapping
               key={shared.other}
