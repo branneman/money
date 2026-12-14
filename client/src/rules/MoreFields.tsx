@@ -34,7 +34,8 @@ export const usesMore = (form: RuleForm): boolean =>
   form.amountTo !== "" ||
   form.dateFrom !== "" ||
   form.dateTo !== "" ||
-  form.counterpartyAccounts !== "" ||
+  form.counterpartyTicks.length > 0 ||
+  form.counterpartyOthers !== "" ||
   form.name !== "" ||
   form.takesFrom.length > 0;
 
@@ -247,9 +248,9 @@ export function MoreFields({
               ? `${rulesCopy.counterpartyAccountsHint} ${rulesCopy.heldAccounts}`
               : rulesCopy.counterpartyAccountsHint
           }
-          value={form.counterpartyAccounts}
+          value={form.counterpartyOthers}
           problem={problems.counterpartyAccounts}
-          onChange={(counterpartyAccounts) => onChange({ counterpartyAccounts })}
+          onChange={(counterpartyOthers) => onChange({ counterpartyOthers })}
         />
         <Text
           id={`${id}-name`}

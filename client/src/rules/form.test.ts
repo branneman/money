@@ -4,7 +4,18 @@ import type { Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
 import { householdOf } from "../household.ts";
 import { parseAmountText } from "../transactions/filters.ts";
-import { amountText, emptyForm, formOf, heldAsIs, phrasesOf, phraseText, ruleOf } from "./form.ts";
+import {
+  amountText,
+  conditionsShown,
+  emptyForm,
+  formOf,
+  heldAsIs,
+  ownerGroups,
+  phrasesOf,
+  phraseText,
+  ruleOf,
+  shapedFor,
+} from "./form.ts";
 import type { RuleForm } from "./form.ts";
 
 const ACCOUNTS = ["bnka-joint", "bnka-savings"];
@@ -98,7 +109,7 @@ test("direction, accounts, amounts, dates, counterparty accounts and a name", ()
         amountTo: "99,95",
         dateFrom: "2025-07-12",
         dateTo: "2025-07-20",
-        counterpartyAccounts: " NL00BNKA0000000001, ,NL00BNKA0000000002 ",
+        counterpartyOthers: " NL00BNKA0000000001, ,NL00BNKA0000000002 ",
         name: "  Summer  ",
       }),
     ),
@@ -137,7 +148,7 @@ test("formOf reads a rule back into the form it came from", () => {
     amountTo: "20",
     dateFrom: "2025-01-01",
     dateTo: "2025-12-31",
-    counterpartyAccounts: "NL00BNKA0000000001, NL00BNKA0000000002",
+    counterpartyOthers: "NL00BNKA0000000001, NL00BNKA0000000002",
     name: "Year",
     takesFrom: ["uncategorised"],
   });
@@ -175,7 +186,7 @@ test("problems are said per field, in plain words", () => {
   assert.deepEqual(problems(form({ dateFrom: "2025-02-30" })), {
     dateFrom: rulesCopy.problems.date,
   });
-  assert.deepEqual(problems(form({ counterpartyAccounts: "x".repeat(65) })), {
+  assert.deepEqual(problems(form({ counterpartyOthers: "x".repeat(65) })), {
     counterpartyAccounts: rulesCopy.problems.counterpartyAccounts,
   });
   assert.deepEqual(problems(form({ name: "n".repeat(101) })), { name: rulesCopy.problems.name });
@@ -218,7 +229,7 @@ test("a stored phrase holding | or an account holding a comma is kept as it is",
   assert.deepEqual(unchanged.rule.match, { ...base.match, direction: "out" });
   // Once the field is changed, it is read as typed.
   const edited = ruleOf(
-    { ...f, counterparty: { text: "a|b | c | d", regex: false }, counterpartyAccounts: "x, y" },
+    { ...f, counterparty: { text: "a|b | c | d", regex: false }, counterpartyOthers: "x, y" },
     ID,
     ACCOUNTS,
     HOUSEHOLD,
@@ -231,7 +242,7 @@ test("a stored phrase holding | or an account holding a comma is kept as it is",
 
 test("one of the person's own accounts can be given by its key, and is saved as its number", () => {
   const rule = made(
-    form({ counterpartyAccounts: "bnka-joint-savings, NL00BNKB0000000002, BNKA-JOINT" }),
+    form({ counterpartyOthers: "bnka-joint-savings, NL00BNKB0000000002, BNKA-JOINT" }),
   );
   assert.deepEqual(rule.match.counterparty_accounts, [
     "NL00BNKA0000000019",
@@ -239,7 +250,7 @@ test("one of the person's own accounts can be given by its key, and is saved as 
     "NL00BNKA0000000011",
   ]);
   // A key that is none of the person's accounts is kept as typed, as any account number is.
-  assert.deepEqual(made(form({ counterpartyAccounts: "bnka-other" })).match.counterparty_accounts, [
+  assert.deepEqual(made(form({ counterpartyOthers: "bnka-other" })).match.counterparty_accounts, [
     "bnka-other",
   ]);
 });
@@ -252,7 +263,8 @@ test("formOf shows one of the person's own accounts by its key, and keeps its nu
   };
   const f = formOf(base, HOUSEHOLD);
   if (f === null) throw new Error("not editable");
-  assert.equal(f.counterpartyAccounts, "bnka-joint-savings, NL00BNKB0000000002");
+  assert.deepEqual(f.counterpartyTicks, ["NL00BNKA0000000019"]);
+  assert.equal(f.counterpartyOthers, "NL00BNKB0000000002");
   // Left as it was, the field keeps the numbers exactly as they were stored.
   const unchanged = ruleOf({ ...f, direction: "out" }, ID, ACCOUNTS, HOUSEHOLD, base);
   assert.ok(unchanged.ok);
@@ -260,7 +272,7 @@ test("formOf shows one of the person's own accounts by its key, and keeps its nu
   // Without the person's accounts, the numbers are shown as they are.
   assert.equal(
     formOf(base, householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} }))
-      ?.counterpartyAccounts,
+      ?.counterpartyOthers,
     "nl00 bnka 0000 0000 19, NL00BNKB0000000002",
   );
 });
@@ -272,9 +284,9 @@ test("heldAsIs is all false for a rule without separators in its values", () => 
   );
 });
 
-test("the other person's account is given by its key and shown by it", () => {
+test("the other person's account is given by its key and shown ticked", () => {
   const result = ruleOf(
-    form({ counterpartyAccounts: "BNKA-TOM, NL00BNKC0000000007" }),
+    form({ counterpartyOthers: "BNKA-TOM, NL00BNKC0000000007" }),
     ID,
     ACCOUNTS,
     HOUSEHOLD,
@@ -284,8 +296,129 @@ test("the other person's account is given by its key and shown by it", () => {
     "NL00BNKA0000000013",
     "NL00BNKC0000000007",
   ]);
-  assert.equal(
-    formOf(result.rule, HOUSEHOLD)?.counterpartyAccounts,
-    "bnka-tom, NL00BNKC0000000007",
+  const reopened = formOf(result.rule, HOUSEHOLD);
+  assert.deepEqual(reopened?.counterpartyTicks, ["NL00BNKA0000000013"]);
+  assert.equal(reopened?.counterpartyOthers, "NL00BNKC0000000007");
+});
+
+const rule = (counterpartyAccounts: string[]): Rule => ({
+  id: ID,
+  category: "c-groceries1",
+  match: { counterparty_accounts: counterpartyAccounts },
+});
+
+const reopenedWith = (base: Rule, change: Partial<RuleForm> = {}): Rule => {
+  const f = formOf(base, HOUSEHOLD);
+  if (f === null) throw new Error("not editable");
+  const result = ruleOf({ ...f, ...change }, ID, ACCOUNTS, HOUSEHOLD, base);
+  if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.problems)}`);
+  return result.rule;
+};
+
+test("a household number is ticked and a stranger's is kept as other", () => {
+  const f = formOf(rule(["NL00BNKC0000000007", "NL00BNKA0000000011"]), HOUSEHOLD);
+  assert.deepEqual(f?.counterpartyTicks, ["NL00BNKA0000000011"]);
+  assert.equal(f?.counterpartyOthers, "NL00BNKC0000000007");
+});
+
+test("ticking the other person's account writes its number", () => {
+  const result = ruleOf(
+    form({ counterpartyTicks: ["NL00BNKA0000000013"] }),
+    ID,
+    ACCOUNTS,
+    HOUSEHOLD,
+  );
+  assert.ok(result.ok);
+  assert.deepEqual(result.rule.match.counterparty_accounts, ["NL00BNKA0000000013"]);
+});
+
+test("numbers left as they were stay exactly as stored", () => {
+  const stored = [
+    "nl00 bnka 0000 0000 19",
+    "NL00BNKC0000000007",
+    " NL00 BNKA 0000 0000 13",
+    "acct, one",
+    "NL00BNKA0000000011",
+  ];
+  assert.deepEqual(reopenedWith(rule(stored)).match.counterparty_accounts, stored);
+  assert.deepEqual(reopenedWith(rule([stored[0] ?? ""])).match.counterparty_accounts, [stored[0]]);
+});
+
+test("unticking and ticking keep the stored order, then the new, then the others", () => {
+  const stored = ["NL00BNKC0000000007", "nl00 bnka 0000 0000 19", "NL00BNKA0000000011"];
+  assert.deepEqual(
+    reopenedWith(rule(stored), {
+      counterpartyTicks: ["NL00BNKA0000000019", "NL00BNKA0000000013"],
+    }).match.counterparty_accounts,
+    ["nl00 bnka 0000 0000 19", "NL00BNKA0000000013", "NL00BNKC0000000007"],
+  );
+});
+
+test("a key typed among the others becomes its number", () => {
+  const changed = reopenedWith(rule(["NL00BNKC0000000007"]), {
+    counterpartyOthers: "NL00BNKC0000000007, BNKA-TOM",
+  });
+  assert.deepEqual(changed.match.counterparty_accounts, [
+    "NL00BNKC0000000007",
+    "NL00BNKA0000000013",
+  ]);
+});
+
+test("the conditions shown are those with a value, in the editor's order", () => {
+  assert.deepEqual(conditionsShown(form({})), []);
+  assert.deepEqual(
+    conditionsShown(
+      form({
+        takesFrom: ["uncategorised"],
+        dateTo: "2025-07-20",
+        amountFrom: "1",
+        accounts: ["bnka-joint"],
+        counterpartyTicks: ["NL00BNKA0000000011"],
+        direction: "in",
+        description: { text: "rent", regex: false },
+        counterparty: { text: "shop", regex: false },
+      }),
+    ),
+    [
+      "counterparty",
+      "description",
+      "direction",
+      "counterpartyAccounts",
+      "accounts",
+      "amount",
+      "dates",
+      "takesFrom",
+    ],
+  );
+  assert.deepEqual(conditionsShown(form({ counterpartyOthers: "x" })), ["counterpartyAccounts"]);
+});
+
+test("each tab shapes a new rule", () => {
+  const categories = [
+    { id: "c-groceries1", name: "Groceries", group: "day-to-day" },
+    { id: "c-rent00001", name: "Rent", group: "fixed" },
+  ] as unknown as Parameters<typeof shapedFor>[1];
+  assert.deepEqual(shapedFor("between-us", categories), {
+    form: emptyForm(),
+    shown: ["counterpartyAccounts"],
+  });
+  assert.deepEqual(shapedFor("common", categories), { form: emptyForm(), shown: ["counterparty"] });
+  assert.deepEqual(shapedFor("date-ranges", categories), {
+    form: { ...emptyForm(), takesFrom: ["c-groceries1", "uncategorised"] },
+    shown: ["dates", "takesFrom"],
+  });
+});
+
+test("owner groups put one owner before several", () => {
+  const groups = ownerGroups(HOUSEHOLD);
+  assert.deepEqual(
+    groups.map((g) => [g.owners, g.accounts.map((a) => a.key)]),
+    [
+      [["tom"], ["bnka-tom"]],
+      [
+        ["mila", "tom"],
+        ["bnka-joint", "bnka-joint-savings"],
+      ],
+    ],
   );
 });

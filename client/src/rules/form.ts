@@ -1,13 +1,17 @@
 // The rule editor's fields, as typed, and the rule they make: phrases separated by |, amounts in
 // euros, accounts separated by commas. Whatever the shared validation refuses comes back as
 // plain words per field, so an invalid rule is never sent.
-import { parseRules } from "@money/shared";
-import type { Match, Rule } from "@money/shared";
+import { parseRules, plainIban } from "@money/shared";
+import type { Category, Match, Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
 import { formatAmount } from "../format.ts";
 import { parseAmountText } from "../transactions/filters.ts";
+import type { Tab } from "../data/bands.ts";
 import { householdAccountByKey, householdAccountOf } from "../household.ts";
-import type { Household } from "../household.ts";
+import type { Household, HouseholdAccount } from "../household.ts";
+import { defaultTakesFrom } from "../transactions/dated-rule.ts";
+import { CONDITION_ORDER } from "./conditions.ts";
+import type { Condition } from "./conditions.ts";
 
 export type TextField = { text: string; regex: boolean };
 export type Direction = "both" | "in" | "out";
@@ -22,7 +26,10 @@ export type RuleForm = {
   amountTo: string;
   dateFrom: string;
   dateTo: string;
-  counterpartyAccounts: string;
+  // The compact numbers of the household accounts ticked, and any other numbers as stored,
+  // separated by commas.
+  counterpartyTicks: string[];
+  counterpartyOthers: string;
   name: string;
   takesFrom: string[];
 };
@@ -53,7 +60,8 @@ export const emptyForm = (): RuleForm => ({
   amountTo: "",
   dateFrom: "",
   dateTo: "",
-  counterpartyAccounts: "",
+  counterpartyTicks: [],
+  counterpartyOthers: "",
   name: "",
   takesFrom: [],
 });
@@ -93,16 +101,56 @@ const accountsOf = (text: string): string[] =>
     .map((account) => account.trim())
     .filter((account) => account !== "");
 
-// Any household account the browser knows, the other person's too once its number has reached
-// the person, is given by key and shown by key; any other key is kept as typed and matches
-// nothing. A rule holds account numbers, which is what it matches, so both people see it take
-// the same transactions. A number of anyone else's is shown as stored.
-const accountsText = (stored: readonly string[], household: Household): string =>
-  stored.map((account) => householdAccountOf(account, household)?.key ?? account).join(", ");
+// What a rule stores, as the form holds it: a household account's number is ticked, with its
+// stored spelling kept alongside, and anything else stays among the others, as stored. A
+// rule holds account numbers, which is what it matches, so both people see it take the same
+// transactions.
+type Opened = { ticked: { stored: string; number: string }[]; others: string[] };
+
+const openedOf = (stored: readonly string[], household: Household): Opened => ({
+  ticked: stored.flatMap((entry) => {
+    const account = householdAccountOf(entry, household);
+    return account === null ? [] : [{ stored: entry, number: account.number }];
+  }),
+  others: stored.filter((entry) => householdAccountOf(entry, household) === null),
+});
+
+const othersText = (others: readonly string[]): string => others.join(", ");
 
 // Keys are matched in any case, so a key typed in capitals is still read as one.
 const numberOf = (entry: string, household: Household): string =>
   householdAccountByKey(entry, household)?.number ?? entry;
+
+// The numbers the ticks and the others make. Left as opened, they are the stored ones exactly,
+// so saving a rule untouched never rewrites its file. Otherwise the ticked ones stay as
+// stored and in their order, the newly ticked follow in the groups' order, then the others.
+const counterpartyAccountsOf = (
+  form: RuleForm,
+  base: Rule | null,
+  household: Household,
+): string[] => {
+  const stored = base?.match.counterparty_accounts ?? [];
+  const opened = openedOf(stored, household);
+  const wanted = new Set(form.counterpartyTicks.map(plainIban));
+  const ticksAsOpened =
+    wanted.size === opened.ticked.length &&
+    opened.ticked.every((t) => wanted.has(plainIban(t.number)));
+  const othersAsOpened = form.counterpartyOthers === othersText(opened.others);
+  if (ticksAsOpened && othersAsOpened) return [...stored];
+  const kept = opened.ticked.filter((t) => wanted.has(plainIban(t.number)));
+  const keptNumbers = new Set(kept.map((t) => plainIban(t.number)));
+  const inGroups = ownerGroups(household)
+    .flatMap((group) => group.accounts)
+    .map((account) => account.number)
+    .filter((number) => wanted.has(number) && !keptNumbers.has(number));
+  const strangers = form.counterpartyTicks.filter(
+    (tick) => householdAccountOf(tick, household) === null && !keptNumbers.has(plainIban(tick)),
+  );
+  const others = othersAsOpened
+    ? opened.others
+    : accountsOf(form.counterpartyOthers).map((entry) => numberOf(entry, household));
+  return [...kept.map((t) => t.stored), ...inGroups, ...strangers, ...others];
+};
 
 const textOf = (phrases: string[] | undefined, pattern: string | undefined): TextField | null => {
   if (phrases !== undefined && pattern !== undefined) return null;
@@ -116,6 +164,7 @@ export const formOf = (rule: Rule, household: Household): RuleForm | null => {
   const counterparty = textOf(m.counterparty_contains, m.counterparty_name);
   const description = textOf(m.description_contains, m.description);
   if (counterparty === null || description === null) return null;
+  const opened = openedOf(m.counterparty_accounts ?? [], household);
   return {
     counterparty,
     description,
@@ -126,7 +175,8 @@ export const formOf = (rule: Rule, household: Household): RuleForm | null => {
     amountTo: m.amount_max === undefined ? "" : amountText(m.amount_max),
     dateFrom: m.date_from ?? "",
     dateTo: m.date_to ?? "",
-    counterpartyAccounts: accountsText(m.counterparty_accounts ?? [], household),
+    counterpartyTicks: opened.ticked.map((t) => t.number),
+    counterpartyOthers: othersText(opened.others),
     name: rule.name ?? "",
     takesFrom: m.takes_from ?? [],
   };
@@ -194,12 +244,7 @@ export const ruleOf = (
   if (form.accounts.some((account) => !accounts.includes(account)))
     problems.accounts = rulesCopy.problems.accounts;
 
-  const storedAccounts = base?.match.counterparty_accounts;
-  const counterpartyAccounts =
-    storedAccounts !== undefined &&
-    form.counterpartyAccounts === accountsText(storedAccounts, household)
-      ? storedAccounts
-      : accountsOf(form.counterpartyAccounts).map((entry) => numberOf(entry, household));
+  const counterpartyAccounts = counterpartyAccountsOf(form, base, household);
   const match: Match = {
     ...(form.accounts.length === 0 ? {} : { accounts: form.accounts }),
     ...(form.direction === "both" ? {} : { direction: form.direction }),
@@ -234,4 +279,62 @@ export const ruleOf = (
       problems[field] ??= words;
     }
   return Object.keys(problems).length === 0 ? { ok: true, rule } : { ok: false, problems };
+};
+
+// The conditions a form holds a value for, in the order the editor lays them out.
+export const conditionsShown = (form: RuleForm): Condition[] => {
+  const holds: Record<Condition, boolean> = {
+    counterparty: form.counterparty.text.trim() !== "",
+    description: form.description.text.trim() !== "",
+    direction: form.direction !== "both",
+    counterpartyAccounts:
+      form.counterpartyTicks.length > 0 || form.counterpartyOthers.trim() !== "",
+    accounts: form.accounts.length > 0,
+    amount: form.amountFrom !== "" || form.amountTo !== "",
+    dates: form.dateFrom !== "" || form.dateTo !== "",
+    takesFrom: form.takesFrom.length > 0,
+  };
+  return CONDITION_ORDER.filter((condition) => holds[condition]);
+};
+
+// A new rule on a tab starts with the one condition that tab is about, and a Date range with
+// the categories it takes from by default.
+export const shapedFor = (
+  tab: Tab,
+  categories: readonly Category[],
+): { form: RuleForm; shown: Condition[] } => {
+  switch (tab) {
+    case "between-us":
+      return { form: emptyForm(), shown: ["counterpartyAccounts"] };
+    case "common":
+      return { form: emptyForm(), shown: ["counterparty"] };
+    case "date-ranges":
+      return {
+        form: { ...emptyForm(), takesFrom: defaultTakesFrom(categories) },
+        shown: ["dates", "takesFrom"],
+      };
+  }
+};
+
+export type OwnerGroup = { owners: string[]; accounts: HouseholdAccount[] };
+
+// The household's accounts by who owns them: one owner before several, then by the owners
+// joined, and the accounts of a group by key.
+export const ownerGroups = (household: Household): OwnerGroup[] => {
+  const groups = new Map<string, OwnerGroup>();
+  for (const account of household.byNumber.values()) {
+    const name = account.owners.join(" ");
+    const group = groups.get(name) ?? { owners: account.owners, accounts: [] };
+    group.accounts.push(account);
+    groups.set(name, group);
+  }
+  return [...groups.entries()]
+    .sort(
+      ([a, x], [b, y]) =>
+        Number(x.owners.length > 1) - Number(y.owners.length > 1) || a.localeCompare(b),
+    )
+    .map(([, group]) => ({
+      owners: group.owners,
+      accounts: group.accounts.toSorted((x, y) => x.key.localeCompare(y.key)),
+    }));
 };
