@@ -4,7 +4,14 @@ import type { Categorised, Rule, Transaction } from "@money/shared";
 
 import { householdOf } from "../household.ts";
 import type { Row } from "../transactions/query.ts";
-import { commonView, latestTaken, newestFirst, rulesOfTab } from "./lists.ts";
+import {
+  commonView,
+  dateRangeWords,
+  latestTaken,
+  newestFirst,
+  ruleRead,
+  rulesOfTab,
+} from "./lists.ts";
 import type { CommonSort } from "./lists.ts";
 
 const HOUSEHOLD = householdOf({
@@ -144,4 +151,43 @@ test("the latest a rule takes: its newest rows, newest first", () => {
     ["f", "b", "e", "a"],
   );
   assert.deepEqual(latestTaken(rows, "r-3", 4), []);
+});
+
+test("on a laptop the rule chosen is read, or the tab's first shown when none is", () => {
+  const first = rule("r-first", { counterparty_contains: ["bakery"] });
+  const second = rule("r-second", { counterparty_contains: ["butcher"] });
+  assert.equal(ruleRead(second, [first, second], true, false), second);
+  assert.equal(ruleRead(null, [first, second], true, false), first);
+  assert.equal(ruleRead(null, [], true, false), null);
+  // A chosen rule the search hides from the list is still read.
+  assert.equal(ruleRead(second, [first], true, false), second);
+});
+
+test("on a phone the rule chosen is read while its sheet is open, and nothing else", () => {
+  const first = rule("r-first", { counterparty_contains: ["bakery"] });
+  assert.equal(ruleRead(first, [first], false, true), first);
+  assert.equal(ruleRead(first, [first], false, false), null);
+  assert.equal(ruleRead(null, [first], false, true), null);
+});
+
+test("nothing is read before the width is known", () => {
+  const first = rule("r-first", { counterparty_contains: ["bakery"] });
+  assert.equal(ruleRead(first, [first], null, true), null);
+  assert.equal(ruleRead(null, [first], null, false), null);
+});
+
+test("a Date range's words start with its dates, then any other condition", () => {
+  const wordsOf = (match: Rule["match"]): string => Object.keys(match).join(" and ");
+  assert.equal(
+    dateRangeWords({ date_from: "2025-07-01", date_to: "2025-07-14" }, wordsOf),
+    "1 Jul 2025 to 14 Jul 2025",
+  );
+  assert.equal(
+    dateRangeWords(
+      { date_from: "2025-07-01", counterparty_contains: ["hotel"], amount_max: -10 },
+      wordsOf,
+    ),
+    "From 1 Jul 2025; counterparty_contains and amount_max",
+  );
+  assert.equal(dateRangeWords({ date_to: "2024-12-31" }, wordsOf), "Up to 31 Dec 2024");
 });

@@ -4,8 +4,12 @@
 // sheet. Common rules that share transactions are flagged on their tab, their rows and the
 // rule itself. Edit turns the panel or the sheet into the editor, and "Add a rule" opens it
 // for a new rule shaped for the open tab; while it is open the list and the tabs rest, and
-// Escape or Back cancels it. Arriving at /rules#<rule id> opens that rule's tab with the rule
-// chosen.
+// Escape or Back cancels it.
+//
+// The address names the tab and the rule (../router.ts), and the screen draws what it names.
+// A tab, a rule chosen and a sheet closed replace the address in place, so Back never steps
+// through them; a phone's sheet and an edit are layers, which Back closes. A rule named in the
+// address opens its own tab; one of another of the person's lenses shows that lens.
 import { EMPTY_RULES, UNCATEGORISED } from "@money/shared";
 import type { Match, Rule } from "@money/shared";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -19,6 +23,8 @@ import { rowsOf } from "../data/rows.ts";
 import { newId } from "../data/store.ts";
 import { householdOf } from "../household.ts";
 import { uncategorisedCount } from "../inbox/queue.ts";
+import { urlOf } from "../router.ts";
+import type { Place } from "../router.ts";
 import { told } from "../transactions/use-override-save.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
 import { useBackCloses } from "../ui/backCloses.ts";
@@ -29,10 +35,12 @@ import { categoryState } from "./change.ts";
 import { describeMatch } from "./describe.ts";
 import { editingOf, newEditing } from "./editing.ts";
 import type { EditState } from "./editing.ts";
-import { commonView, newestFirst, rulesOfTab } from "./lists.ts";
+import { commonView, newestFirst, ruleRead, rulesOfTab } from "./lists.ts";
 import type { CommonLook, CommonSort } from "./lists.ts";
 import { commonOverlaps, overlapsOfRule } from "./overlaps.ts";
 import { PutInOrder } from "./PutInOrder.tsx";
+import { NOT_SEEN, placeOfRule, resolveRules, settledPlace, sheetSeen } from "./place.ts";
+import type { LensRules } from "./place.ts";
 import { readingOf, sharedOf, titleOf, titlesIn } from "./reading.ts";
 import { useRuleEdit } from "./RuleEdit.tsx";
 import type { EditDone } from "./RuleEdit.tsx";
@@ -48,8 +56,15 @@ import { ruleStats } from "./stats.ts";
 // Transactions turns its rows into a table.
 const WIDE_EM = 52;
 
+const rulesPlaceOf = (place: Place): { tab: Tab | null; rule: string | null } => {
+  if (place.screen !== "rules") throw new Error("the Rules screen was given another screen");
+  return place;
+};
+
 export function Rules(props: ScreenProps) {
-  const { store, lens, headingRef } = props;
+  const { store, lens, headingRef, replace, showLens } = props;
+  const place = rulesPlaceOf(props.place);
+  const key = urlOf(props.place);
   const screenRef = useRef<HTMLDivElement>(null);
   const wide = useWide(screenRef, WIDE_EM);
   const rules = (store.data.rules[lens.key] ?? EMPTY_RULES).rules;
@@ -75,25 +90,39 @@ export function Rules(props: ScreenProps) {
   );
   const ruleWords = useCallback((rule: Rule): string => wordsOf(rule.match), [wordsOf]);
 
-  // Arriving with a rule's id in the address, read once as the screen opens: that rule's tab
-  // opens with it chosen. Any other arrival opens on Common.
-  const [arrival] = useState(() => {
-    const id = location.hash.slice(1);
-    return { hashed: id !== "", rule: rules.find((r) => r.id === id) ?? null };
-  });
-  const [tab, setTab] = useState<Tab>(() =>
-    arrival.rule === null ? "common" : tabOf(arrival.rule, household),
+  // Where the address puts the screen, worked out as each address is reached and not again
+  // until it changes: our own save opens the rule's tab by naming it, and a rule the other
+  // person moves to another tab while it is read stays read where it is.
+  const lenses = useMemo(
+    (): LensRules[] =>
+      store.data.lenses.map((l) => ({
+        key: l.key,
+        rules: (store.data.rules[l.key] ?? EMPTY_RULES).rules,
+      })),
+    [store.data],
   );
-  // The rule chosen from the open tab, or null for none yet.
-  const [chosen, setChosen] = useState<string | null>(arrival.rule?.id ?? null);
-  // On a phone, whether the chosen rule's sheet is open.
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [reached, setReached] = useState(() => ({
+    key,
+    resolved: resolveRules(place, lens.key, lenses, household),
+  }));
+  let { resolved } = reached;
+  if (reached.key !== key) {
+    resolved = resolveRules(place, lens.key, lenses, household);
+    setReached({ key, resolved });
+  }
+  const tab: Tab = resolved.kind === "here" ? resolved.tab : (place.tab ?? "common");
+  // The rule the address names, and the rule itself while the lens has it.
+  const named = resolved.kind === "here" ? resolved.rule : null;
+  const chosen = named === null ? null : (rules.find((r) => r.id === named) ?? null);
+  // Whether the address named a rule as the screen opened, which then takes focus.
+  const [openedOnRule] = useState(place.rule !== null);
+
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<CommonSort>("category");
   const [notice, setNotice] = useState<Notice | null>(null);
   // The edit open where the rule is read, or null.
   const [editing, setEditing] = useState<EditState | null>(null);
-  // The chosen rule, when the other person's deletion of it arrived while it was open.
+  // The rule named, when the other person's deletion of it arrived while it was open.
   const [gone, setGone] = useState<Gone | null>(null);
   // Whether the sheet that puts an older list in order is open.
   const [ordering, setOrdering] = useState(false);
@@ -105,18 +134,26 @@ export function Rules(props: ScreenProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
 
-  // The rules as last drawn. When new ones arrive without the chosen rule, the other person
-  // deleted it: it is said where it was read, and on a laptop the tab's first rule is read in
-  // its place. A deletion of one's own ends its edit and clears the choice first.
+  // The rules as last drawn. When new ones arrive without the rule named, the other person
+  // deleted it: it is said where it was read, on a laptop with the tab's first rule read in
+  // its place. A deletion of one's own ends its edit and takes the rule out of the address
+  // first.
   const [drawn, setDrawn] = useState(rules);
   if (drawn !== rules) {
     setDrawn(rules);
-    const was = chosen === null ? undefined : drawn.find((r) => r.id === chosen);
+    const was = named === null ? undefined : drawn.find((r) => r.id === named);
     if (was !== undefined && !rules.some((r) => r.id === was.id)) {
-      setChosen(null);
       setGone({ title: titleOf(was, categories), place: rulesCopy.tabs[tabOf(was, household)] });
     }
   }
+
+  // On a phone, the named rule's sheet is open when its address was reached on the phone, and
+  // stays open to say so when the other person deletes the rule.
+  const [seen, setSeen] = useState(NOT_SEEN);
+  const seenNow = sheetSeen(seen, key, wide);
+  if (seenNow !== seen) setSeen(seenNow);
+  const sheetOpen =
+    wide === false && seenNow.open === key && named !== null && (chosen !== null || gone !== null);
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
   const uncategorisedLeft = useMemo(() => uncategorisedCount(rows), [rows]);
@@ -167,15 +204,7 @@ export function Rules(props: ScreenProps) {
         return newestFirst(inTab);
     }
   }, [tab, inTab, query, sort, commonLook]);
-  const chosenRule = inTab.find((r) => r.id === chosen) ?? null;
-  // On a laptop a rule is always read while the tab shows one: the chosen one, or the first.
-  // On a phone, the chosen one while its sheet is open.
-  const read =
-    wide === true
-      ? (chosenRule ?? shown[0] ?? null)
-      : wide === false && sheetOpen
-        ? chosenRule
-        : null;
+  const read = ruleRead(chosen, shown, wide, sheetOpen);
   const reading = useMemo(
     () =>
       read === null
@@ -183,14 +212,6 @@ export function Rules(props: ScreenProps) {
         : readingOf(read, { rules, rows, stats, overlaps, categories, names, household }),
     [read, rules, rows, stats, overlaps, categories, names, household],
   );
-
-  // A chosen rule that an edit moved to another tab is followed there.
-  useEffect(() => {
-    const rule = rules.find((r) => r.id === chosen);
-    if (rule === undefined) return;
-    const its = tabOf(rule, household);
-    if (its !== tab) setTab(its);
-  }, [chosen, rules, household, tab]);
 
   // A rule reached from elsewhere, on a laptop: focus goes to its title beside the list, and
   // its row is scrolled into view.
@@ -215,52 +236,67 @@ export function Rules(props: ScreenProps) {
     run?.();
   });
 
-  // Once the width is known, an arrival with a rule's id is shown as a laptop or a phone
-  // shows a rule. The id is taken out of the address, so another lens or a later visit
-  // starts afresh. An id of no rule in this lens leaves focus on the title.
-  const arrived = useRef(false);
+  // Once the width is known, a rule the address named as the screen opened is shown as a rule
+  // reached from elsewhere: on a laptop beside the list, and on a phone in its sheet, which
+  // moves focus itself. A rule in none of the person's lenses leaves focus on the title, and
+  // one in another lens is shown when that lens's screen opens.
+  const greeted = useRef(false);
   useEffect(() => {
-    if (wide === null || arrived.current) return;
-    arrived.current = true;
-    if (!arrival.hashed) return;
-    history.replaceState(history.state, "", location.pathname);
-    if (arrival.rule === null) headingRef.current?.focus();
-    else if (wide) showRead(arrival.rule.id);
-    else setSheetOpen(true);
+    if (wide === null || greeted.current) return;
+    greeted.current = true;
+    if (!openedOnRule || resolved.kind === "lens") return;
+    if (chosen === null) headingRef.current?.focus();
+    else if (wide) showRead(chosen.id);
+  });
+
+  // A rule of another of the person's lenses: that lens is shown, and its screen opens on it.
+  // Once for each address reached.
+  useEffect(() => {
+    if (resolved.kind === "lens") showLens(resolved.key);
+  }, [resolved]);
+
+  // The address follows what the screen settled on, in place: the rule's own tab, the rule a
+  // laptop reads, the rule whose sheet is open on a phone, or the tab alone, as the address
+  // named it.
+  const settled =
+    resolved.kind === "here" && wide !== null
+      ? settledPlace(named === null ? place.tab : tab, wide, read, sheetOpen ? named : null)
+      : null;
+  useEffect(() => {
+    if (settled !== null && urlOf(settled) !== key) replace(settled);
   });
 
   // "Open" on an overlap, from the panel: once the other rule is drawn, it is shown as an
   // arrival is. In a sheet, the sheet moves focus itself.
   const openOther = (id: string): void => {
+    const other = rules.find((r) => r.id === id);
+    if (other === undefined) throw new Error("an overlap named a rule the lens does not have");
     if (wide === true) afterDraw.current = () => showRead(id);
     setGone(null);
-    setChosen(id);
+    replace(placeOfRule(other, household));
   };
 
   const chooseTab = (next: Tab): void => {
-    setTab(next);
-    setChosen(null);
     setGone(null);
+    replace({ screen: "rules", tab: next, rule: null });
   };
 
   const choose = (rule: Rule, element: HTMLElement): void => {
-    setChosen(rule.id);
     setGone(null);
-    if (wide === false) {
-      opener.current = element;
-      setSheetOpen(true);
-    }
+    if (wide === false) opener.current = element;
+    replace({ screen: "rules", tab, rule: rule.id });
   };
 
+  // Close, Escape, the backdrop or Back: the address names the tab alone, on the entry under
+  // the sheet once its own is gone.
   const closeSheet = (): void => {
-    setSheetOpen(false);
     setGone(null);
+    replace({ screen: "rules", tab, rule: null });
   };
 
-  // Edit, on the rule read: the panel or the sheet becomes its editor, the rule staying chosen.
+  // Edit, on the rule read: the panel or the sheet becomes its editor.
   const startEdit = (): void => {
     if (reading === null) throw new Error("Edit was pressed with no rule read");
-    setChosen(reading.rule.id);
     setGone(null);
     setNotice(null);
     setEditing(editingOf(reading.rule, household));
@@ -299,14 +335,13 @@ export function Rules(props: ScreenProps) {
     setEditing((current) => (current !== null && current.id !== done.id ? current : null));
     setNotice(told(done.text));
     setGone(null);
+    // The rule saved is named, in its tab, which a phone reads in its sheet; after a deletion
+    // the tab alone, so a laptop reads its first rule and a phone's sheet closes.
     const next = done.chosen;
-    setChosen(next?.id ?? null);
-    if (next !== null) setTab(next.tab);
+    replace({ screen: "rules", tab: next?.tab ?? tab, rule: next?.id ?? null });
     if (wide === true) {
       afterDraw.current =
         next === null ? () => focusBack(panelHeading.current) : () => showRead(next.id);
-    } else {
-      setSheetOpen(next !== null);
     }
   };
 

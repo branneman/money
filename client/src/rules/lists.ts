@@ -1,14 +1,17 @@
 // Each tab's rules as its list shows them: Between us as stored, since that is the order they
 // are checked in; Common searched and sorted, since its order should not matter; Date ranges
-// newest first. And the latest a rule took, for reading it.
+// newest first, their dates leading their words. Which rule is read, and the latest a rule
+// took, for reading it.
 import { identityOf } from "@money/shared";
-import type { Rule, Transaction } from "@money/shared";
+import type { Match, Rule, Transaction } from "@money/shared";
 
+import { matchWords } from "../copy.ts";
 import { bandsOf } from "../data/bands.ts";
 import type { Tab } from "../data/bands.ts";
 import { LOCALE } from "../format.ts";
 import type { Household } from "../household.ts";
 import type { Row } from "../transactions/query.ts";
+import { datesOf } from "./conditions.ts";
 
 export type CommonSort = "category" | "counterparty" | "takes";
 
@@ -94,6 +97,29 @@ export const newestFirst = (rules: readonly Rule[]): Rule[] =>
     if (y === null) return -1;
     return x < y ? 1 : -1;
   });
+
+// A Date range's dates first, as the list is sorted by them, then any other condition.
+export const dateRangeWords = (match: Match, wordsOf: (match: Match) => string): string => {
+  const rest: Match = { ...match };
+  delete rest.date_from;
+  delete rest.date_to;
+  const others = Object.keys(rest).length === 0 ? null : wordsOf(rest);
+  return [datesOf(match), others].filter((part) => part !== null).join(matchWords.phrases);
+};
+
+// The rule read beside the list or in its sheet. On a laptop, the one chosen, or the tab's
+// first shown when none is, so a rule is always read while the tab shows one; on a phone, the
+// one chosen while its sheet is open; nothing until the width is known.
+export const ruleRead = (
+  chosen: Rule | null,
+  shown: readonly Rule[],
+  wide: boolean | null,
+  sheetOpen: boolean,
+): Rule | null => {
+  if (wide === null) return null;
+  if (wide) return chosen ?? shown[0] ?? null;
+  return sheetOpen ? chosen : null;
+};
 
 // Newest first; a day's transactions in the order the transactions table gives them.
 export const byNewest = (x: Transaction, y: Transaction): number => {

@@ -16,6 +16,7 @@ import { rowsOf } from "../data/rows.ts";
 import { formatAmount } from "../format.ts";
 import { householdOf } from "../household.ts";
 import { inUse } from "../inbox/queue.ts";
+import { placeOfRule } from "../rules/place.ts";
 import controls from "../ui/controls.module.css";
 import { textWidth, useFaces } from "../ui/text-width.ts";
 import { samplesOf, widthsOf } from "./columns.ts";
@@ -341,7 +342,7 @@ export function Transactions(props: ScreenProps) {
           onBackToRule={() =>
             void send("sheet", (version) => backToRules([openRow], version), tableCopy.removed)
           }
-          onOpenRule={(ruleId) => navigate("rules", ruleId)}
+          onOpenRule={(rule) => navigate(placeOfRule(rule, household))}
           onClose={closeSheet}
           returnFocus={returnFocus}
         />

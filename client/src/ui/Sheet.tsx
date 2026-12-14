@@ -1,7 +1,8 @@
 // A sheet over a screen: a modal <dialog>, so the page behind it is inert. Focus moves to
 // its heading when it opens, and again when it is given something else to show; Escape, the
 // close button, a press on the backdrop and back close it; once it is gone, focus goes back to
-// whatever the screen says opened it.
+// whatever the screen says opened it. A sheet with no Close, whose own Cancel ends it, leaves
+// a press on the backdrop alone, so a missed tap never throws away an edit.
 import { useEffect, useId, useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
@@ -31,7 +32,8 @@ export function Sheet({
   // another: on a change it goes back to its top, and focus to its heading.
   shows?: string;
   // Whether Close is offered beside the keys. A sheet whose keys end what it shows in a way of
-  // their own, Cancel on an edit, has none; Escape, the backdrop and back still call onClose.
+  // their own, Cancel on an edit, has none, and a press on its backdrop does nothing; Escape
+  // and back still call onClose.
   closable?: boolean;
   onClose: () => void;
   // Called once the sheet has left the page, when the page behind it can take focus again.
@@ -79,8 +81,8 @@ export function Sheet({
         pressedBackdrop.current = onBackdrop(event);
       }}
       onClick={(event) => {
-        // The backdrop: the screen closes it, as for Escape.
-        if (pressedBackdrop.current && onBackdrop(event)) onClose();
+        // The backdrop: the screen closes it, as for Escape, unless it has no Close.
+        if (closable && pressedBackdrop.current && onBackdrop(event)) onClose();
         pressedBackdrop.current = false;
       }}
       onCancel={(event) => {

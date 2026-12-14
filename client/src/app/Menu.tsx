@@ -10,8 +10,8 @@ import type { MouseEvent, ReactNode } from "react";
 
 import { inboxCopy, labels, rulesCopy } from "../copy.ts";
 import { formatCount } from "../format.ts";
-import { pathOf } from "../router.ts";
-import type { Screen } from "../router.ts";
+import { placeOfScreen, urlOf } from "../router.ts";
+import type { Place, Screen } from "../router.ts";
 import { useBackCloses } from "../ui/backCloses.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./Menu.module.css";
@@ -41,7 +41,8 @@ export function Menu({
   // How many pairs of Common rules share transactions, shown after "Rules" with a signal
   // dot; nothing when it is nought, or null while there is nothing to count.
   rulesOverlapping: number | null;
-  onNavigate: (screen: Screen) => void;
+  // A new entry for the screen, as the app's navigate makes.
+  onNavigate: (place: Place) => void;
   // The person's name, the theme control and logout.
   account: ReactNode;
   // Logout, which comes after Settings.
@@ -82,16 +83,16 @@ export function Menu({
   }, [open]);
 
   // A screen's link: its own address, opened in a new tab when asked; a plain click is the
-  // app's own.
+  // app's own, and on the screen already shown it only closes the menu.
   const linkTo = (target: Screen) => ({
-    href: pathOf(target),
+    href: urlOf(placeOfScreen(target)),
     className: `${controls.barKey} ${styles.link}`,
     "aria-current": target === screen ? ("page" as const) : undefined,
     onClick: (event: MouseEvent) => {
       if (!isPlainClick(event)) return;
       event.preventDefault();
       setOpen(false);
-      onNavigate(target);
+      if (target !== screen) onNavigate(placeOfScreen(target));
     },
   });
 

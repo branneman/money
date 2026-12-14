@@ -1,8 +1,8 @@
 // The app behind the login: loads the person's data once and holds it in memory, shows the
 // top bar with the lens switch and the menu, with what the lens has left to categorise, and
-// the current screen. The screen is the address: the History API sets it, and back and
-// forward read it. Once a release has been seen or the data is a day old, the next screen is
-// loaded as a new page (../fresh.ts).
+// the current screen. The place is the address (../router.ts): the History API sets it, and
+// back and forward read it. Once a release has been seen or the data is a day old, the next
+// screen is loaded as a new page (../fresh.ts).
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { JSX, RefObject } from "react";
 
@@ -19,14 +19,14 @@ import { readLens, writeLens } from "../lens.ts";
 import { pageMemory } from "../remember.ts";
 import { commonOverlaps } from "../rules/overlaps.ts";
 import { Rules } from "../rules/Rules.tsx";
-import { pathOf, screenOf } from "../router.ts";
-import type { Screen } from "../router.ts";
+import { placeOf, urlOf, withoutRule } from "../router.ts";
+import type { Place, Screen } from "../router.ts";
 import { LensSwitch } from "../shell/LensSwitch.tsx";
 import shell from "../shell/Shell.module.css";
 import { Settings } from "../settings/Settings.tsx";
 import { TopBar } from "../shell/TopBar.tsx";
 import { Transactions } from "../transactions/Transactions.tsx";
-import { enterScreen, layerOpen, loadScreen } from "../ui/backCloses.ts";
+import { enterScreen, layerOpen, loadScreen, replaceAddress, watchPops } from "../ui/backCloses.ts";
 import controls from "../ui/controls.module.css";
 import styles from "./App.module.css";
 import type { ScreenProps } from "./screen.ts";
@@ -60,6 +60,20 @@ const NOT_TYPED = new Set([
 const typing = (element: Element | null): boolean =>
   element instanceof HTMLTextAreaElement ||
   (element instanceof HTMLInputElement && !NOT_TYPED.has(element.type));
+
+// The place the address names now.
+const placeHere = (): Place => placeOf(location.pathname, location.search, location.hash);
+
+// The next place, or the one held when the address names that already, so the screen is not
+// drawn again for nothing.
+const movedTo =
+  (next: Place) =>
+  (current: Place): Place =>
+    urlOf(current) === urlOf(next) ? current : next;
+
+// A rule named on the Rules screen takes focus itself, beside the list or in its sheet, so a
+// move to it leaves the screen's heading alone.
+const focusesItself = (place: Place): boolean => place.screen === "rules" && place.rule !== null;
 
 const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   inbox: Inbox,
@@ -100,14 +114,13 @@ export function App({
   headingRef: RefObject<HTMLHeadingElement | null>;
 }) {
   const [phase, dispatch] = useReducer(reducer, { kind: "loading" });
-  const [screen, setScreen] = useState<Screen>(() => screenOf(location.pathname));
+  const [place, setPlace] = useState<Place>(placeHere);
+  const screen: Screen = place.screen;
   const [chosenLens, setChosenLens] = useState<string | null>(() =>
     readLens(() => globalThis.localStorage),
   );
   const [memory] = useState(pageMemory);
   const shown = useRef(false);
-  // Set when a screen is reached with a hash: the screen puts focus on what the hash names.
-  const hashArrival = useRef(false);
   // When the data arrived, by the clock, or null before it has.
   const loadedAt = useRef<number | null>(null);
   // Whether the server has been seen serving assets other than this page's.
@@ -174,49 +187,64 @@ export function App({
     };
   }, [api]);
 
-  // Back and forward. A move to another screen loads it as a new page once the page has
-  // fallen behind; one that only closes a sheet or the menu stays on the screen.
+  // Back and forward, once the layers have followed them: the place is read from the address.
+  // A move to another screen loads it as a new page once the page has fallen behind; one that
+  // only closes a sheet, an edit or the menu stays on the screen.
+  useEffect(
+    () =>
+      watchPops(() => {
+        const next = placeHere();
+        if (
+          next.screen !== shownScreen.current &&
+          loadsInFull(releaseSeen.current, loadedAt.current, Date.now(), api.saving())
+        ) {
+          location.reload();
+          return;
+        }
+        setPlace(movedTo(next));
+      }),
+    [api],
+  );
+
+  // The address is written as the place writes it, so one an older page made (`/rules#<id>`),
+  // or one with more in it than a place, reads as the place it names.
   useEffect(() => {
-    const onPop = (): void => {
-      const next = screenOf(location.pathname);
-      if (
-        next !== shownScreen.current &&
-        loadsInFull(releaseSeen.current, loadedAt.current, Date.now(), api.saving())
-      ) {
-        location.reload();
-        return;
-      }
-      setScreen(next);
-    };
-    window.addEventListener("popstate", onPop);
-    return () => {
-      window.removeEventListener("popstate", onPop);
-    };
-  }, [api]);
+    const written = urlOf(place);
+    if (location.pathname + location.search + location.hash !== written) {
+      replaceAddress(written);
+    }
+  }, [place]);
 
   // After a change of page or screen, focus goes to the new heading, as in the shell. Not
-  // for the first page of a load, unless a login brought us here, and not for a screen reached
-  // with a hash, which puts focus on what the hash names itself.
+  // for the first page of a load, unless a login brought us here, and not for a rule named on
+  // the Rules screen, which puts focus on the rule itself. A change of place within a screen,
+  // a tab or a rule chosen, leaves focus where it is.
   useEffect(() => {
     if (phase.kind === "loading") return;
-    if (hashArrival.current) hashArrival.current = false;
-    else if (shown.current || focusOnReady) {
+    if ((shown.current || focusOnReady) && !focusesItself(place)) {
       if (headingRef.current === null) throw new Error(`the ${phase.kind} page has no heading`);
       headingRef.current.focus();
     }
     shown.current = true;
+    // The place is read as it is when the screen changes, and not followed within a screen.
   }, [phase.kind, screen, focusOnReady, headingRef]);
 
-  const navigate = (next: Screen, hash?: string): void => {
-    if (next === screen && hash === undefined) return;
-    const url = pathOf(next) + (hash === undefined ? "" : `#${hash}`);
+  // Another screen, or a place on one, as a new entry: the menu, or a link from a screen.
+  const navigate = (next: Place): void => {
+    const url = urlOf(next);
+    if (url === urlOf(place)) return;
     if (loadsInFull(releaseSeen.current, loadedAt.current, Date.now(), api.saving())) {
       loadScreen(url);
       return;
     }
     enterScreen(url);
-    hashArrival.current = hash !== undefined && next !== screen;
-    setScreen(next);
+    setPlace(next);
+  };
+
+  // Another place on the screen, in the entry the app is at: a tab, a rule chosen.
+  const replace = (next: Place): void => {
+    replaceAddress(urlOf(next));
+    setPlace(movedTo(next));
   };
 
   if (phase.kind === "loading") return <main className={shell.centred} aria-busy="true" />;
@@ -245,10 +273,18 @@ export function App({
   const { lenses } = store.data;
   const lens = lenses.find((set) => set.key === chosenLens) ?? lenses[0];
 
-  const changeLens = (key: string): void => {
+  // The lens an address's rule is in, shown for it.
+  const showLens = (key: string): void => {
     // With storage blocked the choice lasts only for this page.
     writeLens(() => globalThis.localStorage, key);
     setChosenLens(key);
+  };
+
+  // The lens switch: each screen starts again, so a rule named in the address, which is the
+  // last lens's, is no longer named.
+  const changeLens = (key: string): void => {
+    showLens(key);
+    replace(withoutRule(place));
   };
 
   const logOut = async (): Promise<LogoutResult> => {
@@ -307,7 +343,10 @@ export function App({
           onStore={(update) => {
             dispatch({ kind: "store", update });
           }}
+          place={place}
           navigate={navigate}
+          replace={replace}
+          showLens={showLens}
           headingRef={headingRef}
           memory={memory}
         />

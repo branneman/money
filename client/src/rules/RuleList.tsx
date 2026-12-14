@@ -5,14 +5,13 @@
 // range's words start with its dates. Common is searched and sorted above its list.
 import type { Match, Rule } from "@money/shared";
 
-import { matchWords, rulesCopy, tableCopy } from "../copy.ts";
+import { rulesCopy, tableCopy } from "../copy.ts";
 import type { Tab } from "../data/bands.ts";
 import { formatCount } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { categoryLabel } from "./category-label.ts";
 import type { CategoryState } from "./change.ts";
-import { datesOf } from "./conditions.ts";
-import { COMMON_SORTS } from "./lists.ts";
+import { COMMON_SORTS, dateRangeWords } from "./lists.ts";
 import type { CommonSort } from "./lists.ts";
 import type { SharedWith } from "./reading.ts";
 import styles from "./Rules.module.css";
@@ -37,15 +36,6 @@ type Cells = {
   category: CategoryState;
   takes: number;
   shared: SharedWith[];
-};
-
-// A Date range's dates first, as the list is sorted by them, then any other condition.
-const dateRangeWords = (match: Match, look: ListLook): string => {
-  const rest: Match = { ...match };
-  delete rest.date_from;
-  delete rest.date_to;
-  const others = Object.keys(rest).length === 0 ? null : look.wordsOf(rest);
-  return [datesOf(match), others].filter((part) => part !== null).join(matchWords.phrases);
 };
 
 const cellsOf = (tab: Tab, rule: Rule, index: number, look: ListLook): Cells => {
@@ -74,7 +64,7 @@ const cellsOf = (tab: Tab, rule: Rule, index: number, look: ListLook): Cells => 
       return {
         order: null,
         title: look.titleOf(rule),
-        words: dateRangeWords(rule.match, look),
+        words: dateRangeWords(rule.match, look.wordsOf),
         category,
         takes,
         shared: [],

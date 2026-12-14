@@ -53,7 +53,7 @@ export function TransactionSheet({
   status: Notice | null;
   onSetByHand: (category: Category) => void;
   onBackToRule: () => void;
-  onOpenRule: (ruleId: string) => void;
+  onOpenRule: (rule: Rule) => void;
   onClose: () => void;
   returnFocus: () => void;
 }) {
@@ -151,11 +151,7 @@ export function TransactionSheet({
             </button>
           ) : null}
           {why.kind === "rule" ? (
-            <button
-              type="button"
-              className={controls.button}
-              onClick={() => onOpenRule(why.rule.id)}
-            >
+            <button type="button" className={controls.button} onClick={() => onOpenRule(why.rule)}>
               {sheetCopy.openRule}
             </button>
           ) : null}

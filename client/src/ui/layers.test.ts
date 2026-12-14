@@ -4,24 +4,33 @@ import { test } from "node:test";
 import { createLayers } from "./layers.ts";
 import type { Layers } from "./layers.ts";
 
-// A history of entries, each a layer id or null, with the moves it was asked for held until
-// the test lets them arrive, and deferred work held until the test runs it.
-const world = () => {
-  const entries: (number | null)[] = [null];
+// A history of entries, each a layer id or null with its address, with the moves it was asked
+// for held until the test lets them arrive, and deferred work held until the test runs it.
+const world = (start = "/rules/common") => {
+  const entries: { layer: number | null; url: string }[] = [{ layer: null, url: start }];
   let index = 0;
   const moves: number[] = [];
   const deferred: (() => void)[] = [];
   const pushes: number[] = [];
+  const here = () => {
+    const entry = entries[index];
+    if (entry === undefined) throw new Error("the history has no entry here");
+    return entry;
+  };
   const layers: Layers = createLayers(
     {
-      current: () => entries[index] ?? null,
+      current: () => here().layer,
       push: (id) => {
-        entries.splice(index + 1, entries.length, id);
+        entries.splice(index + 1, entries.length, { layer: id, url: here().url });
         index += 1;
         pushes.push(id);
       },
       go: (delta) => {
         moves.push(delta);
+      },
+      address: () => here().url,
+      replace: (url) => {
+        entries[index] = { ...here(), url };
       },
     },
     (run) => {
@@ -33,7 +42,8 @@ const world = () => {
   );
   return {
     layers,
-    entries: () => entries.slice(0, index + 1),
+    entries: () => entries.slice(0, index + 1).map((entry) => entry.layer),
+    addresses: () => entries.slice(0, index + 1).map((entry) => entry.url),
     pushes,
     moves,
     // The work deferred so far, done.
@@ -153,4 +163,86 @@ test("anyOpen is true while a layer is open, and false once back or its own clos
   assert.equal(w.layers.anyOpen(), true);
   close();
   assert.equal(w.layers.anyOpen(), false);
+});
+
+test("a layer closed and opened again by its owner in one go keeps its entry and its place", () => {
+  // As React's development mode runs a new sheet's effect twice: an edit's layer was opened
+  // after the sheet's, and the sheet's is closed and opened again under it.
+  const w = world();
+  const sheet = {};
+  let sheetBacks = 0;
+  let editBacks = 0;
+  const closeSheet = w.layers.open(() => undefined, sheet);
+  w.layers.open(() => (editBacks += 1), {});
+  closeSheet();
+  w.layers.open(() => (sheetBacks += 1), sheet);
+  w.settle();
+  assert.deepEqual(w.pushes, [1, 2], "no third entry");
+  assert.deepEqual(w.moves, []);
+  w.back();
+  assert.deepEqual([editBacks, sheetBacks], [1, 0], "back closes the edit first");
+  w.back();
+  assert.deepEqual([editBacks, sheetBacks], [1, 1], "then the sheet");
+  assert.deepEqual(w.entries(), [null]);
+});
+
+test("a layer opened by another owner is a layer of its own", () => {
+  const w = world();
+  const closeFirst = w.layers.open(() => undefined, {});
+  w.layers.open(() => undefined, {});
+  closeFirst();
+  w.layers.open(() => undefined, {});
+  assert.deepEqual(w.pushes, [1, 2, 3]);
+});
+
+test("a new address replaces the current entry's and keeps what it carries", () => {
+  const w = world();
+  w.layers.replace("/rules/common/r-1");
+  assert.deepEqual(w.addresses(), ["/rules/common/r-1"]);
+  w.layers.open(() => undefined);
+  w.layers.replace("/rules/common/r-2");
+  assert.deepEqual(w.entries(), [null, 1], "the layer's entry is still the layer's");
+  assert.deepEqual(w.addresses(), ["/rules/common/r-1", "/rules/common/r-2"]);
+});
+
+test("a layer closed by its own means leaves the address as it was", () => {
+  // The rule an edit saved is named on the edit's entry; once that entry is gone, the entry
+  // under it names the rule too.
+  const w = world("/rules/common/r-1");
+  const close = w.layers.open(() => undefined);
+  w.layers.replace("/rules/date-ranges/r-1");
+  close();
+  w.settle();
+  w.arrive();
+  assert.deepEqual(w.entries(), [null]);
+  assert.deepEqual(w.addresses(), ["/rules/date-ranges/r-1"]);
+});
+
+test("back leaves the entry it lands on as it was", () => {
+  const w = world("/rules/common");
+  w.layers.open(() => undefined);
+  w.layers.replace("/rules/common/r-1");
+  w.back();
+  assert.deepEqual(w.addresses(), ["/rules/common"]);
+});
+
+test("a new address while a move of ours is on its way goes to the entry it lands on", () => {
+  const w = world("/rules/common/r-1");
+  w.layers.open(() => undefined)();
+  w.settle();
+  assert.deepEqual(w.moves, [-1], "on its way");
+  w.layers.replace("/rules/common/r-2");
+  w.arrive();
+  assert.deepEqual(w.addresses(), ["/rules/common/r-2"]);
+});
+
+test("a layer that waited for a move is pushed at the address the move left", () => {
+  const w = world("/rules/common");
+  w.layers.open(() => undefined)();
+  w.settle();
+  w.layers.replace("/rules/common/r-1");
+  w.layers.open(() => undefined);
+  w.arrive();
+  assert.deepEqual(w.entries(), [null, 2]);
+  assert.deepEqual(w.addresses(), ["/rules/common/r-1", "/rules/common/r-1"]);
 });

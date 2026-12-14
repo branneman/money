@@ -1,6 +1,7 @@
 // The layers of ./layers.ts over the browser's own history, for the page: a hook for what
-// opens and closes, and the one way the app adds a screen's entry.
-import { useEffect, useRef } from "react";
+// opens and closes, the one way the app adds a screen's entry, and the one way it changes the
+// current entry's address.
+import { useEffect, useRef, useState } from "react";
 
 import { createLayers } from "./layers.ts";
 import type { Layers } from "./layers.ts";
@@ -20,6 +21,10 @@ const layerOf = (state: unknown): number | null => {
 
 let shared: Layers | null = null;
 
+// Told of back and forward once the layers have followed them, so what they read of the
+// address is the address the layers left.
+const popWatchers = new Set<() => void>();
+
 const layers = (): Layers => {
   if (shared === null) {
     const made = createLayers(
@@ -31,6 +36,10 @@ const layers = (): Layers => {
         go: (delta) => {
           history.go(delta);
         },
+        address: () => location.href,
+        replace: (url) => {
+          history.replaceState(history.state, "", url);
+        },
       },
       (run) => {
         const timer = setTimeout(run, 0);
@@ -39,7 +48,10 @@ const layers = (): Layers => {
         };
       },
     );
-    window.addEventListener("popstate", made.popped);
+    window.addEventListener("popstate", () => {
+      made.popped();
+      for (const watcher of popWatchers) watcher();
+    });
     shared = made;
   }
   return shared;
@@ -48,6 +60,9 @@ const layers = (): Layers => {
 // While `open`, back calls `onBack`, which is to close what is open.
 export function useBackCloses(open: boolean, onBack: () => void): void {
   const latest = useRef(onBack);
+  // The same for as long as the component is on the page, so its layer closed and opened
+  // again in one go, as React's development mode runs every effect twice, keeps its entry.
+  const [owner] = useState(() => ({}));
   useEffect(() => {
     latest.current = onBack;
   });
@@ -55,8 +70,8 @@ export function useBackCloses(open: boolean, onBack: () => void): void {
     if (!open) return;
     return layers().open(() => {
       latest.current();
-    });
-  }, [open]);
+    }, owner);
+  }, [open, owner]);
 }
 
 // A new screen's entry, in place of an open layer's, if one is on top.
@@ -71,5 +86,20 @@ export const loadScreen = (url: string): void => {
   else location.assign(url);
 };
 
-// Whether a sheet or the menu is open now.
+// A new address for the entry the app is at, which stays a layer's if it was one: a tab, a
+// rule chosen. While a closed layer's entry is being taken away, the entry under it.
+export const replaceAddress = (url: string): void => {
+  layers().replace(url);
+};
+
+// Calls `watcher` on every back and forward, after the layers. Returns its end.
+export const watchPops = (watcher: () => void): (() => void) => {
+  layers();
+  popWatchers.add(watcher);
+  return () => {
+    popWatchers.delete(watcher);
+  };
+};
+
+// Whether a sheet, an edit or the menu is open now.
 export const layerOpen = (): boolean => layers().anyOpen();

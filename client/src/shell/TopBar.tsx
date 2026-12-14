@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import type { LogoutResult } from "../api.ts";
 import { Menu } from "../app/Menu.tsx";
 import { copy, labels } from "../copy.ts";
-import type { Screen } from "../router.ts";
+import type { Place, Screen } from "../router.ts";
 import { ThemeControl } from "../theme/ThemeControl.tsx";
 import controls from "../ui/controls.module.css";
 import { LensSlot } from "./LensSlot.tsx";
@@ -31,7 +31,7 @@ export function TopBar({
   inboxLeft: number | null;
   // How many pairs of Common rules overlap, or null while there is nothing to count.
   rulesOverlapping: number | null;
-  onNavigate: (screen: Screen) => void;
+  onNavigate: (place: Place) => void;
   onLogOut: () => Promise<LogoutResult>;
 }) {
   // While a logout is on its way the button is disabled, so it is sent once. If the server
