@@ -314,3 +314,65 @@ Each slice updates `docs/app.md` before it is called done:
 - **Not changed, left as found:** a rule's `counterparty_accounts` match the number exactly as
   the bank wrote it. So a number typed with spaces, or in another case than the bank's, matches
   nothing, as before this slice. Typing a key stores the compact number.
+
+## What moved in slices 2 and 3
+
+- **"Put in order", a step of its own.** The household asked for it while slice 2 was built,
+  and it reverses this spec's "put right by the next save, not by a step of its own": with
+  about twenty trips stored far below Common, the first unrelated save, an "Always" in the inbox
+  say, would have listed every trip's moves as its own. Any save still writes the bands. A list
+  not in band order has one line above the tabs, "These rules are stored in an older order,
+  not the order the tabs describe.", with a key "Put in order". The line has no signal dot,
+  since it is a one-time step and not something that keeps needing a hand, and it rests with
+  the tabs while a rule is edited, so it is hidden then. The key opens a sheet that says the
+  order as the tabs do: "Between us is checked first, then Common, then Date ranges, which take
+  over on their days. Each rule keeps its place within its tab." Then, for each tab with rules
+  that move, Between us first, "n Between us rules are now checked before Common:" or "n Date
+  ranges now take over on their days:", over the rules' titles one a line, since a name can
+  hold a comma; then what changes, as an edit shows it. It saves only on its own "Put in
+  order", and the screen then says "Rules put in order: n moved." and how many transactions
+  changed category.
+- **On an older list, every preview says the save puts it in order too.** The editor's, its
+  deletion's, the dated rule's and the inbox's add one line under their moves: "Saving also
+  puts the rules in the order the tabs describe, which moves these. “Put in order” on Rules does
+  only that, on its own." The inbox says it in place of its sentence about a takes-over rule
+  above. A preview with no moves leaves it out, as there is nothing for it to explain. Without
+  it, the reordering's moves read as the change's own.
+- **A Between us rule in the fixtures**, "Into the joint account from our own": they had none,
+  so the tab was empty. "Between the two of us" stays in Common, because it matches on phrases,
+  not on an account.
+- **The phone sheet's address is made differently from the plan.** The plan gave
+  `useBackCloses` a `url` for the layer's entry, and `Sheet` a `url` to pass on. As built, a tap
+  replaces the entry the screen is at with the rule's address, and the sheet's layer is pushed
+  over it at that address. Closing the sheet, by Back or otherwise, writes the tab's address on
+  the entry under it, guarded by `afterSheet`, so a jump further back leaves the entry it
+  reaches as it was. After "Open <other>" the entry under the sheet still names the first rule,
+  so `afterSheet` counts every rule the sheet has shown. Known consequences: a reload with a
+  sheet open reopens it once on Back, and a jump from the history menu onto an older entry
+  naming a rule opens its sheet with no entry of its own, so the next Back leaves Rules.
+- **Phone sheets rise from the bottom, app-wide.** `Sheet.module.css` sets the top margin,
+  which the reset had made 0, so a sheet shorter than the screen no longer hangs from the top.
+- **A press on the backdrop does nothing while a rule is edited, and on "Put in order"**, so a
+  missed tap costs nothing. Escape, Back and Cancel still close them.
+- **"Show all n in Transactions" is left out when a rule takes none.**
+- **Arriving from a rule shows an "Any account" chip beside the rule's** when the lens has a
+  default account: every account is shown, where the screen would otherwise open on that one,
+  and the chip says so. The spec said "no other filter".
+- **A rule the other person moves to another tab stays read where it is**, its own tab above
+  its title. The screen follows only its own saves.
+- **An unknown path is rewritten to `/inbox`**, the place it reads as.
+- **Checked sends a place only when it was changed**, so an edit that leaves it alone keeps the
+  rule where it is, after the other person's saves too.
+- **Escape cancels an edit on a laptop only while focus is in the panel**, so an Escape
+  elsewhere on the page leaves the edit alone.
+- **The transaction sheet names a rule by its title**, "By Groceries: counterparty contains …"
+  and "Without it: Groceries, by Groceries", never by its place in the stored list. The screen
+  numbers only Between us, and putting an older list in order shifts every place.
+- **A new rule's header says why it goes in Common**: shaped for Between us, "Goes in Common
+  until a household account is ticked"; for Date ranges, "Goes in Common until it has a date",
+  and "Goes in Date ranges" once it has one.
+- **An overlap names an unnamed rule by its category and its first phrase**, "Groceries (albert
+  heijn)": every "Always" rule is unnamed, and two of one category read alike. Elsewhere its
+  title is its category's.
+- **"Always" says its rule goes at the end of Common**, in the inbox's help and the docs, where
+  they said the end of the rules.
