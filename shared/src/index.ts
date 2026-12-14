@@ -14,6 +14,7 @@ export * from "./archive/view.ts";
 export * from "./archive/recover.ts";
 export * from "./categories/documents.ts";
 export * from "./categories/owner-sets.ts";
+export * from "./categories/own.ts";
 export * from "./categories/text.ts";
 // Named, so categoriseAllWith (a test seam) stays inside the package.
 export {
