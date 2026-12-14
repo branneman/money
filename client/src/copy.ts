@@ -313,7 +313,7 @@ export const sheetCopy = {
 export const datedCopy = {
   title: "A rule for these dates",
   dates: (from: string, to: string) => `From ${from} to ${to}.`,
-  help: "It goes above every other rule. Only the dates and the categories below go into it.",
+  help: "It goes in Date ranges: on its days it takes over the categories ticked below. Only the dates and those categories go into it.",
   name: "Name",
   nameHint: "Like Summer 2025",
   nameNeeded: "The rule needs a name.",

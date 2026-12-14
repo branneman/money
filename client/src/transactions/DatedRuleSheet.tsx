@@ -1,6 +1,6 @@
 // A rule for the filtered dates, the way a holiday is done: a name, a category, and the
 // categories it takes over on those days, with the preview of what moves before it is saved
-// above every other rule. When the other person saved first, the store takes their rules,
+// first in Date ranges. When the other person saved first, the store takes their rules,
 // the preview is worked out again over them, and the same button applies it again.
 import { EMPTY_OVERRIDES, UNCATEGORISED } from "@money/shared";
 import type { Move, OwnerSet } from "@money/shared";

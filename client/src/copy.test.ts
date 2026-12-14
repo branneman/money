@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { inboxCopy, rulesCopy, tableCopy } from "./copy.ts";
+import { datedCopy, inboxCopy, rulesCopy, tableCopy } from "./copy.ts";
 
 // Every string and template literal in a TypeScript source, comments left out. A template
 // gives its text with each ${…} as "…", and the strings inside the ${…} on their own.
@@ -195,6 +195,14 @@ test("putting in order says what moved as the tabs say it", () => {
     rulesCopy.putInOrderDone(1, 0),
     "Rules put in order: 1 moved. No transaction changed category.",
   );
+});
+
+test("a dated rule's help says the tab it goes in, as the tabs do", () => {
+  assert.equal(
+    datedCopy.help,
+    "It goes in Date ranges: on its days it takes over the categories ticked below. Only the dates and those categories go into it.",
+  );
+  assert.ok(datedCopy.help.includes(rulesCopy.tabs["date-ranges"]));
 });
 
 test("owners are named by first name, and several as Ours", () => {
