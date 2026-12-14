@@ -1,7 +1,8 @@
 import { UNCATEGORISED, identityOf } from "@money/shared";
 import type { Categorised, Transaction } from "@money/shared";
 import { LOCALE } from "../format.ts";
-import { ownAccountOf } from "./flow.ts";
+import type { Household } from "../household.ts";
+import { counterpartyAccountOf } from "./flow.ts";
 
 export type Row = { transaction: Transaction; categorised: Categorised };
 
@@ -45,24 +46,20 @@ export const shownCount = (previous: number, total: number): number =>
 const fold = (text: string): string => text.normalize("NFKC").toLowerCase();
 
 // The search looks where the table shows it: the counterparty, which is named by its key when it
-// is another of the person's own accounts, so a transfer between two of them can be found by
+// is any of the household's accounts, so a transfer between two of them can be found by
 // either key, and the description.
-const found = (
-  t: Transaction,
-  needle: string,
-  accountNumbers: Readonly<Record<string, string>>,
-): boolean => {
+const found = (t: Transaction, needle: string, household: Household): boolean => {
   if (t.counterparty_name !== null && fold(t.counterparty_name).includes(needle)) return true;
   if (fold(t.description).includes(needle)) return true;
-  const own = ownAccountOf(t, accountNumbers);
-  return own !== null && fold(own).includes(needle);
+  const account = counterpartyAccountOf(t, household);
+  return account !== null && fold(account.key).includes(needle);
 };
 
 const keeps =
-  (filters: Filters, needle: string, accountNumbers: Readonly<Record<string, string>>) =>
+  (filters: Filters, needle: string, household: Household) =>
   (row: Row): boolean => {
     const { transaction: t, categorised: c } = row;
-    if (needle !== "" && !found(t, needle, accountNumbers)) return false;
+    if (needle !== "" && !found(t, needle, household)) return false;
     if (filters.accounts.length > 0 && !filters.accounts.includes(t.account)) return false;
     if (filters.categories.length > 0 && !filters.categories.includes(c.category)) return false;
     if (filters.how.length > 0 && !filters.how.includes(c.why.kind)) return false;
@@ -107,13 +104,12 @@ const compare =
     return ix < iy ? -1 : ix > iy ? 1 : 0;
   };
 
-// `accountNumbers` is the IBAN of each of the person's accounts, by account key, compact.
 export const query = (
   rows: readonly Row[],
   filters: Filters,
   sort: Sort,
-  accountNumbers: Readonly<Record<string, string>>,
-): Row[] => rows.filter(keeps(filters, fold(filters.search), accountNumbers)).sort(compare(sort));
+  household: Household,
+): Row[] => rows.filter(keeps(filters, fold(filters.search), household)).sort(compare(sort));
 
 // `currency` is the one currency every row of the group shares, or null when they differ:
 // the total is money only when it is not null.

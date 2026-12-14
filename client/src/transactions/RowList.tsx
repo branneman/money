@@ -1,17 +1,18 @@
 // The rows drawn so far, in their groups. A list on a phone; given room, the same list lines
 // up as a table's columns. Each row reads from the household's side: the account, an arrow
 // that points away from it for money out and towards it for money in, then the counterparty,
-// named by its key when it is another of the person's own accounts. After the last row a sentinel asks for more as it comes near, and
+// named by its key when it is one of the household's accounts. After the last row a sentinel asks for more as it comes near, and
 // is a button too, for a keyboard or a browser without IntersectionObserver.
 import { identityOf, UNCATEGORISED } from "@money/shared";
 import { memo, useEffect, useId, useRef } from "react";
 import type { CSSProperties } from "react";
 
 import { tableCopy } from "../copy.ts";
+import type { Household } from "../household.ts";
 import type { ColumnWidths } from "./columns.ts";
 import { formatAmount, formatColumnAmount, formatMonth, formatShortDate } from "../format.ts";
 import controls from "../ui/controls.module.css";
-import { ownAccountOf } from "./flow.ts";
+import { counterpartyAccountOf } from "./flow.ts";
 import { shownCount } from "./query.ts";
 import type { Group, GroupBy, Row } from "./query.ts";
 import styles from "./Transactions.module.css";
@@ -30,7 +31,7 @@ const TransactionRow = memo(function TransactionRow({
   identity,
   chosen,
   thisYear,
-  accountNumbers,
+  household,
   nameOf,
   onToggle,
   onOpen,
@@ -40,13 +41,13 @@ const TransactionRow = memo(function TransactionRow({
   chosen: boolean;
   // A date in this year is shown without it.
   thisYear: number;
-  accountNumbers: Readonly<Record<string, string>>;
+  household: Household;
   nameOf: (category: string | null) => string;
   onToggle: (identity: string, shift: boolean) => void;
   onOpen: (identity: string, opener: HTMLElement) => void;
 }) {
   const { transaction: t, categorised: c } = row;
-  const own = ownAccountOf(t, accountNumbers);
+  const own = counterpartyAccountOf(t, household)?.key ?? null;
   const moneyIn = t.amount > 0;
   const counterparty = t.counterparty_name ?? tableCopy.noCounterparty;
   const date = formatShortDate(t.date, thisYear);
@@ -123,7 +124,7 @@ export function RowList({
   drawn,
   total,
   chosen,
-  accountNumbers,
+  household,
   widths,
   nameOf,
   onToggle,
@@ -135,7 +136,7 @@ export function RowList({
   drawn: number;
   total: number;
   chosen: ReadonlySet<string>;
-  accountNumbers: Readonly<Record<string, string>>;
+  household: Household;
   // The columns that never cut their words short, in em.
   widths: ColumnWidths;
   nameOf: (category: string | null) => string;
@@ -190,7 +191,7 @@ export function RowList({
             identity={identity}
             chosen={chosen.has(identity)}
             thisYear={thisYear}
-            accountNumbers={accountNumbers}
+            household={household}
             nameOf={nameOf}
             onToggle={onToggle}
             onOpen={onOpen}

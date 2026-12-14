@@ -120,12 +120,11 @@ export function Transactions(props: ScreenProps) {
   const queryKey = JSON.stringify([effective, sortKey, grouping]);
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
-  const { accountNumbers } = store.data;
-  // For the words of the rule that categorised a transaction.
+  // Every account of the household, for naming a payment between them and the rule's words.
   const household = useMemo(() => householdOf(store.data), [store.data]);
   const result = useMemo(
-    () => query(rows, effective, SORTS[sortKey], accountNumbers),
-    [rows, effective, sortKey, accountNumbers],
+    () => query(rows, effective, SORTS[sortKey], household),
+    [rows, effective, sortKey, household],
   );
   const groups = useMemo(() => groupRows(result, grouping), [result, grouping]);
   // The columns that never cut their words short, as wide as the widest in the whole result.
@@ -291,7 +290,7 @@ export function Transactions(props: ScreenProps) {
           drawn={drawn}
           total={result.length}
           chosen={chosen}
-          accountNumbers={store.data.accountNumbers}
+          household={household}
           widths={widths}
           nameOf={nameOf}
           onToggle={toggle}
@@ -325,7 +324,6 @@ export function Transactions(props: ScreenProps) {
           key={identityOf(openRow.transaction)}
           row={openRow}
           lenses={store.data.lenses}
-          accountNumbers={store.data.accountNumbers}
           household={household}
           rules={store.data.rules[lens.key]?.rules ?? []}
           categories={categories}

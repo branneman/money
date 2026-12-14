@@ -1,9 +1,12 @@
 // Where a transaction's money went: from whom, to whom. One side is always the household's
 // account it was booked on; the other is the counterparty, or, when its account number is one
-// of the person's own accounts, that account. Money in is a positive amount, as the table
+// of the household's accounts, the other person's included, that account. Money in is a positive amount, as the table
 // colours it; anything else, nothing moved included, goes out.
 import { plainIban } from "@money/shared";
 import type { OwnerSet, Transaction } from "@money/shared";
+
+import { householdAccountOf } from "../household.ts";
+import type { Household, HouseholdAccount } from "../household.ts";
 
 export type Party =
   | { kind: "household"; account: string; owners: string[] }
@@ -18,45 +21,28 @@ const ownersOf = (account: string, lenses: readonly OwnerSet[]): string[] => {
   return lens.members;
 };
 
-const householdParty = (account: string, lenses: readonly OwnerSet[]): Party => ({
-  kind: "household",
-  account,
-  owners: ownersOf(account, lenses),
-});
-
-// The key of the person's own account with this account number, written any way, or null for
-// anyone else's.
-export const ownKeyOf = (
-  account: string,
-  accountNumbers: Readonly<Record<string, string>>,
-): string | null => {
-  const plain = plainIban(account);
-  return Object.entries(accountNumbers).find(([, iban]) => iban === plain)?.[0] ?? null;
-};
-
-// The key of the person's own account that a transaction's counterparty account is, or null
-// for anyone else's, or none.
-export const ownAccountOf = (
+// The household account a transaction's counterparty account is, or null for anyone else's, or
+// none.
+export const counterpartyAccountOf = (
   t: Transaction,
-  accountNumbers: Readonly<Record<string, string>>,
-): string | null =>
-  t.counterparty_account === null ? null : ownKeyOf(t.counterparty_account, accountNumbers);
+  household: Household,
+): HouseholdAccount | null =>
+  t.counterparty_account === null ? null : householdAccountOf(t.counterparty_account, household);
 
-export const flowOf = (
-  t: Transaction,
-  lenses: readonly OwnerSet[],
-  // The IBAN of each of the person's accounts, by account key, compact.
-  accountNumbers: Readonly<Record<string, string>>,
-): Flow => {
-  const household = householdParty(t.account, lenses);
-  const own = ownAccountOf(t, accountNumbers);
+export const flowOf = (t: Transaction, lenses: readonly OwnerSet[], household: Household): Flow => {
+  const booked: Party = {
+    kind: "household",
+    account: t.account,
+    owners: ownersOf(t.account, lenses),
+  };
+  const account = counterpartyAccountOf(t, household);
   const counterparty: Party =
-    own === null
+    account === null
       ? { kind: "counterparty", name: t.counterparty_name, account: t.counterparty_account }
-      : householdParty(own, lenses);
+      : { kind: "household", account: account.key, owners: account.owners };
   return t.amount > 0
-    ? { direction: "in", from: counterparty, to: household }
-    : { direction: "out", from: household, to: counterparty };
+    ? { direction: "in", from: counterparty, to: booked }
+    : { direction: "out", from: booked, to: counterparty };
 };
 
 // An IBAN in the groups of four it is written in; any other account number as it came.

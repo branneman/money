@@ -6,6 +6,7 @@ import type { OwnerSet, Transaction } from "@money/shared";
 
 import { sheetCopy } from "../copy.ts";
 import { formatAmount } from "../format.ts";
+import type { Household } from "../household.ts";
 import { flowOf, formatAccountNumber } from "./flow.ts";
 import type { Party } from "./flow.ts";
 import styles from "./MoneyFlow.module.css";
@@ -30,13 +31,13 @@ function PartyLines({ label, party }: { label: string; party: Party }) {
 export function MoneyFlow({
   transaction: t,
   lenses,
-  accountNumbers,
+  household,
 }: {
   transaction: Transaction;
   lenses: readonly OwnerSet[];
-  accountNumbers: Readonly<Record<string, string>>;
+  household: Household;
 }) {
-  const flow = flowOf(t, lenses, accountNumbers);
+  const flow = flowOf(t, lenses, household);
   return (
     <div className={styles.flow}>
       <div className={styles.rail} aria-hidden="true">

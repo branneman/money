@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { UNCATEGORISED } from "@money/shared";
 import type { Categorised, Transaction } from "@money/shared";
+import { householdOf } from "../household.ts";
+import type { Household } from "../household.ts";
 import { EMPTY_FILTERS, PAGE, groupRows, query, shownCount } from "./query.ts";
 import type { Row } from "./query.ts";
 
@@ -28,8 +30,8 @@ const row = (
 });
 const ids = (rows: readonly Row[]) => rows.map((r) => r.transaction.id);
 const sort = { by: "date", descending: false } as const;
-// The person's own accounts' numbers, by key: none, where a test is not about them.
-const noOwn: Readonly<Record<string, string>> = {};
+// A household of no accounts, where a test is not about them.
+const noOwn: Household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
 
 test("search finds a word in the description, ignoring case", () => {
   const rows = [
@@ -56,7 +58,14 @@ test("search folds NFKC forms", () => {
 });
 
 test("search finds another of the person's own accounts by its key, as the table names it", () => {
-  const own = { "bnka-joint": "NL00BNKA0000000001", "bnka-mila": "NL00BNKA0000000002" };
+  const own = householdOf({
+    lenses: [
+      { key: "mila", members: ["mila"], accounts: ["bnka-mila"] },
+      { key: "mila+tom", members: ["mila", "tom"], accounts: ["bnka-joint"] },
+    ],
+    accountNumbers: { "bnka-joint": "NL00BNKA0000000001", "bnka-mila": "NL00BNKA0000000002" },
+    otherAccounts: { "bnka-tom": { owners: ["tom"], number: "NL00BNKA0000000003" } },
+  });
   const transfer = (id: string, date: string, account: string, theirs: string): Row =>
     row(id, date, -50, {
       account,
@@ -77,8 +86,9 @@ test("search finds another of the person's own accounts by its key, as the table
   // With one account shown, another's key finds the transfers between the two.
   assert.deepEqual(q("bnka-joint", ["bnka-mila"]), ["mila-to-joint", "mila-to-joint-again"]);
   assert.deepEqual(q("joint", ["bnka-joint"]), []);
-  // An account number that is none of the person's own has no key to find.
-  assert.deepEqual(q("bnka"), ["mila-to-joint", "mila-to-joint-again", "joint-to-mila"]);
+  // The other person's account is found by its key too; an account of nobody's has no key.
+  assert.deepEqual(q("bnka-tom"), ["joint-to-someone"]);
+  assert.deepEqual(q("bnka-x"), []);
   // Without the person's accounts, only the name and the description are searched.
   assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, search: "bnka" }, sort, noOwn)), []);
 });

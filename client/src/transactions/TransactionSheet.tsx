@@ -23,7 +23,6 @@ const orNothing = (value: string | null): string => value ?? sheetCopy.nothing;
 export function TransactionSheet({
   row,
   lenses,
-  accountNumbers,
   household,
   rules,
   categories,
@@ -40,7 +39,6 @@ export function TransactionSheet({
   row: Row;
   // The person's lenses and their accounts' numbers, for where the money went.
   lenses: readonly OwnerSet[];
-  accountNumbers: Readonly<Record<string, string>>;
   // Every household account, for the words of a rule.
   household: Household;
   rules: readonly Rule[];
@@ -111,7 +109,7 @@ export function TransactionSheet({
       onClose={onClose}
       returnFocus={returnFocus}
     >
-      <MoneyFlow transaction={t} lenses={lenses} accountNumbers={accountNumbers} />
+      <MoneyFlow transaction={t} lenses={lenses} household={household} />
 
       <dl className={styles.fields}>
         {fields.map(([label, value]) => (
