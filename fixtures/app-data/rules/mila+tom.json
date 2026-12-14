@@ -2,6 +2,32 @@
   "version": 0,
   "rules": [
     {
+      "id": "r-tripmay001",
+      "name": "A week away, May 2025",
+      "category": "c-holiday01",
+      "match": {
+        "date_from": "2025-05-17",
+        "date_to": "2025-05-24",
+        "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"]
+      }
+    },
+    {
+      "id": "r-tripoct001",
+      "name": "A week away, October 2025",
+      "category": "c-holiday01",
+      "match": {
+        "date_from": "2025-10-11",
+        "date_to": "2025-10-18",
+        "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"]
+      }
+    },
+    {
+      "id": "r-fromown001",
+      "name": "Into the joint account from our own",
+      "category": "c-between01",
+      "match": { "direction": "in", "counterparty_accounts": ["NL00BNKA0000000001"] }
+    },
+    {
       "id": "r-between01",
       "name": "Between the two of us",
       "category": "c-between01",
@@ -100,7 +126,7 @@
     },
     {
       "id": "r-eatout0001",
-      "name": "Restaurants and takeaway, from 2023, unless another rule has it",
+      "name": "Restaurants and takeaway, unless another rule has it",
       "category": "c-eatout001",
       "match": {
         "counterparty_contains": [
@@ -110,9 +136,7 @@
           "Sushi Lombok",
           "Brasserie Ledig Erf",
           "Thuisbezorgd"
-        ],
-        "date_from": "2023-01-01",
-        "takes_from": ["uncategorised"]
+        ]
       }
     }
   ]

@@ -74,7 +74,7 @@
     },
     {
       "id": "r-goingout01",
-      "name": "Going out, from 2024, unless another rule has it",
+      "name": "Going out, unless another rule has it",
       "category": "c-eatout001",
       "match": {
         "counterparty_contains": [
@@ -82,10 +82,7 @@
           "Kafe Belgie",
           "Stadsbrouwerij Oproer",
           "Bioscoop Springhaver"
-        ],
-        "date_from": "2024-01-01",
-        "date_to": "2026-12-31",
-        "takes_from": ["uncategorised"]
+        ]
       }
     },
     {

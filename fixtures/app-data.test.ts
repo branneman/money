@@ -57,13 +57,6 @@ for (const set of ownerSetsOf(config)) {
     assert.ok(matches.some((match) => match.counterparty_contains !== undefined));
     assert.ok(matches.some((match) => match.description_contains !== undefined));
     assert.ok(matches.some((match) => match.counterparty_name !== undefined));
-    assert.ok(
-      matches.some(
-        (match) =>
-          match.takes_from !== undefined &&
-          (match.date_from !== undefined || match.date_to !== undefined),
-      ),
-    );
   });
 
   test(`the rules of ${set.key} categorise over half of the archive and leave a good deal to do`, () => {
@@ -80,6 +73,17 @@ for (const set of ownerSetsOf(config)) {
     assert.ok(categorised * 2 >= transactions.length, `only ${categorised} categorised`);
   });
 }
+
+test("the shared rules show all three tabs: dates, an account of the household, and the rest", () => {
+  const parsed = parseRules(readJson(join(APP_DATA_DIR, "rules", "mila+tom.json")));
+  assert.ok(parsed.ok);
+  const matches = parsed.value.rules.map((rule) => rule.match);
+  const dated = (match: (typeof matches)[number]): boolean =>
+    match.date_from !== undefined || match.date_to !== undefined;
+  assert.ok(matches.some((match) => dated(match) && match.takes_from !== undefined));
+  assert.ok(matches.some((match) => !dated(match) && match.counterparty_accounts !== undefined));
+  assert.ok(matches.some((match) => !dated(match) && match.counterparty_accounts === undefined));
+});
 
 test("both owner sets of the fixtures have a rules file", () => {
   assert.deepEqual(
