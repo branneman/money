@@ -15,6 +15,7 @@ import { rowsOf } from "../data/rows.ts";
 import { newId, withRules } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
 import { formatDate } from "../format.ts";
+import { householdOf } from "../household.ts";
 import { CategoryOptions } from "../categories/CategoryOptions.tsx";
 import { TakesTicks } from "../categories/TakesTicks.tsx";
 import { takesSections } from "../categories/totals.ts";
@@ -84,6 +85,7 @@ export function DatedRuleSheet({
   const version = doc?.version ?? 0;
   const overrides = (store.data.overrides[lens.key] ?? EMPTY_OVERRIDES).overrides;
   const transactions = useMemo(() => rowsOf(store, lens).map((r) => r.transaction), [store, lens]);
+  const household = useMemo(() => householdOf(store.data), [store.data]);
 
   const moves = useMemo(() => {
     if (category === "" || takesKey === "") return null;
@@ -97,8 +99,23 @@ export function DatedRuleSheet({
     });
     // "Before" is the store's own categorising, which already covers the lens under `rules`.
     const before = store.categorised;
-    return datedRulePreview({ transactions, rules, overrides, categories, before }, rule);
-  }, [category, takesKey, ruleId, from, to, transactions, rules, overrides, categories, store]);
+    return datedRulePreview(
+      { transactions, rules, overrides, categories, household, before },
+      rule,
+    );
+  }, [
+    category,
+    takesKey,
+    ruleId,
+    from,
+    to,
+    transactions,
+    rules,
+    overrides,
+    categories,
+    household,
+    store,
+  ]);
   const moving = (moves ?? []).reduce((n, m) => n + m.transactions.length, 0);
 
   const nameProblem = name.trim() === "";
@@ -108,7 +125,7 @@ export function DatedRuleSheet({
     if (nameProblem || category === "" || takesFrom.length === 0) return;
     const trimmed = name.trim();
     const rule = datedRule({ id: ruleId, name: trimmed, from, to, category, takesFrom });
-    const next = applyRuleEdit(rules, { kind: "prepend", rule });
+    const next = applyRuleEdit(rules, { kind: "add", rule }, household);
     if (next === null) {
       setNotice(told(datedCopy.exists));
       return;

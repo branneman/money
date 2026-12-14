@@ -360,20 +360,12 @@ export const rulesCopy = {
     n === 1
       ? "1 transaction is uncategorised."
       : `${formatCount(n)} transactions are uncategorised.`,
-  up: "▲",
-  down: "▼",
-  moveUp: (position: number) => `Move rule ${position} up`,
-  moveDown: (position: number) => `Move rule ${position} down`,
   edit: "Edit",
   editRule: (position: number) => `Edit rule ${position}`,
-  movedNone: "Moved; no transaction changes category.",
-  moved: (n: number) =>
-    n === 1
-      ? "Moved; 1 transaction changes category."
-      : `Moved; ${formatCount(n)} transactions change category.`,
   // The editor.
   newTitle: "A new rule",
-  newHelp: "It goes at the end of the rules. Move it up afterwards if it should come first.",
+  newHelp:
+    "A date range goes first of all. A rule about one of our own accounts goes at the end of those, and any other rule goes last.",
   counterparty: "Counterparty contains",
   description: "Description contains",
   counterpartyPattern: "Counterparty matches",

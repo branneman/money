@@ -99,7 +99,7 @@ export function RuleEditor({
 
   const isNew = editing === null;
   const editOf = (rule: Rule): RuleEdit =>
-    isNew ? { kind: "append", rule } : { kind: "replace", rule };
+    isNew ? { kind: "add", rule } : { kind: "replace", rule };
 
   // The fields say their problems as they are typed, once Save has been tried; the preview
   // follows the typing as soon as it can.
@@ -116,7 +116,7 @@ export function RuleEditor({
     if (mode === "delete") return previewOf({ kind: "remove", id: ruleId });
     if (initial === null || !made.ok) return null;
     return previewOf(
-      isNew ? { kind: "append", rule: made.rule } : { kind: "replace", rule: made.rule },
+      isNew ? { kind: "add", rule: made.rule } : { kind: "replace", rule: made.rule },
     );
   }, [mode, initial, made, isNew, ruleId, previewOf]);
 

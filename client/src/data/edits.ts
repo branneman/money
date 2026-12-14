@@ -9,35 +9,68 @@ import {
   type TransactionRef,
 } from "@money/shared";
 
-export type RuleEdit =
-  | { kind: "append" | "prepend"; rule: Rule }
-  | { kind: "replace"; rule: Rule }
-  | { kind: "remove"; id: string }
-  | { kind: "move"; id: string; by: -1 | 1 };
+import type { Household } from "../household.ts";
+import { bandsOf, inBands, tabOf } from "./bands.ts";
 
-// Null when the edit names a rule that is not there (or, for an add, one that already is).
-export const applyRuleEdit = (rules: readonly Rule[], edit: RuleEdit): Rule[] | null => {
+// `checked` is the 0-based place among Between us, and is for a Between us rule only.
+export type RuleEdit =
+  | { kind: "add"; rule: Rule; checked?: number }
+  | { kind: "replace"; rule: Rule; checked?: number }
+  | { kind: "remove"; id: string };
+
+// A new rule's place: a Date range first of all, a Between us rule at `checked` (by default the
+// end of its band), a Common rule last. `rules` is the list without the rule.
+const placed = (
+  rules: readonly Rule[],
+  rule: Rule,
+  checked: number | undefined,
+  household: Household,
+): Rule[] => {
+  const bands = bandsOf(rules, household);
+  const tab = tabOf(rule, household);
+  const band = bands[tab];
+  if (tab === "date-ranges") band.unshift(rule);
+  else if (tab === "between-us" && checked !== undefined) band.splice(checked, 0, rule);
+  else band.push(rule);
+  return [...bands["date-ranges"], ...bands["between-us"], ...bands.common];
+};
+
+// The list in bands, always, so the first save of an older list sorts it. Null when the edit
+// names a rule that is not there (or, for an add, one that already is).
+export const applyRuleEdit = (
+  rules: readonly Rule[],
+  edit: RuleEdit,
+  household: Household,
+): Rule[] | null => {
   switch (edit.kind) {
-    case "append":
-      return rules.some((r) => r.id === edit.rule.id) ? null : [...rules, edit.rule];
-    case "prepend":
-      return rules.some((r) => r.id === edit.rule.id) ? null : [edit.rule, ...rules];
+    case "add":
+      return rules.some((r) => r.id === edit.rule.id)
+        ? null
+        : placed(rules, edit.rule, edit.checked, household);
     case "replace": {
-      const found = rules.some((r) => r.id === edit.rule.id);
-      return found ? rules.map((r) => (r.id === edit.rule.id ? edit.rule : r)) : null;
+      const old = rules.find((r) => r.id === edit.rule.id);
+      if (old === undefined) return null;
+      const sameTab = tabOf(old, household) === tabOf(edit.rule, household);
+      if (sameTab && edit.checked === undefined)
+        return inBands(
+          rules.map((r) => (r.id === edit.rule.id ? edit.rule : r)),
+          household,
+        );
+      // A changed tab, or a chosen place, takes the rule out and puts it in as new.
+      return placed(
+        rules.filter((r) => r.id !== edit.rule.id),
+        edit.rule,
+        edit.checked,
+        household,
+      );
     }
     case "remove":
-      return rules.some((r) => r.id === edit.id) ? rules.filter((r) => r.id !== edit.id) : null;
-    case "move": {
-      const index = rules.findIndex((r) => r.id === edit.id);
-      if (index === -1) return null;
-      const other = index + edit.by;
-      const next = [...rules];
-      if (other < 0 || other >= rules.length) return next;
-      next[index] = rules[other];
-      next[other] = rules[index];
-      return next;
-    }
+      return rules.some((r) => r.id === edit.id)
+        ? inBands(
+            rules.filter((r) => r.id !== edit.id),
+            household,
+          )
+        : null;
   }
 };
 

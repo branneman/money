@@ -10,6 +10,7 @@ import { rowsOf } from "../data/rows.ts";
 import type { RuleEdit } from "../data/edits.ts";
 import { withSavedRules } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
+import { householdOf } from "../household.ts";
 import { rulePreview } from "./change.ts";
 import type { Lens, RulePreview } from "./change.ts";
 import { saveRuleEdit } from "./save-edit.ts";
@@ -34,6 +35,7 @@ export const useRuleSave = ({
   const doc = store.data.rules[lens.key] ?? EMPTY_RULES;
   const overrides = (store.data.overrides[lens.key] ?? EMPTY_OVERRIDES).overrides;
   const categories = store.data.categories.categories;
+  const household = useMemo(() => householdOf(store.data), [store.data]);
   const transactions = useMemo(() => rowsOf(store, lens).map((r) => r.transaction), [store, lens]);
   const current = useMemo(
     (): Lens => ({
@@ -41,10 +43,11 @@ export const useRuleSave = ({
       rules: doc.rules,
       overrides,
       categories,
+      household,
       // The store categorises every lens under its rules, so it is already "before".
       before: store.categorised,
     }),
-    [transactions, doc, overrides, categories, store.categorised],
+    [transactions, doc, overrides, categories, household, store.categorised],
   );
 
   // The last preview, so the screen drawing it again, and the save that follows it, do not

@@ -5,12 +5,14 @@ import type { Categorised, Category, Move, Override, Rule, Transaction } from "@
 import { applyRuleEdit } from "../data/edits.ts";
 import type { RuleEdit } from "../data/edits.ts";
 import { LOCALE } from "../format.ts";
+import type { Household } from "../household.ts";
 
 export type Lens = {
   transactions: readonly Transaction[];
   rules: readonly Rule[];
   overrides: readonly Override[];
   categories: readonly Category[];
+  household: Household;
   // The categorising of `transactions` under `rules`, which the store already holds.
   before: Map<string, Categorised>;
 };
@@ -24,7 +26,7 @@ export type RulePreview =
   | { kind: "change"; rules: Rule[]; moves: Move[]; after: Map<string, Categorised> };
 
 export const rulePreview = (lens: Lens, edit: RuleEdit): RulePreview => {
-  const rules = applyRuleEdit(lens.rules, edit);
+  const rules = applyRuleEdit(lens.rules, edit, lens.household);
   if (rules === null) return { kind: "gone" };
   if (deepEqual(rules, lens.rules)) return { kind: "same" };
   const { transactions, overrides, categories, before } = lens;

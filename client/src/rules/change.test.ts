@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { categoriseAll } from "@money/shared";
 import type { Category, Override, Rule, Transaction } from "@money/shared";
+import { householdOf } from "../household.ts";
 import { byCategory, categoryState, changedMeanwhile, movedCount, rulePreview } from "./change.ts";
 
 const cat = (id: string, name: string, extra: Partial<Category> = {}): Category => ({
@@ -50,20 +51,21 @@ const lens = (overrides: Override[] = []) => ({
   rules,
   overrides,
   categories,
+  household: householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} }),
   before: categoriseAll(transactions, rules, overrides, categories),
 });
 
-test("a move previews what changes category, and the rules it would save", () => {
-  const result = rulePreview(lens(), { kind: "move", id: "r-all00001", by: -1 });
+test("an edit previews what changes category, and the rules it would save", () => {
+  const result = rulePreview(lens(), { kind: "remove", id: "r-food0001" });
   assert.equal(result.kind, "change");
   if (result.kind !== "change") return;
-  assert.deepEqual(result.rules, [everything, food]);
+  assert.deepEqual(result.rules, [everything]);
   assert.equal(result.moves.length, 1);
   assert.equal(result.moves[0]?.from, "c-food0001");
   assert.equal(result.moves[0]?.to, "c-shop0001");
   assert.equal(movedCount(result.moves), 2);
   // What the lens is after the change, so a save of these very rules need not work it out again.
-  assert.deepEqual(result.after, categoriseAll(transactions, [everything, food], [], categories));
+  assert.deepEqual(result.after, categoriseAll(transactions, [everything], [], categories));
 });
 
 test("an override stands in the preview", () => {
@@ -73,13 +75,13 @@ test("an override stands in the preview", () => {
     by: "mila",
     at: "2026-12-02T20:14:05Z",
   };
-  const result = rulePreview(lens([override]), { kind: "move", id: "r-all00001", by: -1 });
+  const result = rulePreview(lens([override]), { kind: "remove", id: "r-food0001" });
   assert.equal(result.kind === "change" && movedCount(result.moves), 1);
 });
 
 test("a new rule, a replaced one and a deleted one are previewed alike", () => {
   const added = rulePreview(lens(), {
-    kind: "append",
+    kind: "add",
     rule: rule("r-new00001", "c-food0001", "bakery"),
   });
   assert.equal(added.kind === "change" && movedCount(added.moves), 0);
@@ -94,13 +96,10 @@ test("a new rule, a replaced one and a deleted one are previewed alike", () => {
 
 test("an edit naming a rule that is gone no longer applies", () => {
   assert.deepEqual(rulePreview(lens(), { kind: "remove", id: "r-nothere1" }), { kind: "gone" });
-  assert.deepEqual(rulePreview(lens(), { kind: "append", rule: food }), { kind: "gone" });
+  assert.deepEqual(rulePreview(lens(), { kind: "add", rule: food }), { kind: "gone" });
 });
 
 test("an edit that leaves the rules as they are is said to be the same", () => {
-  assert.deepEqual(rulePreview(lens(), { kind: "move", id: "r-food0001", by: -1 }), {
-    kind: "same",
-  });
   assert.deepEqual(rulePreview(lens(), { kind: "replace", rule: { ...food } }), { kind: "same" });
 });
 

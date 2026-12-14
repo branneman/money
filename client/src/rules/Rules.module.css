@@ -75,15 +75,6 @@
     outline-offset: var(--focus-offset);
   }
 
-  /* A move waiting for Save, set off from the rule it belongs to. */
-  .pending {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding-block-start: var(--space-3);
-    border-block-start: var(--border-width) solid var(--color-rule);
-  }
-
   /* The other person's version of the rule being edited, set off from the fields. */
   .meanwhile {
     display: flex;

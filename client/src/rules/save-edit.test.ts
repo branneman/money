@@ -4,15 +4,20 @@ import type { Rule, RulesDocument } from "@money/shared";
 import type { SaveResult } from "../api.ts";
 import { saveCopy } from "../copy.ts";
 import type { RuleEdit } from "../data/edits.ts";
+import { householdOf } from "../household.ts";
 import { rulePreview } from "./change.ts";
 import { saveRuleEdit } from "./save-edit.ts";
 
+const household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
 const rule = (id: string): Rule => ({ id, category: "c-food0001", match: {} });
 const a = rule("r-aaaaaaaa");
 const b = rule("r-bbbbbbbb");
 // The preview of an edit over these rules, as the screen works it out before saving.
 const previewed = (rules: Rule[], edit: RuleEdit) =>
-  rulePreview({ transactions: [], rules, overrides: [], categories: [], before: new Map() }, edit);
+  rulePreview(
+    { transactions: [], rules, overrides: [], categories: [], household, before: new Map() },
+    edit,
+  );
 
 const sender = (answer: SaveResult<RulesDocument>) => {
   const sent: { version: number; rules: Rule[] }[] = [];
@@ -24,11 +29,11 @@ const sender = (answer: SaveResult<RulesDocument>) => {
 };
 
 test("a change is sent against the version it was based on; the store takes the answer", async () => {
-  const saved: RulesDocument = { version: 4, rules: [b, a] };
+  const saved: RulesDocument = { version: 4, rules: [b] };
   const { sent, send } = sender({ kind: "ok", document: saved });
-  const change = previewed([a, b], { kind: "move", id: "r-bbbbbbbb", by: -1 });
+  const change = previewed([a, b], { kind: "remove", id: "r-aaaaaaaa" });
   const result = await saveRuleEdit(send, change, 3);
-  assert.deepEqual(sent, [{ version: 3, rules: [b, a] }]);
+  assert.deepEqual(sent, [{ version: 3, rules: [b] }]);
   assert.deepEqual(result, { outcome: { kind: "saved", moved: 0 }, document: saved });
 });
 
@@ -61,7 +66,7 @@ test("applied again over their rules, a change that no longer applies is not sen
 
 test("any other refusal is told as it is, and leaves the store alone", async () => {
   const { send } = sender({ kind: "signed-out" });
-  const result = await saveRuleEdit(send, previewed([a], { kind: "append", rule: b }), 1);
+  const result = await saveRuleEdit(send, previewed([a], { kind: "add", rule: b }), 1);
   assert.deepEqual(result, {
     outcome: {
       kind: "failed",

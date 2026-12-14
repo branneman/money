@@ -1,6 +1,7 @@
 import { UNCATEGORISED, categoriseAll, preview } from "@money/shared";
 import type { Categorised, Category, Move, Override, Rule, Transaction } from "@money/shared";
 import { applyRuleEdit } from "../data/edits.ts";
+import type { Household } from "../household.ts";
 
 export const datedRule = (input: {
   id: string;
@@ -23,8 +24,8 @@ export const defaultTakesFrom = (categories: readonly Category[]): string[] => [
   UNCATEGORISED,
 ];
 
-// What placing the rule above every other one would move, over the lens's transactions; null
-// when a rule with its id is already there. `before` is the categorising of those
+// What adding the rule would move, over the lens's transactions: as a Date range it goes first
+// of all. Null when a rule with its id is already there. `before` is the categorising of those
 // transactions under `rules` that the store already holds, so only "after" is worked out.
 export const datedRulePreview = (
   lens: {
@@ -32,11 +33,12 @@ export const datedRulePreview = (
     rules: readonly Rule[];
     overrides: readonly Override[];
     categories: readonly Category[];
+    household: Household;
     before: Map<string, Categorised>;
   },
   rule: Rule,
 ): Move[] | null => {
-  const after = applyRuleEdit(lens.rules, { kind: "prepend", rule });
+  const after = applyRuleEdit(lens.rules, { kind: "add", rule }, lens.household);
   if (after === null) return null;
   const { transactions, overrides, categories, before } = lens;
   return preview(transactions, before, categoriseAll(transactions, after, overrides, categories));

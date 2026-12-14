@@ -1,9 +1,7 @@
 // The lens's ruleset: in order, numbered, each rule in words with its category, what it takes
-// and what an earlier rule takes from it; or grouped by category, read-only. ▲ and ▼ move a
-// rule: a move that changes no transaction's category is saved at once, any other is
-// previewed under the rule first. A rule is edited, added or deleted in a sheet, with the
-// same preview. Arriving at /rules#<rule id> puts focus on that rule.
-import { UNCATEGORISED } from "@money/shared";
+// and what an earlier rule takes from it; or grouped by category, read-only. A rule is edited,
+// added or deleted in a sheet, with a preview of what moves. Arriving at /rules#<rule id> puts focus on that rule.
+import { EMPTY_RULES, UNCATEGORISED } from "@money/shared";
 import type { Rule } from "@money/shared";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -19,29 +17,21 @@ import controls from "../ui/controls.module.css";
 import { ByCategory } from "./ByCategory.tsx";
 import { categoryState } from "./change.ts";
 import { describeMatch } from "./describe.ts";
-import { MovePreview } from "./MovePreview.tsx";
 import { RuleEditor } from "./RuleEditor.tsx";
 import type { Editing } from "./RuleEditor.tsx";
 import { RuleItem } from "./RuleItem.tsx";
 import styles from "./Rules.module.css";
 import { ruleStats } from "./stats.ts";
-import { useRuleSave } from "./use-rule-save.ts";
 
 type View = "order" | "category";
-type MoveEdit = { kind: "move"; id: string; by: -1 | 1 };
-// A move waiting under its rule for Save; stale once the other person saved first.
-type Pending = { edit: MoveEdit; stale: boolean };
 
 export function Rules(props: ScreenProps) {
   const { store, lens, headingRef } = props;
   const [view, setView] = useState<View>("order");
-  const [pending, setPending] = useState<Pending | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [editor, setEditor] = useState<{ editing: Editing } | null>(null);
-  // The moved rule whose ▲ or ▼ takes focus once the list has been drawn again.
-  const [focusMoved, setFocusMoved] = useState<MoveEdit | null>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const { saving, rules, previewOf, save } = useRuleSave(props);
+  const rules = (store.data.rules[lens.key] ?? EMPTY_RULES).rules;
 
   const categories = store.data.categories.categories;
   const names = useMemo(
@@ -85,71 +75,8 @@ export function Rules(props: ScreenProps) {
     element.focus({ preventScroll: true });
   }, [headingRef, rules]);
 
-  // After a move is saved, cancelled or refused, its rule's ▲ or ▼ (wherever the rule now is)
-  // takes focus again, unless the person has put focus somewhere else meanwhile: a button
-  // that was disabled while saving, or moved with its rule, has lost it.
-  useEffect(() => {
-    if (focusMoved === null) return;
-    const heading = document.getElementById(focusMoved.id);
-    const item = heading?.closest("li") ?? null;
-    const active = document.activeElement;
-    const lost = active === null || active === document.body || item?.contains(active) === true;
-    if (!lost) return;
-    if (heading === null) {
-      headingRef.current?.focus();
-      return;
-    }
-    const way = focusMoved.by === -1 ? "up" : "down";
-    const button =
-      item?.querySelector<HTMLElement>(`[data-move="${way}"]`) ??
-      item?.querySelector<HTMLElement>("[data-move]");
-    (button ?? heading).focus();
-  }, [focusMoved, headingRef]);
-
-  const commitMove = async (edit: MoveEdit): Promise<void> => {
-    setNotice(null);
-    const outcome = await save(edit);
-    // A new object each time, so focus follows every outcome.
-    setFocusMoved({ ...edit });
-    switch (outcome.kind) {
-      case "saved":
-        setPending(null);
-        setNotice(told(outcome.moved === 0 ? rulesCopy.movedNone : rulesCopy.moved(outcome.moved)));
-        return;
-      case "stale":
-        // The other person's rules are in the store now; the preview follows them.
-        setPending({ edit, stale: true });
-        setNotice(outcome.notice);
-        return;
-      case "gone":
-        setPending(null);
-        setNotice(told(rulesCopy.noLonger));
-        return;
-      case "same":
-        setPending(null);
-        setNotice(told(rulesCopy.unchanged));
-        return;
-      case "failed":
-        setNotice(outcome.notice);
-        return;
-    }
-  };
-
-  const move = (id: string, by: -1 | 1): void => {
-    const edit: MoveEdit = { kind: "move", id, by };
-    const change = previewOf(edit);
-    setNotice(null);
-    if (change.kind === "change" && change.moves.length > 0) {
-      setPending({ edit, stale: false });
-      return;
-    }
-    setPending(null);
-    void commitMove(edit);
-  };
-
   const openEditor = (editing: Editing, element: HTMLElement): void => {
     opener.current = element;
-    setPending(null);
     setNotice(null);
     setEditor({ editing });
   };
@@ -184,9 +111,9 @@ export function Rules(props: ScreenProps) {
 
       {/* Always on the page, so its words are heard when they arrive. */}
       <SaveStatus
-        message={saving ? tableCopy.saving : (notice?.text ?? null)}
-        problem={!saving && notice?.problem === true}
-        reloadLabel={saving ? null : (notice?.reloadLabel ?? null)}
+        message={notice?.text ?? null}
+        problem={notice?.problem === true}
+        reloadLabel={notice?.reloadLabel ?? null}
       />
 
       {rules.length === 0 ? (
@@ -204,30 +131,12 @@ export function Rules(props: ScreenProps) {
                 key={rule.id}
                 rule={rule}
                 position={index + 1}
-                last={index === rules.length - 1}
                 words={wordsOf(rule)}
                 category={categoryState(rule.category, categories)}
                 stats={ruleStat}
                 shadowPosition={shadowedBy === null ? null : (positions.get(shadowedBy) ?? null)}
-                saving={saving}
-                onMove={(by) => move(rule.id, by)}
                 onEdit={(element) => openEditor({ rule, position: index + 1 }, element)}
-              >
-                {pending?.edit.id === rule.id ? (
-                  <MovePreview
-                    change={previewOf(pending.edit)}
-                    stale={pending.stale}
-                    saving={saving}
-                    nameOf={nameOf}
-                    onSave={() => void commitMove(pending.edit)}
-                    onCancel={() => {
-                      setPending(null);
-                      setNotice(null);
-                      setFocusMoved({ ...pending.edit });
-                    }}
-                  />
-                ) : null}
-              </RuleItem>
+              />
             );
           })}
         </ol>

@@ -1,61 +1,80 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Category, Override, OverridesDocument, Rule, TransactionRef } from "@money/shared";
+import { householdOf } from "../household.ts";
 import { applyCategoryEdit, applyRuleEdit, fitsInOneSave, rebaseOverrideChange } from "./edits.ts";
 
-const rule = (id: string, category = "c-aaaaaaaa"): Rule => ({ id, category, match: {} });
-const rules = [rule("r-1"), rule("r-2"), rule("r-3")];
-const ids = (list: readonly Rule[] | null) => list?.map((r) => r.id);
+const household = householdOf({
+  lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-personal"] }],
+  accountNumbers: { "bnka-personal": "NL00BNKA0000000001" },
+  otherAccounts: {},
+});
+const own = { counterparty_accounts: ["NL00BNKA0000000001"] };
+const dated = { date_from: "2026-01-01" };
 
-test("rules: append and prepend, and a duplicate id is null", () => {
-  assert.deepEqual(ids(applyRuleEdit(rules, { kind: "append", rule: rule("r-4") })), [
-    "r-1",
-    "r-2",
-    "r-3",
-    "r-4",
-  ]);
-  assert.deepEqual(ids(applyRuleEdit(rules, { kind: "prepend", rule: rule("r-4") })), [
-    "r-4",
-    "r-1",
-    "r-2",
-    "r-3",
-  ]);
-  assert.equal(applyRuleEdit(rules, { kind: "append", rule: rule("r-2") }), null);
-  assert.equal(applyRuleEdit(rules, { kind: "prepend", rule: rule("r-2") }), null);
-  assert.equal(rules.length, 3);
+const rule = (id: string, match: Rule["match"] = {}, category = "c-aaaaaaaa"): Rule => ({
+  id,
+  category,
+  match,
+});
+const ids = (list: readonly Rule[] | null) => list?.map((r) => r.id);
+// In bands: a Date range, two Between us, two Common.
+const banded = [rule("d1", dated), rule("b1", own), rule("b2", own), rule("c1"), rule("c2")];
+const apply = (list: readonly Rule[], edit: Parameters<typeof applyRuleEdit>[1]) =>
+  applyRuleEdit(list, edit, household);
+
+test("rules: a new Date range goes first", () => {
+  const next = apply(banded, { kind: "add", rule: rule("d2", dated) });
+  assert.deepEqual(ids(next), ["d2", "d1", "b1", "b2", "c1", "c2"]);
 });
 
-test("rules: replace in place, remove, move, and a missing id is null", () => {
-  const replaced = applyRuleEdit(rules, { kind: "replace", rule: rule("r-2", "c-bbbbbbbb") });
-  assert.deepEqual(ids(replaced), ["r-1", "r-2", "r-3"]);
-  assert.equal(replaced?.[1]?.category, "c-bbbbbbbb");
-  assert.deepEqual(ids(applyRuleEdit(rules, { kind: "remove", id: "r-2" })), ["r-1", "r-3"]);
-  assert.deepEqual(ids(applyRuleEdit(rules, { kind: "move", id: "r-2", by: -1 })), [
-    "r-2",
-    "r-1",
-    "r-3",
+test("rules: a new Between us rule goes at the end of its band", () => {
+  const next = apply(banded, { kind: "add", rule: rule("b3", own) });
+  assert.deepEqual(ids(next), ["d1", "b1", "b2", "b3", "c1", "c2"]);
+});
+
+test("rules: a new Common rule goes last", () => {
+  const next = apply(banded, { kind: "add", rule: rule("c3") });
+  assert.deepEqual(ids(next), ["d1", "b1", "b2", "c1", "c2", "c3"]);
+});
+
+test("rules: a rule that becomes a Date range moves first", () => {
+  const next = apply(banded, { kind: "replace", rule: rule("c2", dated) });
+  assert.deepEqual(ids(next), ["c2", "d1", "b1", "b2", "c1"]);
+});
+
+test("rules: a Between us rule moves to the place checked", () => {
+  const next = apply(banded, { kind: "replace", rule: rule("b2", own), checked: 0 });
+  assert.deepEqual(ids(next), ["d1", "b2", "b1", "c1", "c2"]);
+  const added = apply(banded, { kind: "add", rule: rule("b3", own), checked: 1 });
+  assert.deepEqual(ids(added), ["d1", "b1", "b3", "b2", "c1", "c2"]);
+});
+
+test("rules: a replaced rule keeps its place", () => {
+  const next = apply(banded, { kind: "replace", rule: rule("c1", {}, "c-bbbbbbbb") });
+  assert.deepEqual(ids(next), ["d1", "b1", "b2", "c1", "c2"]);
+  assert.equal(next?.[3]?.category, "c-bbbbbbbb");
+});
+
+test("rules: an edit of an unsorted list returns it in bands", () => {
+  const unsorted = [rule("c1"), rule("b1", own), rule("d1", dated), rule("c2")];
+  assert.deepEqual(ids(apply(unsorted, { kind: "remove", id: "c2" })), ["d1", "b1", "c1"]);
+  assert.deepEqual(ids(apply(unsorted, { kind: "replace", rule: rule("c2", {}, "c-b") })), [
+    "d1",
+    "b1",
+    "c1",
+    "c2",
   ]);
-  assert.deepEqual(ids(applyRuleEdit(rules, { kind: "move", id: "r-2", by: 1 })), [
-    "r-1",
-    "r-3",
-    "r-2",
-  ]);
-  assert.deepEqual(ids(applyRuleEdit(rules, { kind: "move", id: "r-1", by: -1 })), [
-    "r-1",
-    "r-2",
-    "r-3",
-  ]);
-  assert.deepEqual(ids(applyRuleEdit(rules, { kind: "move", id: "r-3", by: 1 })), [
-    "r-1",
-    "r-2",
-    "r-3",
-  ]);
-  for (const edit of [
-    { kind: "replace", rule: rule("r-9") },
-    { kind: "remove", id: "r-9" },
-    { kind: "move", id: "r-9", by: 1 },
-  ] as const)
-    assert.equal(applyRuleEdit(rules, edit), null);
+  assert.equal(unsorted.length, 4);
+});
+
+test("rules: an unknown id is null", () => {
+  assert.equal(apply(banded, { kind: "replace", rule: rule("r-9") }), null);
+  assert.equal(apply(banded, { kind: "remove", id: "r-9" }), null);
+});
+
+test("rules: adding an id already there is null", () => {
+  assert.equal(apply(banded, { kind: "add", rule: rule("c1") }), null);
 });
 
 const cat = (id: string, name: string, extra: Partial<Category> = {}): Category => ({

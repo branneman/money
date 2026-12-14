@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { categoriseAll } from "@money/shared";
 import type { Category, Rule, Transaction } from "@money/shared";
+import { householdOf } from "../household.ts";
 import { datedRule, datedRulePreview, defaultTakesFrom } from "./dated-rule.ts";
+
+const household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
 
 test("datedRule puts the dates and takes_from in match", () => {
   assert.deepEqual(
@@ -99,7 +102,10 @@ test("the preview of a dated rule moves what it takes over and leaves a salary a
   });
   // "Before" is what the store already holds; the preview works out only "after".
   const before = categoriseAll(transactions, rules, overrides, categories);
-  const moves = datedRulePreview({ transactions, rules, overrides, categories, before }, rule);
+  const moves = datedRulePreview(
+    { transactions, rules, overrides, categories, household, before },
+    rule,
+  );
   assert.deepEqual(
     moves?.map((m) => ({ from: m.from, to: m.to, ids: m.transactions.map((x) => x.id) })),
     [
@@ -113,7 +119,14 @@ test("the preview of a rule whose id is already there is null", () => {
   const rule: Rule = { id: "r-1", category: "c-a", match: {} };
   assert.equal(
     datedRulePreview(
-      { transactions: [], rules: [rule], overrides: [], categories: [], before: new Map() },
+      {
+        transactions: [],
+        rules: [rule],
+        overrides: [],
+        categories: [],
+        household,
+        before: new Map(),
+      },
       rule,
     ),
     null,
