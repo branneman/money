@@ -4,7 +4,7 @@ A web app over the archive, for the people it belongs to: tables and charts with
 
 It is two workspaces: `server`, which runs in the web container, and `client`, the interface that runs in the browser. Both use `shared` for the normalised view and the validators. Categorising runs in the browser in 5c, from the same `shared` code the server will use for readers in 5d, so the two can never disagree about a category.
 
-Built: the server, with its configuration, login, sessions, lenses, headers and commands, and the documents people write; the client's shell, with a login page; and categorising, with its four screens: the inbox, the transactions, the rules and the categories. Not built yet: totals and charts, pots, budgets and the year plan. [architecture.md](architecture.md) has the build order.
+Built: the server, with its configuration, login, sessions, lenses, headers and commands, and the documents people write; the client's shell, with a login page; and categorising, with its four screens: the inbox, the transactions, the rules and the categories, and a transfer between own accounts recognised from the configuration, which has no category. Not built yet: totals and charts, pots, budgets and the year plan. [architecture.md](architecture.md) has the build order.
 
 ## Boundaries
 

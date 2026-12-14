@@ -64,6 +64,9 @@ the inbox, the transactions and the rules screens.
 [docs/app.md](../app.md) now says all of this as how the app is, under "Between own accounts"
 and the Inbox, Transactions and Rules screens.
 
+- **A booking against its own account is not between own accounts.** It takes two accounts: a
+  transaction whose counterparty is the number of its own account (an internal booking, a fee,
+  interest) is categorised by the rules as any other.
 - **The sheet offers no category on one either.** The spec named only the selection bar. A
   transaction's sheet, for a transfer between own accounts, shows no control to set or clear a
   category by hand, and no rule to open: only Own accounts and the line saying why.
