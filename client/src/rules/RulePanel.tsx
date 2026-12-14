@@ -1,9 +1,11 @@
-// What a rule reads as: in a panel beside the list on a laptop, and in a sheet on a phone, the
-// same rows in both. From the top: its tab, and in Between us where it is checked; its title
-// and Edit; its conditions, a label and a value each, and its category; then what it takes,
-// what it shares with another Common rule or why it takes none, and the latest it takes.
+// Where a rule is read, and edited: in a panel beside the list on a laptop, and in a sheet on a
+// phone, the same parts in both. At the top, a small line saying where the rule goes, its title
+// and its keys: Edit, or while it is edited Cancel and Save. Under them, reading, its
+// conditions, a label and a value each, and its category; then what it takes, what it shares
+// with another Common rule or why it takes none, and the latest it takes. Editing, the edit
+// (RuleEdit.tsx) gives the parts.
 import { useId, useState } from "react";
-import type { RefObject } from "react";
+import type { ReactNode, Ref, RefObject } from "react";
 
 import { rulesCopy, tableCopy } from "../copy.ts";
 import type { Household } from "../household.ts";
@@ -18,29 +20,47 @@ import styles from "./Rules.module.css";
 // The transactions two rules share, shown at most, as a preview's are.
 const SHOWN = 50;
 
-type Actions = {
-  onEdit: (opener: HTMLElement) => void;
-  // Another rule, chosen from this one.
-  onOpen: (ruleId: string) => void;
+// What the panel or the sheet shows.
+export type Side = {
+  // Where the rule goes, above its title.
+  place: string;
+  title: string;
+  // The keys beside the title.
+  actions: ReactNode;
+  body: ReactNode;
+  // What is shown: when it changes, a sheet goes back to its top and focus to its title.
+  shows: string;
+  // While a rule is edited, what ends the edit: Escape does, and a sheet's own ways of closing.
+  cancel: (() => void) | null;
 };
 
-function Shared({
+// A rule the other person deleted while it was open: its title, and the tab it was in.
+export type Gone = { title: string; place: string };
+
+// Another Common rule that matches some of the same transactions: which comes first and keeps
+// them, the transactions on request, and, beside a rule read, a key to read the other.
+export function Overlapping({
+  words,
+  hint,
   shared,
   household,
   onOpen,
 }: {
+  words: string;
+  hint?: string;
   shared: SharedWith;
   household: Household;
-  onOpen: Actions["onOpen"];
+  onOpen?: (ruleId: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   const n = shared.transactions.length;
   return (
     <div className={styles.sharedWith}>
-      <p className={styles.problem}>{rulesCopy.alsoMatched(shared.title, n)}</p>
+      <p className={styles.problem}>{words}</p>
       <p className={styles.line}>
         {shared.keeps ? rulesCopy.keeps(n) : rulesCopy.otherKeeps(shared.title, n)}
       </p>
+      {hint === undefined ? null : <p className={styles.hint}>{hint}</p>}
       <div className={styles.actions}>
         <button
           type="button"
@@ -50,9 +70,11 @@ function Shared({
         >
           {open ? rulesCopy.hideShared(n) : rulesCopy.showShared(n)}
         </button>
-        <button type="button" className={controls.button} onClick={() => onOpen(shared.other)}>
-          {rulesCopy.openRule(shared.title)}
-        </button>
+        {onOpen === undefined ? null : (
+          <button type="button" className={controls.button} onClick={() => onOpen(shared.other)}>
+            {rulesCopy.openRule(shared.title)}
+          </button>
+        )}
       </div>
       {open ? (
         <MovedList
@@ -66,20 +88,24 @@ function Shared({
   );
 }
 
-// Everything under the title. Keyed by the rule where it is drawn, so a list opened for one
-// rule is not left open for the next.
+// Everything under the title of a rule read. Keyed by the rule where it is drawn, so a list
+// opened for one rule is not left open for the next.
 function RuleBody({
   reading,
+  gone,
   household,
   onOpen,
 }: {
   reading: Reading;
+  // On a laptop, the rule the other person deleted, read until then in this one's place.
+  gone: Gone | null;
   household: Household;
-  onOpen: Actions["onOpen"];
+  onOpen: (ruleId: string) => void;
 }) {
   const { category } = reading;
   return (
     <>
+      {gone === null ? null : <p className={styles.line}>{rulesCopy.noLongerThere(gone.title)}</p>}
       <dl className={sheet.fields}>
         {reading.conditions.map((row, index) => (
           <div key={index} className={sheet.field}>
@@ -103,7 +129,13 @@ function RuleBody({
           </span>
         </p>
         {reading.shared.map((shared) => (
-          <Shared key={shared.other} shared={shared} household={household} onOpen={onOpen} />
+          <Overlapping
+            key={shared.other}
+            words={rulesCopy.alsoMatched(shared.title, shared.transactions.length)}
+            shared={shared}
+            household={household}
+            onOpen={onOpen}
+          />
         ))}
         {reading.shadowedBy === null ? null : (
           <p className={styles.problem}>{rulesCopy.shadowed(reading.shadowedBy)}</p>
@@ -124,76 +156,118 @@ function RuleBody({
   );
 }
 
-// Beside the list, on a laptop.
-export function RulePanel({
-  id,
+// A rule read: its place, its title, Edit, and the rest.
+export const readSide = ({
   reading,
+  gone,
   household,
-  headingRef,
+  editRef,
   onEdit,
   onOpen,
 }: {
-  id: string;
   reading: Reading;
+  gone: Gone | null;
   household: Household;
-  // Focus comes here when a rule is reached from elsewhere: another rule, or the address.
+  // The Edit key, for focus to come back to when an edit is cancelled.
+  editRef: Ref<HTMLButtonElement>;
+  onEdit: () => void;
+  // Another rule, chosen from this one.
+  onOpen: (ruleId: string) => void;
+}): Side => ({
+  place: reading.place,
+  title: reading.title,
+  actions: (
+    <button ref={editRef} type="button" className={controls.button} onClick={onEdit}>
+      {rulesCopy.edit}
+    </button>
+  ),
+  body: (
+    <RuleBody
+      key={reading.rule.id}
+      reading={reading}
+      gone={gone}
+      household={household}
+      onOpen={onOpen}
+    />
+  ),
+  shows: reading.rule.id,
+  cancel: null,
+});
+
+// A rule the other person deleted while it was open, with nothing else to read in its place.
+export const goneSide = (gone: Gone): Side => ({
+  place: gone.place,
+  title: gone.title,
+  actions: null,
+  body: <p className={styles.line}>{rulesCopy.noLongerThere(gone.title)}</p>,
+  shows: `gone ${gone.title}`,
+  cancel: null,
+});
+
+// Beside the list, on a laptop.
+export function RulePanel({
+  id,
+  side,
+  headingRef,
+}: {
+  id: string;
+  side: Side;
+  // Focus comes here when a rule is reached from elsewhere, or an edit begins or is saved.
   headingRef: RefObject<HTMLHeadingElement | null>;
-} & Actions) {
+}) {
   const headingId = useId();
+  const { cancel } = side;
   return (
-    <aside id={id} className={styles.panel} aria-labelledby={headingId}>
+    <aside
+      id={id}
+      className={styles.panel}
+      aria-labelledby={headingId}
+      onKeyDown={
+        cancel === null
+          ? undefined
+          : (event) => {
+              if (event.key !== "Escape") return;
+              event.preventDefault();
+              cancel();
+            }
+      }
+    >
       <div className={styles.panelTop}>
         <div className={styles.titles}>
-          <p className={styles.place}>{reading.place}</p>
+          <p className={styles.place}>{side.place}</p>
           <h2 id={headingId} ref={headingRef} tabIndex={-1} className={styles.panelTitle}>
-            {reading.title}
+            {side.title}
           </h2>
         </div>
-        <button
-          type="button"
-          className={controls.button}
-          onClick={(event) => onEdit(event.currentTarget)}
-        >
-          {rulesCopy.edit}
-        </button>
+        <div className={styles.keys}>{side.actions}</div>
       </div>
-      <RuleBody key={reading.rule.id} reading={reading} household={household} onOpen={onOpen} />
+      {side.body}
     </aside>
   );
 }
 
-// In a sheet, on a phone: its title, its place above it and Edit beside Close.
+// In a sheet, on a phone: its place above its title, and its keys beside Close. While a rule
+// is edited there is no Close, and what would close the sheet cancels the edit instead.
 export function RuleSheet({
-  reading,
-  household,
-  onEdit,
-  onOpen,
+  side,
   onClose,
   returnFocus,
 }: {
-  reading: Reading;
-  household: Household;
+  side: Side;
   onClose: () => void;
   returnFocus: () => void;
-} & Actions) {
+}) {
   return (
     <Sheet
-      title={reading.title}
-      context={reading.place}
-      shows={reading.rule.id}
-      actions={
-        <button
-          type="button"
-          className={controls.button}
-          onClick={(event) => onEdit(event.currentTarget)}
-        >
-          {rulesCopy.edit}
-        </button>
-      }
-      onClose={onClose}
+      title={side.title}
+      context={side.place}
+      shows={side.shows}
+      actions={side.actions}
+      closable={side.cancel === null}
+      onClose={side.cancel ?? onClose}
       returnFocus={returnFocus}
     >
-      <RuleBody key={reading.rule.id} reading={reading} household={household} onOpen={onOpen} />
+      {side.body}
     </Sheet>
   );
 }

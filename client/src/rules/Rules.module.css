@@ -387,44 +387,112 @@
     gap: var(--space-2);
   }
 
-  /* The editor: radio buttons in a row when they fit, the folded fields, and pairs of fields
-     (from and to) side by side when the sheet has room. */
+  /* While a rule is edited, the tabs, the list and "Add a rule" rest: dimmed, and inert, so
+     nothing in them can be reached. */
+  .resting {
+    opacity: 0.45;
+  }
+
+  /* The keys beside the panel's title: Edit, or Cancel and Save. */
+  .keys {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: flex-end;
+    gap: var(--space-2);
+  }
+
+  /* The edit, where the rule was read. */
+  .edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* Its fields: a label and a field a row each, as the rule's conditions read, the label
+     beside the field when there is room, at the width the conditions read side by side. */
+  .editFields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    container-type: inline-size;
+  }
+
+  .editRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  @container (width >= 28em) {
+    .editRow {
+      grid-template-columns: 11em minmax(0, 1fr);
+    }
+  }
+
+  .editLabel {
+    color: var(--color-ink-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .editField {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-inline-size: 0;
+  }
+
+  /* Phrases grow a line at a time as they are typed, so they offer no handle to drag. */
+  .phrases {
+    resize: none;
+  }
+
+  /* Radio buttons in a row when they fit. */
   .choices {
     display: flex;
     flex-flow: row wrap;
     gap: 0 var(--space-4);
   }
 
-  .more {
-    container-type: inline-size;
-  }
-
-  /* The whole line is the hit area. */
-  .summary {
-    composes: disclosure from "../ui/controls.module.css";
-    display: flex;
-    align-items: center;
-    min-block-size: var(--hit-min);
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .fold {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding-block-start: var(--space-2);
-  }
-
+  /* From and to side by side, each on a line of its own when there is no room for both. */
   .pair {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-3);
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--space-1) var(--space-3);
   }
 
-  @container (width >= 28em) {
-    .pair {
-      grid-template-columns: 1fr 1fr;
-    }
+  .pair > * {
+    flex: 1 1 9rem;
+  }
+
+  /* The household's accounts under their owners: each owner's name, muted, then its ticks
+     in a row that wraps, the names in one column; the field for anyone else's under them. */
+  .accountTicks {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0 var(--space-3);
+  }
+
+  .owners {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+  }
+
+  .ownersName {
+    color: var(--color-ink-muted);
+  }
+
+  .ownerTicks {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 0 var(--space-4);
+  }
+
+  .others {
+    grid-column: 1 / -1;
+    margin-block-start: var(--space-2);
   }
 }

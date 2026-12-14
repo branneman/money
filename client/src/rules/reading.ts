@@ -6,7 +6,6 @@ import type { Category, Overlap, Rule, Transaction } from "@money/shared";
 
 import { rulesCopy } from "../copy.ts";
 import { tabOf } from "../data/bands.ts";
-import type { Tab } from "../data/bands.ts";
 import type { Household } from "../household.ts";
 import type { Row } from "../transactions/query.ts";
 import { categoryState } from "./change.ts";
@@ -15,6 +14,7 @@ import { conditionsOf } from "./conditions.ts";
 import type { ConditionRow } from "./conditions.ts";
 import { byNewest, latestTaken, rulesOfTab } from "./lists.ts";
 import { overlapsOfRule } from "./overlaps.ts";
+import type { RuleOverlap } from "./overlaps.ts";
 import type { RuleStats } from "./stats.ts";
 
 // How many of the latest it takes are shown.
@@ -36,9 +36,35 @@ export type SharedWith = {
   transactions: Transaction[];
 };
 
+// Each rule's title by its id, among these rules. A rule named that is not among them is a
+// fault upstream: counts and overlaps are worked out from the same rules.
+export const titlesIn = (
+  rules: readonly Rule[],
+  categories: readonly Category[],
+): ((id: string) => string) => {
+  const titles = new Map(rules.map((r) => [r.id, titleOf(r, categories)]));
+  return (id) => {
+    const title = titles.get(id);
+    if (title === undefined) throw new Error("a rule named is not among the lens's rules");
+    return title;
+  };
+};
+
+// A rule's overlaps, each with the other rule's title and the transactions newest first: the
+// one place they are worked out, for its row in the list, the rule read and the edit's warning.
+export const sharedOf = (
+  overlaps: readonly RuleOverlap[],
+  titleOfId: (id: string) => string,
+): SharedWith[] =>
+  overlaps.map((o) => ({
+    other: o.other,
+    title: titleOfId(o.other),
+    keeps: o.keeps,
+    transactions: [...o.transactions].sort(byNewest),
+  }));
+
 export type Reading = {
   rule: Rule;
-  tab: Tab;
   // "Between us · checked second of three", or the tab alone.
   place: string;
   title: string;
@@ -68,12 +94,7 @@ export type ReadingLens = {
 
 export const readingOf = (rule: Rule, lens: ReadingLens): Reading => {
   const { rules, rows, stats, overlaps, categories, names, household } = lens;
-  // Counts and overlaps are worked out from the same rules, so a rule they name is there.
-  const titleOfId = (id: string): string => {
-    const found = rules.find((r) => r.id === id);
-    if (found === undefined) throw new Error("a rule's counts name a rule that is not there");
-    return titleOf(found, categories);
-  };
+  const titleOfId = titlesIn(rules, categories);
   const counts = stats.find((s) => s.id === rule.id);
   if (counts === undefined) throw new Error("a rule has no counts");
 
@@ -83,21 +104,12 @@ export const readingOf = (rule: Rule, lens: ReadingLens): Reading => {
     tab === "between-us"
       ? rulesCopy.checked(band.findIndex((r) => r.id === rule.id) + 1, band.length)
       : null;
-  const shared =
-    tab === "common"
-      ? overlapsOfRule(overlaps, rule.id).map((o): SharedWith => ({
-          other: o.other,
-          title: titleOfId(o.other),
-          keeps: o.keeps,
-          transactions: [...o.transactions].sort(byNewest),
-        }))
-      : [];
+  const shared = tab === "common" ? sharedOf(overlapsOfRule(overlaps, rule.id), titleOfId) : [];
   // In Common the overlap with the rule that catches it says why it takes none. A rule of
   // another tab can catch it too, and then nothing else says so.
   const { shadowedBy } = counts;
   return {
     rule,
-    tab,
     place: rulesCopy.inTab(rulesCopy.tabs[tab], checked),
     title: titleOf(rule, categories),
     conditions: conditionsOf(rule.match, names, household),

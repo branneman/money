@@ -1,10 +1,11 @@
 import { overlapsOf } from "@money/shared";
-import type { Overlap, OwnerSet, Transaction } from "@money/shared";
+import type { Overlap, OwnerSet, Rule, Transaction } from "@money/shared";
 
 import { tabOf } from "../data/bands.ts";
 import { rowsOf } from "../data/rows.ts";
 import type { Store } from "../data/store.ts";
 import { householdOf } from "../household.ts";
+import type { Household } from "../household.ts";
 
 let memo: { store: Store; lensKey: string; overlaps: Overlap[] } | null = null;
 
@@ -38,3 +39,18 @@ export const overlapsOfRule = (overlaps: readonly Overlap[], ruleId: string): Ru
     }
     return [];
   });
+
+// The Common rules a rule would share transactions with once an edit is made, for the edit to
+// warn of before it is saved. `rulesAfter` is the lens's rules as the edit leaves them, and
+// `transactions` every transaction of the lens, as for the overlaps already there. A rule that
+// is not in Common once edited shares with none.
+export const overlapsAfter = (
+  rulesAfter: readonly Rule[],
+  transactions: readonly Transaction[],
+  household: Household,
+  ruleId: string,
+): RuleOverlap[] => {
+  const common = rulesAfter.filter((rule) => tabOf(rule, household) === "common");
+  if (!common.some((rule) => rule.id === ruleId)) return [];
+  return overlapsOfRule(overlapsOf(common, transactions), ruleId);
+};

@@ -1,9 +1,12 @@
 // What a change to the rules moves, from which category to which, with counts; each move opens
 // onto its transactions. The one-line summary is read out once it settles after a change.
+// Anything more the change should say, such as a rule it would overlap, comes after the moves.
 import type { Move } from "@money/shared";
 import { useEffect, useState } from "react";
+import type { ReactNode } from "react";
 
 import { rulesCopy } from "../copy.ts";
+import type { Household } from "../household.ts";
 import { toggled } from "../transactions/selection.ts";
 import controls from "../ui/controls.module.css";
 import { MovedList } from "../ui/MovedList.tsx";
@@ -20,11 +23,17 @@ export function Preview({
   moves,
   summary,
   nameOf,
+  household,
+  children,
 }: {
   // Null while there is nothing to preview yet; the summary says why.
   moves: readonly Move[] | null;
   summary: string;
   nameOf: (category: string | null) => string;
+  // Given, a household account is named by its key in the transactions, as the rule read names
+  // it beside the list.
+  household?: Household;
+  children?: ReactNode;
 }) {
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   // What a screen reader hears: the summary once it has stood still for a moment, so typing
@@ -66,6 +75,7 @@ export function Preview({
                     transactions={move.transactions}
                     shown={SHOWN}
                     andMore={rulesCopy.andMore}
+                    household={household}
                   />
                 ) : null}
               </li>
@@ -73,6 +83,7 @@ export function Preview({
           })}
         </ul>
       )}
+      {children}
     </section>
   );
 }

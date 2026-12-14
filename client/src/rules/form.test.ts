@@ -9,7 +9,9 @@ import {
   conditionsShown,
   emptyForm,
   formOf,
+  formTab,
   heldAsIs,
+  othersTicked,
   ownerGroups,
   phrasesOf,
   phraseText,
@@ -240,14 +242,15 @@ test("a stored phrase holding | or an account holding a comma is kept as it is",
   assert.deepEqual(edited.rule.match.counterparty_accounts, ["x", "y"]);
 });
 
-test("one of the person's own accounts can be given by its key, and is saved as its number", () => {
+test("one of the person's own accounts given by its key is saved as its number, as a tick", () => {
   const rule = made(
     form({ counterpartyOthers: "bnka-joint-savings, NL00BNKB0000000002, BNKA-JOINT" }),
   );
+  // Ticks first, in the groups' order, then the others.
   assert.deepEqual(rule.match.counterparty_accounts, [
+    "NL00BNKA0000000011",
     "NL00BNKA0000000019",
     "NL00BNKB0000000002",
-    "NL00BNKA0000000011",
   ]);
   // A key that is none of the person's accounts is kept as typed, as any account number is.
   assert.deepEqual(made(form({ counterpartyOthers: "bnka-other" })).match.counterparty_accounts, [
@@ -354,14 +357,67 @@ test("unticking and ticking keep the stored order, then the new, then the others
   );
 });
 
-test("a key typed among the others becomes its number", () => {
+test("a household key typed among the others is written as its tick would be", () => {
   const changed = reopenedWith(rule(["NL00BNKC0000000007"]), {
     counterpartyOthers: "NL00BNKC0000000007, BNKA-TOM",
   });
   assert.deepEqual(changed.match.counterparty_accounts, [
-    "NL00BNKC0000000007",
     "NL00BNKA0000000013",
+    "NL00BNKC0000000007",
   ]);
+});
+
+test("a household account typed among the others as well as ticked is written once", () => {
+  assert.deepEqual(
+    made(
+      form({
+        counterpartyTicks: ["NL00BNKA0000000013"],
+        counterpartyOthers: "nl00 bnka 0000 0000 13, bnka-tom",
+      }),
+    ).match.counterparty_accounts,
+    ["NL00BNKA0000000013"],
+  );
+  // A ticked one already stored keeps its stored spelling.
+  const stored = rule([" NL00 BNKA 0000 0000 13"]);
+  assert.deepEqual(
+    reopenedWith(stored, { counterpartyOthers: "BNKA-TOM, NL00BNKC0000000007" }).match
+      .counterparty_accounts,
+    [" NL00 BNKA 0000 0000 13", "NL00BNKC0000000007"],
+  );
+});
+
+test("leaving the others field ticks the household accounts typed there", () => {
+  const typed = form({
+    counterpartyTicks: ["NL00BNKA0000000011"],
+    counterpartyOthers: "BNKA-TOM, NL00BNKC0000000007, nl00 bnka 0000 0000 11",
+  });
+  assert.deepEqual(othersTicked(typed, HOUSEHOLD), {
+    ...typed,
+    counterpartyTicks: ["NL00BNKA0000000011", "NL00BNKA0000000013"],
+    counterpartyOthers: "NL00BNKC0000000007",
+  });
+  // With none of the household's typed there, the field is left exactly as it is.
+  const strangers = form({ counterpartyOthers: "acct, one ,NL00BNKC0000000007" });
+  assert.equal(othersTicked(strangers, HOUSEHOLD), strangers);
+});
+
+test("the tab a form makes follows its fields: dates, then a household account, else Common", () => {
+  const tabOfForm = (changes: Partial<RuleForm>) => formTab(form(changes), HOUSEHOLD, null);
+  assert.equal(tabOfForm({}), "common");
+  assert.equal(tabOfForm({ counterpartyOthers: "NL00BNKC0000000007" }), "common");
+  assert.equal(tabOfForm({ counterpartyTicks: ["NL00BNKA0000000013"] }), "between-us");
+  assert.equal(tabOfForm({ counterpartyOthers: "bnka-tom" }), "between-us");
+  assert.equal(tabOfForm({ dateTo: "2025-07-20" }), "date-ranges");
+  assert.equal(
+    tabOfForm({ dateFrom: "2025-07-12", counterpartyTicks: ["NL00BNKA0000000013"] }),
+    "date-ranges",
+  );
+  // Unticking every household account of a stored rule takes it out of Between us.
+  const ours = rule(["NL00BNKA0000000013"]);
+  const opened = formOf(ours, HOUSEHOLD);
+  if (opened === null) throw new Error("not editable");
+  assert.equal(formTab(opened, HOUSEHOLD, ours), "between-us");
+  assert.equal(formTab({ ...opened, counterpartyTicks: [] }, HOUSEHOLD, ours), "common");
 });
 
 test("the conditions shown are those with a value, in the editor's order", () => {

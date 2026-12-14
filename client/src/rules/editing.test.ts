@@ -1,0 +1,155 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Category, Rule } from "@money/shared";
+
+import { householdOf } from "../household.ts";
+import {
+  addable,
+  checkedPlaces,
+  editingOf,
+  editTab,
+  newEditing,
+  placeOf,
+  ruleEditOf,
+  sentChecked,
+  withCondition,
+} from "./editing.ts";
+import { emptyForm } from "./form.ts";
+
+const HOUSEHOLD = householdOf({
+  lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-mila"] }],
+  accountNumbers: { "bnka-mila": "NL00BNKA0000000011" },
+  otherAccounts: { "bnka-tom": { owners: ["tom"], number: "NL00BNKA0000000013" } },
+});
+const OURS = { counterparty_accounts: ["NL00BNKA0000000011"] };
+
+const categories: Category[] = [
+  { id: "c-food", name: "Groceries", description: "", group: "day-to-day" },
+  { id: "c-move", name: "Transfer", description: "", group: "not-spending" },
+];
+
+const rule = (id: string, match: Rule["match"]): Rule => ({ id, category: "c-food", match });
+
+test("an edit opens on the rule's own conditions", () => {
+  const shop = rule("r-1", { counterparty_contains: ["shop"], amount_min: 100 });
+  const editing = editingOf(shop, HOUSEHOLD);
+  assert.equal(editing.id, "r-1");
+  assert.equal(editing.base, shop);
+  assert.deepEqual(editing.shown, ["counterparty", "amount"]);
+  assert.equal(editing.form?.counterparty.text, "shop");
+  assert.equal(editing.mode, "edit");
+  assert.equal(editing.checked, null);
+});
+
+test("a rule the fields cannot hold opens with no form, to be read and deleted", () => {
+  const both = rule("r-1", { counterparty_contains: ["a"], counterparty_name: "b" });
+  const editing = editingOf(both, HOUSEHOLD);
+  assert.equal(editing.form, null);
+  assert.deepEqual(editing.shown, []);
+});
+
+test("a new rule is shaped for the open tab", () => {
+  const trip = newEditing("date-ranges", categories, "r-new");
+  assert.equal(trip.id, "r-new");
+  assert.equal(trip.base, null);
+  assert.deepEqual(trip.shown, ["dates", "takesFrom"]);
+  assert.deepEqual(trip.form?.takesFrom, ["c-food", "uncategorised"]);
+  assert.deepEqual(newEditing("common", categories, "r-new").shown, ["counterparty"]);
+});
+
+test("Add a condition offers the rest, and what it takes over only once dated", () => {
+  const editing = newEditing("common", categories, "r-new");
+  assert.deepEqual(addable(editing), [
+    "description",
+    "direction",
+    "counterpartyAccounts",
+    "accounts",
+    "amount",
+    "dates",
+  ]);
+  const dated = { ...editing, form: { ...emptyForm(), dateFrom: "2025-07-12" } };
+  assert.ok(addable(dated).includes("takesFrom"));
+  assert.deepEqual(addable({ ...editing, form: null }), []);
+});
+
+test("an added condition takes its place in the editor's order", () => {
+  const editing = newEditing("common", categories, "r-new");
+  const added = withCondition(
+    withCondition(editing, "amount", categories),
+    "direction",
+    categories,
+  );
+  assert.deepEqual(added.shown, ["counterparty", "direction", "amount"]);
+  assert.equal(withCondition(added, "amount", categories), added);
+});
+
+test("what it takes over starts with the day-to-day categories and uncategorised ticked", () => {
+  const editing = withCondition(
+    {
+      ...newEditing("common", categories, "r-new"),
+      form: { ...emptyForm(), dateTo: "2025-07-20" },
+    },
+    "takesFrom",
+    categories,
+  );
+  assert.deepEqual(editing.form?.takesFrom, ["c-food", "uncategorised"]);
+  // Ticks already there are kept.
+  const ticked = { ...editing, shown: [], form: { ...emptyForm(), takesFrom: ["c-move"] } };
+  assert.deepEqual(withCondition(ticked, "takesFrom", categories).form?.takesFrom, ["c-move"]);
+});
+
+test("Checked offers each place in Between us, a rule new there one more and last", () => {
+  const first = rule("r-1", OURS);
+  const second = rule("r-2", { ...OURS, direction: "in" });
+  const shop = rule("r-3", { counterparty_contains: ["shop"] });
+  const rules = [first, second, shop];
+  assert.deepEqual(checkedPlaces(rules, "r-2", HOUSEHOLD), { count: 2, current: 1 });
+  assert.deepEqual(checkedPlaces(rules, "r-3", HOUSEHOLD), { count: 3, current: 2 });
+  assert.deepEqual(checkedPlaces(rules, "r-new", HOUSEHOLD), { count: 3, current: 2 });
+});
+
+test("the place chosen is sent only for Between us, and only once chosen", () => {
+  const places = { count: 3, current: 2 };
+  assert.equal(sentChecked(null, "between-us", places), undefined);
+  assert.equal(sentChecked(0, "between-us", places), 0);
+  assert.equal(sentChecked(0, "common", places), undefined);
+  // A place past the end, after the other person's rules arrived, is the last.
+  assert.equal(sentChecked(5, "between-us", places), 2);
+});
+
+test("the edit made is an add or a replace, with a place only when one was chosen", () => {
+  const first = rule("r-1", OURS);
+  const second = rule("r-2", { ...OURS, direction: "in" });
+  const rules = [first, second];
+  const editing = editingOf(second, HOUSEHOLD);
+  assert.deepEqual(ruleEditOf(editing, second, rules, HOUSEHOLD), {
+    kind: "replace",
+    rule: second,
+  });
+  assert.deepEqual(ruleEditOf({ ...editing, checked: 0 }, second, rules, HOUSEHOLD), {
+    kind: "replace",
+    rule: second,
+    checked: 0,
+  });
+  const shop = rule("r-new", { counterparty_contains: ["shop"] });
+  const adding = { ...newEditing("common", categories, "r-new"), checked: 0 };
+  assert.deepEqual(ruleEditOf(adding, shop, rules, HOUSEHOLD), { kind: "add", rule: shop });
+});
+
+test("the edit's tab follows its fields, or is the rule's own when the fields cannot hold it", () => {
+  const ours = rule("r-1", OURS);
+  const editing = editingOf(ours, HOUSEHOLD);
+  assert.equal(editTab(editing, HOUSEHOLD), "between-us");
+  if (editing.form === null) throw new Error("not editable");
+  const unticked = { ...editing, form: { ...editing.form, counterpartyTicks: [] } };
+  assert.equal(editTab(unticked, HOUSEHOLD), "common");
+  const both = rule("r-2", { ...OURS, counterparty_contains: ["a"], counterparty_name: "b" });
+  assert.equal(editTab(editingOf(both, HOUSEHOLD), HOUSEHOLD), "between-us");
+});
+
+test("the edit's place says the tab, and follows the fields to another", () => {
+  const ours = rule("r-1", OURS);
+  assert.equal(placeOf(ours, "between-us", HOUSEHOLD), "Between us · editing");
+  assert.equal(placeOf(ours, "common", HOUSEHOLD), "Moves to Common");
+  assert.equal(placeOf(null, "date-ranges", HOUSEHOLD), "Goes in Date ranges");
+});

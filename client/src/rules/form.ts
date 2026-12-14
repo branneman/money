@@ -1,11 +1,14 @@
 // The rule editor's fields, as typed, and the rule they make: phrases separated by |, amounts in
-// euros, accounts separated by commas. Whatever the shared validation refuses comes back as
-// plain words per field, so an invalid rule is never sent.
+// euros, the household's counterparty accounts as ticks and anyone else's numbers separated by
+// commas. A household account typed among those others counts as its tick, so it is written
+// once, where a tick goes. Whatever the shared validation refuses comes back as plain words
+// per field, so an invalid rule is never sent.
 import { parseRules, plainIban } from "@money/shared";
 import type { Category, Match, Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
 import { formatAmount } from "../format.ts";
 import { parseAmountText } from "../transactions/filters.ts";
+import { tabOf } from "../data/bands.ts";
 import type { Tab } from "../data/bands.ts";
 import { householdAccountByKey, householdAccountOf } from "../household.ts";
 import type { Household, HouseholdAccount } from "../household.ts";
@@ -26,8 +29,8 @@ export type RuleForm = {
   amountTo: string;
   dateFrom: string;
   dateTo: string;
-  // The compact numbers of the household accounts ticked, and any other numbers as stored,
-  // separated by commas.
+  // The compact numbers of the household accounts ticked, and anyone else's numbers separated
+  // by commas: as stored until the field is changed, then as typed.
   counterpartyTicks: string[];
   counterpartyOthers: string;
   name: string;
@@ -117,13 +120,37 @@ const openedOf = (stored: readonly string[], household: Household): Opened => ({
 
 const othersText = (others: readonly string[]): string => others.join(", ");
 
-// Keys are matched in any case, so a key typed in capitals is still read as one.
-const numberOf = (entry: string, household: Household): string =>
-  householdAccountByKey(entry, household)?.number ?? entry;
+// The household account an entry typed among the others names, by its number written any way
+// or by its key in any case, or null for anyone else's.
+const householdEntry = (entry: string, household: Household): HouseholdAccount | null =>
+  householdAccountOf(entry, household) ?? householdAccountByKey(entry, household);
+
+// The numbers of the household accounts among typed entries, each once.
+const typedTicks = (entries: readonly string[], household: Household): string[] => [
+  ...new Set(entries.flatMap((entry) => householdEntry(entry, household)?.number ?? [])),
+];
+
+// Leaving the others field: a household account typed there is ticked instead, so the field
+// shows what a save writes. With none typed there, the form is left exactly as it is, so the
+// others as stored still stand.
+export const othersTicked = (form: RuleForm, household: Household): RuleForm => {
+  const entries = accountsOf(form.counterpartyOthers);
+  const numbers = typedTicks(entries, household);
+  if (numbers.length === 0) return form;
+  const ticked = new Set(form.counterpartyTicks.map(plainIban));
+  return {
+    ...form,
+    counterpartyTicks: [...form.counterpartyTicks, ...numbers.filter((n) => !ticked.has(n))],
+    counterpartyOthers: othersText(
+      entries.filter((entry) => householdEntry(entry, household) === null),
+    ),
+  };
+};
 
 // The numbers the ticks and the others make. Left as opened, they are the stored ones exactly,
 // so saving a rule untouched never rewrites its file. Otherwise the ticked ones stay as
 // stored and in their order, the newly ticked follow in the groups' order, then the others.
+// Others typed again are read as typed, and a household account among them is one more tick.
 const counterpartyAccountsOf = (
   form: RuleForm,
   base: Rule | null,
@@ -131,11 +158,15 @@ const counterpartyAccountsOf = (
 ): string[] => {
   const stored = base?.match.counterparty_accounts ?? [];
   const opened = openedOf(stored, household);
-  const wanted = new Set(form.counterpartyTicks.map(plainIban));
+  const othersAsOpened = form.counterpartyOthers === othersText(opened.others);
+  const typed = othersAsOpened ? [] : accountsOf(form.counterpartyOthers);
+  const wanted = new Set([
+    ...form.counterpartyTicks.map(plainIban),
+    ...typedTicks(typed, household),
+  ]);
   const ticksAsOpened =
     wanted.size === opened.ticked.length &&
     opened.ticked.every((t) => wanted.has(plainIban(t.number)));
-  const othersAsOpened = form.counterpartyOthers === othersText(opened.others);
   if (ticksAsOpened && othersAsOpened) return [...stored];
   const kept = opened.ticked.filter((t) => wanted.has(plainIban(t.number)));
   const keptNumbers = new Set(kept.map((t) => plainIban(t.number)));
@@ -148,8 +179,20 @@ const counterpartyAccountsOf = (
   );
   const others = othersAsOpened
     ? opened.others
-    : accountsOf(form.counterpartyOthers).map((entry) => numberOf(entry, household));
+    : typed.filter((entry) => householdEntry(entry, household) === null);
   return [...kept.map((t) => t.stored), ...inGroups, ...strangers, ...others];
+};
+
+// The tab the form's rule goes in, as tabOf works it out, whether or not the rest of the form
+// is complete yet, so the editor's header follows the fields as they change.
+export const formTab = (form: RuleForm, household: Household, base: Rule | null): Tab => {
+  const accounts = counterpartyAccountsOf(form, base, household);
+  const match: Match = {
+    ...(form.dateFrom === "" ? {} : { date_from: form.dateFrom }),
+    ...(form.dateTo === "" ? {} : { date_to: form.dateTo }),
+    ...(accounts.length === 0 ? {} : { counterparty_accounts: accounts }),
+  };
+  return tabOf({ id: "", category: "", match }, household);
 };
 
 const textOf = (phrases: string[] | undefined, pattern: string | undefined): TextField | null => {

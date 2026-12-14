@@ -361,6 +361,8 @@ const ordinal = (n: number): string => {
 
 const cardinal = (n: number): string => (n >= 1 && n <= 9 ? NUMBER_WORDS[n - 1] : formatCount(n));
 
+const capitalised = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
 // The rules: the tabs and their lists, a rule read beside them, the editor and the preview of
 // every change.
 export const rulesCopy = {
@@ -392,8 +394,6 @@ export const rulesCopy = {
   // A Common rule that matches transactions another one matches too.
   alsoMatched: (other: string, n: number) => `Also matched by ${other}: ${formatCount(n)}`,
   add: "Add a rule",
-  rule: (position: number, name: string | undefined) =>
-    name === undefined || name === "" ? `Rule ${position}` : `Rule ${position}: ${name}`,
   category: (name: string) => `Category: ${name}`,
   deleted: (name: string) => `${name} (deleted, so this rule is skipped)`,
   merged: (name: string, into: string) => `${name} (merged into ${into})`,
@@ -435,10 +435,27 @@ export const rulesCopy = {
   hideShared: (n: number) => (n === 1 ? "Hide it" : "Hide them"),
   openRule: (name: string) => `Open ${name}`,
   latest: "The latest it takes",
-  // The editor.
+  // A rule that was open when the other person's deletion of it arrived.
+  noLongerThere: (title: string) => `${title} is no longer there: the other person deleted it.`,
+  // The editor, where the rule is read. Above its title, where the rule goes.
+  editingIn: (tab: string) => `${tab} · editing`,
+  movesTo: (tab: string) => `Moves to ${tab}`,
+  goesIn: (tab: string) => `Goes in ${tab}`,
   newTitle: "A new rule",
-  newHelp:
-    "A date range goes first of all. A rule about one of our own accounts goes at the end of those, and any other rule goes last.",
+  addCondition: "Add a condition",
+  // What "Add a condition" offers, each by name.
+  conditionNames: {
+    counterparty: "Counterparty",
+    description: "Description",
+    direction: "Money in or out",
+    counterpartyAccounts: "Counterparty account",
+    accounts: "Accounts",
+    amount: "Amount",
+    dates: "Dates",
+    takesFrom: "Takes over",
+  },
+  name: "Name",
+  nameHint: "Optional. Without one, the rule is called by its category.",
   counterparty: "Counterparty contains",
   description: "Description contains",
   counterpartyPattern: "Counterparty matches",
@@ -452,20 +469,25 @@ export const rulesCopy = {
   moneyOut: "Money out",
   ruleCategory: "Category",
   chooseCategory: "Choose a category",
-  more: "More",
+  // Between us only: where the rule is checked among them.
+  checkedLabel: "Checked",
+  checkedOption: (position: number, count: number) =>
+    `${capitalised(ordinal(position))} of ${cardinal(count)}`,
+  checkedHint: "Only Between us has an order of its own.",
   accounts: "Accounts",
   accountsHint: "None ticked: every account.",
   notInView: (key: string) => `${key}, not in this view`,
-  amountFrom: "Amount from",
-  amountTo: "Amount to",
   amountHint: "In euros, like 12.50. The amount is counted without its sign.",
-  dateFrom: "From",
-  dateTo: "To",
+  // Each end of an amount or of the dates.
+  from: "From",
+  to: "To",
   counterpartyAccounts: "Counterparty account",
-  counterpartyAccountsHint:
-    "One or more, separated by commas. Any of the household's accounts can be given by its key.",
-  name: "Name",
-  takesOver: "On those days it takes over",
+  // The household's accounts as ticks, under their owners: one by name, several as "Ours".
+  owners: (owners: readonly string[]) =>
+    owners.length === 1 ? capitalised(owners[0]) : copy.lensOurs,
+  otherAccounts: "Other account numbers",
+  otherAccountsHint:
+    "Anyone else's, separated by commas. One of the household's typed here is ticked instead.",
   takesOverHint: "None ticked: every transaction on those days.",
   cannotEdit:
     "This rule has both phrases and a regular expression on the same text, which this editor cannot show. It can be deleted here.",
@@ -475,6 +497,13 @@ export const rulesCopy = {
   previewSame: "Nothing has changed yet.",
   summary: (n: number) =>
     n === 1 ? "1 transaction changes category." : `${formatCount(n)} transactions change category.`,
+  // Before saving, a Common rule that would match transactions another Common rule matches.
+  sharesAfter: (other: string, n: number) =>
+    n === 1
+      ? `It would share 1 transaction with ${other}.`
+      : `It would share ${formatCount(n)} transactions with ${other}.`,
+  sharesHint:
+    "Rules in Common should not share transactions: narrow one of the two. Saved as it is, both show as needing a hand.",
   move: (from: string, to: string, n: number) => `${from} → ${to}: ${formatCount(n)}`,
   show: "Show them",
   hide: "Hide them",
@@ -494,6 +523,7 @@ export const rulesCopy = {
   meanwhile: "The other person changed this rule since you opened it. It now reads:",
   meanwhileReplace: "Applying your change replaces their version.",
   meanwhileDelete: "Deleting it deletes their version.",
+  deletedMeanwhile: "The other person deleted this rule since you opened it.",
   heldPhrases:
     "A phrase here holds a |, so the phrases are kept exactly as they are unless you change this field.",
   heldAccounts:

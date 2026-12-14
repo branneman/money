@@ -14,6 +14,7 @@ import type { CategoryState } from "./change.ts";
 import { datesOf } from "./conditions.ts";
 import { COMMON_SORTS } from "./lists.ts";
 import type { CommonSort } from "./lists.ts";
+import type { SharedWith } from "./reading.ts";
 import styles from "./Rules.module.css";
 
 // What the list shows of a rule, as the screen looks it up.
@@ -23,8 +24,8 @@ export type ListLook = {
   wordsOf: (match: Match) => string;
   categoryOf: (rule: Rule) => CategoryState;
   takesOf: (rule: Rule) => number;
-  // The other Common rules it shares transactions with, by title, and how many.
-  sharedOf: (rule: Rule) => { other: string; title: string; count: number }[];
+  // The other Common rules it shares transactions with.
+  sharedOf: (rule: Rule) => SharedWith[];
 };
 
 type Cells = {
@@ -35,7 +36,7 @@ type Cells = {
   words: string;
   category: CategoryState;
   takes: number;
-  shared: { other: string; title: string; count: number }[];
+  shared: SharedWith[];
 };
 
 // A Date range's dates first, as the list is sorted by them, then any other condition.
@@ -117,7 +118,7 @@ function Takes({ n }: { n: number }) {
 function Shared({ shared }: { shared: Cells["shared"] }) {
   return shared.map((s) => (
     <span key={s.other} className={styles.shared}>
-      {rulesCopy.alsoMatched(s.title, s.count)}
+      {rulesCopy.alsoMatched(s.title, s.transactions.length)}
     </span>
   ));
 }

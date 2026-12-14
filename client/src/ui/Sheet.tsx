@@ -17,6 +17,7 @@ export function Sheet({
   context,
   actions,
   shows,
+  closable = true,
   onClose,
   returnFocus,
   children,
@@ -29,6 +30,9 @@ export function Sheet({
   // What the sheet shows, when that can change while it is open, as one rule leads to
   // another: on a change it goes back to its top, and focus to its heading.
   shows?: string;
+  // Whether Close is offered beside the keys. A sheet whose keys end what it shows in a way of
+  // their own, Cancel on an edit, has none; Escape, the backdrop and back still call onClose.
+  closable?: boolean;
   onClose: () => void;
   // Called once the sheet has left the page, when the page behind it can take focus again.
   returnFocus: () => void;
@@ -99,9 +103,11 @@ export function Sheet({
           </h2>
         </div>
         {actions}
-        <button type="button" className={controls.button} onClick={onClose}>
-          {sheetCopy.close}
-        </button>
+        {closable ? (
+          <button type="button" className={controls.button} onClick={onClose}>
+            {sheetCopy.close}
+          </button>
+        ) : null}
       </div>
       <div className={styles.body}>{children}</div>
     </dialog>

@@ -83,5 +83,5 @@ export const useRuleSave = ({
     }
   };
 
-  return { saving, rules: doc.rules, previewOf, save };
+  return { saving, rules: doc.rules, transactions, previewOf, save };
 };

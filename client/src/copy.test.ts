@@ -172,3 +172,13 @@ test("a rule's place in Between us is said in words up to nine, in figures after
   assert.equal(rulesCopy.checked(103, 112), "checked 103rd of 112");
   assert.equal(rulesCopy.checked(112, 112), "checked 112th of 112");
 });
+
+test("Checked offers each place as the panel says it, starting with a capital", () => {
+  assert.equal(rulesCopy.checkedOption(2, 3), "Second of three");
+  assert.equal(rulesCopy.checkedOption(11, 23), "11th of 23");
+});
+
+test("owners are named by first name, and several as Ours", () => {
+  assert.equal(rulesCopy.owners(["mila"]), "Mila");
+  assert.equal(rulesCopy.owners(["mila", "tom"]), "Ours");
+});
