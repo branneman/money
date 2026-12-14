@@ -1,6 +1,7 @@
 // A sheet over a screen: a modal <dialog>, so the page behind it is inert. Focus moves to
-// its heading when it opens; Escape, the close button, a press on the backdrop and back
-// close it; once it is gone, focus goes back to whatever the screen says opened it.
+// its heading when it opens, and again when it is given something else to show; Escape, the
+// close button, a press on the backdrop and back close it; once it is gone, focus goes back to
+// whatever the screen says opened it.
 import { useEffect, useId, useRef } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
@@ -13,11 +14,21 @@ import styles from "./Sheet.module.css";
 
 export function Sheet({
   title,
+  context,
+  actions,
+  shows,
   onClose,
   returnFocus,
   children,
 }: {
   title: string;
+  // A line above the title, saying where what the sheet shows belongs.
+  context?: string;
+  // Keys for what the sheet shows, beside Close.
+  actions?: ReactNode;
+  // What the sheet shows, when that can change while it is open, as one rule leads to
+  // another: on a change it goes back to its top, and focus to its heading.
+  shows?: string;
   onClose: () => void;
   // Called once the sheet has left the page, when the page behind it can take focus again.
   returnFocus: () => void;
@@ -36,6 +47,13 @@ export function Sheet({
   useEffect(() => {
     returnRef.current = returnFocus;
   });
+  const shown = useRef(shows);
+  useEffect(() => {
+    if (shown.current === shows) return;
+    shown.current = shows;
+    dialogRef.current?.scrollTo({ top: 0 });
+    headingRef.current?.focus();
+  }, [shows]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -74,9 +92,13 @@ export function Sheet({
       }}
     >
       <div className={styles.top}>
-        <h2 id={headingId} ref={headingRef} tabIndex={-1} className={styles.title}>
-          {title}
-        </h2>
+        <div className={styles.titles}>
+          {context === undefined ? null : <p className={styles.context}>{context}</p>}
+          <h2 id={headingId} ref={headingRef} tabIndex={-1} className={styles.title}>
+            {title}
+          </h2>
+        </div>
+        {actions}
         <button type="button" className={controls.button} onClick={onClose}>
           {sheetCopy.close}
         </button>

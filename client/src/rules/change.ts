@@ -1,10 +1,9 @@
-// What a change to the rules would do, worked out before it is saved; and the rules grouped by
-// the category they give, for the read-only view.
-import { categoriseAll, deepEqual, preview, resolveCategory } from "@money/shared";
+// What a change to the rules would do, worked out before it is saved; a rule's category, and
+// whether it is still in use; and the other person's version of a rule being edited.
+import { categoriseAll, deepEqual, preview } from "@money/shared";
 import type { Categorised, Category, Move, Override, Rule, Transaction } from "@money/shared";
 import { applyRuleEdit } from "../data/edits.ts";
 import type { RuleEdit } from "../data/edits.ts";
-import { LOCALE } from "../format.ts";
 import type { Household } from "../household.ts";
 
 export type Lens = {
@@ -53,31 +52,6 @@ export const categoryState = (id: string, categories: readonly Category[]): Cate
     return { kind: "merged", name: found.name, into: into.name };
   }
   return { kind: "live", name: found.name };
-};
-
-export type CategoryGroup = {
-  // The category the rules resolve to, or, when it resolves to none, the one they name.
-  key: string;
-  state: CategoryState;
-  entries: { rule: Rule; position: number }[];
-};
-
-const nameOf = (state: CategoryState): string => (state.kind === "unknown" ? "" : state.name);
-
-export const byCategory = (
-  rules: readonly Rule[],
-  categories: readonly Category[],
-): CategoryGroup[] => {
-  const groups = new Map<string, CategoryGroup>();
-  rules.forEach((rule, index) => {
-    const key = resolveCategory(rule.category, categories) ?? rule.category;
-    const group = groups.get(key) ?? { key, state: categoryState(key, categories), entries: [] };
-    group.entries.push({ rule, position: index + 1 });
-    groups.set(key, group);
-  });
-  return [...groups.values()].sort((a, b) =>
-    nameOf(a.state).localeCompare(nameOf(b.state), LOCALE, { sensitivity: "base" }),
-  );
 };
 
 // The rule as it is now, when the other person changed it since `start`; null when it is the

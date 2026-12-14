@@ -337,15 +337,60 @@ export const datedCopy = {
   exists: "That rule is already there.",
 } as const;
 
-// The rules: the list, moving, the editor and the preview of every change.
+// A place in an order, up to nine in words, as British style writes numbers, and in figures
+// after that: "second", "11th", "22nd".
+const ORDINAL_WORDS = [
+  "first",
+  "second",
+  "third",
+  "fourth",
+  "fifth",
+  "sixth",
+  "seventh",
+  "eighth",
+  "ninth",
+];
+const NUMBER_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+const SUFFIXES = ["th", "st", "nd", "rd", "th", "th", "th", "th", "th", "th"];
+
+const ordinal = (n: number): string => {
+  if (n >= 1 && n <= 9) return ORDINAL_WORDS[n - 1];
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  return `${formatCount(n)}${teen ? "th" : SUFFIXES[n % 10]}`;
+};
+
+const cardinal = (n: number): string => (n >= 1 && n <= 9 ? NUMBER_WORDS[n - 1] : formatCount(n));
+
+// The rules: the tabs and their lists, a rule read beside them, the editor and the preview of
+// every change.
 export const rulesCopy = {
-  // After "Rules" in the menu, for a screen reader; the eye sees the number and its dot.
-  menuOverlapping: (n: string) => `, ${n} overlapping`,
-  views: "Show the rules",
-  inOrder: "In order",
-  byCategory: "By category",
-  byCategoryHint: "To change the order, show them in order.",
-  empty: "No rules yet.",
+  // After "Rules" in the menu and "Common" on its tab, for a screen reader; the eye sees the
+  // dot, and in the menu the number.
+  overlapping: (n: string) => `, ${n} overlapping`,
+  // The tabs, in the order the rules are checked, with › between them, which is not read out.
+  tabsLabel: "The rules, in the order they are checked",
+  tabs: { "between-us": "Between us", common: "Common", "date-ranges": "Date ranges" },
+  tabLines: {
+    "between-us": "Checked first, in this order. Then Common, then Date ranges.",
+    common: "Checked after Between us. Each should take transactions no other rule here matches.",
+    "date-ranges":
+      "Checked last. On their days, each takes over the categories it names, or everything when it names none.",
+  },
+  tabsBetween: "›",
+  emptyTab: "No rules here yet.",
+  // Common's search and sort.
+  search: "Search names, conditions and categories",
+  sort: "Sort",
+  sorts: {
+    category: "By category",
+    counterparty: "By counterparty",
+    takes: "By how many it takes",
+  },
+  noMatch: "No rule matches.",
+  // The heads of a list's columns, on a laptop.
+  columns: { rule: "Rule", category: "Category", when: "When", takes: "Takes" },
+  // A Common rule that matches transactions another one matches too.
+  alsoMatched: (other: string, n: number) => `Also matched by ${other}: ${formatCount(n)}`,
   add: "Add a rule",
   rule: (position: number, name: string | undefined) =>
     name === undefined || name === "" ? `Rule ${position}` : `Rule ${position}: ${name}`,
@@ -353,17 +398,43 @@ export const rulesCopy = {
   deleted: (name: string) => `${name} (deleted, so this rule is skipped)`,
   merged: (name: string, into: string) => `${name} (merged into ${into})`,
   unknown: "a category that is not there, so this rule is skipped",
-  unknownGroup: "A category that is not there, so these rules are skipped",
   takes: (n: number) => (n === 1 ? "Takes 1 transaction" : `Takes ${formatCount(n)} transactions`),
   byHand: (n: number) => `${formatCount(n)} set by hand instead`,
-  shadowed: (position: number) =>
-    `Takes none: rule ${position} comes first and catches everything this one matches.`,
+  shadowed: (other: string) =>
+    `Takes none: ${other} comes first and catches everything this one matches.`,
   uncategorised: (n: number) =>
     n === 1
       ? "1 transaction is uncategorised."
       : `${formatCount(n)} transactions are uncategorised.`,
   edit: "Edit",
-  editRule: (position: number) => `Edit rule ${position}`,
+  // A rule read beside the list, or in a phone's sheet. Its title is its name, or its
+  // category's, or this when the category is not there either.
+  untitled: "A rule",
+  // Its tab, and in Between us its place: "Between us · checked second of three".
+  inTab: (tab: string, checked: string | null) => (checked === null ? tab : `${tab} · ${checked}`),
+  checked: (position: number, count: number) =>
+    `checked ${ordinal(position)} of ${cardinal(count)}`,
+  // A rule's conditions, read: a label and a value each. The labels the editor shares are
+  // its own, below.
+  conditions: {
+    amount: "Amount",
+    dates: "Dates",
+    takesOver: "Takes over",
+    atLeast: (amount: string) => `At least ${amount}`,
+    atMost: (amount: string) => `At most ${amount}`,
+    amountRange: (min: string, max: string) => `${min} to ${max}`,
+    dateRange: (from: string, to: string) => `${from} to ${to}`,
+    from: (from: string) => `From ${from}`,
+    upTo: (to: string) => `Up to ${to}`,
+  },
+  keeps: (n: number) =>
+    n === 1 ? "This one comes first and keeps it." : "This one comes first and keeps them.",
+  otherKeeps: (other: string, n: number) =>
+    n === 1 ? `${other} comes first and keeps it.` : `${other} comes first and keeps them.`,
+  showShared: (n: number) => (n === 1 ? "Show it" : `Show the ${formatCount(n)}`),
+  hideShared: (n: number) => (n === 1 ? "Hide it" : "Hide them"),
+  openRule: (name: string) => `Open ${name}`,
+  latest: "The latest it takes",
   // The editor.
   newTitle: "A new rule",
   newHelp:

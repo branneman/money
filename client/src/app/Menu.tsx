@@ -139,7 +139,7 @@ export function Menu({
                         {formatCount(rulesOverlapping)}
                       </span>
                       <span className="visually-hidden">
-                        {rulesCopy.menuOverlapping(formatCount(rulesOverlapping))}
+                        {rulesCopy.overlapping(formatCount(rulesOverlapping))}
                       </span>
                     </>
                   ) : null}

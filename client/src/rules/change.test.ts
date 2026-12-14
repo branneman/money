@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { categoriseAll } from "@money/shared";
 import type { Category, Override, Rule, Transaction } from "@money/shared";
 import { householdOf } from "../household.ts";
-import { byCategory, categoryState, changedMeanwhile, movedCount, rulePreview } from "./change.ts";
+import { categoryState, changedMeanwhile, movedCount, rulePreview } from "./change.ts";
 
 const cat = (id: string, name: string, extra: Partial<Category> = {}): Category => ({
   id,
@@ -112,33 +112,6 @@ test("categoryState says whether a rule's category is in use, deleted or merged"
     into: "Food",
   });
   assert.deepEqual(categoryState("c-unknown1", categories), { kind: "unknown" });
-});
-
-test("byCategory groups the rules by the category they resolve to, by name, keeping numbers", () => {
-  const groups = byCategory(
-    [
-      rule("r-1", "c-shop0001", "a"),
-      rule("r-2", "c-old00001", "b"),
-      rule("r-3", "c-gone0001", "c"),
-      rule("r-4", "c-food0001", "d"),
-    ],
-    categories,
-  );
-  assert.deepEqual(
-    groups.map((g) => [g.key, g.state.kind, g.entries.map((e) => [e.rule.id, e.position])]),
-    [
-      [
-        "c-food0001",
-        "live",
-        [
-          ["r-2", 2],
-          ["r-4", 4],
-        ],
-      ],
-      ["c-gone0001", "deleted", [["r-3", 3]]],
-      ["c-shop0001", "live", [["r-1", 1]]],
-    ],
-  );
 });
 
 test("changedMeanwhile is the other person's version of the rule, when it differs", () => {

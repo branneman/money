@@ -1,36 +1,49 @@
-// The lens's ruleset: in order, numbered, each rule in words with its category, what it takes
-// and what an earlier rule takes from it; or grouped by category, read-only. A rule is edited,
-// added or deleted in a sheet, with a preview of what moves. Arriving at /rules#<rule id> puts focus on that rule.
+// The lens's rules in three tabs, in the order they are checked: Between us, Common and Date
+// ranges. One tab shows at a time. On a laptop the rule chosen from it is read in a panel
+// beside the list, the tab's first when none is chosen; on a phone a tap opens the rule in a
+// sheet. Common rules that share transactions are flagged on their tab, their rows and the
+// rule itself. Edit and "Add a rule" open the editor, with a preview of what moves. Arriving
+// at /rules#<rule id> opens that rule's tab with the rule chosen.
 import { EMPTY_RULES, UNCATEGORISED } from "@money/shared";
-import type { Rule } from "@money/shared";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Match, Rule } from "@money/shared";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
 import type { ScreenProps } from "../app/screen.ts";
 import { SaveStatus } from "../app/SaveStatus.tsx";
 import { labels, rulesCopy, tableCopy } from "../copy.ts";
+import { bandsOf, tabOf } from "../data/bands.ts";
+import type { Tab } from "../data/bands.ts";
 import { rowsOf } from "../data/rows.ts";
 import { householdOf } from "../household.ts";
 import { uncategorisedCount } from "../inbox/queue.ts";
 import { told } from "../transactions/use-override-save.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
 import controls from "../ui/controls.module.css";
-import { ByCategory } from "./ByCategory.tsx";
+import { useWide } from "../ui/wide.ts";
+import { categoryLabel } from "./category-label.ts";
 import { categoryState } from "./change.ts";
 import { describeMatch } from "./describe.ts";
+import { commonView, newestFirst, rulesOfTab } from "./lists.ts";
+import type { CommonLook, CommonSort } from "./lists.ts";
+import { commonOverlaps, overlapsOfRule } from "./overlaps.ts";
+import { readingOf, titleOf } from "./reading.ts";
 import { RuleEditor } from "./RuleEditor.tsx";
 import type { Editing } from "./RuleEditor.tsx";
-import { RuleItem } from "./RuleItem.tsx";
+import { CommonFind, RuleList } from "./RuleList.tsx";
+import type { ListLook } from "./RuleList.tsx";
+import { RulePanel, RuleSheet } from "./RulePanel.tsx";
+import { RuleTabs } from "./RuleTabs.tsx";
 import styles from "./Rules.module.css";
 import { ruleStats } from "./stats.ts";
 
-type View = "order" | "category";
+// The width at which a rule is read beside the list rather than in a sheet: the one at which
+// Transactions turns its rows into a table.
+const WIDE_EM = 52;
 
 export function Rules(props: ScreenProps) {
   const { store, lens, headingRef } = props;
-  const [view, setView] = useState<View>("order");
-  const [notice, setNotice] = useState<Notice | null>(null);
-  const [editor, setEditor] = useState<{ editing: Editing } | null>(null);
-  const opener = useRef<HTMLElement | null>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const wide = useWide(screenRef, WIDE_EM);
   const rules = (store.data.rules[lens.key] ?? EMPTY_RULES).rules;
 
   const categories = store.data.categories.categories;
@@ -49,65 +62,204 @@ export function Rules(props: ScreenProps) {
   );
   const household = useMemo(() => householdOf(store.data), [store.data]);
   const wordsOf = useCallback(
-    (rule: Rule): string => describeMatch(rule.match, names, household),
+    (match: Match): string => describeMatch(match, names, household),
     [names, household],
   );
+  const ruleWords = useCallback((rule: Rule): string => wordsOf(rule.match), [wordsOf]);
+
+  // Arriving with a rule's id in the address, read once as the screen opens: that rule's tab
+  // opens with it chosen. Any other arrival opens on Common.
+  const [arrival] = useState(() => {
+    const id = location.hash.slice(1);
+    return { hashed: id !== "", rule: rules.find((r) => r.id === id) ?? null };
+  });
+  const [tab, setTab] = useState<Tab>(() =>
+    arrival.rule === null ? "common" : tabOf(arrival.rule, household),
+  );
+  // The rule chosen from the open tab, or null for none yet.
+  const [chosen, setChosen] = useState<string | null>(arrival.rule?.id ?? null);
+  // On a phone, whether the chosen rule's sheet is open.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<CommonSort>("category");
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [editor, setEditor] = useState<{ editing: Editing } | null>(null);
+  // What opened the sheet and the editor, for focus to go back to once each is gone.
+  const rowOpener = useRef<HTMLElement | null>(null);
+  const editOpener = useRef<HTMLElement | null>(null);
+  const panelHeading = useRef<HTMLHeadingElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
   const uncategorisedLeft = useMemo(() => uncategorisedCount(rows), [rows]);
   const stats = useMemo(() => ruleStats(rules, rows, categories), [rules, rows, categories]);
-  const positions = new Map(rules.map((rule, index) => [rule.id, index + 1]));
+  const overlaps = commonOverlaps(store, lens);
+  const counts = useMemo((): Record<Tab, number> => {
+    const bands = bandsOf(rules, household);
+    return {
+      "between-us": bands["between-us"].length,
+      common: bands.common.length,
+      "date-ranges": bands["date-ranges"].length,
+    };
+  }, [rules, household]);
 
-  // Arriving with a rule's id in the address: that rule takes focus instead of the heading,
-  // once. The id is taken out of the address, so another lens or a later visit starts at the
-  // top.
-  useEffect(() => {
-    const target = location.hash.slice(1);
-    if (target === "") return;
-    history.replaceState(history.state, "", location.pathname);
-    // Only a rule of this lens: the hash names nothing else on this screen.
-    const element = rules.some((r) => r.id === target) ? document.getElementById(target) : null;
-    if (element === null) {
-      headingRef.current?.focus();
-      return;
+  const look = useMemo((): ListLook => {
+    const takes = new Map(stats.map((s) => [s.id, s.takes]));
+    const titles = new Map(rules.map((r) => [r.id, titleOf(r, categories)]));
+    const titleOfId = (id: string): string => {
+      const title = titles.get(id);
+      if (title === undefined) throw new Error("a rule named is not among the lens's rules");
+      return title;
+    };
+    return {
+      titleOf: (rule) => titleOfId(rule.id),
+      wordsOf,
+      categoryOf: (rule) => categoryState(rule.category, categories),
+      takesOf: (rule) => {
+        const n = takes.get(rule.id);
+        if (n === undefined) throw new Error("a rule has no counts");
+        return n;
+      },
+      sharedOf: (rule) =>
+        overlapsOfRule(overlaps, rule.id).map((o) => ({
+          other: o.other,
+          title: titleOfId(o.other),
+          count: o.transactions.length,
+        })),
+    };
+  }, [rules, stats, overlaps, categories, wordsOf]);
+  const commonLook = useMemo(
+    (): CommonLook => ({
+      nameOf: look.titleOf,
+      wordsOf: ruleWords,
+      categoryNameOf: (rule) => categoryLabel(look.categoryOf(rule)),
+      takesOf: look.takesOf,
+    }),
+    [look, ruleWords],
+  );
+
+  const inTab = useMemo(() => rulesOfTab(rules, tab, household), [rules, tab, household]);
+  const shown = useMemo((): Rule[] => {
+    switch (tab) {
+      case "between-us":
+        return inTab;
+      case "common":
+        return commonView(inTab, query, sort, commonLook);
+      case "date-ranges":
+        return newestFirst(inTab);
     }
-    element.scrollIntoView({ block: "start" });
-    element.focus({ preventScroll: true });
-  }, [headingRef, rules]);
+  }, [tab, inTab, query, sort, commonLook]);
+  const chosenRule = inTab.find((r) => r.id === chosen) ?? null;
+  // On a laptop a rule is always read while the tab shows one: the chosen one, or the first.
+  // On a phone, the chosen one while its sheet is open.
+  const read =
+    wide === true
+      ? (chosenRule ?? shown[0] ?? null)
+      : wide === false && sheetOpen
+        ? chosenRule
+        : null;
+  const reading = useMemo(
+    () =>
+      read === null
+        ? null
+        : readingOf(read, { rules, rows, stats, overlaps, categories, names, household }),
+    [read, rules, rows, stats, overlaps, categories, names, household],
+  );
+
+  // A chosen rule that an edit moved to another tab is followed there.
+  useEffect(() => {
+    const rule = rules.find((r) => r.id === chosen);
+    if (rule === undefined) return;
+    const its = tabOf(rule, household);
+    if (its !== tab) setTab(its);
+  }, [chosen, rules, household, tab]);
+
+  // A rule reached from elsewhere, on a laptop: focus goes to its title beside the list, and
+  // its row is scrolled into view.
+  const showRead = (id: string): void => {
+    panelHeading.current?.focus({ preventScroll: true });
+    listRef.current
+      ?.querySelector(`[data-rule="${CSS.escape(id)}"]`)
+      ?.scrollIntoView({ block: "nearest" });
+  };
+
+  // Once the width is known, an arrival with a rule's id is shown as a laptop or a phone
+  // shows a rule. The id is taken out of the address, so another lens or a later visit
+  // starts afresh. An id of no rule in this lens leaves focus on the title.
+  const arrived = useRef(false);
+  useEffect(() => {
+    if (wide === null || arrived.current) return;
+    arrived.current = true;
+    if (!arrival.hashed) return;
+    history.replaceState(history.state, "", location.pathname);
+    if (arrival.rule === null) headingRef.current?.focus();
+    else if (wide) showRead(arrival.rule.id);
+    else setSheetOpen(true);
+  });
+
+  // "Open" on an overlap, from the panel: once the other rule is drawn, it is shown as an
+  // arrival is. In a sheet, the sheet moves focus itself.
+  const openedOther = useRef<string | null>(null);
+  useEffect(() => {
+    const id = openedOther.current;
+    if (id === null) return;
+    openedOther.current = null;
+    showRead(id);
+  });
+  const openOther = (id: string): void => {
+    if (wide === true) openedOther.current = id;
+    setChosen(id);
+  };
+
+  const chooseTab = (next: Tab): void => {
+    setTab(next);
+    setChosen(null);
+  };
+
+  const choose = (rule: Rule, element: HTMLElement): void => {
+    setChosen(rule.id);
+    if (wide === false) {
+      rowOpener.current = element;
+      setSheetOpen(true);
+    }
+  };
 
   const openEditor = (editing: Editing, element: HTMLElement): void => {
-    opener.current = element;
+    editOpener.current = element;
+    // The rule edited stays chosen, so if the edit moves it to another tab, it is followed.
+    if (editing !== null) setChosen(editing.rule.id);
     setNotice(null);
     setEditor({ editing });
   };
 
-  const returnFocus = (): void => {
-    const element = opener.current;
-    if (element?.isConnected === true) element.focus();
+  const focusBack = (opener: HTMLElement | null): void => {
+    if (opener?.isConnected === true) opener.focus();
     else headingRef.current?.focus();
   };
 
-  const editing = editor?.editing ?? null;
+  const edit = (element: HTMLElement): void => {
+    if (reading === null) throw new Error("Edit was pressed with no rule read");
+    const { rule } = reading;
+    openEditor({ rule, position: rules.findIndex((r) => r.id === rule.id) + 1 }, element);
+  };
 
   return (
-    <div className={styles.screen}>
-      <h1 ref={headingRef} tabIndex={-1}>
-        {labels.rules}
-      </h1>
-
-      <div role="group" aria-label={rulesCopy.views} className={styles.actions}>
-        {(["order", "category"] as const).map((v) => (
-          <button
-            key={v}
-            type="button"
-            className={controls.button}
-            aria-pressed={view === v}
-            onClick={() => setView(v)}
-          >
-            {v === "order" ? rulesCopy.inOrder : rulesCopy.byCategory}
-          </button>
-        ))}
+    <div ref={screenRef} className={styles.screen}>
+      <div className={styles.head}>
+        <h1 ref={headingRef} tabIndex={-1}>
+          {labels.rules}
+        </h1>
+        <button
+          type="button"
+          className={controls.button}
+          onClick={(event) => openEditor(null, event.currentTarget)}
+        >
+          {rulesCopy.add}
+        </button>
       </div>
+
+      <RuleTabs tab={tab} counts={counts} overlapping={overlaps.length} onTab={chooseTab} />
 
       {/* Always on the page, so its words are heard when they arrive. */}
       <SaveStatus
@@ -116,40 +268,37 @@ export function Rules(props: ScreenProps) {
         reloadLabel={notice?.reloadLabel ?? null}
       />
 
-      {rules.length === 0 ? (
-        <p>{rulesCopy.empty}</p>
-      ) : view === "category" ? (
-        <ByCategory rules={rules} categories={categories} wordsOf={wordsOf} />
-      ) : (
-        <ol className={styles.list}>
-          {rules.map((rule, index) => {
-            const ruleStat = stats[index];
-            if (ruleStat === undefined) throw new Error("a rule has no counts");
-            const shadowedBy = ruleStat.shadowedBy;
-            return (
-              <RuleItem
-                key={rule.id}
-                rule={rule}
-                position={index + 1}
-                words={wordsOf(rule)}
-                category={categoryState(rule.category, categories)}
-                stats={ruleStat}
-                shadowPosition={shadowedBy === null ? null : (positions.get(shadowedBy) ?? null)}
-                onEdit={(element) => openEditor({ rule, position: index + 1 }, element)}
-              />
-            );
-          })}
-        </ol>
-      )}
-
-      <div className={styles.actions}>
-        <button
-          type="button"
-          className={controls.button}
-          onClick={(event) => openEditor(null, event.currentTarget)}
-        >
-          {rulesCopy.add}
-        </button>
+      <div className={wide === true ? `${styles.body} ${styles.beside}` : styles.body}>
+        <div ref={listRef} className={styles.lists}>
+          {tab === "common" && inTab.length > 0 ? (
+            <CommonFind query={query} sort={sort} onQuery={setQuery} onSort={setSort} />
+          ) : null}
+          {inTab.length === 0 ? (
+            <p className={styles.hint}>{rulesCopy.emptyTab}</p>
+          ) : shown.length === 0 ? (
+            <p className={styles.hint}>{rulesCopy.noMatch}</p>
+          ) : (
+            <RuleList
+              tab={tab}
+              rules={shown}
+              wide={wide === true}
+              current={wide === true ? (read?.id ?? null) : null}
+              panelId={panelId}
+              look={look}
+              onChoose={choose}
+            />
+          )}
+        </div>
+        {wide === true && reading !== null ? (
+          <RulePanel
+            id={panelId}
+            reading={reading}
+            household={household}
+            headingRef={panelHeading}
+            onEdit={edit}
+            onOpen={openOther}
+          />
+        ) : null}
       </div>
 
       <p
@@ -160,10 +309,21 @@ export function Rules(props: ScreenProps) {
         {rulesCopy.uncategorised(uncategorisedLeft)}
       </p>
 
+      {wide === false && reading !== null ? (
+        <RuleSheet
+          reading={reading}
+          household={household}
+          onEdit={edit}
+          onOpen={openOther}
+          onClose={() => setSheetOpen(false)}
+          returnFocus={() => focusBack(rowOpener.current)}
+        />
+      ) : null}
+
       {editor === null ? null : (
         <RuleEditor
-          editing={editing}
-          wordsOf={wordsOf}
+          editing={editor.editing}
+          wordsOf={ruleWords}
           store={store}
           lens={lens}
           api={props.api}
@@ -175,7 +335,7 @@ export function Rules(props: ScreenProps) {
             setNotice(told(text));
           }}
           onClose={() => setEditor(null)}
-          returnFocus={returnFocus}
+          returnFocus={() => focusBack(editOpener.current)}
         />
       )}
     </div>

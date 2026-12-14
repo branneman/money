@@ -11,7 +11,7 @@ import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
 import { categoryState } from "./change.ts";
 import type { Field, HeldAsIs, Problems, RuleForm } from "./form.ts";
-import { categoryLabel } from "./RuleItem.tsx";
+import { categoryLabel } from "./category-label.ts";
 import { FieldProblem } from "./RuleFields.tsx";
 import type { Update } from "./RuleFields.tsx";
 import styles from "./Rules.module.css";

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { inboxCopy, tableCopy } from "./copy.ts";
+import { inboxCopy, rulesCopy, tableCopy } from "./copy.ts";
 
 // Every string and template literal in a TypeScript source, comments left out. A template
 // gives its text with each ${…} as "…", and the strings inside the ${…} on their own.
@@ -159,4 +159,16 @@ test("the suggestion says only what its how makes true", () => {
     inboxCopy.suggestion("Eating out", 1, "rule"),
     "1 other from this counterparty is Eating out, set by a rule.",
   );
+});
+
+test("a rule's place in Between us is said in words up to nine, in figures after", () => {
+  assert.equal(rulesCopy.checked(2, 3), "checked second of three");
+  assert.equal(rulesCopy.checked(1, 1), "checked first of one");
+  assert.equal(rulesCopy.checked(9, 12), "checked ninth of 12");
+  assert.equal(rulesCopy.checked(11, 23), "checked 11th of 23");
+  assert.equal(rulesCopy.checked(21, 23), "checked 21st of 23");
+  assert.equal(rulesCopy.checked(22, 23), "checked 22nd of 23");
+  assert.equal(rulesCopy.checked(13, 23), "checked 13th of 23");
+  assert.equal(rulesCopy.checked(103, 112), "checked 103rd of 112");
+  assert.equal(rulesCopy.checked(112, 112), "checked 112th of 112");
 });

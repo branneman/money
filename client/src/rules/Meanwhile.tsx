@@ -5,7 +5,7 @@ import type { Category, Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
 import sheet from "../ui/Sheet.module.css";
 import { categoryState } from "./change.ts";
-import { categoryLabel } from "./RuleItem.tsx";
+import { categoryLabel } from "./category-label.ts";
 import styles from "./Rules.module.css";
 
 export function Meanwhile({

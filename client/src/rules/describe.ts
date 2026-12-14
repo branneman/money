@@ -6,8 +6,8 @@ import type { Household } from "../household.ts";
 
 // A counterparty account that is one of the household's is named by its key under its owners,
 // the accounts of one set of owners together, in the order the first of each appears; anyone
-// else's stays as stored, in its place.
-const accountsWords = (numbers: readonly string[], household: Household): string => {
+// else's stays as stored, in its place. A rule read beside the list says them the same way.
+export const accountsWords = (numbers: readonly string[], household: Household): string => {
   const items: ({ owners: string[]; keys: string[] } | string)[] = [];
   for (const number of numbers) {
     const account = householdAccountOf(number, household);

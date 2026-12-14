@@ -3,7 +3,15 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    max-inline-size: 48rem;
+  }
+
+  /* The title, and Add a rule at its end. */
+  .head {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
   }
 
   .line,
@@ -14,7 +22,8 @@
     overflow-wrap: anywhere;
   }
 
-  .hint {
+  .hint,
+  .muted {
     color: var(--color-ink-muted);
   }
 
@@ -35,44 +44,314 @@
     gap: var(--space-2);
   }
 
-  /* The ordered list, on a panel: one rule a square row, a rule line between them, its
-     number in its heading. The list by category is drawn alike. */
-  .list,
-  .plain {
-    margin: 0;
-    padding: 0 var(--space-4);
-    border-radius: var(--radius-panel);
-    background-color: var(--color-panel);
-    list-style: none;
-  }
-
-  .rule {
+  /* The tabs: keys in a row with › between them, and the open tab's line under them. A
+     tab's count is muted, and on the key that is down takes the key's own colour. */
+  .tabs {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    padding-block: var(--space-4);
-    container-type: inline-size;
-    scroll-margin-block-start: var(--space-4);
   }
 
-  .rule + .rule,
-  .entry + .entry {
+  .tabKeys {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .tabStep {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .tab {
+    gap: 0.4em;
+  }
+
+  .tabCount {
+    color: var(--color-ink-muted);
+    font-weight: 400;
+  }
+
+  .tab[aria-pressed="true"] .tabCount {
+    color: inherit;
+  }
+
+  .tabsBetween {
+    color: var(--color-ink-muted);
+  }
+
+  /* Common's rules overlap: the dot before its name, which a count and hidden words go
+     with. */
+  .signal {
+    composes: signalDot from "../ui/controls.module.css";
+  }
+
+  /* The list, and on a laptop the rule beside it: the list takes three parts of the width,
+     the rule two, and the rule stays in view while a long list scrolls. */
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .beside {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .lists {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-inline-size: 0;
+  }
+
+  /* Common's search and sort, side by side when they fit. */
+  .find {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: flex-end;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .label {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .search {
+    flex: 1 1 16em;
+  }
+
+  /* The rows on a panel; the rows themselves are square, a rule between each, as the
+     transactions are. */
+  .list {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
+  }
+
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rows > li + li {
     border-block-start: var(--border-width) solid var(--color-rule);
   }
 
-  .ruleHeading,
-  .groupHeading,
+  /* The rule read beside the list: its row ringed in ink. A choice is not something that
+     needs a hand, so it never takes the signal. */
+  .chosen {
+    outline: var(--focus-width) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  /* Each row is a key that opens its rule. On a phone it is two lines: what the rule is
+     called and what it takes, then its words in small muted type, cut where they do not
+     fit; its sheet has them all. */
+  .row {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    min-block-size: var(--hit-min);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-1);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .first {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .first > .title,
+  .first > .category {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .second {
+    overflow: hidden;
+    color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .order {
+    color: var(--color-ink-muted);
+  }
+
+  .title {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .takes {
+    margin-inline-start: auto;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  /* An overlap, a line of the row's own: it needs a hand. */
+  .shared {
+    composes: signalDot from "../ui/controls.module.css";
+    overflow-wrap: anywhere;
+  }
+
+  .heads {
+    display: none;
+  }
+
+  /* On a laptop the cells line up under the column heads, each list with its own columns.
+     The category and the count are as wide as most of what they hold, and what is left goes
+     to the rule's words, which wrap rather than being cut: the panel is there to read a
+     rule, but the list should not hide what tells two rules apart. */
+  .betweenUs {
+    --columns: 1.5em minmax(0, 1fr) minmax(0, 10em) 4em;
+  }
+
+  .common {
+    --columns: minmax(0, 11em) minmax(0, 1fr) 4em;
+  }
+
+  .dateRanges {
+    --columns: minmax(0, 1fr) minmax(0, 10em) 4em;
+  }
+
+  .wideList .heads,
+  .wideList .row {
+    display: grid;
+    grid-template-columns: var(--columns);
+    gap: 0 var(--space-3);
+  }
+
+  .wideList .heads {
+    align-items: center;
+    min-block-size: var(--row);
+    padding-inline: var(--space-1);
+    border-block-end: var(--border-width) solid var(--color-ink);
+    color: var(--color-ink-muted);
+    font-weight: 600;
+  }
+
+  /* Smaller words, on the rows' own columns: the columns are in em at the rows' size. */
+  .wideList .heads > span {
+    font-size: var(--text-xs);
+  }
+
+  .wideList .row {
+    align-items: baseline;
+    min-block-size: var(--row);
+    padding-block: var(--space-1);
+  }
+
+  .wideList .shared {
+    grid-column: 1 / -1;
+  }
+
+  .ruleCell {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .words {
+    color: var(--color-ink-muted);
+  }
+
+  .when,
+  .category {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The rule read beside the list. */
+  .panel {
+    position: sticky;
+    inset-block-start: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-block-size: calc(100dvh - 2 * var(--space-4));
+    padding: var(--space-4);
+    overflow-y: auto;
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
+  }
+
+  .panelTop {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .titles {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+  }
+
+  /* Where the rule is checked, small and muted above its title, as in a sheet. */
+  .place {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+  }
+
+  .panelTitle {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    overflow-wrap: anywhere;
+  }
+
+  /* Script moves focus here when a rule is reached from elsewhere; its row is ringed. */
+  .panelTitle:focus {
+    outline: none;
+  }
+
+  /* What it takes and why, under its conditions, set off by a rule. */
+  .part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .sharedWith,
+  .latest {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .subheading,
   .previewHeading {
     margin: 0;
     font-size: var(--text-base);
     line-height: var(--leading-base);
     overflow-wrap: anywhere;
-  }
-
-  /* Reached from "Open the rule that set it": the ring shows which rule, even after a click. */
-  .ruleHeading:focus {
-    outline: var(--focus-width) solid var(--color-focus);
-    outline-offset: var(--focus-offset);
   }
 
   /* The other person's version of the rule being edited, set off from the fields. */
@@ -106,23 +385,6 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-2);
-  }
-
-  /* Grouped by category. */
-  .categoryGroup {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .entry {
-    display: flex;
-    flex-direction: column;
-    padding-block: var(--space-2);
-  }
-
-  .entryName {
-    font-weight: 600;
   }
 
   /* The editor: radio buttons in a row when they fit, the folded fields, and pairs of fields
