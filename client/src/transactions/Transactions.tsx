@@ -14,6 +14,7 @@ import { SaveStatus } from "../app/SaveStatus.tsx";
 import { labels, tableCopy } from "../copy.ts";
 import { rowsOf } from "../data/rows.ts";
 import { formatAmount } from "../format.ts";
+import { householdOf } from "../household.ts";
 import { inUse } from "../inbox/queue.ts";
 import controls from "../ui/controls.module.css";
 import { textWidth, useFaces } from "../ui/text-width.ts";
@@ -120,6 +121,8 @@ export function Transactions(props: ScreenProps) {
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
   const { accountNumbers } = store.data;
+  // For the words of the rule that categorised a transaction.
+  const household = useMemo(() => householdOf(store.data), [store.data]);
   const result = useMemo(
     () => query(rows, effective, SORTS[sortKey], accountNumbers),
     [rows, effective, sortKey, accountNumbers],
@@ -323,6 +326,7 @@ export function Transactions(props: ScreenProps) {
           row={openRow}
           lenses={store.data.lenses}
           accountNumbers={store.data.accountNumbers}
+          household={household}
           rules={store.data.rules[lens.key]?.rules ?? []}
           categories={categories}
           names={names}

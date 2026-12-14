@@ -35,6 +35,12 @@ export const matchWords = {
   counterpartyContains: (phrases: string) => `counterparty contains ${phrases}`,
   counterpartyMatches: (pattern: string) => `counterparty matches "${pattern}"`,
   counterpartyAccounts: (accounts: string) => `counterparty account ${accounts}`,
+  // A household account's keys under their owners: "Mila's bnka-mila", "our bnka-joint". One
+  // owner is named, several are "our", as the lenses say Mine and Ours.
+  ownedAccounts: (owners: readonly string[], keys: string) =>
+    owners.length === 1
+      ? `${owners[0].charAt(0).toUpperCase()}${owners[0].slice(1)}'s ${keys}`
+      : `our ${keys}`,
   descriptionContains: (phrases: string) => `description contains ${phrases}`,
   descriptionMatches: (pattern: string) => `description matches "${pattern}"`,
   amountAtLeast: (amount: string) => `amount at least ${amount}`,
@@ -392,7 +398,7 @@ export const rulesCopy = {
   dateTo: "To",
   counterpartyAccounts: "Counterparty account",
   counterpartyAccountsHint:
-    "One or more, separated by commas. One of your own accounts can be given by its key.",
+    "One or more, separated by commas. Any of the household's accounts can be given by its key.",
   name: "Name",
   takesOver: "On those days it takes over",
   takesOverHint: "None ticked: every transaction on those days.",

@@ -12,6 +12,7 @@ import { rulesCopy, tableCopy } from "../copy.ts";
 import type { RuleEdit } from "../data/edits.ts";
 import { newId } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
+import { householdOf } from "../household.ts";
 import { told } from "../transactions/use-override-save.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
 import controls from "../ui/controls.module.css";
@@ -69,12 +70,13 @@ export function RuleEditor({
   returnFocus: () => void;
 }) {
   const id = useId();
+  const household = useMemo(() => householdOf(store.data), [store.data]);
   const [ruleId] = useState(
     () => editing?.rule.id ?? newId("r", (bytes) => crypto.getRandomValues(bytes)),
   );
   // Null for a rule the fields cannot hold; it can still be deleted.
   const [initial] = useState<RuleForm | null>(() =>
-    editing === null ? emptyForm() : formOf(editing.rule, store.data.accountNumbers),
+    editing === null ? emptyForm() : formOf(editing.rule, household),
   );
   const [form, setForm] = useState<RuleForm>(() => initial ?? emptyForm());
   const [mode, setMode] = useState<Mode>("edit");
@@ -101,15 +103,14 @@ export function RuleEditor({
 
   // The fields say their problems as they are typed, once Save has been tried; the preview
   // follows the typing as soon as it can.
-  const { accountNumbers } = store.data;
-  const now = ruleOf(form, ruleId, lens.accounts, accountNumbers, base);
+  const now = ruleOf(form, ruleId, lens.accounts, household, base);
   const problems = tried && !now.ok ? now.problems : {};
   // Save was tried with fields to change: the status line says so, as a problem.
   const summaryShown = tried && !now.ok && mode === "edit";
   const deferred = useDeferredValue(form);
   const made = useMemo(
-    () => ruleOf(deferred, ruleId, lens.accounts, accountNumbers, base),
-    [deferred, ruleId, lens.accounts, accountNumbers, base],
+    () => ruleOf(deferred, ruleId, lens.accounts, household, base),
+    [deferred, ruleId, lens.accounts, household, base],
   );
   const change = useMemo((): RulePreview | null => {
     if (mode === "delete") return previewOf({ kind: "remove", id: ruleId });

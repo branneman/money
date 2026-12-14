@@ -11,6 +11,7 @@ import type { ScreenProps } from "../app/screen.ts";
 import { SaveStatus } from "../app/SaveStatus.tsx";
 import { labels, rulesCopy, tableCopy } from "../copy.ts";
 import { rowsOf } from "../data/rows.ts";
+import { householdOf } from "../household.ts";
 import { uncategorisedCount } from "../inbox/queue.ts";
 import { told } from "../transactions/use-override-save.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
@@ -56,10 +57,10 @@ export function Rules(props: ScreenProps) {
       category === null ? tableCopy.uncategorised : (names.get(category) ?? category),
     [names],
   );
-  const { accountNumbers } = store.data;
+  const household = useMemo(() => householdOf(store.data), [store.data]);
   const wordsOf = useCallback(
-    (rule: Rule): string => describeMatch(rule.match, names, accountNumbers),
-    [names, accountNumbers],
+    (rule: Rule): string => describeMatch(rule.match, names, household),
+    [names, household],
   );
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);

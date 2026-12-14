@@ -7,6 +7,7 @@ import type { Category, OwnerSet, Rule } from "@money/shared";
 import { SaveStatus } from "../app/SaveStatus.tsx";
 import { sheetCopy, tableCopy } from "../copy.ts";
 import { formatAmount, formatDate, formatDateTime } from "../format.ts";
+import type { Household } from "../household.ts";
 import { describeMatch } from "../rules/describe.ts";
 import controls from "../ui/controls.module.css";
 import { Sheet } from "../ui/Sheet.tsx";
@@ -23,6 +24,7 @@ export function TransactionSheet({
   row,
   lenses,
   accountNumbers,
+  household,
   rules,
   categories,
   names,
@@ -39,6 +41,8 @@ export function TransactionSheet({
   // The person's lenses and their accounts' numbers, for where the money went.
   lenses: readonly OwnerSet[];
   accountNumbers: Readonly<Record<string, string>>;
+  // Every household account, for the words of a rule.
+  household: Household;
   rules: readonly Rule[];
   categories: readonly Category[];
   // Category ids, and the uncategorised mark, to the words for them, for a rule in words.
@@ -93,7 +97,7 @@ export function TransactionSheet({
           sheetCopy.byRule(
             why.position,
             why.rule.name,
-            describeMatch(why.rule.match, names, accountNumbers),
+            describeMatch(why.rule.match, names, household),
           ),
         ];
       case "none":

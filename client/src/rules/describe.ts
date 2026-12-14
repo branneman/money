@@ -1,17 +1,42 @@
 import type { Match } from "@money/shared";
 import { copy, matchWords } from "../copy.ts";
 import { formatAmount, formatDate } from "../format.ts";
-import { ownKeyOf } from "../transactions/flow.ts";
+import { householdAccountOf } from "../household.ts";
+import type { Household } from "../household.ts";
 
-// `accountNumbers` is the account number of each of the person's own accounts, by key: a
-// counterparty account that is one of them is named by its key, as the table names it.
+// A counterparty account that is one of the household's is named by its key under its owners,
+// the accounts of one set of owners together, in the order the first of each appears; anyone
+// else's stays as stored, in its place.
+const accountsWords = (numbers: readonly string[], household: Household): string => {
+  const items: ({ owners: string[]; keys: string[] } | string)[] = [];
+  for (const number of numbers) {
+    const account = householdAccountOf(number, household);
+    if (account === null) {
+      items.push(number);
+      continue;
+    }
+    const group = items.find(
+      (item): item is { owners: string[]; keys: string[] } =>
+        typeof item !== "string" && item.owners.join("+") === account.owners.join("+"),
+    );
+    if (group === undefined) items.push({ owners: account.owners, keys: [account.key] });
+    else group.keys.push(account.key);
+  }
+  return items
+    .map((item) =>
+      typeof item === "string"
+        ? item
+        : matchWords.ownedAccounts(item.owners, item.keys.join(matchWords.or)),
+    )
+    .join(matchWords.or);
+};
+
 export const describeMatch = (
   match: Match,
   names: ReadonlyMap<string, string>,
-  accountNumbers: Readonly<Record<string, string>>,
+  household: Household,
 ): string => {
   const name = (key: string): string => names.get(key) ?? key;
-  const account = (number: string): string => ownKeyOf(number, accountNumbers) ?? number;
   const quoted = (list: readonly string[]): string =>
     list.map(matchWords.quote).join(matchWords.or);
   const phrases: string[] = [];
@@ -25,7 +50,7 @@ export const describeMatch = (
     phrases.push(matchWords.counterpartyMatches(match.counterparty_name));
   if (match.counterparty_accounts !== undefined)
     phrases.push(
-      matchWords.counterpartyAccounts(match.counterparty_accounts.map(account).join(matchWords.or)),
+      matchWords.counterpartyAccounts(accountsWords(match.counterparty_accounts, household)),
     );
   if (match.description_contains !== undefined)
     phrases.push(matchWords.descriptionContains(quoted(match.description_contains)));
