@@ -27,7 +27,7 @@ import {
   addable,
   checkedPlaces,
   editTab,
-  placeOf,
+  placeLine,
   ruleEditOf,
   sentChecked,
   withCondition,
@@ -328,7 +328,7 @@ export function useRuleEdit({
   );
 
   return {
-    place: placeOf(base, tab, household),
+    place: placeLine(editing, tab, household),
     title: base === null ? rulesCopy.newTitle : titleOf(base, categories),
     actions,
     body: content,

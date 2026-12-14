@@ -38,6 +38,9 @@ export type EditState = {
   notice: Notice | null;
   // The other person saved first: Save applies the edit again, on top of theirs.
   again: boolean;
+  // For a new rule, the tab it was shaped for, the one open when "Add a rule" was pressed;
+  // null for a rule that was there.
+  shapedFor: Tab | null;
 };
 
 const begun = {
@@ -56,13 +59,14 @@ export const editingOf = (rule: Rule, household: Household): EditState => {
     base: rule,
     form,
     shown: form === null ? [] : conditionsShown(form),
+    shapedFor: null,
   };
 };
 
 // A new rule, shaped for the tab that was open when "Add a rule" was pressed.
 export const newEditing = (tab: Tab, categories: readonly Category[], id: string): EditState => {
   const { form, shown } = shapedFor(tab, categories);
-  return { ...begun, id, base: null, form, shown };
+  return { ...begun, id, base: null, form, shown, shapedFor: tab };
 };
 
 const dated = (form: RuleForm): boolean => form.dateFrom !== "" || form.dateTo !== "";
@@ -151,9 +155,18 @@ export const editTab = (editing: EditState, household: Household): Tab => {
 };
 
 // The line above the edit's title: the rule's tab while the fields keep it there, the tab it
-// moves to once they do not, and for a new rule the tab it goes in.
-export const placeOf = (base: Rule | null, tab: Tab, household: Household): string => {
+// moves to once they do not, and for a new rule the tab it goes in. A new rule shaped for
+// Between us or Date ranges goes in Common until it has a household account ticked or a date,
+// and says why, so the header is true from the first moment and the tab it was added from
+// does not seem to have been ignored. Named apart from the router's `placeOf`, which reads an
+// address.
+export const placeLine = (editing: EditState, tab: Tab, household: Household): string => {
+  const { base, shapedFor } = editing;
   const words = rulesCopy.tabs[tab];
-  if (base === null) return rulesCopy.goesIn(words);
+  if (base === null) {
+    if (tab === "common" && shapedFor === "between-us") return rulesCopy.goesInUntilTicked(words);
+    if (tab === "common" && shapedFor === "date-ranges") return rulesCopy.goesInUntilDated(words);
+    return rulesCopy.goesIn(words);
+  }
   return tabOf(base, household) === tab ? rulesCopy.editingIn(words) : rulesCopy.movesTo(words);
 };

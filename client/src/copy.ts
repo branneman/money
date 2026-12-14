@@ -444,6 +444,9 @@ export const rulesCopy = {
   editingIn: (tab: string) => `${tab} · editing`,
   movesTo: (tab: string) => `Moves to ${tab}`,
   goesIn: (tab: string) => `Goes in ${tab}`,
+  // A new rule added from Between us or Date ranges, before it has what puts it there.
+  goesInUntilTicked: (tab: string) => `Goes in ${tab} until a household account is ticked`,
+  goesInUntilDated: (tab: string) => `Goes in ${tab} until it has a date`,
   newTitle: "A new rule",
   addCondition: "Add a condition",
   // What "Add a condition" offers, each by name.

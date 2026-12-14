@@ -9,7 +9,7 @@ import {
   editingOf,
   editTab,
   newEditing,
-  placeOf,
+  placeLine,
   ruleEditOf,
   sentChecked,
   withCondition,
@@ -148,8 +148,25 @@ test("the edit's tab follows its fields, or is the rule's own when the fields ca
 });
 
 test("the edit's place says the tab, and follows the fields to another", () => {
-  const ours = rule("r-1", OURS);
-  assert.equal(placeOf(ours, "between-us", HOUSEHOLD), "Between us · editing");
-  assert.equal(placeOf(ours, "common", HOUSEHOLD), "Moves to Common");
-  assert.equal(placeOf(null, "date-ranges", HOUSEHOLD), "Goes in Date ranges");
+  const editing = editingOf(rule("r-1", OURS), HOUSEHOLD);
+  assert.equal(placeLine(editing, "between-us", HOUSEHOLD), "Between us · editing");
+  assert.equal(placeLine(editing, "common", HOUSEHOLD), "Moves to Common");
+});
+
+test("a new rule says the tab it goes in, and why it is Common until it has what it needs", () => {
+  const trip = newEditing("date-ranges", categories, "r-new");
+  assert.equal(placeLine(trip, "common", HOUSEHOLD), "Goes in Common until it has a date");
+  assert.equal(placeLine(trip, "date-ranges", HOUSEHOLD), "Goes in Date ranges");
+  const ours = newEditing("between-us", categories, "r-new");
+  assert.equal(
+    placeLine(ours, "common", HOUSEHOLD),
+    "Goes in Common until a household account is ticked",
+  );
+  assert.equal(placeLine(ours, "between-us", HOUSEHOLD), "Goes in Between us");
+  // Fields that put it in another tab still say that tab plainly.
+  assert.equal(placeLine(ours, "date-ranges", HOUSEHOLD), "Goes in Date ranges");
+  assert.equal(placeLine(trip, "between-us", HOUSEHOLD), "Goes in Between us");
+  // A rule added from Common is simply there.
+  const shop = newEditing("common", categories, "r-new");
+  assert.equal(placeLine(shop, "common", HOUSEHOLD), "Goes in Common");
 });
