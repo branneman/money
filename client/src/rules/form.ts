@@ -93,9 +93,10 @@ const accountsOf = (text: string): string[] =>
     .map((account) => account.trim())
     .filter((account) => account !== "");
 
-// Any household account, the other person's too, is given by key and shown by key; a rule holds
-// account numbers, which is what it matches, so both people see it take the same transactions.
-// A number of anyone else's is shown as stored.
+// Any household account the browser knows, the other person's too once its number has reached
+// the person, is given by key and shown by key; any other key is kept as typed and matches
+// nothing. A rule holds account numbers, which is what it matches, so both people see it take
+// the same transactions. A number of anyone else's is shown as stored.
 const accountsText = (stored: readonly string[], household: Household): string =>
   stored.map((account) => householdAccountOf(account, household)?.key ?? account).join(", ");
 

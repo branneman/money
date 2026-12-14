@@ -101,7 +101,8 @@ describe("lenses", { concurrency: true }, () => {
       assert.deepEqual(data.otherAccounts, {
         "bnka-solo": { owners: ["ana"], number: "NL00BNKA0000000001" },
       });
-      const elsewhere = JSON.stringify({ ...data, otherAccounts: null });
+      // The rule above is in ben's own set and spells the number as it likes, so it is left out.
+      const elsewhere = JSON.stringify({ ...data, otherAccounts: null, rules: null });
       assert.equal(elsewhere.includes("bnka-solo"), false);
       assert.equal(elsewhere.includes("NL00BNKA0000000001"), false);
     });
@@ -223,8 +224,11 @@ describe("lenses", { concurrency: true }, () => {
 
   test("a person taken off an account loses it on the next request, without a new login", async () => {
     await withWorld(async (world) => {
+      await nameSoloInSharedRules(world);
       const ben = await loggedIn(world, "ben");
-      assert.equal((await dataOf(world, ben)).transactions.length, 2);
+      const before = await dataOf(world, ben);
+      assert.equal(before.transactions.length, 2);
+      assert.deepEqual(Object.keys(before.otherAccounts), ["bnka-solo"]);
       const config = structuredClone(await worldConfig());
       config.accounts["bnka-shared"].owners = ["ana"];
       await world.writeConfig(config);
