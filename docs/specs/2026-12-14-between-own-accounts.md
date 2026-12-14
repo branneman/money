@@ -58,3 +58,34 @@ out itself.
 The household deletes the rules that only caught transfers between own accounts; the Rules
 screen shows which. `docs/app.md` says it is built: the Categories section, the calculation,
 the inbox, the transactions and the rules screens.
+
+## What moved while building
+
+[docs/app.md](../app.md) now says all of this as how the app is, under "Between own accounts"
+and the Inbox, Transactions and Rules screens.
+
+- **The sheet offers no category on one either.** The spec named only the selection bar. A
+  transaction's sheet, for a transfer between own accounts, shows no control to set or clear a
+  category by hand, and no rule to open: only Own accounts and the line saying why.
+- **The quiet weight is the muted ink**, not a lighter font, in the table's cell, the category
+  filter's chip and a group's header. The sheet's category line, Own accounts, is in the normal
+  ink, as any category there is.
+- **When every selected row is between own accounts**, the selection bar shows its line,
+  "n between own accounts are left as they are.", and no category to choose, since there is
+  nothing it could set. "Remove the hand-set categories" stays, unavailable, as for any
+  selection with none set by hand.
+- **The takes-none line sits in the rule's panel or sheet**, beside where the shadowed line
+  would be and with the same signal, not in the list's rows.
+- **Shadowing leaves own transfers out in general**, not only for a rule that matches nothing
+  else. A rule that takes none because an earlier rule takes everything else it matches, and
+  whose other matches are between own accounts, is shown as shadowed by that earlier rule.
+  Before, it showed no reason for taking none.
+- **The Common tab's overlaps leave them out too.** Two Common rules that share only transfers
+  between own accounts do not overlap, and an overlap, or the warning of an edit that would
+  make one, counts and lists only the rest. The spec did not mention overlaps; no rule sees
+  such a transfer, so none can be in dispute.
+- **The preview and the suggestion leave them out.** A transaction between own accounts before
+  or after a change is not a move, and the inbox's suggestion does not count one.
+- **The shape in code holds**, with two details: `categoriseAll` takes the set's own account
+  numbers as its fifth argument, and `categoriseOne`, which explains a single transaction,
+  returns only the assigned shape and leaves ruling out own accounts to its callers.
