@@ -64,7 +64,7 @@ test("search finds another of the person's own accounts by its key, as the table
       { key: "mila+tom", members: ["mila", "tom"], accounts: ["bnka-joint"] },
     ],
     accountNumbers: { "bnka-joint": "NL00BNKA0000000001", "bnka-mila": "NL00BNKA0000000002" },
-    otherAccounts: { "bnka-tom": { owners: ["tom"], number: "NL00BNKA0000000003" } },
+    otherAccounts: {},
   });
   const transfer = (id: string, date: string, account: string, theirs: string): Row =>
     row(id, date, -50, {
@@ -76,7 +76,7 @@ test("search finds another of the person's own accounts by its key, as the table
     transfer("mila-to-joint", "2025-07-01", "bnka-mila", "NL00 BNKA 0000 0000 01"),
     transfer("mila-to-joint-again", "2025-07-02", "bnka-mila", "nl00bnka0000000001"),
     transfer("joint-to-mila", "2025-07-03", "bnka-joint", "NL00BNKA0000000002"),
-    transfer("joint-to-someone", "2025-07-04", "bnka-joint", "NL00BNKA0000000003"),
+    transfer("joint-to-someone", "2025-07-04", "bnka-joint", "NL00BNKA0000000009"),
   ];
   const q = (search: string, accounts: string[] = []) =>
     ids(query(rows, { ...EMPTY_FILTERS, search, accounts }, sort, own));
@@ -86,11 +86,33 @@ test("search finds another of the person's own accounts by its key, as the table
   // With one account shown, another's key finds the transfers between the two.
   assert.deepEqual(q("bnka-joint", ["bnka-mila"]), ["mila-to-joint", "mila-to-joint-again"]);
   assert.deepEqual(q("joint", ["bnka-joint"]), []);
-  // The other person's account is found by its key too; an account of nobody's has no key.
-  assert.deepEqual(q("bnka-tom"), ["joint-to-someone"]);
-  assert.deepEqual(q("bnka-x"), []);
+  // An account number that is none of the person's own has no key to find.
+  assert.deepEqual(q("bnka"), ["mila-to-joint", "mila-to-joint-again", "joint-to-mila"]);
   // Without the person's accounts, only the name and the description are searched.
   assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, search: "bnka" }, sort, noOwn)), []);
+});
+
+test("search finds the other person's account by its key", () => {
+  const household = householdOf({
+    lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-mila"] }],
+    accountNumbers: { "bnka-mila": "NL00BNKA0000000002" },
+    otherAccounts: { "bnka-tom": { owners: ["tom"], number: "NL00BNKA0000000003" } },
+  });
+  const rows = [
+    row("to-tom", "2025-07-01", -50, {
+      account: "bnka-mila",
+      counterparty_name: "M. Example",
+      counterparty_account: "NL00 BNKA 0000 0000 03",
+    }),
+    row("to-nobody", "2025-07-02", -50, {
+      account: "bnka-mila",
+      counterparty_name: "M. Example",
+      counterparty_account: "NL00BNKA0000000009",
+    }),
+  ];
+  const q = (search: string) => ids(query(rows, { ...EMPTY_FILTERS, search }, sort, household));
+  assert.deepEqual(q("BNKA-TOM"), ["to-tom"]);
+  assert.deepEqual(q("bnka"), ["to-tom"]);
 });
 
 test("counterparty sort puts nulls last, descending too", () => {
