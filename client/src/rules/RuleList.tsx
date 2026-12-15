@@ -4,7 +4,7 @@
 // household's, after the built-in rule, which leads it unnumbered; Common leads with the
 // category and has a line for each rule it overlaps; a Date range's words start with its dates.
 // Common is searched and sorted above its list.
-import type { Match, Rule } from "@money/shared";
+import type { Rule } from "@money/shared";
 
 import { rulesCopy, tableCopy } from "../copy.ts";
 import type { Tab } from "../data/bands.ts";
@@ -13,66 +13,11 @@ import controls from "../ui/controls.module.css";
 import { OWN_RULE_ID } from "./built-in.ts";
 import { categoryLabel } from "./category-label.ts";
 import type { CategoryState } from "./change.ts";
-import { COMMON_SORTS, dateRangeWords } from "./lists.ts";
+import { cellsOf } from "./list-cells.ts";
+import type { Cells, ListLook } from "./list-cells.ts";
+import { COMMON_SORTS } from "./lists.ts";
 import type { CommonSort } from "./lists.ts";
-import type { SharedWith } from "./reading.ts";
 import styles from "./Rules.module.css";
-
-// What the list shows of a rule, as the screen looks it up.
-export type ListLook = {
-  // Its name, or its category's.
-  titleOf: (rule: Rule) => string;
-  wordsOf: (match: Match) => string;
-  categoryOf: (rule: Rule) => CategoryState;
-  takesOf: (rule: Rule) => number;
-  // The other Common rules it shares transactions with.
-  sharedOf: (rule: Rule) => SharedWith[];
-};
-
-type Cells = {
-  // Between us only: where it is checked.
-  order: number | null;
-  // Null in Common, which leads with the category.
-  title: string | null;
-  words: string;
-  category: CategoryState;
-  takes: number;
-  shared: SharedWith[];
-};
-
-const cellsOf = (tab: Tab, rule: Rule, index: number, look: ListLook): Cells => {
-  const category = look.categoryOf(rule);
-  const takes = look.takesOf(rule);
-  switch (tab) {
-    case "between-us":
-      return {
-        order: index + 1,
-        title: look.titleOf(rule),
-        words: look.wordsOf(rule.match),
-        category,
-        takes,
-        shared: [],
-      };
-    case "common":
-      return {
-        order: null,
-        title: null,
-        words: look.wordsOf(rule.match),
-        category,
-        takes,
-        shared: look.sharedOf(rule),
-      };
-    case "date-ranges":
-      return {
-        order: null,
-        title: look.titleOf(rule),
-        words: dateRangeWords(rule.match, look.wordsOf),
-        category,
-        takes,
-        shared: [],
-      };
-  }
-};
 
 const LAYOUTS: Readonly<Record<Tab, string>> = {
   "between-us": styles.betweenUs,
@@ -115,6 +60,13 @@ function Shared({ shared }: { shared: Cells["shared"] }) {
   ));
 }
 
+// Said under a rule's words when it takes none because all it matches is between own accounts.
+function OwnOnly({ cells }: { cells: Cells }) {
+  return cells.ownOnly ? (
+    <span className={`${styles.words} ${styles.problem} ${styles.idle}`}>{rulesCopy.ownOnly}</span>
+  ) : null;
+}
+
 function WideCells({ cells }: { cells: Cells }) {
   return (
     <>
@@ -124,13 +76,17 @@ function WideCells({ cells }: { cells: Cells }) {
       {cells.title === null ? (
         <>
           <CategoryName state={cells.category} />
-          <span className={styles.when}>{cells.words}</span>
+          <span className={styles.when}>
+            {cells.words}
+            <OwnOnly cells={cells} />
+          </span>
         </>
       ) : (
         <>
           <span className={styles.ruleCell}>
             <span className={styles.title}>{cells.title}</span>
             <span className={styles.words}>{cells.words}</span>
+            <OwnOnly cells={cells} />
           </span>
           <CategoryName state={cells.category} />
         </>
@@ -166,6 +122,7 @@ function PhoneCells({ cells }: { cells: Cells }) {
         )}
         {cells.words}
       </span>
+      <OwnOnly cells={cells} />
       <Shared shared={cells.shared} />
     </>
   );

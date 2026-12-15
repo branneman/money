@@ -63,6 +63,12 @@ export const editingOf = (rule: Rule, household: Household): EditState => {
   };
 };
 
+// The rule asked to be deleted, at the preview of what that changes.
+export const deletingOf = (rule: Rule, household: Household): EditState => ({
+  ...editingOf(rule, household),
+  mode: "delete",
+});
+
 // A new rule, shaped for the tab that was open when "Add a rule" was pressed.
 export const newEditing = (tab: Tab, categories: readonly Category[], id: string): EditState => {
   const { form, shown } = shapedFor(tab, categories);

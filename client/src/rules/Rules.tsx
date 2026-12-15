@@ -37,7 +37,7 @@ import type { Readable } from "./built-in.ts";
 import { categoryLabel } from "./category-label.ts";
 import { categoryState } from "./change.ts";
 import { describeMatch } from "./describe.ts";
-import { editingOf, newEditing } from "./editing.ts";
+import { deletingOf, editingOf, newEditing } from "./editing.ts";
 import type { EditState } from "./editing.ts";
 import { commonView, newestFirst, ruleRead, rulesOfTab } from "./lists.ts";
 import type { CommonLook, CommonSort } from "./lists.ts";
@@ -57,7 +57,7 @@ import { overlapTitlesIn, readingOf, sharedOf, titleOf, titlesIn } from "./readi
 import { useRuleEdit } from "./RuleEdit.tsx";
 import type { EditDone } from "./RuleEdit.tsx";
 import { CommonFind, RuleList } from "./RuleList.tsx";
-import type { ListLook } from "./RuleList.tsx";
+import type { ListLook } from "./list-cells.ts";
 import { builtInSide, goneSide, readSide, RulePanel, RuleSheet } from "./RulePanel.tsx";
 import type { Gone, Side } from "./RulePanel.tsx";
 import { RuleTabs } from "./RuleTabs.tsx";
@@ -187,6 +187,7 @@ export function Rules(props: ScreenProps) {
 
   const look = useMemo((): ListLook => {
     const takes = new Map(stats.map((s) => [s.id, s.takes]));
+    const ownOnly = new Set(stats.filter((s) => s.ownOnly).map((s) => s.id));
     const titleOfId = titlesIn(rules, categories);
     const overlapTitleOfId = overlapTitlesIn(rules, categories);
     return {
@@ -199,6 +200,7 @@ export function Rules(props: ScreenProps) {
         return n;
       },
       sharedOf: (rule) => sharedOf(overlapsOfRule(overlaps, rule.id), overlapTitleOfId),
+      ownOnlyOf: (rule) => ownOnly.has(rule.id),
     };
   }, [rules, stats, overlaps, categories, wordsOf]);
   const commonLook = useMemo(
@@ -340,6 +342,16 @@ export function Rules(props: ScreenProps) {
     if (wide === true) afterDraw.current = () => panelHeading.current?.focus();
   };
 
+  // "Delete this rule", on a rule the built-in rule made idle: the editor, at the deletion's
+  // preview, as Edit's own "Delete this rule" leads to.
+  const startDelete = (): void => {
+    if (reading === null) throw new Error("Delete was pressed with no rule read");
+    setGone(null);
+    setNotice(null);
+    setEditing(deletingOf(reading.rule, household));
+    if (wide === true) afterDraw.current = () => panelHeading.current?.focus();
+  };
+
   // "Add a rule": the editor, for a rule shaped for the open tab.
   const startNew = (element: HTMLElement): void => {
     opener.current = element;
@@ -407,6 +419,7 @@ export function Rules(props: ScreenProps) {
           household,
           editRef: editKey,
           onEdit: startEdit,
+          onDelete: reading.ownOnly ? startDelete : null,
           onOpen: openOther,
           onShowAll: () => props.navigate({ screen: "transactions", rule: reading.rule.id }),
         })

@@ -314,6 +314,10 @@
     color: var(--color-ink-muted);
   }
 
+  .idle {
+    display: block;
+  }
+
   .when,
   .category {
     min-inline-size: 0;

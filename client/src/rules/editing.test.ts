@@ -5,6 +5,7 @@ import type { Category, Rule } from "@money/shared";
 import { householdOf } from "../household.ts";
 import {
   addable,
+  deletingOf,
   checkedPlaces,
   editingOf,
   editTab,
@@ -169,4 +170,9 @@ test("a new rule says the tab it goes in, and why it is Common until it has what
   // A rule added from Common is simply there.
   const shop = newEditing("common", categories, "r-new");
   assert.equal(placeLine(shop, "common", HOUSEHOLD), "Goes in Common");
+});
+
+test("a deletion begins as the edit does, but at the preview of the deletion", () => {
+  const shop = rule("r-1", { counterparty_contains: ["shop"] });
+  assert.deepEqual(deletingOf(shop, HOUSEHOLD), { ...editingOf(shop, HOUSEHOLD), mode: "delete" });
 });

@@ -155,6 +155,7 @@ function RuleBody({
   household,
   onOpen,
   onShowAll,
+  onDelete,
 }: {
   reading: Reading;
   // On a laptop, the rule the other person deleted, read until then in this one's place.
@@ -162,6 +163,8 @@ function RuleBody({
   household: Household;
   onOpen: (ruleId: string) => void;
   onShowAll: () => void;
+  // Given for a rule made idle, which can go from here.
+  onDelete: (() => void) | null;
 }) {
   const { category } = reading;
   return (
@@ -193,6 +196,13 @@ function RuleBody({
           />
         ))}
         {reading.ownOnly ? <p className={styles.problem}>{rulesCopy.ownOnly}</p> : null}
+        {onDelete === null ? null : (
+          <p className={styles.line}>
+            <button type="button" className={controls.button} onClick={onDelete}>
+              {rulesCopy.delete}
+            </button>
+          </p>
+        )}
         {reading.shadowedBy === null ? null : (
           <p className={styles.problem}>{rulesCopy.shadowed(reading.shadowedBy)}</p>
         )}
@@ -214,6 +224,7 @@ export const readSide = ({
   household,
   editRef,
   onEdit,
+  onDelete,
   onOpen,
   onShowAll,
 }: {
@@ -223,6 +234,8 @@ export const readSide = ({
   // The Edit key, for focus to come back to when an edit is cancelled.
   editRef: Ref<HTMLButtonElement>;
   onEdit: () => void;
+  // Given when the rule is idle: the key that leads to the deletion's preview.
+  onDelete: (() => void) | null;
   // Another rule, chosen from this one.
   onOpen: (ruleId: string) => void;
   // Every transaction the rule takes, in Transactions.
@@ -243,6 +256,7 @@ export const readSide = ({
       household={household}
       onOpen={onOpen}
       onShowAll={onShowAll}
+      onDelete={onDelete}
     />
   ),
   shows: reading.rule.id,
