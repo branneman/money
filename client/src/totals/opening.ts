@@ -5,7 +5,12 @@ import { freshView, keptView } from "../transactions/remembered.ts";
 import type { View } from "../transactions/remembered.ts";
 import type { Opens } from "./table.ts";
 
-export const viewForCell = (opens: NonNullable<Opens>, from: string, to: string): View => ({
+export const viewForCell = (
+  opens: NonNullable<Opens>,
+  from: string,
+  to: string,
+  leaveOutOneOffs: boolean,
+): View => ({
   ...freshView([]),
   filters: {
     ...EMPTY_FILTERS,
@@ -13,6 +18,7 @@ export const viewForCell = (opens: NonNullable<Opens>, from: string, to: string)
     direction: opens.direction,
     from,
     to,
+    oneOffs: leaveOutOneOffs ? "without" : null,
   },
 });
 

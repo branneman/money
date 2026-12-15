@@ -345,6 +345,11 @@ export const oneOffCopy = {
   unmarked: (n: number) =>
     n === 1 ? "One-off mark removed." : `${formatCount(n)} one-off marks removed.`,
   noteSaved: "Note saved.",
+  // Under Totals' table: how many one-offs the months hold, or are left out.
+  holds: (n: number) =>
+    n === 1 ? "These months hold 1 one-off." : `These months hold ${formatCount(n)} one-offs.`,
+  leavingOut: (n: number) =>
+    n === 1 ? "Leaving out 1 one-off." : `Leaving out ${formatCount(n)} one-offs.`,
 } as const;
 
 // A dated rule, made from the table's date range.

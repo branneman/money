@@ -322,3 +322,10 @@ test("the one-offs' words count what they mark, and name who marked one and when
   assert.equal(oneOffCopy.unmarked(1), "One-off mark removed.");
   assert.equal(oneOffCopy.unmarked(3), "3 one-off marks removed.");
 });
+
+test("the one-offs' lines under Totals count them", () => {
+  assert.equal(oneOffCopy.holds(1), "These months hold 1 one-off.");
+  assert.equal(oneOffCopy.holds(3), "These months hold 3 one-offs.");
+  assert.equal(oneOffCopy.leavingOut(1), "Leaving out 1 one-off.");
+  assert.equal(oneOffCopy.leavingOut(3), "Leaving out 3 one-offs.");
+});

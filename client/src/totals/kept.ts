@@ -3,11 +3,12 @@
 // either view can take.
 import { addMonths, spanEnding } from "./months.ts";
 import type { Month } from "./months.ts";
+import type { Row } from "../transactions/query.ts";
 
 // How many months the span shows, and steps by.
 export const SPAN = 12;
 
-export type TotalsKept = { end: Month; month: Month | null };
+export type TotalsKept = { end: Month; month: Month | null; leaveOut: boolean };
 
 export const totalsKey = (lensKey: string): string => `money.totals.${lensKey}`;
 
@@ -23,12 +24,18 @@ export const totalsKeptOf = (
   earliest: Month | null,
 ): TotalsKept | null => {
   if (typeof value !== "object" || value === null) return null;
-  const { end, month } = value as Record<string, unknown>;
+  const { end, month, leaveOut } = value as Record<string, unknown>;
+  if (typeof leaveOut !== "boolean") return null;
   if (!isMonth(end) || !(month === null || isMonth(month))) return null;
   if (end > latest || (month !== null && month > addMonths(latest, 1))) return null;
   if (earliest !== null && (end < earliest || (month !== null && month < earliest))) return null;
-  return { end, month };
+  return { end, month, leaveOut };
 };
+
+// The switch in force: on, and the lens has a one-off to leave out. With none, it shows
+// nothing and leaves nothing out.
+export const leavesOutOneOffs = (on: boolean, rows: readonly Row[]): boolean =>
+  on && rows.some((row) => row.oneOff !== null);
 
 // The span's last month after a step of `by` months, never past the last complete month: a
 // span kept before a month ended steps to the latest, not past it.

@@ -51,7 +51,15 @@ const row = (
 
 const columns = ["2026-10", "2026-11", "2026-12"];
 const build = (rows: Row[], extra: Partial<Parameters<typeof totalsTable>[0]> = {}): TotalsTable =>
-  totalsTable({ rows, categories, columns, averaged: columns, earliest: "2026-10", ...extra });
+  totalsTable({
+    rows,
+    categories,
+    columns,
+    averaged: columns,
+    earliest: "2026-10",
+    leaveOutOneOffs: false,
+    ...extra,
+  });
 const line = (t: TotalsTable, kind: string, key?: string): Line => {
   const found = t.lines.find((l) => l.kind === kind && (key === undefined || l.key === key));
   assert.ok(found, `no line ${kind} ${key}`);
@@ -147,12 +155,20 @@ test("months before the lens's history are null, and perMonth averages the rest"
     columns: ["2026-01", "2026-02", "2026-03", "2026-04"],
     averaged,
     earliest: "2026-04",
+    leaveOutOneOffs: false,
   });
   const rent = line(t, "category", "rent");
   assert.deepEqual(rent.cells, [null, null, null, 9000]);
   assert.equal(rent.total, 18000);
   assert.equal(rent.perMonth, 2000);
-  const empty = totalsTable({ rows: [], categories, columns, averaged: columns, earliest: null });
+  const empty = totalsTable({
+    rows: [],
+    categories,
+    columns,
+    averaged: columns,
+    earliest: null,
+    leaveOutOneOffs: false,
+  });
   assert.deepEqual(line(empty, "spending").cells, [null, null, null]);
   assert.equal(line(empty, "spending").total, null);
   assert.equal(line(empty, "kept").perMonth, null);
@@ -172,6 +188,7 @@ test("a category with rows only in the averaged months still has a line", () => 
     columns: ["2026-12"],
     averaged: ["2026-09", "2026-10", "2026-11", "2026-12"],
     earliest: "2026-09",
+    leaveOutOneOffs: false,
   });
   const fuel = line(t, "category", "fuel");
   assert.deepEqual(fuel.cells, [0]);
@@ -248,6 +265,7 @@ test("per month is rounded once, from the exact quotient, to whole euros", () =>
     columns: months,
     averaged: months,
     earliest: "2026-01",
+    leaveOutOneOffs: false,
   });
   const groceries = line(t, "category", "groceries");
   assert.equal(groceries.perMonth, 11950);
@@ -281,4 +299,56 @@ test("rows outside the columns and the averaged months are left out altogether",
   );
   assert.equal(t.otherCurrencies, 0);
   assert.equal(t.hasUncategorised, false);
+});
+
+const MARK = {
+  transaction: { account: "joint", source: "api" as const, id: "x" },
+  by: "mila",
+  at: "x",
+};
+const marked = (r: Row): Row => ({ ...r, oneOff: MARK });
+
+test("with the switch off a one-off counts, and the table says how many the months hold", () => {
+  const t = build([
+    row("2026-11-03", -6000, "groceries"),
+    marked(row("2026-11-10", -4000, "groceries")),
+  ]);
+  assert.equal(line(t, "category", "groceries").cells[1], 10000);
+  assert.equal(t.oneOffs, 1);
+});
+
+test("with the switch on every number leaves the one-offs out", () => {
+  const t = build(
+    [row("2026-11-03", -6000, "groceries"), marked(row("2026-11-10", -4000, "groceries"))],
+    { leaveOutOneOffs: true },
+  );
+  assert.equal(line(t, "category", "groceries").cells[1], 6000);
+  assert.equal(line(t, "spending").cells[1], 6000);
+  assert.equal(line(t, "spending").total, 6000);
+  assert.equal(line(t, "spending").perMonth, 2000);
+  assert.equal(line(t, "kept").cells[1], -6000);
+  assert.equal(t.oneOffs, 1);
+});
+
+test("a one-off the table would not count is not counted", () => {
+  const own: Categorised = { own: true };
+  const t = build([
+    marked(row("2026-11-03", -100, own)),
+    marked(row("2026-11-03", -100, "tax")),
+    marked(row("2026-11-03", -100, "groceries", "GBP")),
+    marked(row("2026-02-03", -100, "groceries")),
+  ]);
+  assert.equal(t.oneOffs, 0);
+  assert.equal(build([marked(row("2026-11-03", -100, null))]).oneOffs, 1);
+});
+
+test("a category with only one-offs has no line with the switch on", () => {
+  const rows = [marked(row("2026-11-03", -4000, "groceries")), row("2026-11-04", -500, "fuel")];
+  const off = build(rows, { leaveOutOneOffs: true });
+  assert.equal(
+    off.lines.some((l) => l.kind === "category" && l.key === "groceries"),
+    false,
+  );
+  assert.ok(line(off, "category", "fuel"));
+  assert.ok(line(build(rows), "category", "groceries"));
 });

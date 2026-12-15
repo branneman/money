@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   averagedFor,
+  leavesOutOneOffs,
   monthOpens,
   monthSteps,
   openingMonth,
@@ -11,6 +12,7 @@ import {
   totalsKeptOf,
 } from "./kept.ts";
 import { spanEnding } from "./months.ts";
+import type { Row } from "../transactions/query.ts";
 
 const LATEST = "2026-11";
 const EARLIEST = "2024-03";
@@ -21,22 +23,35 @@ test("the totals are kept per lens, apart from the transactions' view", () => {
 });
 
 test("a kept span and month come back as they were", () => {
-  assert.deepEqual(totalsKeptOf({ end: "2025-11", month: null }, LATEST, EARLIEST), {
-    end: "2025-11",
-    month: null,
-  });
-  assert.deepEqual(totalsKeptOf({ end: LATEST, month: "2026-12" }, LATEST, EARLIEST), {
-    end: LATEST,
-    month: "2026-12",
-  });
-  assert.deepEqual(totalsKeptOf({ end: EARLIEST, month: EARLIEST }, LATEST, EARLIEST), {
-    end: EARLIEST,
-    month: EARLIEST,
-  });
+  assert.deepEqual(
+    totalsKeptOf({ end: "2025-11", month: null, leaveOut: true }, LATEST, EARLIEST),
+    {
+      end: "2025-11",
+      month: null,
+      leaveOut: true,
+    },
+  );
+  assert.deepEqual(
+    totalsKeptOf({ end: LATEST, month: "2026-12", leaveOut: false }, LATEST, EARLIEST),
+    {
+      end: LATEST,
+      month: "2026-12",
+      leaveOut: false,
+    },
+  );
+  assert.deepEqual(
+    totalsKeptOf({ end: EARLIEST, month: EARLIEST, leaveOut: false }, LATEST, EARLIEST),
+    {
+      end: EARLIEST,
+      month: EARLIEST,
+      leaveOut: false,
+    },
+  );
   // A lens with no transactions has no earliest month to hold them to.
-  assert.deepEqual(totalsKeptOf({ end: "2001-01", month: null }, LATEST, null), {
+  assert.deepEqual(totalsKeptOf({ end: "2001-01", month: null, leaveOut: false }, LATEST, null), {
     end: "2001-01",
     month: null,
+    leaveOut: false,
   });
 });
 
@@ -47,21 +62,24 @@ test("anything else kept is left unused", () => {
     "2025-11",
     [],
     {},
+    // The switch is missing, or not a boolean.
+    { end: "2025-11", month: null },
+    { end: "2025-11", month: null, leaveOut: "yes" },
     { end: "2025-11" },
     { month: null },
-    { end: "2025-13", month: null },
-    { end: "2025-1", month: null },
-    { end: "2025-11-01", month: null },
-    { end: 202511, month: null },
-    { end: "2025-11", month: "November" },
-    { end: "2025-11", month: 3 },
+    { end: "2025-13", month: null, leaveOut: false },
+    { end: "2025-1", month: null, leaveOut: false },
+    { end: "2025-11-01", month: null, leaveOut: false },
+    { end: 202511, month: null, leaveOut: false },
+    { end: "2025-11", month: "November", leaveOut: false },
+    { end: "2025-11", month: 3, leaveOut: false },
     // After the last complete month.
-    { end: "2026-12", month: null },
+    { end: "2026-12", month: null, leaveOut: false },
     // After the current month.
-    { end: LATEST, month: "2027-01" },
+    { end: LATEST, month: "2027-01", leaveOut: false },
     // Before the lens's earliest month.
-    { end: "2024-02", month: null },
-    { end: LATEST, month: "2024-02" },
+    { end: "2024-02", month: null, leaveOut: false },
+    { end: LATEST, month: "2024-02", leaveOut: false },
   ];
   for (const value of refused) {
     assert.equal(totalsKeptOf(value, LATEST, EARLIEST), null, JSON.stringify(value));
@@ -120,4 +138,12 @@ test("one month averages the latest twelve, whatever span was kept", () => {
   assert.deepEqual(averagedFor(true, "2025-06", LATEST), spanEnding(LATEST, 12));
   assert.deepEqual(averagedFor(false, "2025-06", LATEST), spanEnding("2025-06", 12));
   assert.equal(averagedFor(true, "2025-06", LATEST).at(-1), LATEST);
+});
+
+test("the switch is in force only when the lens has a one-off", () => {
+  const row = (oneOff: Row["oneOff"]): Row => ({ oneOff }) as Row;
+  const mark = { transaction: { account: "a", source: "api" as const, id: "x" }, by: "m", at: "x" };
+  assert.equal(leavesOutOneOffs(true, [row(null)]), false);
+  assert.equal(leavesOutOneOffs(true, [row(null), row(mark)]), true);
+  assert.equal(leavesOutOneOffs(false, [row(mark)]), false);
 });

@@ -41,6 +41,8 @@ export type TotalsTable = {
   otherCurrencies: number;
   // Whether any column or averaged month has an uncategorised transaction.
   hasUncategorised: boolean;
+  // How many of the rows the table counts are one-offs, whether or not they were left out.
+  oneOffs: number;
 };
 
 const SPENDING_GROUPS: readonly Group[] = ["fixed-costs", "day-to-day", "irregular"];
@@ -79,8 +81,9 @@ export const totalsTable = (input: {
   averaged: readonly Month[];
   earliest: Month | null;
   periodOf?: PeriodOf;
+  leaveOutOneOffs: boolean;
 }): TotalsTable => {
-  const { rows, categories, columns, averaged, earliest } = input;
+  const { rows, categories, columns, averaged, earliest, leaveOutOneOffs } = input;
   const periodOf = input.periodOf ?? calendarMonth;
   const shown = new Set<Month>([...columns, ...averaged]);
   const byId = new Map(categories.map((c) => [c.id, c]));
@@ -89,8 +92,9 @@ export const totalsTable = (input: {
   const withRows = new Set<string>();
   let otherCurrencies = 0;
   let hasUncategorised = false;
+  let oneOffs = 0;
 
-  for (const { transaction, categorised } of rows) {
+  for (const { transaction, categorised, oneOff } of rows) {
     if (categorised.own) continue;
     let key: string;
     let direction: "in" | "out" | null = null;
@@ -111,6 +115,10 @@ export const totalsTable = (input: {
     if (transaction.currency !== "EUR") {
       otherCurrencies += 1;
       continue;
+    }
+    if (oneOff !== null) {
+      oneOffs += 1;
+      if (leaveOutOneOffs) continue;
     }
     withRows.add(key);
     if (direction === null) {
@@ -215,5 +223,6 @@ export const totalsTable = (input: {
     lines,
     otherCurrencies,
     hasUncategorised,
+    oneOffs,
   };
 };

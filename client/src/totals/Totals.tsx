@@ -13,7 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { ReactNode } from "react";
 
 import type { ScreenProps } from "../app/screen.ts";
-import { categoriesCopy, totalsCopy } from "../copy.ts";
+import { categoriesCopy, oneOffCopy, totalsCopy } from "../copy.ts";
 import { rowsOf } from "../data/rows.ts";
 import {
   formatAmount,
@@ -31,6 +31,7 @@ import { CategoryName } from "./CategoryName.tsx";
 import type { NoteShown } from "./CategoryName.tsx";
 import {
   averagedFor,
+  leavesOutOneOffs,
   monthOpens,
   monthSteps,
   openingMonth,
@@ -96,9 +97,14 @@ export function Totals(props: ScreenProps) {
   // The month read on its own: set while a wide screen shows one, and once a narrow screen
   // has stepped to one. A narrow screen without one opens on the last complete month.
   const [month, setMonth] = useState<Month | null>(remembered?.month ?? null);
+  // Off whenever Totals opens afresh.
+  const [leaveOut, setLeaveOut] = useState(remembered?.leaveOut ?? false);
   useEffect(() => {
-    memory.keep(totalsKey(lens.key), { end, month });
-  }, [memory, lens.key, end, month]);
+    memory.keep(totalsKey(lens.key), { end, month, leaveOut });
+  }, [memory, lens.key, end, month, leaveOut]);
+  // Offered, and in force, only when the lens has a one-off.
+  const hasOneOffs = useMemo(() => rows.some((r) => r.oneOff !== null), [rows]);
+  const leavingOut = leavesOutOneOffs(leaveOut, rows);
 
   const oneMonth = wide === false || month !== null;
   const shown = openingMonth(month, latest, earliest);
@@ -119,8 +125,9 @@ export function Totals(props: ScreenProps) {
         columns,
         averaged,
         earliest,
+        leaveOutOneOffs: leavingOut,
       }),
-    [wide, rows, categories, columns, averaged, earliest],
+    [wide, rows, categories, columns, averaged, earliest, leavingOut],
   );
 
   // The one category whose description shows, and how.
@@ -225,7 +232,7 @@ export function Totals(props: ScreenProps) {
   };
 
   const open = (opens: NonNullable<Opens>, { from, to }: Where): void => {
-    memory.keep(viewKey(lens.key), keptForCell(viewForCell(opens, from, to), opening));
+    memory.keep(viewKey(lens.key), keptForCell(viewForCell(opens, from, to, leavingOut), opening));
     navigate({ screen: "transactions", rule: null }, { inPage: true });
   };
 
@@ -448,6 +455,11 @@ export function Totals(props: ScreenProps) {
       {table.otherCurrencies > 0 ? (
         <p className={styles.hint}>{totalsCopy.otherCurrencies(table.otherCurrencies)}</p>
       ) : null}
+      {table.oneOffs > 0 ? (
+        <p className={styles.hint}>
+          {leavingOut ? oneOffCopy.leavingOut(table.oneOffs) : oneOffCopy.holds(table.oneOffs)}
+        </p>
+      ) : null}
     </>
   );
 
@@ -458,10 +470,24 @@ export function Totals(props: ScreenProps) {
     </div>
   );
 
+  const leaveOutSwitch = hasOneOffs ? (
+    <label className={styles.switch}>
+      <input
+        type="checkbox"
+        checked={leaveOut}
+        onChange={(event) => {
+          setLeaveOut(event.target.checked);
+        }}
+      />
+      {oneOffCopy.leaveOut}
+    </label>
+  ) : null;
+
   const twelveMonths = (
     <>
       {intro(totalsCopy.explain)}
 
+      {leaveOutSwitch}
       <div className={styles.panel}>
         <table className={styles.table}>
           <thead>
@@ -539,6 +565,7 @@ export function Totals(props: ScreenProps) {
         </>,
       )}
 
+      {leaveOutSwitch}
       <div className={styles.panel}>
         <table className={`${styles.table} ${styles.oneTable}`}>
           <thead>
