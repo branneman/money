@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { ownNumbers } from "@money/shared";
 import type { Category, Rule } from "@money/shared";
 
+import { rulesCopy } from "../copy.ts";
 import { householdOf } from "../household.ts";
 import {
   addable,
@@ -9,13 +11,16 @@ import {
   checkedPlaces,
   editingOf,
   editTab,
+  leftOthers,
   newEditing,
   placeLine,
   ruleEditOf,
   sentChecked,
+  shownProblems,
   withCondition,
 } from "./editing.ts";
-import { emptyForm } from "./form.ts";
+import type { EditState } from "./editing.ts";
+import { emptyForm, ruleOf } from "./form.ts";
 
 const HOUSEHOLD = householdOf({
   lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-mila"] }],
@@ -175,4 +180,31 @@ test("a new rule says the tab it goes in, and why it is Common until it has what
 test("a deletion begins as the edit does, but at the preview of the deletion", () => {
   const shop = rule("r-1", { counterparty_contains: ["shop"] });
   assert.deepEqual(deletingOf(shop, HOUSEHOLD), { ...editingOf(shop, HOUSEHOLD), mode: "delete" });
+});
+
+test("one of the lens's own accounts typed among the others is a problem once the field is left", () => {
+  const own = ownNumbers(["bnka-mila"], { "bnka-mila": "NL00BNKA0000000011" });
+  const begun = newEditing("between-us", categories, "r-new");
+  if (begun.form === null) throw new Error("no form");
+  const typed = { ...begun, form: { ...begun.form, counterpartyOthers: "bnka-mila, bnka-tom" } };
+  const madeOf = (editing: EditState) =>
+    editing.form === null
+      ? null
+      : ruleOf(editing.form, editing.id, ["bnka-mila"], HOUSEHOLD, own, editing.base);
+  // While it is typed, nothing is said yet.
+  assert.deepEqual(shownProblems(typed, madeOf(typed)), {});
+  // Left, the other person's account is ticked, the lens's own stays, and the field says why,
+  // before Save is tried; the category, not chosen yet, waits for Save.
+  const left = leftOthers(typed, HOUSEHOLD, own);
+  assert.equal(left.tried, false);
+  assert.deepEqual(left.form?.counterpartyTicks, ["NL00BNKA0000000013"]);
+  assert.equal(left.form?.counterpartyOthers, "bnka-mila");
+  assert.deepEqual(shownProblems(left, madeOf(left)), {
+    counterpartyAccounts: rulesCopy.problems.ownAccounts,
+  });
+  // Once Save is tried, every field says its own.
+  const tried = { ...left, tried: true };
+  const all = shownProblems(tried, madeOf(tried));
+  assert.equal(all.counterpartyAccounts, rulesCopy.problems.ownAccounts);
+  assert.equal(all.category, rulesCopy.problems.category);
 });

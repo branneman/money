@@ -2,7 +2,8 @@
 // it when there is room. The name, always; then a field for each condition shown, in the
 // order a rule is read in; the category, always; in Between us, where it is checked; and "Add
 // a condition", offering the rest. A field left empty is no condition. Each field says its own
-// problem once Save has been tried.
+// problem once Save has been tried, and the others field its word on one of the lens's own
+// accounts as soon as it is left.
 import { UNCATEGORISED } from "@money/shared";
 import type { Category, OwnNumbers } from "@money/shared";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -448,7 +449,8 @@ export function ConditionFields({
 }) {
   const [adding, setAdding] = useState(false);
   const rows = useRef<HTMLDivElement>(null);
-  // A condition just added: once its field is drawn, focus goes to it.
+  // A condition just added: once its field is drawn, focus goes to its first that can take it,
+  // past a tick that cannot be ticked.
   const added = useRef<Condition | null>(null);
   useEffect(() => {
     const condition = added.current;
@@ -456,7 +458,7 @@ export function ConditionFields({
     added.current = null;
     rows.current
       ?.querySelector(`[data-condition="${condition}"]`)
-      ?.querySelector<HTMLElement>("input, textarea, select")
+      ?.querySelector<HTMLElement>("input:not(:disabled), textarea, select")
       ?.focus();
   });
 

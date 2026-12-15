@@ -27,14 +27,16 @@ import {
   addable,
   checkedPlaces,
   editTab,
+  leftOthers,
   placeLine,
   ruleEditOf,
   sentChecked,
+  shownProblems,
   withCondition,
 } from "./editing.ts";
 import type { EditState } from "./editing.ts";
 import { FieldProblem } from "./FieldProblem.tsx";
-import { heldAsIs, othersTicked, ownerGroups, ruleOf } from "./form.ts";
+import { heldAsIs, ownerGroups, ruleOf } from "./form.ts";
 import type { RuleForm } from "./form.ts";
 import { Meanwhile } from "./Meanwhile.tsx";
 import { overlapsAfter } from "./overlaps.ts";
@@ -136,9 +138,10 @@ export function useRuleEdit({
       current.form === null ? current : { ...current, form: { ...current.form, ...changes } },
     );
 
-  // The fields say their problems as they are typed, once Save has been tried.
+  // The fields say their problems as they are typed, once Save has been tried, and the others
+  // field its word on one of the lens's own accounts once it has been left.
   const now = form === null ? null : ruleOf(form, editId, lens.accounts, household, own, base);
-  const problems = editing.tried && now !== null && !now.ok ? now.problems : {};
+  const problems = shownProblems(editing, now);
   // Save was tried with fields to change: the status line says so, as a problem.
   const fix = editing.tried && now !== null && !now.ok && mode === "edit";
   const tab = editTab(editing, household);
@@ -255,13 +258,7 @@ export function useRuleEdit({
                 }
           }
           onChange={updateForm}
-          onOthersLeft={() =>
-            update((current) =>
-              current.form === null
-                ? current
-                : { ...current, form: othersTicked(current.form, household, own) },
-            )
-          }
+          onOthersLeft={() => update((current) => leftOthers(current, household, own))}
           onAdd={(condition) => update((current) => withCondition(current, condition, categories))}
           onChecked={(place) => update((current) => ({ ...current, checked: place }))}
         />

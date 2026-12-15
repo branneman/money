@@ -3,7 +3,7 @@
 // dropped when the edit ends, so nothing of one edit is left for the next. What it began from,
 // the fields as they stand, which conditions have a field, the place chosen in Between us, and
 // how far a save has got.
-import type { Category, Rule } from "@money/shared";
+import type { Category, OwnNumbers, Rule } from "@money/shared";
 
 import { rulesCopy } from "../copy.ts";
 import { tabOf } from "../data/bands.ts";
@@ -14,8 +14,8 @@ import { defaultTakesFrom } from "../transactions/dated-rule.ts";
 import type { Notice } from "../transactions/use-override-save.ts";
 import { CONDITION_ORDER } from "./conditions.ts";
 import type { Condition } from "./conditions.ts";
-import { conditionsShown, formOf, formTab, shapedFor } from "./form.ts";
-import type { RuleForm } from "./form.ts";
+import { conditionsShown, formOf, formTab, othersTicked, shapedFor } from "./form.ts";
+import type { Made, Problems, RuleForm } from "./form.ts";
 import { rulesOfTab } from "./lists.ts";
 
 export type EditState = {
@@ -32,6 +32,9 @@ export type EditState = {
   mode: "edit" | "delete";
   // Once Save has been tried, each field says its own problem as it is typed.
   tried: boolean;
+  // Once the others field has been left, it says when it names one of the lens's own accounts,
+  // which it keeps rather than ticking, without waiting for Save.
+  othersLeft: boolean;
   // A place chosen with Checked, from 0 among Between us, or null for the one it has.
   checked: number | null;
   // How the last save went, when it did not end the edit.
@@ -46,6 +49,7 @@ export type EditState = {
 const begun = {
   mode: "edit",
   tried: false,
+  othersLeft: false,
   checked: null,
   notice: null,
   again: false,
@@ -73,6 +77,22 @@ export const deletingOf = (rule: Rule, household: Household): EditState => ({
 export const newEditing = (tab: Tab, categories: readonly Category[], id: string): EditState => {
   const { form, shown } = shapedFor(tab, categories);
   return { ...begun, id, base: null, form, shown, shapedFor: tab };
+};
+
+// Leaving the others field: a household account typed there is ticked (othersTicked), and the
+// field says its problem from then on, should it name one of the lens's own accounts.
+export const leftOthers = (editing: EditState, household: Household, own: OwnNumbers): EditState =>
+  editing.form === null
+    ? editing
+    : { ...editing, form: othersTicked(editing.form, household, own), othersLeft: true };
+
+// The problems the fields say: every one once Save has been tried; before that, only the
+// others field's word on one of the lens's own accounts, once that field has been left.
+export const shownProblems = (editing: EditState, made: Made | null): Problems => {
+  if (made === null || made.ok) return {};
+  if (editing.tried) return made.problems;
+  const own = made.problems.counterpartyAccounts === rulesCopy.problems.ownAccounts;
+  return editing.othersLeft && own ? { counterpartyAccounts: rulesCopy.problems.ownAccounts } : {};
 };
 
 const dated = (form: RuleForm): boolean => form.dateFrom !== "" || form.dateTo !== "";
