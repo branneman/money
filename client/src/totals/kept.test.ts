@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { totalsKey, totalsKeptOf } from "./kept.ts";
+import { spanSteps, steppedEnd, totalsKey, totalsKeptOf } from "./kept.ts";
 
 const LATEST = "2026-11";
 const EARLIEST = "2024-03";
@@ -56,4 +56,25 @@ test("anything else kept is left unused", () => {
   for (const value of refused) {
     assert.equal(totalsKeptOf(value, LATEST, EARLIEST), null, JSON.stringify(value));
   }
+});
+
+test("the span steps a year at a time, and never past the last complete month", () => {
+  assert.equal(steppedEnd("2026-11", -12, LATEST), "2025-11");
+  assert.equal(steppedEnd("2025-11", 12, LATEST), LATEST);
+  // A span kept before a month ended is a year back from a later latest: Later stops there.
+  assert.equal(steppedEnd("2025-11", 12, "2026-12"), "2026-11");
+  assert.equal(steppedEnd("2026-11", 12, "2026-12"), "2026-12");
+});
+
+test("Earlier stops at the span holding the earliest month, Later at the latest span", () => {
+  assert.deepEqual(spanSteps(LATEST, LATEST, EARLIEST), { earlier: true, later: false });
+  assert.deepEqual(spanSteps("2025-11", LATEST, EARLIEST), { earlier: true, later: true });
+  // Dec 2024 to Nov 2025 starts after March 2024; Dec 2023 to Nov 2024 holds it.
+  assert.deepEqual(spanSteps("2024-11", LATEST, EARLIEST), { earlier: false, later: true });
+  assert.deepEqual(spanSteps("2025-03", LATEST, "2024-04"), { earlier: false, later: true });
+  assert.deepEqual(spanSteps("2025-03", LATEST, "2024-03"), { earlier: true, later: true });
+  // Nothing to step through without history.
+  assert.deepEqual(spanSteps(LATEST, LATEST, null), { earlier: false, later: false });
+  // A lens of thirteen to twenty-four months: one step, then none.
+  assert.deepEqual(spanSteps("2025-11", LATEST, "2025-06"), { earlier: false, later: true });
 });

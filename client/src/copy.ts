@@ -696,10 +696,6 @@ export const categoriesCopy = {
   meanwhileApply: "Applying your change goes on top of theirs.",
 } as const;
 
-// "these 12 months", or "this 1 month".
-const theseMonths = (n: number): string =>
-  n === 1 ? "this 1 month" : `these ${formatCount(n)} months`;
-
 // The totals: what each category came to, month by month. Amounts and months arrive
 // formatted.
 export const totalsCopy = {
@@ -711,9 +707,13 @@ export const totalsCopy = {
   span: (from: string, to: string) => `${from} – ${to}`,
   // Over the months counted, the total and the average per month, both positive.
   keptOver: (amount: string, perMonth: string, months: number) =>
-    `Kept ${amount} over ${theseMonths(months)}, ${perMonth} a month.`,
+    `Kept ${amount} over these ${formatCount(months)} months, ${perMonth} a month.`,
   overspentOver: (amount: string, perMonth: string, months: number) =>
-    `${amount} more went out than came in over ${theseMonths(months)}, ${perMonth} a month.`,
+    `${amount} more went out than came in over these ${formatCount(months)} months, ${perMonth} a month.`,
+  // When a single month is counted, it is named.
+  keptIn: (amount: string, month: string) => `Kept ${amount} in ${month}.`,
+  overspentIn: (amount: string, month: string) =>
+    `${amount} more went out than came in in ${month}.`,
   explain:
     "Calendar months, in euros. Spending is fixed costs, day to day and irregular; Not spending and Own accounts are left out.",
   category: "Category",

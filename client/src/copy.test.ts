@@ -230,7 +230,14 @@ test("the totals say what was kept over the months shown, counting them", () => 
     totalsCopy.overspentOver("€1,569", "€174", 9),
     "€1,569 more went out than came in over these 9 months, €174 a month.",
   );
-  assert.equal(totalsCopy.keptOver("€40", "€40", 1), "Kept €40 over this 1 month, €40 a month.");
+});
+
+test("over a single month counted, the totals name the month", () => {
+  assert.equal(totalsCopy.keptIn("€40", "November 2026"), "Kept €40 in November 2026.");
+  assert.equal(
+    totalsCopy.overspentIn("€40", "November 2026"),
+    "€40 more went out than came in in November 2026.",
+  );
 });
 
 test("the totals' lines under the table", () => {

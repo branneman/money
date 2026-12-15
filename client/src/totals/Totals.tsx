@@ -5,7 +5,7 @@
 // amount opens its transactions on the Transactions screen, through the view kept for the
 // lens. The span is kept for the next visit while the page lasts (./kept.ts).
 import { defaultAccountOf } from "@money/shared";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import type { ScreenProps } from "../app/screen.ts";
@@ -15,7 +15,7 @@ import { formatMonth, formatMonthLong, formatMonthShort, formatWholeEuros } from
 import { openingAccounts } from "../transactions/filters.ts";
 import { viewKey } from "../transactions/remembered.ts";
 import controls from "../ui/controls.module.css";
-import { totalsKey, totalsKeptOf } from "./kept.ts";
+import { SPAN, spanSteps, steppedEnd, totalsKey, totalsKeptOf } from "./kept.ts";
 import {
   addMonths,
   earliestMonth,
@@ -29,8 +29,6 @@ import { keptForCell, viewForCell } from "./opening.ts";
 import { totalsTable } from "./table.ts";
 import type { Line, Opens } from "./table.ts";
 import styles from "./Totals.module.css";
-
-const SPAN = 12;
 
 // What an amount opens: its months in words, for its name, and their first and last days.
 type Where = { when: string; from: string; to: string };
@@ -87,18 +85,22 @@ export function Totals(props: ScreenProps) {
     [rows, categories, averaged, showsCurrent, current, earliest],
   );
 
-  const atEarliest = earliest === null || averaged[0] <= earliest;
-  const atLatest = end === latest;
+  const steps = spanSteps(end, latest, earliest);
   const earlierKey = useRef<HTMLButtonElement>(null);
   const laterKey = useRef<HTMLButtonElement>(null);
-  // A key that is disabled by its own press would take focus with it: it goes to the other.
+  // A key that is disabled by its own press would take focus with it: it goes to the other,
+  // once the step is drawn and the other is enabled.
+  const refocus = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    refocus.current?.focus();
+    refocus.current = null;
+  }, [end]);
   const step = (by: number): void => {
-    const next = addMonths(end, by);
+    const next = steppedEnd(end, by, latest);
+    const after = spanSteps(next, latest, earliest);
+    if (by < 0 && !after.earlier) refocus.current = laterKey.current;
+    if (by > 0 && !after.later) refocus.current = earlierKey.current;
     setEnd(next);
-    if (by < 0 && earliest !== null && spanEnding(next, SPAN)[0] <= earliest) {
-      laterKey.current?.focus();
-    }
-    if (by > 0 && next === latest) earlierKey.current?.focus();
   };
 
   const nameOf = (line: Line): string => {
@@ -236,17 +238,27 @@ export function Totals(props: ScreenProps) {
   const lead =
     kept.total === null || kept.perMonth === null
       ? null
-      : kept.total >= 0
-        ? totalsCopy.keptOver(
-            formatWholeEuros(kept.total, { symbol: true }),
-            formatWholeEuros(kept.perMonth, { symbol: true }),
-            counted.length,
-          )
-        : totalsCopy.overspentOver(
-            formatWholeEuros(-kept.total, { symbol: true }),
-            formatWholeEuros(-kept.perMonth, { symbol: true }),
-            counted.length,
-          );
+      : counted.length === 1
+        ? kept.total >= 0
+          ? totalsCopy.keptIn(
+              formatWholeEuros(kept.total, { symbol: true }),
+              formatMonthLong(counted[0]),
+            )
+          : totalsCopy.overspentIn(
+              formatWholeEuros(-kept.total, { symbol: true }),
+              formatMonthLong(counted[0]),
+            )
+        : kept.total >= 0
+          ? totalsCopy.keptOver(
+              formatWholeEuros(kept.total, { symbol: true }),
+              formatWholeEuros(kept.perMonth, { symbol: true }),
+              counted.length,
+            )
+          : totalsCopy.overspentOver(
+              formatWholeEuros(-kept.total, { symbol: true }),
+              formatWholeEuros(-kept.perMonth, { symbol: true }),
+              counted.length,
+            );
 
   const body = table.lines.filter((l) => l.kind !== "kept");
 
@@ -262,7 +274,7 @@ export function Totals(props: ScreenProps) {
               ref={earlierKey}
               type="button"
               className={`${controls.button} ${styles.step}`}
-              disabled={atEarliest}
+              disabled={!steps.earlier}
               onClick={() => {
                 step(-SPAN);
               }}
@@ -276,7 +288,7 @@ export function Totals(props: ScreenProps) {
               ref={laterKey}
               type="button"
               className={`${controls.button} ${styles.step}`}
-              disabled={atLatest}
+              disabled={!steps.later}
               onClick={() => {
                 step(SPAN);
               }}
@@ -306,8 +318,12 @@ export function Totals(props: ScreenProps) {
                   {averaged.map((m, i) => (
                     <th key={m} scope="col" className={styles.amount}>
                       {formatMonthShort(m)}
+                      {/* The space keeps the year a word of its own in the name. */}
                       {i === 0 || m.endsWith("-01") ? (
-                        <span className={styles.under}>{m.slice(0, 4)}</span>
+                        <>
+                          {" "}
+                          <span className={styles.under}>{m.slice(0, 4)}</span>
+                        </>
                       ) : null}
                     </th>
                   ))}
@@ -319,7 +335,7 @@ export function Totals(props: ScreenProps) {
                   </th>
                   {showsCurrent ? (
                     <th scope="col" className={`${styles.amount} ${styles.soFar}`}>
-                      {formatMonthShort(current)}
+                      {formatMonthShort(current)}{" "}
                       <span className={styles.under}>{totalsCopy.soFar}</span>
                     </th>
                   ) : null}

@@ -1,7 +1,10 @@
 // What the totals keep of themselves for the next visit, per lens, while the page lasts: the
 // twelve months shown, by their last, and the month read on its own, if one is.
-import { addMonths } from "./months.ts";
+import { addMonths, spanEnding } from "./months.ts";
 import type { Month } from "./months.ts";
+
+// How many months the span shows, and steps by.
+export const SPAN = 12;
 
 export type TotalsKept = { end: Month; month: Month | null };
 
@@ -25,3 +28,21 @@ export const totalsKeptOf = (
   if (earliest !== null && (end < earliest || (month !== null && month < earliest))) return null;
   return { end, month };
 };
+
+// The span's last month after a step of `by` months, never past the last complete month: a
+// span kept before a month ended steps to the latest, not past it.
+export const steppedEnd = (end: Month, by: number, latest: Month): Month => {
+  const next = addMonths(end, by);
+  return next > latest ? latest : next;
+};
+
+// Which way the span can step: Earlier until it holds the lens's earliest month, Later until
+// it is the latest.
+export const spanSteps = (
+  end: Month,
+  latest: Month,
+  earliest: Month | null,
+): { earlier: boolean; later: boolean } => ({
+  earlier: earliest !== null && spanEnding(end, SPAN)[0] > earliest,
+  later: earliest !== null && end < latest,
+});
