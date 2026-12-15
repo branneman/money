@@ -633,6 +633,7 @@ export const categoriesCopy = {
     "fixed-costs": "Fixed costs",
     "day-to-day": "Day to day",
     irregular: "Irregular",
+    "between-us": "Between us",
     "not-spending": "Not spending",
     income: "Income",
   },

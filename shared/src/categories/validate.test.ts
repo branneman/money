@@ -61,6 +61,11 @@ test("a valid categories document passes", () => {
   assert.deepEqual(parseCategories(doc), { ok: true, value: doc });
 });
 
+test("a category of the group between-us passes", () => {
+  const doc = categories(cat("c-aaaaaaaa", { group: "between-us" }));
+  assert.deepEqual(parseCategories(doc), { ok: true, value: doc });
+});
+
 test("categories: shape refusals name the position and not the value", () => {
   refuses(parseCategories(null), "categories:");
   refuses(parseCategories({ version: -1, categories: [] }), "categories:");

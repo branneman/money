@@ -83,7 +83,7 @@
       "id": "c-between01",
       "name": "Between us",
       "description": "Money moved between the people of the household.",
-      "group": "not-spending"
+      "group": "between-us"
     },
     {
       "id": "c-cardpay01",

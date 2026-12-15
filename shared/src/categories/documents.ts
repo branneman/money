@@ -1,6 +1,13 @@
 import type { Source } from "../archive/record.ts";
 
-export const GROUPS = ["fixed-costs", "day-to-day", "irregular", "not-spending", "income"] as const;
+export const GROUPS = [
+  "fixed-costs",
+  "day-to-day",
+  "irregular",
+  "between-us",
+  "not-spending",
+  "income",
+] as const;
 export type Group = (typeof GROUPS)[number];
 
 export const UNCATEGORISED = "uncategorised";

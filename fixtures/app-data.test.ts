@@ -34,11 +34,11 @@ const categoriesResult = parseCategories(readJson(join(APP_DATA_DIR, "categories
 assert.ok(categoriesResult.ok, "categories.json does not parse");
 const categories: CategoriesDocument = categoriesResult.value;
 
-test("the categories parse, cover the five groups, and each has a description", () => {
+test("the categories parse, cover the six groups, and each has a description", () => {
   assert.ok(categories.categories.length >= 12);
   assert.deepEqual(
     new Set(categories.categories.map((category) => category.group)),
-    new Set(["fixed-costs", "day-to-day", "irregular", "not-spending", "income"]),
+    new Set(["fixed-costs", "day-to-day", "irregular", "between-us", "not-spending", "income"]),
   );
   assert.ok(categories.categories.every((category) => category.description.length > 0));
 });

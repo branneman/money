@@ -92,6 +92,19 @@ test("the list is grouped in the fixed order, by name, with only categories in u
   );
 });
 
+test("between-us is listed after irregular and before not-spending", () => {
+  const groups = groupsOf([
+    cat("c-aaaaaaaa", "Pay", { group: "income" }),
+    cat("c-bbbbbbbb", "Own", { group: "not-spending" }),
+    cat("c-cccccccc", "Us", { group: "between-us" }),
+    cat("c-dddddddd", "Gifts", { group: "irregular" }),
+  ]);
+  assert.deepEqual(
+    groups.map((g) => g.group),
+    ["irregular", "between-us", "not-spending", "income"],
+  );
+});
+
 test("the folded section holds the deleted and the merged, by name", () => {
   const retired = retiredOf([
     cat("c-aaaaaaaa", "Live"),
