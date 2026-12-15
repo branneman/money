@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EMPTY_FILTERS } from "./query.ts";
+import { OWN_RULE_ID } from "../rules/built-in.ts";
 import { freshView, keptView, ruleKept, viewForRule, viewKey, viewOf } from "./remembered.ts";
 import type { View } from "./remembered.ts";
 
@@ -105,4 +106,9 @@ test("arriving with a rule replaces the view: every account, no other filter, th
   assert.deepEqual(arrived.amountText, { min: "", max: "" });
   assert.equal(arrived.sort, "date-desc");
   assert.equal(arrived.groupBy, "none");
+});
+
+test("a remembered built-in rule stays in a lens with no stored rules", () => {
+  const own: View = { ...view, filters: { ...view.filters, rule: OWN_RULE_ID } };
+  assert.equal(ruleKept(own, []), own);
 });

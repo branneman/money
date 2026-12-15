@@ -4,6 +4,7 @@ import { UNCATEGORISED } from "@money/shared";
 import type { Categorised, Transaction } from "@money/shared";
 import { householdOf } from "../household.ts";
 import type { Household } from "../household.ts";
+import { OWN_RULE_ID } from "../rules/built-in.ts";
 import {
   EMPTY_FILTERS,
   OWN_ACCOUNTS,
@@ -217,6 +218,23 @@ test("a rule filter keeps what that rule categorised", () => {
   assert.deepEqual(q({ rule: "r-1" }), ["a", "e"]);
   assert.deepEqual(q({ rule: "r-9" }), []);
   assert.deepEqual(q({}), ["a", "b", "c", "d", "e"]);
+});
+
+test("the built-in rule filter keeps exactly the rows between own accounts", () => {
+  const own: Categorised = { own: true };
+  const byRule: Categorised = {
+    own: false,
+    category: "c-2",
+    why: { kind: "rule", ruleId: "r-1", index: 0 },
+  };
+  const rows = [
+    row("a", "2025-07-01", -500, {}, own),
+    row("b", "2025-07-02", -500, {}, byRule),
+    row("c", "2025-07-03", -500),
+  ];
+  const q = (rule: string) => ids(query(rows, { ...EMPTY_FILTERS, rule }, sort, noOwn));
+  assert.deepEqual(q(OWN_RULE_ID), ["a"]);
+  assert.deepEqual(q("r-1"), ["b"]);
 });
 
 test("sorting: ties are stable by identity, descending flips the primary key only", () => {

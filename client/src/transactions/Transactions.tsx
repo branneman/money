@@ -38,6 +38,7 @@ import {
 import type { SortKey } from "./filters.ts";
 import { forKey } from "./keyed.ts";
 import type { Keyed } from "./keyed.ts";
+import { builtInTitleOf, isBuiltIn } from "../rules/built-in.ts";
 import { OWN_ACCOUNTS, PAGE, groupRows, query, shownCount } from "./query.ts";
 import type { Filters, GroupBy } from "./query.ts";
 import { freshView, keptView, ruleKept, viewForRule, viewKey, viewOf } from "./remembered.ts";
@@ -145,7 +146,7 @@ export function Transactions(props: ScreenProps) {
   }, [place.screen === "transactions" ? place.rule : null]);
   // A rule the other person deleted while it is the filter goes quietly.
   useEffect(() => {
-    if (filters.rule !== null && !ruleIds.includes(filters.rule))
+    if (filters.rule !== null && !isBuiltIn(filters.rule) && !ruleIds.includes(filters.rule))
       setFilters((current) => ({ ...current, rule: null }));
   }, [filters.rule, ruleIds]);
   const ruleOnShow = lensRules.find((r) => r.id === filters.rule);
@@ -331,7 +332,13 @@ export function Transactions(props: ScreenProps) {
         months={months}
         years={years}
         nameOf={nameOf}
-        ruleTitle={ruleOnShow === undefined ? null : titleOf(ruleOnShow, categories)}
+        ruleTitle={
+          filters.rule !== null && builtInTitleOf(filters.rule) !== null
+            ? builtInTitleOf(filters.rule)
+            : ruleOnShow === undefined
+              ? null
+              : titleOf(ruleOnShow, categories)
+        }
         onFilters={(next) => setFilters({ ...next, amountMin: null, amountMax: null })}
         onAmountText={setAmountText}
         onClear={(key) => {

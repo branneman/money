@@ -374,6 +374,8 @@ const capitalised = (text: string): string => `${text.charAt(0).toUpperCase()}${
 // The rules: the tabs and their lists, a rule read beside them, the editor and the preview of
 // every change.
 export const rulesCopy = {
+  // The title of the rule the app applies before any rule, which no one wrote.
+  builtInTitle: "Between own accounts",
   // After "Rules" in the menu and "Common" on its tab, for a screen reader; the eye sees the
   // dot, and in the menu the number.
   overlapping: (n: string) => `, ${n} overlapping`,

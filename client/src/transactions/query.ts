@@ -2,6 +2,7 @@ import { UNCATEGORISED, identityOf } from "@money/shared";
 import type { Categorised, Transaction } from "@money/shared";
 import { LOCALE } from "../format.ts";
 import type { Household } from "../household.ts";
+import { OWN_RULE_ID } from "../rules/built-in.ts";
 import { counterpartyAccountOf } from "./flow.ts";
 
 export type Row = { transaction: Transaction; categorised: Categorised };
@@ -80,7 +81,9 @@ const keeps =
     if (filters.direction === "out" && !(t.amount < 0)) return false;
     if (filters.from !== null && t.date < filters.from) return false;
     if (filters.to !== null && t.date > filters.to) return false;
-    if (
+    if (filters.rule === OWN_RULE_ID) {
+      if (!c.own) return false;
+    } else if (
       filters.rule !== null &&
       !(!c.own && c.why.kind === "rule" && c.why.ruleId === filters.rule)
     )

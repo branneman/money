@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Rule } from "@money/shared";
+import { OWN_RULE_ID } from "../rules/built-in.ts";
 import { arrivalOf } from "./arrival.ts";
 
 const rule = (id: string): Rule => ({ id }) as Rule;
@@ -19,4 +20,12 @@ test("a rule of another of the person's lenses shows that lens", () => {
 
 test("a rule in no lens is dropped", () => {
   assert.deepEqual(arrivalOf("r-9", "mila", lenses), { kind: "none" });
+});
+
+test("the built-in rule is in every lens, and in none that is not the person's", () => {
+  assert.deepEqual(arrivalOf(OWN_RULE_ID, "mila", lenses), { kind: "here" });
+  assert.deepEqual(arrivalOf(OWN_RULE_ID, "mila+tom", [{ key: "mila+tom", rules: [] }]), {
+    kind: "here",
+  });
+  assert.deepEqual(arrivalOf(OWN_RULE_ID, "tom", lenses), { kind: "none" });
 });

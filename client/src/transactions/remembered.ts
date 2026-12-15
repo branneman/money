@@ -1,6 +1,7 @@
 // What the transactions screen remembers of itself between visits while the page lasts: the search,
 // the filters, the amounts as typed, the sort and the grouping, for each lens. Not the
 // selection, which belongs to one look at the table, nor what is open.
+import { isBuiltIn } from "../rules/built-in.ts";
 import { dateFilter, SORTS } from "./filters.ts";
 import type { SortKey } from "./filters.ts";
 import type { AmountText } from "./FilterPanel.tsx";
@@ -111,7 +112,7 @@ export const viewOf = (
 // The view with its rule filter dropped when that rule is not among the lens's rules any more,
 // deleted or moved out of the lens. Dropped quietly: the rest of the view stays.
 export const ruleKept = (view: View, ruleIds: readonly string[]): View =>
-  view.filters.rule === null || ruleIds.includes(view.filters.rule)
+  view.filters.rule === null || isBuiltIn(view.filters.rule) || ruleIds.includes(view.filters.rule)
     ? view
     : { ...view, filters: { ...view.filters, rule: null } };
 

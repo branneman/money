@@ -132,3 +132,12 @@ test("without its rule, a place keeps its screen and its tab", () => {
   });
   assert.deepEqual(withoutRule({ screen: "inbox" }), { screen: "inbox" });
 });
+
+test("the built-in rule's addresses go there and back", () => {
+  const filtered: Place = { screen: "transactions", rule: "own-accounts" };
+  assert.equal(urlOf(filtered), "/transactions?rule=own-accounts");
+  assert.deepEqual(at(urlOf(filtered)), filtered);
+  const named: Place = { screen: "rules", tab: "between-us", rule: "own-accounts" };
+  assert.equal(urlOf(named), "/rules/between-us/own-accounts");
+  assert.deepEqual(at(urlOf(named)), named);
+});
