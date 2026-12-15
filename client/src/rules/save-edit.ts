@@ -4,7 +4,7 @@
 import type { Rule, RulesDocument } from "@money/shared";
 import type { SaveResult } from "../api.ts";
 import { failedNotice } from "../app/save-outcome.ts";
-import type { Notice } from "../transactions/use-override-save.ts";
+import type { Notice } from "../transactions/use-change-save.ts";
 import { movedCount } from "./change.ts";
 import type { RulePreview } from "./change.ts";
 

@@ -6,7 +6,7 @@ import type { SaveResult } from "../api.ts";
 import { failedNotice } from "../app/save-outcome.ts";
 import { applyCategoryEdit } from "../data/edits.ts";
 import type { CategoryEdit } from "../data/edits.ts";
-import type { Notice } from "../transactions/use-override-save.ts";
+import type { Notice } from "../transactions/use-change-save.ts";
 
 export type CategorySaved =
   | { kind: "saved" }

@@ -1,6 +1,6 @@
 import type { SaveResult } from "../api.ts";
 import { saveCopy } from "../copy.ts";
-import type { Notice } from "../transactions/use-override-save.ts";
+import type { Notice } from "../transactions/use-change-save.ts";
 
 // What a save that did not succeed is told to the person as. Null for a save that did.
 // The server's problems are not shown: they are for developers, and name documents.

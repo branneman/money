@@ -17,7 +17,7 @@ import { rulesCopy, tableCopy } from "../copy.ts";
 import type { Tab } from "../data/bands.ts";
 import type { Store } from "../data/store.ts";
 import type { Household } from "../household.ts";
-import { told } from "../transactions/use-override-save.ts";
+import { told } from "../transactions/use-change-save.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
 import { changedMeanwhile, inOrderLine, movedCount } from "./change.ts";

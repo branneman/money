@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { OverrideChange, OverridesDocument, TransactionRef } from "@money/shared";
+import type {
+  OneOffChange,
+  OneOffsDocument,
+  OverrideChange,
+  OverridesDocument,
+  TransactionRef,
+} from "@money/shared";
 import type { SaveResult } from "../api.ts";
-import { sendOverrides } from "./send-overrides.ts";
+import { rebaseOneOffChange, rebaseOverrideChange } from "../data/edits.ts";
+import { sendChange } from "./send-change.ts";
 
 const ref = (id: string): TransactionRef => ({ account: "joint", source: "api", id });
 const entry = (id: string, category: string, by = "tom") => ({
@@ -36,7 +43,7 @@ const server = (answers: SaveResult<OverridesDocument>[]) => {
 test("a save that works is sent once, with no conflicts", async () => {
   const stored: OverridesDocument = { version: 2, overrides: [] };
   const { sent, save } = server([{ kind: "ok", document: stored }]);
-  assert.deepEqual(await sendOverrides(save, change, base), {
+  assert.deepEqual(await sendChange(save, change, base, rebaseOverrideChange), {
     kind: "saved",
     document: stored,
     conflicts: 0,
@@ -54,7 +61,10 @@ test("too many entries for one save are not sent, and say how many", async () =>
     clear: [ref("x")],
   };
   const { sent, save } = server([]);
-  assert.deepEqual(await sendOverrides(save, many, base), { kind: "too-many", count: 5001 });
+  assert.deepEqual(await sendChange(save, many, base, rebaseOverrideChange), {
+    kind: "too-many",
+    count: 5001,
+  });
   assert.deepEqual(sent, []);
 });
 
@@ -69,7 +79,7 @@ test("a stale save is rebased and sent once more; what the other changed is name
     { kind: "stale", current },
     { kind: "ok", document: stored },
   ]);
-  assert.deepEqual(await sendOverrides(save, change, base), {
+  assert.deepEqual(await sendChange(save, change, base, rebaseOverrideChange), {
     kind: "saved",
     document: stored,
     conflicts: 1,
@@ -87,7 +97,7 @@ test("when the other changed every one, nothing more is sent", async () => {
     overrides: [entry("a", "c-1"), entry("b", "c-2")],
   };
   const { sent, save } = server([{ kind: "stale", current }]);
-  assert.deepEqual(await sendOverrides(save, { ...change, clear: [] }, base), {
+  assert.deepEqual(await sendChange(save, { ...change, clear: [] }, base, rebaseOverrideChange), {
     kind: "conflicted",
     current,
     conflicts: 2,
@@ -102,7 +112,7 @@ test("stale twice is a failure, carrying the newest document", async () => {
     { kind: "stale", current: first },
     { kind: "stale", current: second },
   ]);
-  assert.deepEqual(await sendOverrides(save, change, base), {
+  assert.deepEqual(await sendChange(save, change, base, rebaseOverrideChange), {
     kind: "failed",
     result: { kind: "stale", current: second },
     latest: second,
@@ -113,7 +123,7 @@ test("stale twice is a failure, carrying the newest document", async () => {
 test("a failure after a stale answer still carries what the stale answer showed", async () => {
   const current: OverridesDocument = { version: 5, overrides: base.overrides };
   const { save } = server([{ kind: "stale", current }, { kind: "unavailable" }]);
-  assert.deepEqual(await sendOverrides(save, change, base), {
+  assert.deepEqual(await sendChange(save, change, base, rebaseOverrideChange), {
     kind: "failed",
     result: { kind: "unavailable" },
     latest: current,
@@ -122,9 +132,31 @@ test("a failure after a stale answer still carries what the stale answer showed"
 
 test("a plain failure carries nothing newer", async () => {
   const { save } = server([{ kind: "signed-out" }]);
-  assert.deepEqual(await sendOverrides(save, change, base), {
+  assert.deepEqual(await sendChange(save, change, base, rebaseOverrideChange), {
     kind: "failed",
     result: { kind: "signed-out" },
     latest: null,
   });
+});
+
+test("a one-off change too large for one save is not sent", async () => {
+  const many: OneOffChange = {
+    version: 1,
+    set: Array.from({ length: 4000 }, (_, i) => ({
+      transaction: ref(`transaction-${i}-${"x".repeat(60)}`),
+      note: "n".repeat(200),
+    })),
+    clear: [],
+  };
+  const sent: OneOffChange[] = [];
+  const save = (body: OneOffChange): Promise<SaveResult<OneOffsDocument>> => {
+    sent.push(body);
+    throw new Error("sent more than expected");
+  };
+  const empty: OneOffsDocument = { version: 1, one_offs: [] };
+  assert.deepEqual(await sendChange(save, many, empty, rebaseOneOffChange), {
+    kind: "too-many",
+    count: 4000,
+  });
+  assert.deepEqual(sent, []);
 });

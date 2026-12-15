@@ -3,6 +3,8 @@ import {
   identityOf,
   type Category,
   type Group,
+  type OneOffChange,
+  type OneOffsDocument,
   type OverrideChange,
   type OverridesDocument,
   type Rule,
@@ -178,16 +180,27 @@ export const applyCategoryEdit = (
   }
 };
 
-const byIdentity = (doc: OverridesDocument) =>
-  new Map(doc.overrides.map((o) => [identityOf(o.transaction), o] as const));
+// A change to a list kept per transaction (overrides, one-offs): entries to set, and
+// transactions to clear, built on `version`.
+export type ListChange<S extends { transaction: TransactionRef }> = {
+  version: number;
+  set: S[];
+  clear: TransactionRef[];
+};
 
-// An entry the other person touched since `base` is dropped and reported; the rest is sent
-// again against `current`.
-export const rebaseOverrideChange = (
-  change: OverrideChange,
-  base: OverridesDocument,
-  current: OverridesDocument,
-): { change: OverrideChange; conflicts: TransactionRef[] } => {
+export type Rebased<C> = { change: C; conflicts: TransactionRef[] };
+
+const byIdentity = <E extends { transaction: TransactionRef }>(entries: readonly E[]) =>
+  new Map(entries.map((e) => [identityOf(e.transaction), e] as const));
+
+// An entry the other person touched since `base` (its stored entry differs: added, removed or
+// changed) is dropped and reported; the rest is sent again against `current`, at `version`.
+export const rebaseChange = <S extends { transaction: TransactionRef }>(
+  change: ListChange<S>,
+  base: readonly { transaction: TransactionRef }[],
+  current: readonly { transaction: TransactionRef }[],
+  version: number,
+): Rebased<ListChange<S>> => {
   const before = byIdentity(base);
   const now = byIdentity(current);
   const touched = (ref: TransactionRef): boolean => {
@@ -196,7 +209,7 @@ export const rebaseOverrideChange = (
   };
   return {
     change: {
-      version: current.version,
+      version,
       set: change.set.filter((entry) => !touched(entry.transaction)),
       clear: change.clear.filter((ref) => !touched(ref)),
     },
@@ -206,6 +219,19 @@ export const rebaseOverrideChange = (
     ],
   };
 };
+
+export const rebaseOverrideChange = (
+  change: OverrideChange,
+  base: OverridesDocument,
+  current: OverridesDocument,
+): Rebased<OverrideChange> =>
+  rebaseChange(change, base.overrides, current.overrides, current.version);
+
+export const rebaseOneOffChange = (
+  change: OneOffChange,
+  base: OneOffsDocument,
+  current: OneOffsDocument,
+): Rebased<OneOffChange> => rebaseChange(change, base.one_offs, current.one_offs, current.version);
 
 export const MAX_SAVE_BYTES = 524288;
 

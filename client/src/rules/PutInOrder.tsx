@@ -11,7 +11,7 @@ import { SaveStatus } from "../app/SaveStatus.tsx";
 import { rulesCopy, tableCopy } from "../copy.ts";
 import type { Store } from "../data/store.ts";
 import type { Household } from "../household.ts";
-import type { Notice } from "../transactions/use-override-save.ts";
+import type { Notice } from "../transactions/use-change-save.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
 import { Sheet } from "../ui/Sheet.tsx";

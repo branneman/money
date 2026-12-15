@@ -1,8 +1,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Category, Override, OverridesDocument, Rule, TransactionRef } from "@money/shared";
+import type {
+  Category,
+  OneOff,
+  OneOffsDocument,
+  Override,
+  OverridesDocument,
+  Rule,
+  TransactionRef,
+} from "@money/shared";
 import { householdOf } from "../household.ts";
-import { applyCategoryEdit, applyRuleEdit, fitsInOneSave, rebaseOverrideChange } from "./edits.ts";
+import {
+  applyCategoryEdit,
+  applyRuleEdit,
+  fitsInOneSave,
+  rebaseOneOffChange,
+  rebaseOverrideChange,
+} from "./edits.ts";
 
 const household = householdOf({
   lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-personal"] }],
@@ -234,6 +248,37 @@ test("rebase: an entry that vanished counts as touched", () => {
     out.conflicts.map((r) => r.id),
     ["1"],
   );
+  assert.deepEqual(out.change.clear, []);
+});
+
+const oneOff = (id: string, note: string): OneOff => ({
+  transaction: ref(id),
+  note,
+  by: "ana",
+  at: "2026-01-01T00:00:00Z",
+});
+const oneOffs = (version: number, ...one_offs: OneOff[]): OneOffsDocument => ({
+  version,
+  one_offs,
+});
+
+test("a one-off whose note the other person changed is a conflict, and one left alone is sent again", () => {
+  const out = rebaseOneOffChange(
+    { version: 1, set: [{ transaction: ref("a") }, { transaction: ref("b") }], clear: [] },
+    oneOffs(1, oneOff("a", "x"), oneOff("b", "x")),
+    oneOffs(4, oneOff("a", "x"), oneOff("b", "y")),
+  );
+  assert.deepEqual(out.change, { version: 4, set: [{ transaction: ref("a") }], clear: [] });
+  assert.deepEqual(out.conflicts, [ref("b")]);
+});
+
+test("a one-off the other person unmarked is a conflict", () => {
+  const out = rebaseOneOffChange(
+    { version: 1, set: [], clear: [ref("a")] },
+    oneOffs(1, oneOff("a", "x")),
+    oneOffs(2),
+  );
+  assert.deepEqual(out.conflicts, [ref("a")]);
   assert.deepEqual(out.change.clear, []);
 });
 

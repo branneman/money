@@ -9,8 +9,8 @@ import { categoriesCopy } from "../copy.ts";
 import type { CategoryEdit } from "../data/edits.ts";
 import { withCategories } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
-import { refused, told } from "../transactions/use-override-save.ts";
-import type { Notice } from "../transactions/use-override-save.ts";
+import { refused, told } from "../transactions/use-change-save.ts";
+import type { Notice } from "../transactions/use-change-save.ts";
 import { saveCategoryEdit } from "./save-edit.ts";
 import type { CategorySaved } from "./save-edit.ts";
 

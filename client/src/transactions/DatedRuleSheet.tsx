@@ -27,8 +27,8 @@ import { Sheet } from "../ui/Sheet.tsx";
 import styles from "../ui/Sheet.module.css";
 import { datedRule, datedRulePreview, defaultTakesFrom } from "./dated-rule.ts";
 import { toggled } from "./selection.ts";
-import { told } from "./use-override-save.ts";
-import type { Notice } from "./use-override-save.ts";
+import { told } from "./use-change-save.ts";
+import type { Notice } from "./use-change-save.ts";
 
 // The transactions of one move shown at most, when it is opened.
 const SHOWN = 50;

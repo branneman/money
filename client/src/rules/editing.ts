@@ -11,7 +11,7 @@ import type { Tab } from "../data/bands.ts";
 import type { RuleEdit } from "../data/edits.ts";
 import type { Household } from "../household.ts";
 import { defaultTakesFrom } from "../transactions/dated-rule.ts";
-import type { Notice } from "../transactions/use-override-save.ts";
+import type { Notice } from "../transactions/use-change-save.ts";
 import { CONDITION_ORDER } from "./conditions.ts";
 import type { Condition } from "./conditions.ts";
 import { conditionsShown, formOf, formTab, othersTicked, shapedFor } from "./form.ts";

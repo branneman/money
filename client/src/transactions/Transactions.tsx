@@ -57,7 +57,7 @@ import {
 } from "./selection.ts";
 import styles from "./Transactions.module.css";
 import { TransactionSheet } from "./TransactionSheet.tsx";
-import { told, useOverrideSave } from "./use-override-save.ts";
+import { OVERRIDES, told, useChangeSave } from "./use-change-save.ts";
 import { drawnGroups } from "./window.ts";
 
 type Open = { kind: "transaction"; identity: string } | { kind: "dated" } | null;
@@ -154,7 +154,7 @@ export function Transactions(props: ScreenProps) {
   const builtInOnShow = filters.rule === null ? null : builtInTitleOf(filters.rule);
   const [open, setOpen] = useState<Open>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const { saving, statusAt, say, send } = useOverrideSave(props);
+  const { saving, statusAt, say, send } = useChangeSave(props);
 
   const categories = store.data.categories.categories;
   const live = useMemo(() => categories.filter(inUse), [categories]);
@@ -272,9 +272,15 @@ export function Transactions(props: ScreenProps) {
     const madeFrom = chosen;
     const ok =
       category === null
-        ? await send("screen", (version) => backToRules(these, version), tableCopy.removed)
+        ? await send(
+            "screen",
+            OVERRIDES,
+            (version) => backToRules(these, version),
+            tableCopy.removed,
+          )
         : await send(
             "screen",
+            OVERRIDES,
             (version) => setByHand(these, version, category.id),
             (n) => tableCopy.setTo(n, category.name),
           );
@@ -416,12 +422,18 @@ export function Transactions(props: ScreenProps) {
           onSetByHand={(category) =>
             void send(
               "sheet",
+              OVERRIDES,
               (version) => setByHand([openRow], version, category.id),
               (n) => tableCopy.setTo(n, category.name),
             )
           }
           onBackToRule={() =>
-            void send("sheet", (version) => backToRules([openRow], version), tableCopy.removed)
+            void send(
+              "sheet",
+              OVERRIDES,
+              (version) => backToRules([openRow], version),
+              tableCopy.removed,
+            )
           }
           onOpenRule={(rule) => navigate(placeOfRule(rule, household))}
           onClose={closeSheet}

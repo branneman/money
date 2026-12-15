@@ -17,7 +17,7 @@ import { CategoryPicker } from "./CategoryPicker.tsx";
 import { MoneyFlow } from "./MoneyFlow.tsx";
 import { categoryKeyOf } from "./query.ts";
 import type { Row } from "./query.ts";
-import type { Notice } from "./use-override-save.ts";
+import type { Notice } from "./use-change-save.ts";
 import { actionsOf, explain } from "./why.ts";
 
 const orNothing = (value: string | null): string => value ?? sheetCopy.nothing;
