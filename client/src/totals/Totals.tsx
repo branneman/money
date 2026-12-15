@@ -28,6 +28,7 @@ import { viewKey } from "../transactions/remembered.ts";
 import controls from "../ui/controls.module.css";
 import { useWide } from "../ui/wide.ts";
 import {
+  averagedFor,
   monthOpens,
   monthSteps,
   openingMonth,
@@ -37,14 +38,7 @@ import {
   totalsKey,
   totalsKeptOf,
 } from "./kept.ts";
-import {
-  addMonths,
-  earliestMonth,
-  lastComplete,
-  monthBounds,
-  spanEnding,
-  todayOf,
-} from "./months.ts";
+import { addMonths, earliestMonth, lastComplete, monthBounds, todayOf } from "./months.ts";
 import type { Month } from "./months.ts";
 import { keptForCell, viewForCell } from "./opening.ts";
 import { totalsTable } from "./table.ts";
@@ -108,18 +102,23 @@ export function Totals(props: ScreenProps) {
   const shown = openingMonth(month, latest, earliest);
   // One month is always beside the same average, of the last twelve complete months, so the
   // two views never disagree.
-  const averaged = useMemo(
-    () => spanEnding(oneMonth ? latest : end, SPAN),
-    [oneMonth, latest, end],
-  );
+  const averaged = useMemo(() => averagedFor(oneMonth, end, latest), [oneMonth, end, latest]);
   const showsCurrent = !oneMonth && end === latest;
   const columns = useMemo(
     () => (oneMonth ? [shown] : showsCurrent ? [...averaged, current] : averaged),
     [oneMonth, shown, showsCurrent, averaged, current],
   );
+  // Nothing is built before the width is known, so a phone does not build twelve months first.
   const table = useMemo(
-    () => totalsTable({ rows, categories, columns, averaged, earliest }),
-    [rows, categories, columns, averaged, earliest],
+    () =>
+      totalsTable({
+        rows: wide === null ? [] : rows,
+        categories,
+        columns,
+        averaged,
+        earliest,
+      }),
+    [wide, rows, categories, columns, averaged, earliest],
   );
 
   // Focus to move once a change is drawn: a key disabled by its own press would take focus
@@ -214,7 +213,7 @@ export function Totals(props: ScreenProps) {
   const soFar: Where = {
     when: totalsCopy.monthSoFar(formatMonthLong(current)),
     from: monthBounds(current).from,
-    to: today,
+    to: monthBounds(current).to,
   };
 
   const open = (opens: NonNullable<Opens>, { from, to }: Where): void => {
@@ -322,7 +321,7 @@ export function Totals(props: ScreenProps) {
           cell(m, line, line.cells[i], { when: formatMonthLong(m), ...monthBounds(m) }),
         )}
         {cell("total", line, line.total, over(totalsCopy.totalOver), styles.first)}
-        {cell("per-month", line, line.perMonth, over(totalsCopy.perMonthOver))}
+        {cell("per-month", line, line.exactPerMonth, over(totalsCopy.perMonthOver))}
         {showsCurrent ? cell("so-far", line, line.cells[SPAN], soFar, styles.soFar) : null}
       </tr>
     );
@@ -333,7 +332,7 @@ export function Totals(props: ScreenProps) {
   // Over the twelve months: what was kept in all, and a month. Over one month: what was kept
   // in it, so far when it is the current one.
   const twelveLead = (): string | null =>
-    kept.total === null || kept.perMonth === null
+    kept.total === null || kept.exactPerMonth === null
       ? null
       : counted.length === 1
         ? kept.total >= 0
@@ -348,12 +347,12 @@ export function Totals(props: ScreenProps) {
         : kept.total >= 0
           ? totalsCopy.keptOver(
               formatWholeEuros(kept.total, { symbol: true }),
-              formatWholeEuros(kept.perMonth, { symbol: true }),
+              formatWholeEuros(kept.exactPerMonth, { symbol: true }),
               counted.length,
             )
           : totalsCopy.overspentOver(
               formatWholeEuros(-kept.total, { symbol: true }),
-              formatWholeEuros(-kept.perMonth, { symbol: true }),
+              formatWholeEuros(-kept.exactPerMonth, { symbol: true }),
               counted.length,
             );
   const monthLead = (): string | null => {
@@ -567,7 +566,7 @@ export function Totals(props: ScreenProps) {
             >
               <span aria-hidden="true">‹</span> {totalsCopy.earlier}
             </button>
-            <span className={styles.span}>
+            <span className={styles.span} aria-live="polite">
               {totalsCopy.span(formatMonth(averaged[0]), formatMonth(end))}
             </span>
             <button

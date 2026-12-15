@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  averagedFor,
   monthOpens,
   monthSteps,
   openingMonth,
@@ -9,6 +10,7 @@ import {
   totalsKey,
   totalsKeptOf,
 } from "./kept.ts";
+import { spanEnding } from "./months.ts";
 
 const LATEST = "2026-11";
 const EARLIEST = "2024-03";
@@ -112,4 +114,10 @@ test("a month opens on its own only from the lens's earliest month", () => {
   assert.equal(monthOpens("2026-12", EARLIEST), true);
   // Without history nothing opens.
   assert.equal(monthOpens(LATEST, null), false);
+});
+
+test("one month averages the latest twelve, whatever span was kept", () => {
+  assert.deepEqual(averagedFor(true, "2025-06", LATEST), spanEnding(LATEST, 12));
+  assert.deepEqual(averagedFor(false, "2025-06", LATEST), spanEnding("2025-06", 12));
+  assert.equal(averagedFor(true, "2025-06", LATEST).at(-1), LATEST);
 });

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { Categorised, Category, Group, Transaction } from "@money/shared";
 import type { Row } from "../transactions/query.ts";
 import { totalsTable } from "./table.ts";
+import { formatWholeEuros } from "../format.ts";
 import type { Line, TotalsTable } from "./table.ts";
 
 const category = (id: string, group: Group, extra: Partial<Category> = {}): Category => ({
@@ -236,4 +237,47 @@ test("opens lists the ids of a group's category lines, and spending all three gr
   });
   assert.deepEqual(line(t, "spending").opens?.categories, ["rent", "fuel", "groceries", "holiday"]);
   assert.deepEqual(line(t, "category", "rent").opens, { categories: ["rent"], direction: null });
+});
+
+test("per month is rounded once, from the exact quotient, to whole euros", () => {
+  const months = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, "0")}`);
+  const t = totalsTable({
+    rows: [row("2026-03-02", -143399, "groceries")],
+    categories,
+    columns: months,
+    averaged: months,
+    earliest: "2026-01",
+  });
+  const groceries = line(t, "category", "groceries");
+  assert.equal(groceries.perMonth, 11950);
+  assert.equal(formatWholeEuros(groceries.exactPerMonth ?? NaN), "119");
+  assert.equal(formatWholeEuros(-(groceries.exactPerMonth ?? NaN)), "−119");
+});
+
+test("perMonth is never negative zero", () => {
+  const t = build([row("2026-10-02", 1, "groceries")], {
+    averaged: ["2026-10", "2026-11", "2026-12"],
+  });
+  assert.ok(Object.is(line(t, "category", "groceries").perMonth, 0));
+  const income = build([row("2026-10-02", 1, "salary")], {
+    averaged: ["2026-10", "2026-11", "2026-12"],
+  });
+  assert.ok(Object.is(line(income, "category", "salary").perMonth, 0));
+});
+
+test("rows outside the columns and the averaged months are left out altogether", () => {
+  const t = build(
+    [
+      row("2026-05-02", -1000, "fuel"),
+      row("2026-05-03", -1000, "groceries", "GBP"),
+      row("2026-05-04", -1000, null),
+    ],
+    { averaged: ["2026-10", "2026-11"] },
+  );
+  assert.equal(
+    t.lines.some((l) => l.key === "fuel"),
+    false,
+  );
+  assert.equal(t.otherCurrencies, 0);
+  assert.equal(t.hasUncategorised, false);
 });

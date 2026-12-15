@@ -25,7 +25,11 @@ export type Line = {
   cells: (number | null)[];
   // Over `averaged` only; null when no averaged month is within the lens's history.
   total: number | null;
+  // Cents, rounded; the one month's. Twelve months round the exact quotient once, to whole
+  // euros, so they read `exactPerMonth`.
   perMonth: number | null;
+  // The total over the counted months, unrounded.
+  exactPerMonth: number | null;
   opens: Opens;
 };
 
@@ -62,7 +66,11 @@ const sumOf =
     parts.reduce((total, part) => total + part(month), 0);
 
 // Half away from zero.
-const roundCents = (value: number): number => Math.sign(value) * Math.round(Math.abs(value));
+// Never −0, which `Object.is` and a sign test would tell from 0.
+const roundCents = (value: number): number => {
+  const rounded = Math.round(Math.abs(value));
+  return rounded === 0 ? 0 : Math.sign(value) * rounded;
+};
 
 export const totalsTable = (input: {
   rows: readonly Row[];
@@ -131,6 +139,7 @@ export const totalsTable = (input: {
       cells: columns.map((m) => (earliest === null || m < earliest ? null : value(m))),
       total: eligible.length === 0 ? null : sum,
       perMonth: eligible.length === 0 ? null : roundCents(sum / eligible.length),
+      exactPerMonth: eligible.length === 0 ? null : sum / eligible.length,
       opens,
     };
   };

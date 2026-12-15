@@ -37,6 +37,11 @@ export const steppedEnd = (end: Month, by: number, latest: Month): Month => {
   return next > latest ? latest : next;
 };
 
+// The months the average counts: always the latest twelve for one month, so the two views
+// never disagree, and the span's own twelve otherwise.
+export const averagedFor = (oneMonth: boolean, end: Month, latest: Month): Month[] =>
+  spanEnding(oneMonth ? latest : end, SPAN);
+
 // Which way the span can step: Earlier until it holds the lens's earliest month, Later until
 // it is the latest.
 export const spanSteps = (
