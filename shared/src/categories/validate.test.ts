@@ -4,8 +4,11 @@ import { test } from "node:test";
 import type { CategoriesDocument, RulesDocument } from "./documents.ts";
 import {
   categoriesChangeProblems,
+  oneOffChangeProblems,
   overrideChangeProblems,
   parseCategories,
+  parseOneOffChange,
+  parseOneOffs,
   parseOverrideChange,
   parseOverrides,
   parseRules,
@@ -418,4 +421,84 @@ test("override change problems: accounts in the set, categories present", () => 
   assert.equal(problems.length, 2);
   assert.ok(problems[0].startsWith("change, set entry 2:"));
   assert.ok(problems[1].startsWith("change, set entry 3:"));
+});
+
+// ---- One-offs
+
+const oneOff = (extra: object = {}) => ({
+  transaction: ref,
+  by: "mila",
+  at: "2026-12-01T10:00:00Z",
+  ...extra,
+});
+const oneOffs = (...list: object[]) => ({ version: 1, one_offs: list });
+const noteProblem = (n: number) =>
+  `one_offs, entry ${n}: note is not text of 1 to 200 characters on one line`;
+
+test("a one-offs document parses, with a note and without", () => {
+  const doc = oneOffs(
+    oneOff({ transaction: { account: "bnka-joint", source: "api", id: "t1" } }),
+    oneOff({
+      transaction: { account: "bnka-joint", source: "api", id: "t2" },
+      note: "New washing machine",
+    }),
+  );
+  assert.deepEqual(parseOneOffs(doc), { ok: true, value: doc });
+});
+
+test("a note is 1 to 200 characters on one line", () => {
+  assert.equal(parseOneOffs(oneOffs(oneOff({ note: "x".repeat(200) }))).ok, true);
+  for (const note of ["", "   ", "x".repeat(201), "a\nb", "a\tb", 42]) {
+    assert.deepEqual(problemsOf(parseOneOffs(oneOffs(oneOff({ note })))), [noteProblem(1)]);
+  }
+});
+
+test("a transaction marked twice is refused", () => {
+  assert.deepEqual(problemsOf(parseOneOffs(oneOffs(oneOff(), oneOff()))), [
+    "one_offs, entry 2: the transaction is already marked",
+  ]);
+});
+
+test("a one-off with a category, or without by, is refused, and no problem holds a value", () => {
+  const secret = "Zqplanted note";
+  refuses(
+    parseOneOffs(oneOffs(oneOff({ category: "c-aaaaaaaa", note: secret }))),
+    "one_offs, entry 1:",
+    secret,
+  );
+  const withoutBy: Record<string, unknown> = oneOff({ note: secret });
+  delete withoutBy.by;
+  refuses(parseOneOffs(oneOffs(withoutBy)), "one_offs, entry 1: by", secret);
+});
+
+test("a one-off change: an empty one, a transaction twice, and a key not known are refused", () => {
+  refuses(parseOneOffChange({ version: 1, set: [], clear: [] }), "change: the change is empty");
+  assert.deepEqual(
+    problemsOf(parseOneOffChange({ version: 1, set: [{ transaction: ref }], clear: [ref] })),
+    ["change, clear entry 1: the transaction is already in this change"],
+  );
+  assert.deepEqual(
+    problemsOf(
+      parseOneOffChange({ version: 1, set: [{ transaction: ref, by: "mila" }], clear: [] }),
+    ),
+    ["change, set entry 1: has a key that is not known"],
+  );
+  const good = { version: 1, set: [{ transaction: ref }], clear: [] };
+  assert.deepEqual(parseOneOffChange(good), { ok: true, value: good });
+  refuses(
+    parseOneOffChange({ version: 1, set: [{ transaction: ref, note: "" }], clear: [] }),
+    "change, set entry 1: note is not text",
+  );
+});
+
+test("only what a one-off change sets is checked against the set's accounts", () => {
+  const other = { ...ref, source: "api" as const, account: "bnka-solo" };
+  assert.deepEqual(
+    oneOffChangeProblems({ version: 1, set: [{ transaction: other }], clear: [] }, ["bnka-joint"]),
+    ["change, set entry 1: the account is outside this set"],
+  );
+  assert.deepEqual(
+    oneOffChangeProblems({ version: 1, set: [], clear: [other] }, ["bnka-joint"]),
+    [],
+  );
 });

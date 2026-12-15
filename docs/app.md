@@ -386,13 +386,36 @@ The **counterparty key** is the cleaned-up counterparty name, so branches of one
 - **A transaction may be overridden only in the set of its own account.**
 - **An override is saved as a change**, not as a whole document: `{"version": 7, "set": [{"transaction": …, "category": …}], "clear": [{…}]}`, an empty change refused. A change touches only the transactions it names.
 
+### One-offs
+
+```json
+{
+  "version": 3,
+  "one_offs": [
+    {
+      "transaction": { "account": "bnka-joint", "source": "api", "id": "20250714-00001234" },
+      "note": "New washing machine",
+      "by": "mila",
+      "at": "2026-12-15T20:14:05Z"
+    }
+  ]
+}
+```
+
+- **A list**, as overrides are, at most one entry per transaction.
+- **`note` is optional**: absent, or text of 1 to 200 characters on one line, not blank.
+- **`by` and `at` are set by the server**, from the session and its clock, as an override's are.
+- **A one-off is saved as a change**: `{"version": 3, "set": [{"transaction": …, "note": …}], "clear": [{…}]}`. Setting one that is marked replaces it, clearing removes it, an empty change refused.
+- **A mark does not change a category**, and categorising does not read it.
+- **A mark that no longer fits is kept and does nothing**: its account left the set, or the transaction is now between own accounts. It works again if the configuration changes back.
+
 ### Validation
 
 Checks in `shared`, split in two so that an ordinary change to the configuration can never lock anyone out of their own rules:
 
 - **The shape of a document** is checked every time a file is read and every time a save arrives: keys, types, ids, groups, names, conditions, patterns that compile, dates that are dates. Anything not explicitly allowed is refused, and a problem names a position, never a value.
-- **The configuration** is checked only for what a save adds or changes: a rule whose id is new or whose content differs from the stored version must name only accounts of its set, and an override a save sets must name a transaction of its set. Clearing an override is not checked against the configuration. What was valid when it was saved stays saved, and stays inert while it no longer fits.
-- **Against the categories**, on every save: each rule's `category` and `takes_from`, and each override's category, must be an id in the document, deleted and merged ones included. A save of the categories may never lose an id.
+- **The configuration** is checked only for what a save adds or changes: a rule whose id is new or whose content differs from the stored version must name only accounts of its set, an override a save sets must name a transaction of its set, and so must a one-off a save sets. Clearing an override or a one-off is not checked against the configuration. What was valid when it was saved stays saved, and stays inert while it no longer fits.
+- **Against the categories**, on every save: each rule's `category` and `takes_from`, and each override's category, must be an id in the document, deleted and merged ones included. One-offs are not checked against the categories. A save of the categories may never lose an id.
 - **The server never runs a rule.** It only checks that each pattern compiles. Running a person's patterns on the server brings a pattern's cost with it, which 5d has to bound before the server categorises for a reader.
 
 ### Computing categories

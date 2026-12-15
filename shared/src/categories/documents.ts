@@ -47,6 +47,10 @@ export type TransactionRef = { account: string; source: Source; id: string };
 export type Override = { transaction: TransactionRef; category: string; by: string; at: string };
 export type OverridesDocument = { version: number; overrides: Override[] };
 
+export type OneOff = { transaction: TransactionRef; note?: string; by: string; at: string };
+export type OneOffsDocument = { version: number; one_offs: OneOff[] };
+
 export const EMPTY_CATEGORIES: CategoriesDocument = { version: 0, categories: [] };
 export const EMPTY_RULES: RulesDocument = { version: 0, rules: [] };
 export const EMPTY_OVERRIDES: OverridesDocument = { version: 0, overrides: [] };
+export const EMPTY_ONE_OFFS: OneOffsDocument = { version: 0, one_offs: [] };

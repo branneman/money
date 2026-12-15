@@ -15,6 +15,8 @@ import {
   type CategoriesDocument,
   type Category,
   type Match,
+  type OneOff,
+  type OneOffsDocument,
   type Override,
   type OverridesDocument,
   type Rule,
@@ -30,7 +32,14 @@ export type OverrideChange = {
   clear: TransactionRef[];
 };
 
+export type OneOffChange = {
+  version: number;
+  set: { transaction: TransactionRef; note?: string }[];
+  clear: TransactionRef[];
+};
+
 const MAX_NAME = 100;
+const MAX_NOTE = 200;
 const MAX_DESCRIPTION = 1000;
 const MAX_PHRASE = 500;
 const MAX_RULES = 2000;
@@ -272,16 +281,20 @@ export const parseOverrides = (value: unknown): Parsed<OverridesDocument> => {
   return outcome(problems, { version: found.version, overrides: found.entries as Override[] });
 };
 
-export const parseOverrideChange = (value: unknown): Parsed<OverrideChange> => {
+// A change: what to set, each entry with its own keys and its own check, and what to clear.
+const parseChange = (
+  value: unknown,
+  setKeys: readonly string[],
+  checkSetEntry: (entry: Record<string, unknown>, at: string, problems: string[]) => void,
+): { problems: string[]; value: unknown } => {
   const problems: string[] = [];
-  if (!isObject(value)) return outcome(["change: the change is not an object"], undefined as never);
+  if (!isObject(value)) return { problems: ["change: the change is not an object"], value: null };
   if (!hasOnly(value, ["version", "set", "clear"]))
     problems.push("change: has a key that is not known");
   if (!isCount(value.version)) problems.push("change: version is not a whole number from 0");
   if (!Array.isArray(value.set)) problems.push("change: set is not a list");
   if (!Array.isArray(value.clear)) problems.push("change: clear is not a list");
-  if (!Array.isArray(value.set) || !Array.isArray(value.clear))
-    return outcome(problems, undefined as never);
+  if (!Array.isArray(value.set) || !Array.isArray(value.clear)) return { problems, value: null };
   if (value.set.length === 0 && value.clear.length === 0)
     problems.push("change: the change is empty");
 
@@ -298,12 +311,9 @@ export const parseOverrideChange = (value: unknown): Parsed<OverrideChange> => {
       problems.push(`${at}: is not an object`);
       return;
     }
-    if (!hasOnly(entry, ["transaction", "category"]))
-      problems.push(`${at}: has a key that is not known`);
+    if (!hasOnly(entry, setKeys)) problems.push(`${at}: has a key that is not known`);
     refProblems(entry.transaction).forEach((problem) => problems.push(`${at}: ${problem}`));
-    if (!isString(entry.category) || !CATEGORY_ID.test(entry.category)) {
-      problems.push(`${at}: category is not a category id`);
-    }
+    checkSetEntry(entry, at, problems);
     note(at, entry.transaction);
   });
   value.clear.forEach((entry, index) => {
@@ -311,11 +321,68 @@ export const parseOverrideChange = (value: unknown): Parsed<OverrideChange> => {
     refProblems(entry).forEach((problem) => problems.push(`${at}: ${problem}`));
     note(at, entry);
   });
-  return outcome(problems, {
-    version: value.version as number,
-    set: value.set as OverrideChange["set"],
-    clear: value.clear as TransactionRef[],
+  return { problems, value };
+};
+
+export const parseOverrideChange = (value: unknown): Parsed<OverrideChange> => {
+  const parsed = parseChange(value, ["transaction", "category"], (entry, at, problems) => {
+    if (!isString(entry.category) || !CATEGORY_ID.test(entry.category)) {
+      problems.push(`${at}: category is not a category id`);
+    }
   });
+  return outcome(parsed.problems, parsed.value as OverrideChange);
+};
+
+// C0 and C1 controls, and the two Unicode line separators.
+const isLineOrControl = (character: string): boolean => {
+  const code = character.charCodeAt(0);
+  return code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029;
+};
+
+const isNote = (value: unknown): boolean =>
+  isString(value) &&
+  value.length >= 1 &&
+  value.length <= MAX_NOTE &&
+  value.trim() !== "" &&
+  ![...value].some(isLineOrControl);
+
+const NOTE_PROBLEM = `note is not text of 1 to ${MAX_NOTE} characters on one line`;
+
+const ONE_OFF_KEYS = ["transaction", "note", "by", "at"];
+
+export const parseOneOffs = (value: unknown): Parsed<OneOffsDocument> => {
+  const problems: string[] = [];
+  const found = envelope(value, "one_offs", problems);
+  if (found === null) return outcome(problems, undefined as never);
+  const seen = new Set<string>();
+  found.entries.forEach((entry, index) => {
+    const at = `one_offs, entry ${index + 1}`;
+    if (!isObject(entry)) {
+      problems.push(`${at}: is not an object`);
+      return;
+    }
+    if (!hasOnly(entry, ONE_OFF_KEYS)) problems.push(`${at}: has a key that is not known`);
+    const refIssues = refProblems(entry.transaction);
+    refIssues.forEach((problem) => problems.push(`${at}: ${problem}`));
+    if ("note" in entry && !isNote(entry.note)) problems.push(`${at}: ${NOTE_PROBLEM}`);
+    if (!isString(entry.by) || !PERSON_KEY.test(entry.by))
+      problems.push(`${at}: by is not a person key`);
+    if (!isString(entry.at) || !isTimestamp(entry.at))
+      problems.push(`${at}: at is not a timestamp`);
+    if (refIssues.length === 0) {
+      const key = refKey(entry.transaction as TransactionRef);
+      if (seen.has(key)) problems.push(`${at}: the transaction is already marked`);
+      seen.add(key);
+    }
+  });
+  return outcome(problems, { version: found.version, one_offs: found.entries as OneOff[] });
+};
+
+export const parseOneOffChange = (value: unknown): Parsed<OneOffChange> => {
+  const parsed = parseChange(value, ["transaction", "note"], (entry, at, problems) => {
+    if ("note" in entry && !isNote(entry.note)) problems.push(`${at}: ${NOTE_PROBLEM}`);
+  });
+  return outcome(parsed.problems, parsed.value as OneOffChange);
 };
 
 // ---- Changes against what is stored
@@ -374,3 +441,13 @@ export const overrideChangeProblems = (
   });
   return problems;
 };
+
+export const oneOffChangeProblems = (
+  change: OneOffChange,
+  setAccounts: readonly string[],
+): string[] =>
+  change.set.flatMap((entry, index) =>
+    setAccounts.includes(entry.transaction.account)
+      ? []
+      : [`change, set entry ${index + 1}: the account is outside this set`],
+  );
