@@ -150,6 +150,8 @@ export function Transactions(props: ScreenProps) {
       setFilters((current) => ({ ...current, rule: null }));
   }, [filters.rule, ruleIds]);
   const ruleOnShow = lensRules.find((r) => r.id === filters.rule);
+  // The built-in rule's title, when it is the rule shown.
+  const builtInOnShow = filters.rule === null ? null : builtInTitleOf(filters.rule);
   const [open, setOpen] = useState<Open>(null);
   const opener = useRef<HTMLElement | null>(null);
   const { saving, statusAt, say, send } = useOverrideSave(props);
@@ -333,11 +335,7 @@ export function Transactions(props: ScreenProps) {
         years={years}
         nameOf={nameOf}
         ruleTitle={
-          filters.rule !== null && builtInTitleOf(filters.rule) !== null
-            ? builtInTitleOf(filters.rule)
-            : ruleOnShow === undefined
-              ? null
-              : titleOf(ruleOnShow, categories)
+          builtInOnShow ?? (ruleOnShow === undefined ? null : titleOf(ruleOnShow, categories))
         }
         onFilters={(next) => setFilters({ ...next, amountMin: null, amountMax: null })}
         onAmountText={setAmountText}

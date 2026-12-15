@@ -7,6 +7,7 @@ import { tabOf } from "../data/bands.ts";
 import type { Tab } from "../data/bands.ts";
 import type { Household } from "../household.ts";
 import type { Place } from "../router.ts";
+import { OWN_RULE_ID } from "./built-in.ts";
 
 export type Resolved =
   // The tab to open, and the rule named in it, if any.
@@ -17,9 +18,10 @@ export type Resolved =
 // A lens's key and its rules.
 export type LensRules = { key: string; rules: readonly Rule[] };
 
-// A rule of the lens opens its own tab with it named, whatever tab the address gave; a rule of
-// another of the person's lenses shows that lens; a rule in none, or none named, gives the tab
-// the address names, or Common, with nothing named.
+// A rule of the lens opens its own tab with it named, whatever tab the address gave, and so
+// does the built-in rule, in Between us; a rule of another of the person's lenses shows that
+// lens; a rule in none, or none named, gives the tab the address names, or Common, with nothing
+// named.
 export const resolveRules = (
   place: { tab: Tab | null; rule: string | null },
   lens: string,
@@ -27,6 +29,8 @@ export const resolveRules = (
   household: Household,
 ): Resolved => {
   const id = place.rule;
+  // Every lens has the built-in rule, in Between us.
+  if (id === OWN_RULE_ID) return { kind: "here", tab: "between-us", rule: id };
   if (id !== null) {
     const own = lenses.find((l) => l.key === lens)?.rules.find((r) => r.id === id);
     if (own !== undefined) return { kind: "here", tab: tabOf(own, household), rule: id };
@@ -86,13 +90,13 @@ export const afterSheet = (here: Place, shown: readonly string[], tab: Tab): Pla
     ? { screen: "rules", tab, rule: null }
     : null;
 
-// The address the screen settles on. On a laptop, the tab and the rule read beside the list;
-// on a phone, the tab and the rule whose sheet is open, which may be one just deleted whose
-// sheet says so, or the tab alone. A tab of null is Common, unnamed, so a phone's `/rules`
-// stays as it is.
+// The address the screen settles on. On a laptop, the tab and the id of the rule read beside
+// the list; on a phone, the tab and the rule whose sheet is open, which may be one just deleted
+// whose sheet says so, or the tab alone. A tab of null is Common, unnamed, so a phone's
+// `/rules` stays as it is.
 export const settledPlace = (
   tab: Tab | null,
   wide: boolean,
-  read: Rule | null,
+  read: string | null,
   sheet: string | null,
-): Place => ({ screen: "rules", tab, rule: wide ? (read?.id ?? null) : sheet });
+): Place => ({ screen: "rules", tab, rule: wide ? read : sheet });

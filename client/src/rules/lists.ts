@@ -109,13 +109,14 @@ export const dateRangeWords = (match: Match, wordsOf: (match: Match) => string):
 
 // The rule read beside the list or in its sheet. On a laptop, the one chosen, or the tab's
 // first shown when none is, so a rule is always read while the tab shows one; on a phone, the
-// one chosen while its sheet is open; nothing until the width is known.
-export const ruleRead = (
-  chosen: Rule | null,
-  shown: readonly Rule[],
+// one chosen while its sheet is open; nothing until the width is known. In Between us the
+// built-in rule is shown first (withBuiltIn in ./built-in.ts), and can be read as any other.
+export const ruleRead = <T>(
+  chosen: T | null,
+  shown: readonly T[],
   wide: boolean | null,
   sheetOpen: boolean,
-): Rule | null => {
+): T | null => {
   if (wide === null) return null;
   if (wide) return chosen ?? shown[0] ?? null;
   return sheetOpen ? chosen : null;

@@ -4,6 +4,7 @@ import type { Categorised, Rule, Transaction } from "@money/shared";
 
 import { householdOf } from "../household.ts";
 import type { Row } from "../transactions/query.ts";
+import { OWN_RULE_ID, withBuiltIn } from "./built-in.ts";
 import {
   commonView,
   dateRangeWords,
@@ -166,6 +167,20 @@ test("on a laptop the rule chosen is read, or the tab's first shown when none is
   assert.equal(ruleRead(null, [], true, false), null);
   // A chosen rule the search hides from the list is still read.
   assert.equal(ruleRead(second, [first], true, false), second);
+});
+
+test("in Between us the built-in rule leads, and is read on a laptop when none is chosen", () => {
+  const ours = rule("r-ours", { counterparty_accounts: ["NL00BNKA0000000011"] });
+  assert.equal(ruleRead(null, withBuiltIn("between-us", [ours]), true, false), OWN_RULE_ID);
+  // With no stored rules, still.
+  assert.equal(ruleRead(null, withBuiltIn("between-us", []), true, false), OWN_RULE_ID);
+  assert.equal(ruleRead(ours, withBuiltIn("between-us", [ours]), true, false), ours);
+  // Chosen on a phone, it is read in its sheet.
+  assert.equal(ruleRead(OWN_RULE_ID, withBuiltIn("between-us", [ours]), false, true), OWN_RULE_ID);
+  // Only Between us has it.
+  const shop = rule("r-shop", { counterparty_contains: ["shop"] });
+  assert.equal(ruleRead(null, withBuiltIn("common", [shop]), true, false), shop);
+  assert.equal(ruleRead(null, withBuiltIn("date-ranges", []), true, false), null);
 });
 
 test("on a phone the rule chosen is read while its sheet is open, and nothing else", () => {

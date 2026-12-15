@@ -1,15 +1,17 @@
 // The lens's rules in three tabs, in the order they are checked: Between us, Common and Date
-// ranges. One tab shows at a time. On a laptop the rule chosen from it is read in a panel
-// beside the list, the tab's first when none is chosen; on a phone a tap opens the rule in a
-// sheet. Common rules that share transactions are flagged on their tab, their rows and the
-// rule itself. Edit turns the panel or the sheet into the editor, and "Add a rule" opens it
-// for a new rule shaped for the open tab; while it is open the list and the tabs rest, and
-// Escape or Back cancels it.
+// ranges. One tab shows at a time. Between us is led by the built-in rule (./built-in.ts),
+// which is read like a rule but has no Edit, and is not counted on the tab. On a laptop the
+// rule chosen from it is read in a panel beside the list, the tab's first when none is chosen;
+// on a phone a tap opens the rule in a sheet. Common rules that share transactions are flagged
+// on their tab, their rows and the rule itself. Edit turns the panel or the sheet into the
+// editor, and "Add a rule" opens it for a new rule shaped for the open tab; while it is open the
+// list and the tabs rest, and Escape or Back cancels it.
 //
 // The address names the tab and the rule (../router.ts), and the screen draws what it names.
 // A tab, a rule chosen and a sheet closed replace the address in place, so Back never steps
 // through them; a phone's sheet and an edit are layers, which Back closes. A rule named in the
-// address opens its own tab; one of another of the person's lenses shows that lens.
+// address opens its own tab, the built-in rule Between us; one of another of the person's
+// lenses shows that lens.
 import { EMPTY_RULES, UNCATEGORISED } from "@money/shared";
 import type { Match, Rule } from "@money/shared";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -20,7 +22,7 @@ import { labels, rulesCopy, tableCopy } from "../copy.ts";
 import { bandsOf, inBandOrder, tabOf } from "../data/bands.ts";
 import type { Tab } from "../data/bands.ts";
 import { rowsOf } from "../data/rows.ts";
-import { newId } from "../data/store.ts";
+import { newId, ownNumbersOf } from "../data/store.ts";
 import { householdOf } from "../household.ts";
 import { uncategorisedCount } from "../inbox/queue.ts";
 import { placeOf, urlOf } from "../router.ts";
@@ -30,6 +32,8 @@ import type { Notice } from "../transactions/use-override-save.ts";
 import { useBackCloses } from "../ui/backCloses.ts";
 import controls from "../ui/controls.module.css";
 import { useWide } from "../ui/wide.ts";
+import { builtInReadingOf, isBuiltIn, OWN_RULE_ID, readableId, withBuiltIn } from "./built-in.ts";
+import type { Readable } from "./built-in.ts";
 import { categoryLabel } from "./category-label.ts";
 import { categoryState } from "./change.ts";
 import { describeMatch } from "./describe.ts";
@@ -54,7 +58,7 @@ import { useRuleEdit } from "./RuleEdit.tsx";
 import type { EditDone } from "./RuleEdit.tsx";
 import { CommonFind, RuleList } from "./RuleList.tsx";
 import type { ListLook } from "./RuleList.tsx";
-import { goneSide, readSide, RulePanel, RuleSheet } from "./RulePanel.tsx";
+import { builtInSide, goneSide, readSide, RulePanel, RuleSheet } from "./RulePanel.tsx";
 import type { Gone, Side } from "./RulePanel.tsx";
 import { RuleTabs } from "./RuleTabs.tsx";
 import styles from "./Rules.module.css";
@@ -121,7 +125,12 @@ export function Rules(props: ScreenProps) {
   const tab: Tab = resolved.kind === "here" ? resolved.tab : (place.tab ?? "common");
   // The rule the address names, and the rule itself while the lens has it.
   const named = resolved.kind === "here" ? resolved.rule : null;
-  const chosen = named === null ? null : (rules.find((r) => r.id === named) ?? null);
+  const chosen: Readable | null =
+    named === null
+      ? null
+      : isBuiltIn(named)
+        ? OWN_RULE_ID
+        : (rules.find((r) => r.id === named) ?? null);
   // Whether the address named a rule as the screen opened, which then takes focus.
   const [openedOnRule] = useState(place.rule !== null);
 
@@ -213,13 +222,19 @@ export function Rules(props: ScreenProps) {
         return newestFirst(inTab);
     }
   }, [tab, inTab, query, sort, commonLook]);
-  const read = ruleRead(chosen, shown, wide, sheetOpen);
+  const read = ruleRead(chosen, withBuiltIn(tab, shown), wide, sheetOpen);
+  const readId = read === null ? null : readableId(read);
   const reading = useMemo(
     () =>
-      read === null
+      read === null || read === OWN_RULE_ID
         ? null
         : readingOf(read, { rules, rows, stats, overlaps, categories, names, household }),
     [read, rules, rows, stats, overlaps, categories, names, household],
+  );
+  // The built-in rule, read or not: its row shows what it takes.
+  const builtInReading = useMemo(
+    () => builtInReadingOf(rows, ownNumbersOf(store.data, lens), names, household),
+    [rows, store.data, lens, names, household],
   );
 
   // A rule reached from elsewhere, on a laptop: focus goes to its title beside the list, and
@@ -255,7 +270,7 @@ export function Rules(props: ScreenProps) {
     greeted.current = true;
     if (!openedOnRule || resolved.kind === "lens") return;
     if (chosen === null) headingRef.current?.focus();
-    else if (wide) showRead(chosen.id);
+    else if (wide) showRead(readableId(chosen));
   });
 
   // A rule of another of the person's lenses: that lens is shown, and its screen opens on it.
@@ -269,7 +284,7 @@ export function Rules(props: ScreenProps) {
   // named it.
   const settled =
     resolved.kind === "here" && wide !== null
-      ? settledPlace(named === null ? place.tab : tab, wide, read, sheetOpen ? named : null)
+      ? settledPlace(named === null ? place.tab : tab, wide, readId, sheetOpen ? named : null)
       : null;
   useEffect(() => {
     if (settled !== null && urlOf(settled) !== key) replace(settled);
@@ -295,6 +310,12 @@ export function Rules(props: ScreenProps) {
     setGone(null);
     if (wide === false) opener.current = element;
     replace({ screen: "rules", tab, rule: rule.id });
+  };
+
+  const chooseBuiltIn = (element: HTMLElement): void => {
+    setGone(null);
+    if (wide === false) opener.current = element;
+    replace({ screen: "rules", tab: "between-us", rule: OWN_RULE_ID });
   };
 
   // Close, Escape, the backdrop or Back: the address names the tab alone, on the entry under
@@ -375,8 +396,8 @@ export function Rules(props: ScreenProps) {
     onCancel: cancelEdit,
     onDone: editDone,
   });
-  // Beside the list or in the sheet: the edit, or the rule read, or what was read when the
-  // other person deleted it.
+  // Beside the list or in the sheet: the edit, or the rule read, the built-in one included, or
+  // what was read when the other person deleted it.
   const side: Side | null =
     edit ??
     (reading !== null
@@ -389,9 +410,16 @@ export function Rules(props: ScreenProps) {
           onOpen: openOther,
           onShowAll: () => props.navigate({ screen: "transactions", rule: reading.rule.id }),
         })
-      : gone !== null
-        ? goneSide(gone)
-        : null);
+      : read === OWN_RULE_ID
+        ? builtInSide(
+            builtInReading,
+            () => props.navigate({ screen: "transactions", rule: OWN_RULE_ID }),
+            wide === true ? gone : null,
+            household,
+          )
+        : gone !== null
+          ? goneSide(gone)
+          : null);
   // On a phone, the sheet: the rule read, or its edit, or a new rule's.
   const sheetShown = wide === false && side !== null && (edit !== null || sheetOpen);
   // The rules the sheet has shown since it opened, for closing it (closeSheet).
@@ -455,25 +483,24 @@ export function Rules(props: ScreenProps) {
           {tab === "common" && inTab.length > 0 ? (
             <CommonFind query={query} sort={sort} onQuery={setQuery} onSort={setSort} />
           ) : null}
-          {inTab.length === 0 ? (
+          {/* Between us always has the built-in rule to show. */}
+          {tab !== "between-us" && inTab.length === 0 ? (
             <p className={styles.hint}>{rulesCopy.emptyTab}</p>
-          ) : shown.length === 0 ? (
+          ) : tab !== "between-us" && shown.length === 0 ? (
             <p className={styles.hint}>{rulesCopy.noMatch}</p>
           ) : (
             <RuleList
               tab={tab}
               rules={shown}
+              builtIn={tab === "between-us" ? { takes: builtInReading.takes } : null}
               wide={wide === true}
               current={
-                wide !== true
-                  ? null
-                  : editing === null
-                    ? (read?.id ?? null)
-                    : (editing.base?.id ?? null)
+                wide !== true ? null : editing === null ? readId : (editing.base?.id ?? null)
               }
               panelId={panelId}
               look={look}
               onChoose={choose}
+              onChooseBuiltIn={chooseBuiltIn}
             />
           )}
         </div>

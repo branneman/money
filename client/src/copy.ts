@@ -374,8 +374,20 @@ const capitalised = (text: string): string => `${text.charAt(0).toUpperCase()}${
 // The rules: the tabs and their lists, a rule read beside them, the editor and the preview of
 // every change.
 export const rulesCopy = {
-  // The title of the rule the app applies before any rule, which no one wrote.
+  // The rule the app applies before any rule, which no one wrote: its title, its tag in the
+  // list and its words there, and, read, where it is checked, why it has no Edit, its
+  // conditions and its category.
   builtInTitle: "Between own accounts",
+  builtInTag: "Built in",
+  builtInWords: "counterparty account is another account with the same owners",
+  builtInPlace: "Between us · built in, checked before every rule",
+  builtInLine:
+    "Built in. It follows the accounts and their owners in the configuration, so it has no Edit and cannot be deleted.",
+  builtInCounterparty: "Another account with the same owners",
+  builtInAccounts: "These accounts",
+  builtInCategory: "None: neither spending nor income",
+  // After what it takes, as "set by hand instead" is after a rule's.
+  beforeAnyRule: "before any rule sees them",
   // After "Rules" in the menu and "Common" on its tab, for a screen reader; the eye sees the
   // dot, and in the menu the number.
   overlapping: (n: string) => `, ${n} overlapping`,
@@ -383,7 +395,8 @@ export const rulesCopy = {
   tabsLabel: "The rules, in the order they are checked",
   tabs: { "between-us": "Between us", common: "Common", "date-ranges": "Date ranges" },
   tabLines: {
-    "between-us": "Checked first, in this order. Then Common, then Date ranges.",
+    "between-us":
+      "Money between our lenses: contributions, loans, and between the two of us. Checked first: what is built in, then these, in this order.",
     common: "Checked after Between us. Each should take transactions no other rule here matches.",
     "date-ranges":
       "Checked last. On their days, each takes over the categories it names, or everything when it names none.",

@@ -1,14 +1,16 @@
 // The open tab's rules as a list of keys, each opening its rule. On a laptop the cells line up
 // under the column heads and the rule read beside the list is ringed; on a phone each rule is
 // two lines, and a tap opens its sheet. Between us is numbered, since its order is the
-// household's; Common leads with the category and has a line for each rule it overlaps; a Date
-// range's words start with its dates. Common is searched and sorted above its list.
+// household's, after the built-in rule, which leads it unnumbered; Common leads with the
+// category and has a line for each rule it overlaps; a Date range's words start with its dates.
+// Common is searched and sorted above its list.
 import type { Match, Rule } from "@money/shared";
 
 import { rulesCopy, tableCopy } from "../copy.ts";
 import type { Tab } from "../data/bands.ts";
 import { formatCount } from "../format.ts";
 import controls from "../ui/controls.module.css";
+import { OWN_RULE_ID } from "./built-in.ts";
 import { categoryLabel } from "./category-label.ts";
 import type { CategoryState } from "./change.ts";
 import { COMMON_SORTS, dateRangeWords } from "./lists.ts";
@@ -169,27 +171,71 @@ function PhoneCells({ cells }: { cells: Cells }) {
   );
 }
 
+// The built-in rule's row, first in Between us: unnumbered, with its tag, and its category in
+// the quiet weight a transfer between own accounts has in the transactions table. On a laptop
+// its cells stand in Between us's columns, the number's left empty; on a phone, the same two
+// lines as a Between us rule, the tag where the number would be.
+function BuiltInCells({ wide, takes }: { wide: boolean; takes: number }) {
+  const tag = <span className={styles.tag}>{rulesCopy.builtInTag}</span>;
+  const category = (
+    <span className={`${styles.category} ${styles.ownAccounts}`}>{tableCopy.ownAccounts}</span>
+  );
+  return wide ? (
+    <>
+      <span />
+      <span className={styles.ruleCell}>
+        <span className={styles.tagged}>
+          {tag}
+          <span className={styles.title}>{rulesCopy.builtInTitle}</span>
+        </span>
+        <span className={styles.words}>{rulesCopy.builtInWords}</span>
+      </span>
+      {category}
+      <Takes n={takes} />
+    </>
+  ) : (
+    <>
+      <span className={styles.first}>
+        {tag}
+        <span className={styles.title}>{rulesCopy.builtInTitle}</span>
+        <Takes n={takes} />
+      </span>
+      <span className={styles.second}>
+        {category}
+        {tableCopy.dot}
+        {rulesCopy.builtInWords}
+      </span>
+    </>
+  );
+}
+
 export function RuleList({
   tab,
   rules,
+  builtIn,
   wide,
   current,
   panelId,
   look,
   onChoose,
+  onChooseBuiltIn,
 }: {
   tab: Tab;
   // As the tab shows them: Between us as stored, Common searched and sorted, Date ranges
   // newest first.
   rules: readonly Rule[];
+  // In Between us, what the built-in rule takes; null in the other tabs, which do not have it.
+  builtIn: { takes: number } | null;
   wide: boolean;
-  // The rule read beside the list, on a laptop.
+  // The id of the rule read beside the list, on a laptop.
   current: string | null;
   // The panel the rules open in, on a laptop.
   panelId: string;
   look: ListLook;
   onChoose: (rule: Rule, opener: HTMLElement) => void;
+  onChooseBuiltIn: (opener: HTMLElement) => void;
 }) {
+  const builtInChosen = wide && current === OWN_RULE_ID;
   return (
     <div
       className={
@@ -211,6 +257,20 @@ export function RuleList({
         </div>
       ) : null}
       <ul className={styles.rows}>
+        {builtIn === null ? null : (
+          <li className={builtInChosen ? styles.chosen : undefined}>
+            <button
+              type="button"
+              data-rule={OWN_RULE_ID}
+              className={styles.row}
+              aria-current={builtInChosen ? true : undefined}
+              aria-controls={wide ? panelId : undefined}
+              onClick={(event) => onChooseBuiltIn(event.currentTarget)}
+            >
+              <BuiltInCells wide={wide} takes={builtIn.takes} />
+            </button>
+          </li>
+        )}
         {rules.map((rule, index) => {
           const cells = cellsOf(tab, rule, index, look);
           const chosen = wide && rule.id === current;

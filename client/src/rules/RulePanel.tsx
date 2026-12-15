@@ -1,9 +1,9 @@
 // Where a rule is read, and edited: in a panel beside the list on a laptop, and in a sheet on a
 // phone, the same parts in both. At the top, a small line saying where the rule goes, its title
-// and its keys: Edit, or while it is edited Cancel and Save. Under them, reading, its
-// conditions, a label and a value each, and its category; then what it takes, what it shares
-// with another Common rule or why it takes none, and the latest it takes. Editing, the edit
-// (RuleEdit.tsx) gives the parts.
+// and its keys: Edit, or while it is edited Cancel and Save; the built-in rule has none. Under
+// them, reading, its conditions, a label and a value each, and its category; then what it
+// takes, what it shares with another Common rule or why it takes none, and the latest it takes.
+// Editing, the edit (RuleEdit.tsx) gives the parts.
 import { useId, useState } from "react";
 import type { ReactNode, Ref, RefObject } from "react";
 
@@ -13,6 +13,8 @@ import controls from "../ui/controls.module.css";
 import { MovedList } from "../ui/MovedList.tsx";
 import { Sheet } from "../ui/Sheet.tsx";
 import sheet from "../ui/Sheet.module.css";
+import { OWN_RULE_ID } from "./built-in.ts";
+import type { BuiltInReading } from "./built-in.ts";
 import { categoryLabel } from "./category-label.ts";
 import type { Reading, SharedWith } from "./reading.ts";
 import styles from "./Rules.module.css";
@@ -205,6 +207,83 @@ export const readSide = ({
     />
   ),
   shows: reading.rule.id,
+  cancel: null,
+});
+
+// The built-in rule read: its place, its title and, with no keys, why it has none; then its
+// conditions and its category as a rule's are laid out, what it takes, the latest it takes and
+// all of them in Transactions. On a laptop, a rule the other person deleted while it was read
+// is said above it, as above a stored rule read in its place.
+function BuiltInBody({
+  reading,
+  gone,
+  household,
+  onShowAll,
+}: {
+  reading: BuiltInReading;
+  gone: Gone | null;
+  household: Household;
+  onShowAll: () => void;
+}) {
+  return (
+    <>
+      {gone === null ? null : <p className={styles.line}>{rulesCopy.noLongerThere(gone.title)}</p>}
+      <p className={styles.line}>{reading.line}</p>
+      <dl className={sheet.fields}>
+        {reading.conditions.map((row, index) => (
+          <div key={index} className={sheet.field}>
+            <dt>{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+        <div className={sheet.field}>
+          <dt>{rulesCopy.ruleCategory}</dt>
+          <dd>{reading.category}</dd>
+        </div>
+      </dl>
+      <div className={styles.part}>
+        <p className={styles.line}>
+          {rulesCopy.takes(reading.takes)}
+          <span className={styles.muted}>
+            {tableCopy.dot}
+            {rulesCopy.beforeAnyRule}
+          </span>
+        </p>
+        {reading.latest.length === 0 ? null : (
+          <section className={styles.latest}>
+            <h3 className={styles.subheading}>{rulesCopy.latest}</h3>
+            <MovedList
+              transactions={reading.latest}
+              shown={reading.latest.length}
+              andMore={rulesCopy.andMore}
+              household={household}
+            />
+          </section>
+        )}
+        {reading.takes === 0 ? null : (
+          <div className={styles.actions}>
+            <button type="button" className={controls.button} onClick={onShowAll}>
+              {rulesCopy.showAllInTransactions(reading.takes)}
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+export const builtInSide = (
+  reading: BuiltInReading,
+  onShowAll: () => void,
+  // The rule the other person deleted, on a laptop, and the household, as readSide has them.
+  gone: Gone | null,
+  household: Household,
+): Side => ({
+  place: reading.place,
+  title: reading.title,
+  actions: null,
+  body: <BuiltInBody reading={reading} gone={gone} household={household} onShowAll={onShowAll} />,
+  shows: OWN_RULE_ID,
   cancel: null,
 });
 

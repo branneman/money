@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { Rule } from "@money/shared";
 
 import { householdOf } from "../household.ts";
+import { OWN_RULE_ID } from "./built-in.ts";
 import {
   afterSheet,
   NOT_SEEN,
@@ -46,6 +47,18 @@ test("a rule of the lens opens its own tab, with it named", () => {
     tab: "date-ranges",
     rule: "r-trip",
   });
+});
+
+test("the built-in rule opens Between us, in the lens given, whatever tab the address names", () => {
+  const builtIn = { kind: "here", tab: "between-us", rule: OWN_RULE_ID };
+  assert.deepEqual(resolve("common", OWN_RULE_ID), builtIn);
+  assert.deepEqual(resolve(null, OWN_RULE_ID), builtIn);
+  assert.deepEqual(resolve("between-us", OWN_RULE_ID), builtIn);
+  // Every lens has it, so it never shows another.
+  assert.deepEqual(
+    resolveRules({ tab: "common", rule: OWN_RULE_ID }, "ours", LENSES, HOUSEHOLD),
+    builtIn,
+  );
 });
 
 test("a rule of another of the person's lenses shows that lens", () => {
@@ -108,7 +121,7 @@ test("nothing is seen before the width is known, and nothing changes when nothin
 });
 
 test("on a laptop the address names the tab and the rule read", () => {
-  assert.deepEqual(settledPlace("common", true, shop, null), {
+  assert.deepEqual(settledPlace("common", true, "r-shop", null), {
     screen: "rules",
     tab: "common",
     rule: "r-shop",
@@ -121,7 +134,7 @@ test("on a laptop the address names the tab and the rule read", () => {
 });
 
 test("on a phone the address names the rule whose sheet is open, or the tab alone", () => {
-  assert.deepEqual(settledPlace("date-ranges", false, trip, "r-trip"), {
+  assert.deepEqual(settledPlace("date-ranges", false, "r-trip", "r-trip"), {
     screen: "rules",
     tab: "date-ranges",
     rule: "r-trip",
@@ -146,7 +159,7 @@ test("an address that names no tab is left naming none", () => {
     tab: null,
     rule: null,
   });
-  assert.deepEqual(settledPlace(null, true, shop, null), {
+  assert.deepEqual(settledPlace(null, true, "r-shop", null), {
     screen: "rules",
     tab: null,
     rule: "r-shop",
