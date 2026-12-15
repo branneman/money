@@ -1,5 +1,6 @@
 // What the totals keep of themselves for the next visit, per lens, while the page lasts: the
-// twelve months shown, by their last, and the month read on its own, if one is.
+// twelve months shown, by their last, and the month read on its own, if one is. And the steps
+// either view can take.
 import { addMonths, spanEnding } from "./months.ts";
 import type { Month } from "./months.ts";
 
@@ -46,3 +47,18 @@ export const spanSteps = (
   earlier: earliest !== null && spanEnding(end, SPAN)[0] > earliest,
   later: earliest !== null && end < latest,
 });
+
+// Which way one month can step: back to the lens's earliest month, on to the current one.
+export const monthSteps = (
+  month: Month,
+  latest: Month,
+  earliest: Month | null,
+): { previous: boolean; next: boolean } => ({
+  previous: earliest !== null && month > earliest,
+  next: month < addMonths(latest, 1),
+});
+
+// The month one month opens on: the one kept, or else the last complete month, unless the
+// lens's history starts after it, in the current month.
+export const openingMonth = (kept: Month | null, latest: Month, earliest: Month | null): Month =>
+  kept ?? (earliest !== null && earliest > latest ? addMonths(latest, 1) : latest);

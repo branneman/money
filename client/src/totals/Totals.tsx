@@ -1,9 +1,13 @@
 // What each category came to, month by month, over twelve calendar months of the lens:
 // categories under their groups, Spending, the money between the lenses, Uncategorised and
 // Kept, with the total and the average per month over the months the lens has history for,
-// and the current month so far beside them. Earlier and Later step a year at a time. Every
-// amount opens its transactions on the Transactions screen, through the view kept for the
-// lens. The span is kept for the next visit while the page lasts (./kept.ts).
+// and the current month so far beside them. Earlier and Later step a year at a time.
+//
+// One month can be read on its own, beside the average per month of the last twelve
+// complete months, stepping a month at a time: a narrow screen shows only that, and a wide
+// one opens it from a month's header. Every amount opens its transactions on the
+// Transactions screen, through the view kept for the lens. The span and the month are kept
+// for the next visit while the page lasts (./kept.ts).
 import { defaultAccountOf } from "@money/shared";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
@@ -11,11 +15,27 @@ import type { ReactNode } from "react";
 import type { ScreenProps } from "../app/screen.ts";
 import { categoriesCopy, totalsCopy } from "../copy.ts";
 import { rowsOf } from "../data/rows.ts";
-import { formatMonth, formatMonthLong, formatMonthShort, formatWholeEuros } from "../format.ts";
+import {
+  formatAmount,
+  formatMonth,
+  formatMonthLong,
+  formatMonthName,
+  formatMonthShort,
+  formatWholeEuros,
+} from "../format.ts";
 import { openingAccounts } from "../transactions/filters.ts";
 import { viewKey } from "../transactions/remembered.ts";
 import controls from "../ui/controls.module.css";
-import { SPAN, spanSteps, steppedEnd, totalsKey, totalsKeptOf } from "./kept.ts";
+import { useWide } from "../ui/wide.ts";
+import {
+  monthSteps,
+  openingMonth,
+  SPAN,
+  spanSteps,
+  steppedEnd,
+  totalsKey,
+  totalsKeptOf,
+} from "./kept.ts";
 import {
   addMonths,
   earliestMonth,
@@ -48,6 +68,10 @@ const ROW_CLASS: Record<Line["kind"], string | undefined> = {
 // The lines whose names stand in under a heading.
 const INDENTED: ReadonlySet<Line["kind"]> = new Set(["category", "in", "out"]);
 
+// The width, in the screen's em, from which twelve months are shown, as Rules and
+// Transactions switch.
+const WIDE_EM = 52;
+
 export function Totals(props: ScreenProps) {
   const { store, lens, navigate, headingRef, memory } = props;
   // Today is read once, when the screen opens, as Categories reads its year.
@@ -63,45 +87,91 @@ export function Totals(props: ScreenProps) {
     [store.data.preferences, lens],
   );
 
-  // Read once, as the screen opens: the span kept for the lens, or the latest.
-  const [end, setEnd] = useState<Month>(
-    () => totalsKeptOf(memory.recall(totalsKey(lens.key)), latest, earliest)?.end ?? latest,
-  );
-  useEffect(() => {
-    memory.keep(totalsKey(lens.key), { end, month: null });
-  }, [memory, lens.key, end]);
+  const screenRef = useRef<HTMLDivElement>(null);
+  // Null until measured, before the first paint: nothing is drawn in the wrong view.
+  const wide = useWide(screenRef, WIDE_EM);
 
-  const averaged = useMemo(() => spanEnding(end, SPAN), [end]);
-  const showsCurrent = end === latest;
-  const table = useMemo(
-    () =>
-      totalsTable({
-        rows,
-        categories,
-        columns: showsCurrent ? [...averaged, current] : averaged,
-        averaged,
-        earliest,
-      }),
-    [rows, categories, averaged, showsCurrent, current, earliest],
+  // Read once, as the screen opens: the span and month kept for the lens, or the latest.
+  const [remembered] = useState(() =>
+    totalsKeptOf(memory.recall(totalsKey(lens.key)), latest, earliest),
   );
+  const [end, setEnd] = useState<Month>(remembered?.end ?? latest);
+  // The month read on its own: set while a wide screen shows one, and once a narrow screen
+  // has stepped to one. A narrow screen without one opens on the last complete month.
+  const [month, setMonth] = useState<Month | null>(remembered?.month ?? null);
+  useEffect(() => {
+    memory.keep(totalsKey(lens.key), { end, month });
+  }, [memory, lens.key, end, month]);
+
+  const oneMonth = wide === false || month !== null;
+  const shown = openingMonth(month, latest, earliest);
+  // One month is always beside the same average, of the last twelve complete months, so the
+  // two views never disagree.
+  const averaged = useMemo(
+    () => spanEnding(oneMonth ? latest : end, SPAN),
+    [oneMonth, latest, end],
+  );
+  const showsCurrent = !oneMonth && end === latest;
+  const columns = useMemo(
+    () => (oneMonth ? [shown] : showsCurrent ? [...averaged, current] : averaged),
+    [oneMonth, shown, showsCurrent, averaged, current],
+  );
+  const table = useMemo(
+    () => totalsTable({ rows, categories, columns, averaged, earliest }),
+    [rows, categories, columns, averaged, earliest],
+  );
+
+  // Focus to move once a change is drawn: a key disabled by its own press would take focus
+  // with it, and a view that replaces another leaves focus nowhere.
+  const afterDraw = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    const run = afterDraw.current;
+    afterDraw.current = null;
+    run?.();
+  });
 
   const steps = spanSteps(end, latest, earliest);
   const earlierKey = useRef<HTMLButtonElement>(null);
   const laterKey = useRef<HTMLButtonElement>(null);
-  // A key that is disabled by its own press would take focus with it: it goes to the other,
-  // once the step is drawn and the other is enabled.
-  const refocus = useRef<HTMLButtonElement | null>(null);
-  useLayoutEffect(() => {
-    refocus.current?.focus();
-    refocus.current = null;
-  }, [end]);
   const step = (by: number): void => {
     const next = steppedEnd(end, by, latest);
     const after = spanSteps(next, latest, earliest);
-    if (by < 0 && !after.earlier) refocus.current = laterKey.current;
-    if (by > 0 && !after.later) refocus.current = earlierKey.current;
+    if (by < 0 && !after.earlier) afterDraw.current = () => laterKey.current?.focus();
+    if (by > 0 && !after.later) afterDraw.current = () => earlierKey.current?.focus();
     setEnd(next);
   };
+
+  const shownSteps = monthSteps(shown, latest, earliest);
+  const previousKey = useRef<HTMLButtonElement>(null);
+  const nextKey = useRef<HTMLButtonElement>(null);
+  const monthHeading = useRef<HTMLHeadingElement>(null);
+  const stepMonth = (by: number): void => {
+    const next = addMonths(shown, by);
+    const after = monthSteps(next, latest, earliest);
+    if (by < 0 && !after.previous) afterDraw.current = () => nextKey.current?.focus();
+    if (by > 0 && !after.next) afterDraw.current = () => previousKey.current?.focus();
+    setMonth(next);
+  };
+  // From a month's header, on a wide screen.
+  const readMonth = (m: Month): void => {
+    afterDraw.current = () => monthHeading.current?.focus();
+    setMonth(m);
+  };
+  // Back to the twelve months it came from, on the header of the month left when it is
+  // among them.
+  const backToTwelve = (): void => {
+    const left = shown;
+    afterDraw.current = () => {
+      const header = screenRef.current?.querySelector<HTMLButtonElement>(
+        `button[data-month="${left}"]`,
+      );
+      (header ?? headingRef.current)?.focus();
+    };
+    setMonth(null);
+  };
+  // A month in words: the current one says it is not over.
+  const monthWords = (m: Month): string =>
+    m === current ? totalsCopy.monthSoFar(formatMonthLong(m)) : formatMonthLong(m);
 
   const nameOf = (line: Line): string => {
     switch (line.kind) {
@@ -152,7 +222,7 @@ export function Totals(props: ScreenProps) {
   };
 
   // One amount: `–` for nothing, the amount alone, or a key that opens its transactions,
-  // named for what it opens.
+  // named for what it opens. Twelve months show whole euros, one month cents.
   const cell = (
     key: string,
     line: Line,
@@ -170,12 +240,14 @@ export function Totals(props: ScreenProps) {
         </td>
       );
     }
-    const shown = formatWholeEuros(cents);
+    const amount = oneMonth
+      ? formatAmount(cents, "EUR", { symbol: false })
+      : formatWholeEuros(cents);
     const { opens } = line;
     if (opens === null) {
       return (
         <td key={key} className={classes}>
-          {shown}
+          {amount}
         </td>
       );
     }
@@ -188,17 +260,21 @@ export function Totals(props: ScreenProps) {
           aria-label={totalsCopy.cell(
             nameOf(line),
             where.when,
-            formatWholeEuros(cents, { symbol: true }),
+            oneMonth ? formatAmount(cents, "EUR") : formatWholeEuros(cents, { symbol: true }),
           )}
           onClick={() => {
             open(opens, where);
           }}
         >
-          {shown}
+          {amount}
         </button>
       </td>
     );
   };
+
+  // The month read on its own: its bounds, and today for the current month.
+  const shownWhere: Where =
+    shown === current ? soFar : { when: formatMonthLong(shown), ...monthBounds(shown) };
 
   const lineRow = (line: Line): ReactNode => {
     const head = (
@@ -211,12 +287,30 @@ export function Totals(props: ScreenProps) {
       return (
         <tr key={line.key} className={ROW_CLASS[line.kind]}>
           {head}
-          {averaged.map((m) => (
-            <td key={m} />
-          ))}
-          <td className={styles.first} />
-          <td />
-          {showsCurrent ? <td className={styles.soFar} /> : null}
+          {oneMonth ? (
+            <>
+              <td />
+              <td />
+            </>
+          ) : (
+            <>
+              {averaged.map((m) => (
+                <td key={m} />
+              ))}
+              <td className={styles.first} />
+              <td />
+              {showsCurrent ? <td className={styles.soFar} /> : null}
+            </>
+          )}
+        </tr>
+      );
+    }
+    if (oneMonth) {
+      return (
+        <tr key={`${line.kind}-${line.key}`} className={ROW_CLASS[line.kind]}>
+          {head}
+          {cell("month", line, line.cells[0], shownWhere)}
+          {cell("per-month", line, line.perMonth, over(totalsCopy.perMonthOver), styles.average)}
         </tr>
       );
     }
@@ -235,7 +329,9 @@ export function Totals(props: ScreenProps) {
 
   const kept = table.lines.find((l) => l.kind === "kept");
   if (kept === undefined) throw new Error("the totals have no Kept line");
-  const lead =
+  // Over the twelve months: what was kept in all, and a month. Over one month: what was kept
+  // in it, so far when it is the current one.
+  const twelveLead = (): string | null =>
     kept.total === null || kept.perMonth === null
       ? null
       : counted.length === 1
@@ -259,16 +355,193 @@ export function Totals(props: ScreenProps) {
               formatWholeEuros(-kept.perMonth, { symbol: true }),
               counted.length,
             );
+  const monthLead = (): string | null => {
+    const cents = kept.cells[0];
+    if (cents === null) return null;
+    const name = formatMonthName(shown);
+    const amount = formatWholeEuros(Math.abs(cents), { symbol: true });
+    if (shown === current) {
+      return cents >= 0
+        ? totalsCopy.keptSoFar(amount, name)
+        : totalsCopy.overspentSoFar(amount, name);
+    }
+    return cents >= 0 ? totalsCopy.keptIn(amount, name) : totalsCopy.overspentIn(amount, name);
+  };
+  const lead = oneMonth ? monthLead() : twelveLead();
 
   const body = table.lines.filter((l) => l.kind !== "kept");
 
+  // A month's header: on a wide screen, the key that reads the month on its own.
+  const monthHeader = (m: Month, under: string | null, className: string): ReactNode => (
+    <th key={m} scope="col" className={className}>
+      <button
+        type="button"
+        className={styles.header}
+        data-month={m}
+        aria-label={totalsCopy.openMonth(formatMonthLong(m))}
+        onClick={() => {
+          readMonth(m);
+        }}
+      >
+        {formatMonthShort(m)}
+        {/* The space keeps the year a word of its own in the name. */}
+        {under === null ? null : (
+          <>
+            {" "}
+            <span className={styles.under}>{under}</span>
+          </>
+        )}
+      </button>
+    </th>
+  );
+
+  const notes = (hint: string): ReactNode => (
+    <>
+      <p className={styles.hint}>{hint}</p>
+      {table.hasUncategorised ? (
+        <p className={styles.hint}>{totalsCopy.uncategorisedNote}</p>
+      ) : null}
+      {table.otherCurrencies > 0 ? (
+        <p className={styles.hint}>{totalsCopy.otherCurrencies(table.otherCurrencies)}</p>
+      ) : null}
+    </>
+  );
+
+  const intro = (explain: ReactNode): ReactNode => (
+    <div className={styles.intro}>
+      {lead === null ? null : <p className={styles.lead}>{lead}</p>}
+      <p className={styles.hint}>{explain}</p>
+    </div>
+  );
+
+  const twelveMonths = (
+    <>
+      {intro(totalsCopy.explain)}
+
+      <div className={styles.panel}>
+        <table className={styles.table}>
+          <thead>
+            <tr>
+              <th scope="col" className={styles.name}>
+                <span className="visually-hidden">{totalsCopy.category}</span>
+              </th>
+              {averaged.map((m, i) =>
+                monthHeader(m, i === 0 || m.endsWith("-01") ? m.slice(0, 4) : null, styles.amount),
+              )}
+              <th scope="col" className={`${styles.amount} ${styles.first}`}>
+                {totalsCopy.total}
+              </th>
+              <th scope="col" className={styles.amount}>
+                {totalsCopy.perMonth}
+              </th>
+              {showsCurrent
+                ? monthHeader(current, totalsCopy.soFar, `${styles.amount} ${styles.soFar}`)
+                : null}
+            </tr>
+          </thead>
+          <tbody>{body.map(lineRow)}</tbody>
+          <tfoot className={styles.foot}>{lineRow(kept)}</tfoot>
+        </table>
+      </div>
+
+      {notes(totalsCopy.hint)}
+    </>
+  );
+
+  const oneMonthView = (
+    <div className={styles.one}>
+      <div role="group" aria-label={totalsCopy.whichMonth} className={styles.months}>
+        <button
+          ref={previousKey}
+          type="button"
+          className={`${controls.button} ${styles.step} ${styles.arrow}`}
+          aria-label={totalsCopy.previousMonth(monthWords(addMonths(shown, -1)))}
+          disabled={!shownSteps.previous}
+          onClick={() => {
+            stepMonth(-1);
+          }}
+        >
+          ‹
+        </button>
+        <h2 ref={monthHeading} tabIndex={-1} className={styles.month}>
+          {monthWords(shown)}
+        </h2>
+        <button
+          ref={nextKey}
+          type="button"
+          className={`${controls.button} ${styles.step} ${styles.arrow}`}
+          aria-label={totalsCopy.nextMonth(monthWords(addMonths(shown, 1)))}
+          disabled={!shownSteps.next}
+          onClick={() => {
+            stepMonth(1);
+          }}
+        >
+          ›
+        </button>
+      </div>
+
+      {intro(
+        <>
+          {totalsCopy.explain}
+          {counted.length === 0 ? null : (
+            <>
+              {" "}
+              {totalsCopy.averageOf(
+                formatMonth(counted[0]),
+                formatMonth(counted[counted.length - 1]),
+              )}
+            </>
+          )}
+        </>,
+      )}
+
+      <div className={styles.panel}>
+        <table className={`${styles.table} ${styles.oneTable}`}>
+          <thead>
+            <tr>
+              <th scope="col" className={styles.name}>
+                <span className="visually-hidden">{totalsCopy.category}</span>
+              </th>
+              <th scope="col" className={styles.amount}>
+                {formatMonthShort(shown)}
+                {shown === current ? (
+                  <>
+                    {" "}
+                    <span className={styles.under}>{totalsCopy.soFar}</span>
+                  </>
+                ) : null}
+              </th>
+              <th scope="col" className={styles.amount}>
+                {totalsCopy.perMonth}
+              </th>
+            </tr>
+          </thead>
+          <tbody>{body.map(lineRow)}</tbody>
+          <tfoot className={styles.foot}>{lineRow(kept)}</tfoot>
+        </table>
+      </div>
+
+      {notes(wide === true ? totalsCopy.oneMonthHint : totalsCopy.tapHint)}
+    </div>
+  );
+
   return (
-    <div className={styles.screen}>
+    <div ref={screenRef} className={styles.screen}>
       <div className={styles.head}>
         <h1 ref={headingRef} tabIndex={-1}>
           {totalsCopy.title}
         </h1>
-        {rows.length === 0 ? null : (
+        {rows.length === 0 || wide === null ? null : oneMonth ? (
+          wide ? (
+            <button
+              type="button"
+              className={`${controls.button} ${styles.step}`}
+              onClick={backToTwelve}
+            >
+              <span aria-hidden="true">‹</span> {totalsCopy.twelveMonths}
+            </button>
+          ) : null
+        ) : (
           <div role="group" aria-label={totalsCopy.which} className={styles.steps}>
             <button
               ref={earlierKey}
@@ -299,61 +572,12 @@ export function Totals(props: ScreenProps) {
         )}
       </div>
 
-      {rows.length === 0 ? (
+      {wide === null ? null : rows.length === 0 ? (
         <p className={styles.line}>{totalsCopy.empty}</p>
+      ) : oneMonth ? (
+        oneMonthView
       ) : (
-        <>
-          <div className={styles.intro}>
-            {lead === null ? null : <p className={styles.lead}>{lead}</p>}
-            <p className={styles.hint}>{totalsCopy.explain}</p>
-          </div>
-
-          <div className={styles.panel}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th scope="col" className={styles.name}>
-                    <span className="visually-hidden">{totalsCopy.category}</span>
-                  </th>
-                  {averaged.map((m, i) => (
-                    <th key={m} scope="col" className={styles.amount}>
-                      {formatMonthShort(m)}
-                      {/* The space keeps the year a word of its own in the name. */}
-                      {i === 0 || m.endsWith("-01") ? (
-                        <>
-                          {" "}
-                          <span className={styles.under}>{m.slice(0, 4)}</span>
-                        </>
-                      ) : null}
-                    </th>
-                  ))}
-                  <th scope="col" className={`${styles.amount} ${styles.first}`}>
-                    {totalsCopy.total}
-                  </th>
-                  <th scope="col" className={styles.amount}>
-                    {totalsCopy.perMonth}
-                  </th>
-                  {showsCurrent ? (
-                    <th scope="col" className={`${styles.amount} ${styles.soFar}`}>
-                      {formatMonthShort(current)}{" "}
-                      <span className={styles.under}>{totalsCopy.soFar}</span>
-                    </th>
-                  ) : null}
-                </tr>
-              </thead>
-              <tbody>{body.map(lineRow)}</tbody>
-              <tfoot className={styles.foot}>{lineRow(kept)}</tfoot>
-            </table>
-          </div>
-
-          <p className={styles.hint}>{totalsCopy.hint}</p>
-          {table.hasUncategorised ? (
-            <p className={styles.hint}>{totalsCopy.uncategorisedNote}</p>
-          ) : null}
-          {table.otherCurrencies > 0 ? (
-            <p className={styles.hint}>{totalsCopy.otherCurrencies(table.otherCurrencies)}</p>
-          ) : null}
-        </>
+        twelveMonths
       )}
     </div>
   );

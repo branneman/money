@@ -39,6 +39,42 @@
     white-space: nowrap;
   }
 
+  /* One month on its own: as wide as a phone needs, and no wider on a laptop. */
+  .one {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-inline-size: 36rem;
+  }
+
+  /* The month's name between the keys that step to the month either side. */
+  .months {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  /* Each a 44 px target. */
+  .arrow {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    font-size: var(--text-lg);
+  }
+
+  .month {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .month:focus {
+    outline: none;
+  }
+
   .intro {
     display: flex;
     flex-direction: column;
@@ -174,8 +210,60 @@
     color: var(--color-ink-muted);
   }
 
+  /* Per month beside one month is its background, in muted ink; money in keeps its colour. */
+  .average {
+    color: var(--color-ink-muted);
+  }
+
   .in {
     color: var(--color-in);
+  }
+
+  /* One month: the name takes what the two amounts leave, and wraps on a phone. */
+  .oneTable {
+    table-layout: fixed;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .oneTable .amount {
+    inline-size: 6rem;
+  }
+
+  .oneTable th.name,
+  .oneTable th.indented {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .oneTable thead th.name {
+    inline-size: auto;
+  }
+
+  /* A month's header: the key that reads it on its own, looking like the header it is. */
+  .header {
+    display: block;
+    inline-size: calc(100% + 2 * var(--space-2));
+    min-block-size: var(--hit-min);
+    margin-inline: calc(-1 * var(--space-2));
+    padding-block: 0;
+    padding-inline: var(--space-2);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: end;
+    cursor: pointer;
+  }
+
+  .header:hover {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .header:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
   }
 
   /* An amount that opens its transactions: the amount alone, the whole cell its hit area. */

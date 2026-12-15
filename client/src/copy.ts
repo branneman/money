@@ -710,10 +710,14 @@ export const totalsCopy = {
     `Kept ${amount} over these ${formatCount(months)} months, ${perMonth} a month.`,
   overspentOver: (amount: string, perMonth: string, months: number) =>
     `${amount} more went out than came in over these ${formatCount(months)} months, ${perMonth} a month.`,
-  // When a single month is counted, it is named.
+  // When a single month is counted, or read on its own, it is named.
   keptIn: (amount: string, month: string) => `Kept ${amount} in ${month}.`,
   overspentIn: (amount: string, month: string) =>
     `${amount} more went out than came in in ${month}.`,
+  // The current month, read on its own.
+  keptSoFar: (amount: string, month: string) => `Kept ${amount} so far in ${month}.`,
+  overspentSoFar: (amount: string, month: string) =>
+    `${amount} more went out than came in so far in ${month}.`,
   explain:
     "Calendar months, in euros. Spending is fixed costs, day to day and irregular; Not spending and Own accounts are left out.",
   category: "Category",
@@ -739,6 +743,15 @@ export const totalsCopy = {
   perMonthOver: (span: string) => `Per month over ${span}`,
   openMonth: (month: string) => `${month}, on its own`,
   hint: "Every amount opens its transactions in Transactions. Choose a month to read it on its own.",
+  // One month on its own: the way back to the twelve months, the keys either side of the
+  // month, named for the month each goes to, and the lines around the table.
+  twelveMonths: "Twelve months",
+  whichMonth: "Which month",
+  previousMonth: (month: string) => `Previous month: ${month}`,
+  nextMonth: (month: string) => `Next month: ${month}`,
+  averageOf: (from: string, to: string) => `Per month is the average of ${from} to ${to}.`,
+  tapHint: "Tap an amount to see its transactions.",
+  oneMonthHint: "Every amount opens its transactions in Transactions.",
 } as const;
 
 // The settings screen: what each person chooses for themselves.

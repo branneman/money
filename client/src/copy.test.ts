@@ -240,6 +240,30 @@ test("over a single month counted, the totals name the month", () => {
   );
 });
 
+test("one month is read on its own, beside the average per month", () => {
+  assert.equal(totalsCopy.twelveMonths, "Twelve months");
+  assert.equal(totalsCopy.whichMonth, "Which month");
+  assert.equal(totalsCopy.keptIn("€355", "November"), "Kept €355 in November.");
+  assert.equal(
+    totalsCopy.overspentIn("€120", "November"),
+    "€120 more went out than came in in November.",
+  );
+  assert.equal(totalsCopy.keptSoFar("€1,040", "December"), "Kept €1,040 so far in December.");
+  assert.equal(
+    totalsCopy.overspentSoFar("€80", "December"),
+    "€80 more went out than came in so far in December.",
+  );
+  assert.equal(
+    totalsCopy.averageOf("Dec 2025", "Nov 2026"),
+    "Per month is the average of Dec 2025 to Nov 2026.",
+  );
+  assert.equal(totalsCopy.monthSoFar("December 2026"), "December 2026, so far");
+  assert.equal(totalsCopy.previousMonth("October 2026"), "Previous month: October 2026");
+  assert.equal(totalsCopy.nextMonth("December 2026, so far"), "Next month: December 2026, so far");
+  assert.equal(totalsCopy.tapHint, "Tap an amount to see its transactions.");
+  assert.equal(totalsCopy.oneMonthHint, "Every amount opens its transactions in Transactions.");
+});
+
 test("the totals' lines under the table", () => {
   assert.equal(
     totalsCopy.otherCurrencies(1),
