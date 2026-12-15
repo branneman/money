@@ -73,6 +73,13 @@ const dataOf = async (who: Who) => {
       string,
       { version: number; overrides: { by: string; at: string; transaction: { id: string } }[] }
     >;
+    oneOffs: Record<
+      string,
+      {
+        version: number;
+        one_offs: { by: string; at: string; note?: string; transaction: { id: string } }[];
+      }
+    >;
   };
 };
 
@@ -221,6 +228,92 @@ describe("saving documents", { concurrency: true }, () => {
       });
       assert.equal(cleared.status, 200);
       assert.deepEqual((await dataOf(ana)).overrides["ana+ben"].overrides, []);
+    });
+  });
+
+  test("a one-off carries the person, the clock and its note, and cannot reach another set's account", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const ben = await signIn(world, "ben");
+      world.clock.advance(1500);
+      const set = await send(ben, "POST", "/api/one-offs/ana+ben", {
+        version: 0,
+        set: [{ transaction: ref("bnka-shared", "shared-1"), note: "New washing machine" }],
+        clear: [],
+      });
+      assert.equal(set.status, 200);
+      const [entry] = (await dataOf(ben)).oneOffs["ana+ben"].one_offs;
+      assert.equal(entry.by, "ben");
+      assert.equal(entry.at, "2026-11-02T09:00:01Z");
+      assert.equal(entry.note, "New washing machine");
+      assert.equal(entry.transaction.id, "shared-1");
+      const again = await send(ana, "POST", "/api/one-offs/ana+ben", {
+        version: 1,
+        set: [{ transaction: ref("bnka-shared", "shared-1") }],
+        clear: [],
+      });
+      assert.equal(again.status, 200);
+      const { one_offs: after } = (await dataOf(ana)).oneOffs["ana+ben"];
+      assert.equal(after.length, 1);
+      assert.equal(after[0].by, "ana");
+      assert.equal("note" in after[0], false);
+      const solo = await send(ana, "POST", "/api/one-offs/ana+ben", {
+        version: 2,
+        set: [{ transaction: ref("bnka-solo", "solo-1") }],
+        clear: [],
+      });
+      assert.equal(solo.status, 400);
+      const stale = await send(ana, "POST", "/api/one-offs/ana+ben", {
+        version: 0,
+        set: [],
+        clear: [ref("bnka-shared", "shared-1")],
+      });
+      assert.equal(stale.status, 409);
+      assert.equal((JSON.parse(stale.body) as { current: { version: number } }).current.version, 2);
+      const cleared = await send(ana, "POST", "/api/one-offs/ana+ben", {
+        version: 2,
+        set: [],
+        clear: [ref("bnka-shared", "shared-1")],
+      });
+      assert.equal(cleared.status, 200);
+      assert.deepEqual((await dataOf(ana)).oneOffs["ana+ben"].one_offs, []);
+      const foreign = { version: 0, set: [], clear: [] };
+      assert.equal((await send(ben, "POST", "/api/one-offs/ana", foreign)).status, 404);
+    });
+  });
+
+  test("an override change sent as one-offs is refused and logged as one-offs", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const response = await send(ana, "POST", "/api/one-offs/ana+ben", {
+        version: 0,
+        set: [{ transaction: ref("bnka-shared", "shared-1"), category: "c-aaaaaaaa" }],
+        clear: [],
+      });
+      assert.equal(response.status, 400);
+      assert.deepEqual(
+        world.output.filter((line) => line.includes("document kind=one-offs")),
+        ["document kind=one-offs outcome=invalid version=0"],
+      );
+    });
+  });
+
+  test("an unreadable one-offs document is 503 and the file is left as it was", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      await mkdir(join(world.appDataDir, "one-offs"));
+      const path = join(world.appDataDir, "one-offs", "ana.json");
+      await writeFile(path, "{ not json");
+      const response = await send(ana, "POST", "/api/one-offs/ana", {
+        version: 0,
+        set: [],
+        clear: [ref("bnka-solo", "solo-1")],
+      });
+      assert.equal(response.status, 503);
+      assert.equal(await readFile(path, "utf8"), "{ not json");
     });
   });
 

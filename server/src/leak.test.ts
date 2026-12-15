@@ -34,6 +34,7 @@ const CARA = "zqcara";
 const BURST = "zq-burst-";
 const NO_SECRET = "the session secret is missing or invalid. Run: money rotate-session-secret";
 const USAGE = "usage: serve | hash-password | rotate-session-secret";
+const NOTE = "Zqnote lawnmower 6613";
 const WRONG_CSRF = "zq-csrf-wrong-6620";
 const SOLO = "bnka-zqsolo";
 const SHARED = "bnka-zqshared";
@@ -291,6 +292,22 @@ test("nothing a person typed, no session and nothing the archive holds is printe
     assert.equal((await put("/api/rules/zq-nobody-set")).status, 404);
     assert.equal((await put("/api/rules/..%2Fzq-escape")).status, 404);
 
+    // Marking a one-off in the set both share, with a note: the note is typed text.
+    const marked = await world.request("POST", `/api/one-offs/${ANA.key}+${BEN.key}`, {
+      headers: {
+        Origin: world.url,
+        "Content-Type": "application/json",
+        Cookie: ben,
+        "X-CSRF-Token": benToken,
+      },
+      body: JSON.stringify({
+        version: 0,
+        set: [{ transaction: { account: SHARED, source: "api", id: "zq-ref-2" }, note: NOTE }],
+        clear: [],
+      }),
+    });
+    assert.equal(marked.status, 200);
+
     // A cookie that was tampered with, and one that is nothing like a cookie.
     const [name, value] = ana.split("=");
     const tampered = `${name}=${value.slice(0, -2)}${value.endsWith("AA") ? "BB" : "AA"}`;
@@ -355,6 +372,7 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       "request method=GET route=/api/data status=200",
       "request method=GET route=/api/data status=500",
       "request method=PUT route=/api/rules/:set status=404",
+      "request method=POST route=/api/one-offs/:set status=200",
       "request method=POST route=/api/logout status=403",
       "request method=POST route=/api/logout status=204",
       "request method=GET route=/health status=503",
@@ -368,6 +386,7 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       ["the world's own data directory", world.dataDir],
       ["the path of a malformed request", "zq-leaked-path"],
       ["the header of a malformed request", "Zq Bad Header"],
+      ["the note of a one-off", NOTE],
     ]);
   } finally {
     await world.close();

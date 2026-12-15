@@ -1,13 +1,15 @@
-// The four writes: PUT /api/categories, PUT /api/rules/:set, POST /api/overrides/:set and
-// PUT /api/preferences. Rules and overrides belong to an owner set, and a person may write
+// The five writes: PUT /api/categories, PUT /api/rules/:set, POST /api/overrides/:set,
+// POST /api/one-offs/:set and PUT /api/preferences. Rules, overrides and one-offs belong to an owner set, and a person may write
 // only the sets they are a member of: any other key is answered exactly as a set that does not
 // exist. Preferences are the person's own, so their route names nobody.
 import {
   categoriesChangeProblems,
   identityOf,
   OWNER_SET_KEY,
+  oneOffChangeProblems,
   overrideChangeProblems,
   parseCategories,
+  parseOneOffChange,
   parseOverrideChange,
   parsePreferences,
   parseRules,
@@ -174,6 +176,39 @@ export const postOverrides = (context: Context, set: string): Promise<Reply> =>
                 ...change.set.map(({ transaction, category }) => ({
                   transaction,
                   category,
+                  by: person,
+                  at,
+                })),
+              ],
+            }),
+          ),
+        );
+      },
+    );
+  });
+
+export const postOneOffs = (context: Context, set: string): Promise<Reply> =>
+  guarded(context, set, ({ person, set: own, body }, { deps }) => {
+    const { key, accounts } = own as OwnerSet;
+    return checked(
+      deps,
+      "one-offs",
+      async () => versionOf(await deps.appData.oneOffs(key)),
+      parseOneOffChange(body),
+      async (change) => {
+        const at = `${deps.clock().toISOString().slice(0, 19)}Z`;
+        const touched = new Set(
+          [...change.clear, ...change.set.map((entry) => entry.transaction)].map(identityOf),
+        );
+        return replyOf(
+          await deps.appData.save("one-offs", key, change.version, (current) =>
+            orProblems(oneOffChangeProblems(change, accounts), {
+              version: current.version,
+              one_offs: [
+                ...current.one_offs.filter((entry) => !touched.has(identityOf(entry.transaction))),
+                ...change.set.map(({ transaction, note }) => ({
+                  transaction,
+                  ...(note === undefined ? {} : { note }),
                   by: person,
                   at,
                 })),

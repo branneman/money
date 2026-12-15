@@ -55,17 +55,18 @@ For the server both are required. `people` must name at least one person, and ev
 | `PUT /api/categories`       | logged in | Replaces the categories, given the version it was based on.                                          |
 | `PUT /api/rules/<set>`      | a member  | Replaces the owner set's rules, given the version.                                                   |
 | `POST /api/overrides/<set>` | a member  | Sets and clears overrides in one change, given the version.                                          |
+| `POST /api/one-offs/<set>`  | a member  | Marks and unmarks one-offs in one change, given the version.                                         |
 | `PUT /api/preferences`      | logged in | Replaces the person's own preferences, given the version.                                            |
 | `GET` anything else         | anyone    | A file from `CLIENT_DIR`, or `index.html` for a path without an extension.                           |
 
 - **Anything under `/api/` that is not a route is `404`**, never the client's `index.html`. Any method a route does not take is `405`, with `Allow`.
-- **Request bodies are JSON, and small.** A `POST` or `PUT` without `Content-Type: application/json` is `415`; a body over 4 KiB is `413`, and over 512 KiB for the four writes of documents. Both close the connection, as a cross-site `403` does: the body was never read, so nothing more on that connection can be trusted.
+- **Request bodies are JSON, and small.** A `POST` or `PUT` without `Content-Type: application/json` is `415`; a body over 4 KiB is `413`, and over 512 KiB for the five writes of documents. Both close the connection, as a cross-site `403` does: the body was never read, so nothing more on that connection can be trusted.
 - **A request Node cannot parse** is answered `400`, one that took too long to arrive `408`, and one whose headers overflow `431`, each with the security headers, and logged by its own fixed line only. A client's own reset is neither answered nor logged.
 - **A failure nobody expected** is a `500` with `{"error":"failed"}`, logged as `failed <ErrorClass>` and nothing else. The server keeps serving.
 
 ### The person's data
 
-`GET /api/data` answers with the person's key, their lenses (each owner set they are a member of and that has an account: its key, its members and its accounts), the normalised transactions of those accounts, the IBAN of each of those accounts that has one (`accountNumbers`, by account key), `otherAccounts` (for each account outside the person's lenses whose owners each share an owner set with them and whose IBAN already reaches them: its key, its owners and its IBAN, compact; none for an account with no IBAN), the categories, and for each lens its rules and its overrides, and the person's own preferences, each document with its version. The IBANs let the browser recognise a transfer between own accounts, and let a transaction's sheet name a transfer between any of the person's accounts; the two together let every screen name a payment to or from any of the household's accounts by its key. Only an account whose number already reaches the person is sent: a number on a transaction in their lenses, or in a rule of their sets. The key and the owners are what is new; an account whose number they have never seen is not sent, nor is its existence revealed. The archive is read through `@money/shared/node`, cut to the person's accounts before anything is sent.
+`GET /api/data` answers with the person's key, their lenses (each owner set they are a member of and that has an account: its key, its members and its accounts), the normalised transactions of those accounts, the IBAN of each of those accounts that has one (`accountNumbers`, by account key), `otherAccounts` (for each account outside the person's lenses whose owners each share an owner set with them and whose IBAN already reaches them: its key, its owners and its IBAN, compact; none for an account with no IBAN), the categories, and for each lens its rules, its overrides and its one-offs (`oneOffs`), and the person's own preferences, each document with its version. The IBANs let the browser recognise a transfer between own accounts, and let a transaction's sheet name a transfer between any of the person's accounts; the two together let every screen name a payment to or from any of the household's accounts by its key. Only an account whose number already reaches the person is sent: a number on a transaction in their lenses, or in a rule of their sets. The key and the owners are what is new; an account whose number they have never seen is not sent, nor is its existence revealed. The archive is read through `@money/shared/node`, cut to the person's accounts before anything is sent.
 
 - **It is compressed with gzip** when the request accepts it, with `Vary: Accept-Encoding`, and is `no-store` like every API answer. No secret travels in it: the CSRF token stays in `/api/session`, since anyone can put text of their choosing into a transaction's description by sending a cent.
 - **A document that is unreadable makes it `503`**, whole, rather than leave a lens without its rules.
@@ -78,7 +79,7 @@ In order, a write is checked for: same origin (`403`); a session (`401`); a JSON
 - **The set** is the path's key, URL-decoded. It must be well formed and be a set of the person's with accounts. Any other, one that exists or not, is `404`, exactly as an unknown path is.
 - **Every save attempt that gets past the categories logs one line**, `document kind=<kind> outcome=<saved|stale|invalid> version=<n>`, never two: a shape refused at the route logs `invalid` with the version stored now (0 when there is none, or it cannot be read), just as a refusal inside the queue does.
 - **A save answers** `200` with the document as now stored; `409` with the current document when the version was stale; `400` with the problems when it does not validate; `503` when the stored document is unreadable.
-- **The server sets `by` and `at`** of an override, and the new version of every document.
+- **The server sets `by` and `at`** of an override and of a one-off, and the new version of every document.
 
 ### Static files
 
@@ -151,7 +152,7 @@ The host check relies on the front door passing the original `Host` through ([in
 
 - **A person may see the accounts that name them in `owners`.** Their sets are worked out on every request from the configuration in use, so taking an account away needs no restart and no logout.
 - **A lens is an owner set** the person is a member of that has at least one account (see Categories). A set with only the person in it is "Mine", and a set with others in it is "Ours". With one lens, the switch is not shown. The client keeps the chosen lens on the device.
-- **The server cuts the view before it leaves the server.** Nothing outside a person's sets is ever sent to their browser, so whatever the browser later filters or groups is already only theirs. Rules and overrides are cut the same way: a person never receives a set's documents unless they are a member. The one exception is the key, owners and number of the other accounts described under [the person's data](#the-persons-data), and nothing of their transactions, rules or overrides.
+- **The server cuts the view before it leaves the server.** Nothing outside a person's sets is ever sent to their browser, so whatever the browser later filters or groups is already only theirs. Rules, overrides and one-offs are cut the same way: a person never receives a set's documents unless they are a member. The one exception is the key, owners and number of the other accounts described under [the person's data](#the-persons-data), and nothing of their transactions, rules or overrides.
 - **Reading a partner's private accounts is decided, not built.** In 5d, an account gains readers besides its owners, and a reader's view includes it. See F2 in [user-stories.md](user-stories.md).
 - **Asking for an account outside the set is `404`**, the same answer as for an account that does not exist, so a person learns the key of another person's account only when its number already reaches them.
 
@@ -186,7 +187,7 @@ And on every `/api/` response, `/health` and `/version`, `Cache-Control: no-stor
 - **One line per request**: `request method=<method> route=<pattern> status=<n> ms=<n>`. The route's pattern, such as `/api/rules/:set`, never its path.
 - **Events are fixed texts** from the server's own code: `login ok`, `login refused`, `login limited`, `login queue full`, `document kind=<kind> unreadable`, `document kind=<kind> outcome=<outcome> version=<n>`, `configuration invalid, refusing requests`, `session secret invalid, refusing requests`, `malformed request refused`, `request timeout`, `headers too large`, `failed <ErrorClass>`.
 - **The startup line** is `serving port=<n> revision=<commit> people=<n> accounts=<n>`.
-- **A document's line names its kind** (`categories`, `rules` or `overrides`), its outcome (`saved`, `stale` or `invalid`) and its version, and never the set's key, which is made of first names, nor anything from the document.
+- **A document's line names its kind** (`categories`, `rules`, `overrides`, `one-offs` or `preferences`), its outcome (`saved`, `stale` or `invalid`) and its version, and never the set's key, which is made of first names, nor anything from the document.
 - **Never** a username, a person's key, a password, a hash, a cookie, a token, a request body or anything from the archive, here as everywhere. The leak test holds the server to this ([testing.md](testing.md)).
 
 ## Kept apart from the sync
@@ -225,12 +226,12 @@ What people write in the app is kept as small JSON documents in `APP_DATA_DIR`, 
 
 - **The server is the only writer.** It puts every write in one queue, and writes by temporary file and rename.
 - **Every save is the whole document and names the version it was based on.** It is written as the next version, or refused as stale, and then nothing is lost. Two people editing at once is the normal case, not an edge case.
-- **Files are `0600`, and the directories made for them `0700`.** `rules/`, `overrides/` and `preferences/` are created on the first write that needs them. `APP_DATA_DIR` itself is never created.
+- **Files are `0600`, and the directories made for them `0700`.** `rules/`, `overrides/`, `one-offs/` and `preferences/` are created on the first write that needs them. `APP_DATA_DIR` itself is never created.
 - **A missing file is the empty document at version 0.** A file that exists but fails its checks, or cannot be read, answers `503` to every request that needs it, is logged once per change of the file, and is never repaired or overwritten.
 - **The store never writes a file it would refuse to read.** It runs what it is about to write through the same parser that reads files.
 - **All of it is private data.** The documents hold names of people, shops and employers. They are backed up with `APP_DATA_DIR` ([infra.md](infra.md)) and never belong in this repository.
 
-The documents are `categories.json`, per owner set `rules/<set>.json` and `overrides/<set>.json`, and per person `preferences/<person>.json`. The categories, rules and overrides are described below.
+The documents are `categories.json`, per owner set `rules/<set>.json` and `overrides/<set>.json` and `one-offs/<set>.json`, and per person `preferences/<person>.json`. The categories, rules and overrides are described below.
 
 ### Preferences
 

@@ -10,7 +10,13 @@ import type { makeLimiter } from "./auth/limiter.ts";
 import type { makeQueue } from "./auth/queue.ts";
 import type { AppData } from "./app-data.ts";
 import { data } from "./data.ts";
-import { postOverrides, putCategories, putPreferences, putRules } from "./documents.ts";
+import {
+  postOneOffs,
+  postOverrides,
+  putCategories,
+  putPreferences,
+  putRules,
+} from "./documents.ts";
 import { NO_STORE, SECURITY_HEADERS } from "./http/headers.ts";
 import { cacheControlOf, contentTypeOf, resolveStatic } from "./http/static.ts";
 import { makeLive } from "./live.ts";
@@ -141,6 +147,14 @@ const routeOf = (url: string): Route => {
       pattern: "/api/overrides/:set",
       method: "POST",
       run: (context) => postOverrides(context, overridesOf),
+    };
+  }
+  const oneOffsOf = setRoute("/api/one-offs/");
+  if (oneOffsOf !== null) {
+    return {
+      pattern: "/api/one-offs/:set",
+      method: "POST",
+      run: (context) => postOneOffs(context, oneOffsOf),
     };
   }
   // Never the client's index.html: an API path that does not exist says so.

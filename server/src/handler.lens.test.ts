@@ -34,6 +34,7 @@ type Data = {
   categories: unknown;
   rules: Record<string, unknown>;
   overrides: Record<string, unknown>;
+  oneOffs: Record<string, unknown>;
   accountNumbers: Record<string, string>;
   otherAccounts: Record<string, { owners: string[]; number: string }>;
 };
@@ -169,6 +170,15 @@ describe("lenses", { concurrency: true }, () => {
     });
   });
 
+  test("an unreadable one-offs document makes that person's data 503 and no one else's", async () => {
+    await withWorld(async (world) => {
+      await mkdir(join(world.appDataDir, "one-offs"));
+      await writeFile(join(world.appDataDir, "one-offs", "ana.json"), "{ not json");
+      assert.equal((await get(world, await loggedIn(world, "ana"), "/api/data")).status, 503);
+      assert.equal((await get(world, await loggedIn(world, "ben"), "/api/data")).status, 200);
+    });
+  });
+
   test("what ana wrote in her own set is nowhere in ben's data, and bad categories are 503", async () => {
     await withWorld(async (world) => {
       const ana = await loggedIn(world, "ana");
@@ -209,12 +219,23 @@ describe("lenses", { concurrency: true }, () => {
         ],
         clear: [],
       });
+      await write("POST", "/api/one-offs/ana", {
+        version: 0,
+        set: [
+          {
+            transaction: { account: "bnka-solo", source: "api", id: "solo-1" },
+            note: "zqleaknote",
+          },
+        ],
+        clear: [],
+      });
       const own = (await get(world, ana, "/api/data")).body;
       assert.ok(own.includes("r-zqleak01") && own.includes("zqleakphrase"));
+      assert.ok(own.includes("zqleaknote"));
       const ben = await loggedIn(world, "ben");
       const body = (await get(world, ben, "/api/data")).body;
       // The account's own key is not planted: ben may name it, as `otherAccounts` shows.
-      for (const planted of ["r-zqleak01", "zqleakphrase", "solo-1"]) {
+      for (const planted of ["r-zqleak01", "zqleakphrase", "solo-1", "zqleaknote"]) {
         assert.equal(body.includes(planted), false, planted);
       }
       await writeFile(join(world.appDataDir, "categories.json"), "{ not json");

@@ -102,6 +102,21 @@ test("rules/ and overrides/ are created on the first save, never above the data 
   await assert.rejects(missing.save("rules", "ann", 0, (c) => c));
 });
 
+test("one-offs/ is created on the first save, private, and a missing file is empty", async () => {
+  await world(async (dir, lines, store) => {
+    assert.deepEqual(await store.oneOffs("ana"), {
+      state: "ok",
+      document: { version: 0, one_offs: [] },
+    });
+    const saved = await store.save("one-offs", "ana", 0, (c) => c);
+    assert.equal(saved.outcome, "saved");
+    assert.equal(saved.outcome === "saved" && saved.document.version, 1);
+    assert.equal((await stat(join(dir, "one-offs"))).mode & 0o777, 0o700);
+    assert.equal((await stat(join(dir, "one-offs", "ana.json"))).mode & 0o777, 0o600);
+    assert.ok(lines.includes("document kind=one-offs outcome=saved version=1"));
+  });
+});
+
 test("an invalid next writes nothing and logs invalid", async () => {
   await world(async (dir, lines, store) => {
     const result = await store.save("categories", null, 0, () => ({ problems: ["bad"] }));

@@ -4,17 +4,20 @@ import { join } from "node:path";
 
 import {
   EMPTY_CATEGORIES,
+  EMPTY_ONE_OFFS,
   EMPTY_OVERRIDES,
   EMPTY_PREFERENCES,
   EMPTY_RULES,
   OWNER_SET_KEY,
   parseCategories,
+  parseOneOffs,
   parseOverrides,
   parsePreferences,
   parseRules,
 } from "@money/shared";
 import type {
   CategoriesDocument,
+  OneOffsDocument,
   OverridesDocument,
   Parsed,
   PreferencesDocument,
@@ -25,17 +28,18 @@ import { codeOf, isRefused, writeAtomic } from "@money/shared/node";
 import type { Log } from "./log.ts";
 
 // The documents people write in the app, kept as JSON files inside APP_DATA_DIR: the
-// categories, per owner set its rules and its overrides, and per person their preferences.
+// categories, per owner set its rules, its overrides and its one-offs, and per person their preferences.
 // A missing file is the empty
 // document at version 0. A file that is there but fails its shape is unreadable, and is
 // never written over. Every write goes through one queue, so two saves never interleave.
 
-export type Kind = "categories" | "rules" | "overrides" | "preferences";
+export type Kind = "categories" | "rules" | "overrides" | "one-offs" | "preferences";
 
 type Documents = {
   categories: CategoriesDocument;
   rules: RulesDocument;
   overrides: OverridesDocument;
+  "one-offs": OneOffsDocument;
   preferences: PreferencesDocument;
 };
 
@@ -53,6 +57,7 @@ export type AppData = {
   categories(): Promise<Read<CategoriesDocument>>;
   rules(set: string): Promise<Read<RulesDocument>>;
   overrides(set: string): Promise<Read<OverridesDocument>>;
+  oneOffs(set: string): Promise<Read<OneOffsDocument>>;
   preferences(person: string): Promise<Read<PreferencesDocument>>;
   save<K extends Kind>(
     kind: K,
@@ -71,6 +76,7 @@ const PARSERS: { [K in Kind]: (value: unknown) => Parsed<DocOf<K>> } = {
   categories: parseCategories,
   rules: parseRules,
   overrides: parseOverrides,
+  "one-offs": parseOneOffs,
   preferences: parsePreferences,
 };
 
@@ -78,6 +84,7 @@ const EMPTY: { [K in Kind]: DocOf<K> } = {
   categories: EMPTY_CATEGORIES,
   rules: EMPTY_RULES,
   overrides: EMPTY_OVERRIDES,
+  "one-offs": EMPTY_ONE_OFFS,
   preferences: EMPTY_PREFERENCES,
 };
 
@@ -227,6 +234,7 @@ export const makeAppData = (appDataDir: string, log: Log): AppData => {
     categories: () => read("categories", null),
     rules: (set) => read("rules", set),
     overrides: (set) => read("overrides", set),
+    oneOffs: (set) => read("one-offs", set),
     preferences: (person) => read("preferences", person),
     save,
   };
