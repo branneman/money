@@ -366,3 +366,24 @@ test("a transfer between own accounts is its own key: the category filter, how a
   assert.equal(categoryKeyOf({ own: true }), OWN_ACCOUNTS);
   assert.equal(categoryKeyOf(byRule), "c-1");
 });
+
+test("Only one-offs keeps the marked rows, and Leave out one-offs the rest", () => {
+  const marked: Row = {
+    ...row("marked", "2025-07-01", -80000),
+    oneOff: {
+      transaction: { account: "joint", source: "api", id: "marked" },
+      by: "mila",
+      at: "2025-07-02T09:00:00.000Z",
+    },
+  };
+  const rows = [
+    marked,
+    row("plain", "2025-07-02", -500),
+    row("own", "2025-07-03", -900, {}, { own: true }),
+  ];
+  const q = (oneOffs: "only" | "without" | null) =>
+    ids(query(rows, { ...EMPTY_FILTERS, oneOffs }, sort, noOwn));
+  assert.deepEqual(q("only"), ["marked"]);
+  assert.deepEqual(q("without"), ["plain", "own"]);
+  assert.deepEqual(q(null), ["marked", "plain", "own"]);
+});

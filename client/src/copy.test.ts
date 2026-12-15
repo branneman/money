@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { datedCopy, inboxCopy, labels, rulesCopy, tableCopy, totalsCopy } from "./copy.ts";
+import {
+  datedCopy,
+  inboxCopy,
+  labels,
+  oneOffCopy,
+  rulesCopy,
+  tableCopy,
+  totalsCopy,
+} from "./copy.ts";
 
 // Every string and template literal in a TypeScript source, comments left out. A template
 // gives its text with each ${…} as "…", and the strings inside the ${…} on their own.
@@ -303,4 +311,14 @@ test("a cell of the totals is named for what it opens; the amount alone is shown
     totalsCopy.perMonthOver("Dec 2025 – Nov 2026"),
     "Per month over Dec 2025 – Nov 2026",
   );
+});
+
+test("the one-offs' words count what they mark, and name who marked one and when", () => {
+  assert.equal(oneOffCopy.markSelected(3), "Mark as one-off (3)");
+  assert.equal(oneOffCopy.unmarkSelected(2), "Not one-offs (2)");
+  assert.equal(oneOffCopy.markedBy("Mila", "15 Dec 2026"), "Marked by Mila on 15 Dec 2026");
+  assert.equal(oneOffCopy.marked(1), "Marked as one-off.");
+  assert.equal(oneOffCopy.marked(1200), "1,200 marked as one-offs.");
+  assert.equal(oneOffCopy.unmarked(1), "One-off mark removed.");
+  assert.equal(oneOffCopy.unmarked(3), "3 one-off marks removed.");
 });

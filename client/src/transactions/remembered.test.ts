@@ -19,6 +19,7 @@ const view: View = {
     rule: null,
     amountMin: null,
     amountMax: null,
+    oneOffs: null,
   },
   amountText: { min: "10", max: "abc" },
   sort: "amount-asc",
@@ -111,4 +112,19 @@ test("arriving with a rule replaces the view: every account, no other filter, th
 test("a remembered built-in rule stays in a lens with no stored rules", () => {
   const own: View = { ...view, filters: { ...view.filters, rule: OWN_RULE_ID } };
   assert.equal(ruleKept(own, []), own);
+});
+
+test("a kept view keeps its one-offs filter", () => {
+  const withOneOffs: View = { ...view, filters: { ...view.filters, oneOffs: "only" } };
+  assert.deepEqual(viewOf(stored(keptView(withOneOffs, [])), lensAccounts, []), withOneOffs);
+  const kept = stored(keptView(view, [])) as Record<string, unknown>;
+  const filters = kept.filters as Record<string, unknown>;
+  assert.equal(
+    viewOf({ ...kept, filters: { ...filters, oneOffs: "sometimes" } }, lensAccounts, []),
+    null,
+  );
+  assert.equal(
+    viewOf({ ...kept, filters: { ...filters, oneOffs: undefined } }, lensAccounts, []),
+    null,
+  );
 });

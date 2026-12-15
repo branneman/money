@@ -1,13 +1,13 @@
 // What folds away under the bar's button: the accounts, the sort and the grouping, then
-// category, how it was set, money in or out, a month, a year or from and to, and an amount
-// range. Each is a native control, so it works by touch and by keyboard. The accounts are a
-// list of ticks, Any account first.
+// category, how it was set, one-offs, money in or out, a month, a year or from and to, and an
+// amount range. Each is a native control, so it works by touch and by keyboard. The accounts
+// are a list of ticks, Any account first.
 import { UNCATEGORISED } from "@money/shared";
 import type { Category } from "@money/shared";
 import { useId } from "react";
 
 import { CategoryOptions } from "../categories/CategoryOptions.tsx";
-import { tableCopy } from "../copy.ts";
+import { oneOffCopy, tableCopy } from "../copy.ts";
 import { formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { dateFilter, monthRange, periodOf, SORTS, tickedAccounts, yearRange } from "./filters.ts";
@@ -160,6 +160,21 @@ export function FilterPanel({
               {HOWS[h]}
             </option>
           ))}
+        </select>
+      </label>
+      <label className={styles.label}>
+        {oneOffCopy.filter}
+        <select
+          className={controls.select}
+          value={filters.oneOffs ?? ""}
+          onChange={(event) => {
+            const value = event.target.value;
+            set({ oneOffs: value === "only" || value === "without" ? value : null });
+          }}
+        >
+          <option value="">{oneOffCopy.any}</option>
+          <option value="only">{oneOffCopy.only}</option>
+          <option value="without">{oneOffCopy.leaveOut}</option>
         </select>
       </label>
       <label className={styles.label}>

@@ -9,7 +9,7 @@
 // any other with as many digits and the same sign and currency, so the largest stands for all.
 import type { Transaction, Why } from "@money/shared";
 
-import { tableCopy } from "../copy.ts";
+import { oneOffCopy, tableCopy } from "../copy.ts";
 import { formatColumnAmount, formatShortDate } from "../format.ts";
 import { categoryKeyOf } from "./query.ts";
 import type { Row } from "./query.ts";
@@ -34,16 +34,18 @@ const DOT_EM = 1;
 const SLACK_EM = 0.05;
 
 // How a category was given, which decides the mark after its name. A transfer between own
-// accounts carries no mark, as an uncategorised one does not, and no dot.
+// accounts carries no mark, as an uncategorised one does not, and no dot. A one-off carries its
+// own mark after that one.
 type Kind = Why["kind"];
 const KINDS: readonly Kind[] = ["none", "rule", "hand"];
+type Marks = { kind: Kind; oneOff: boolean };
 
 const markOf = (kind: Kind): string =>
   kind === "hand" ? tableCopy.markHand : kind === "rule" ? tableCopy.markRule : "";
 
 // The texts that can be widest in each column: one date per shape, the largest amount per
-// sign and currency, every account shown, every category with each mark it carries, and the
-// column's head.
+// sign and currency, every account shown, every category with each pair of marks it carries,
+// and the column's head.
 export const samplesOf = (
   rows: readonly Row[],
   accounts: readonly string[],
@@ -57,9 +59,9 @@ export const samplesOf = (
   const dates: (string | undefined)[] = Array.from({ length: 48 });
   // By currency, then by money out, none, or in.
   const largest = new Map<string, (Transaction | undefined)[]>();
-  // By category, then by how it was given.
-  const categories = new Map<string | null, (Kind | undefined)[]>();
-  for (const { transaction: t, categorised: c } of rows) {
+  // By category, then by how it was given, then by whether it is a one-off.
+  const categories = new Map<string | null, (Marks | undefined)[]>();
+  for (const { transaction: t, categorised: c, oneOff } of rows) {
     const d = t.date;
     const month = (d.charCodeAt(5) - 48) * 10 + d.charCodeAt(6) - 49;
     const shape = month * 4 + (d.charCodeAt(8) === 48 ? 0 : 2) + (d.startsWith(year) ? 0 : 1);
@@ -75,13 +77,14 @@ export const samplesOf = (
     if (before === undefined || Math.abs(t.amount) > Math.abs(before.amount)) sides[side] = t;
 
     const key = categoryKeyOf(c);
-    let kinds = categories.get(key);
-    if (kinds === undefined) {
-      kinds = [undefined, undefined, undefined];
-      categories.set(key, kinds);
+    let marks = categories.get(key);
+    if (marks === undefined) {
+      marks = Array.from({ length: KINDS.length * 2 });
+      categories.set(key, marks);
     }
     const kind = c.own ? "none" : c.why.kind;
-    kinds[KINDS.indexOf(kind)] = kind;
+    const slot = KINDS.indexOf(kind) * 2 + (oneOff === null ? 0 : 1);
+    if (marks[slot] === undefined) marks[slot] = { kind, oneOff: oneOff !== null };
   }
 
   const shown = <T>(items: readonly (T | undefined)[]): T[] =>
@@ -97,11 +100,14 @@ export const samplesOf = (
     ],
     category: [
       { text: tableCopy.columns.category, dot: false },
-      ...[...categories].flatMap(([category, kinds]) =>
-        shown(kinds).map((kind) => {
+      ...[...categories].flatMap(([category, marks]) =>
+        shown(marks).map(({ kind, oneOff }) => {
           const mark = markOf(kind);
           return {
-            text: nameOf(category) + (mark === "" ? "" : tableCopy.dot + mark),
+            text:
+              nameOf(category) +
+              (mark === "" ? "" : tableCopy.dot + mark) +
+              (oneOff ? tableCopy.dot + oneOffCopy.rowMark : ""),
             dot: category === null,
           };
         }),

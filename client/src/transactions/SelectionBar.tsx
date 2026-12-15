@@ -1,10 +1,11 @@
 // The bar under the table while something is selected, or while a date range is filtered:
 // how many are selected and their total, and what can be done with them. A category set by
 // hand leaves out the transfers between own accounts, and the bar says how many; with only
-// those selected there is none to set.
+// those selected there is none to set. Marking as one-off leaves out those transfers and the
+// rows already marked, whose notes stay; taking the marks away touches only the marked.
 import type { Category } from "@money/shared";
 
-import { tableCopy } from "../copy.ts";
+import { oneOffCopy, tableCopy } from "../copy.ts";
 import controls from "../ui/controls.module.css";
 import { CategoryPicker } from "./CategoryPicker.tsx";
 import styles from "./Transactions.module.css";
@@ -14,11 +15,15 @@ export function SelectionBar({
   total,
   handCount,
   ownCount,
+  markableCount,
+  markedCount,
   datedRule,
   categories,
   saving,
   onSetByHand,
   onBackToRules,
+  onMark,
+  onUnmark,
   onDatedRule,
   onClear,
 }: {
@@ -29,12 +34,17 @@ export function SelectionBar({
   handCount: number;
   // How many of the selected are between own accounts.
   ownCount: number;
+  // How many of the selected can be marked as one-off, and how many are marked.
+  markableCount: number;
+  markedCount: number;
   // Whether the filtered dates allow a dated rule.
   datedRule: boolean;
   categories: readonly Category[];
   saving: boolean;
   onSetByHand: (category: Category) => void;
   onBackToRules: () => void;
+  onMark: () => void;
+  onUnmark: () => void;
   onDatedRule: (opener: HTMLElement) => void;
   onClear: () => void;
 }) {
@@ -68,6 +78,24 @@ export function SelectionBar({
               {tableCopy.removeHand(handCount)}
             </button>
             {handCount === 0 ? <p className={styles.hint}>{tableCopy.noneByHand}</p> : null}
+          </div>
+          <div className={styles.inline}>
+            <button
+              type="button"
+              className={controls.button}
+              disabled={saving || markableCount === 0}
+              onClick={onMark}
+            >
+              {oneOffCopy.markSelected(markableCount)}
+            </button>
+            <button
+              type="button"
+              className={controls.button}
+              disabled={saving || markedCount === 0}
+              onClick={onUnmark}
+            >
+              {oneOffCopy.unmarkSelected(markedCount)}
+            </button>
           </div>
         </>
       )}

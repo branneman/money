@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { isUncategorised } from "@money/shared";
 import type { Categorised, Transaction } from "@money/shared";
 
-import { tableCopy } from "../copy.ts";
+import { oneOffCopy, tableCopy } from "../copy.ts";
 import { formatColumnAmount, formatShortDate } from "../format.ts";
 import { samplesOf, widthsOf } from "./columns.ts";
 import { OWN_ACCOUNTS } from "./query.ts";
@@ -116,6 +116,32 @@ test("each category comes once with each mark it carries, and what is uncategori
   ]);
 });
 
+test("a one-off's mark is measured after the category's own", () => {
+  const marked = (r: Row): Row => ({
+    ...r,
+    oneOff: { transaction: { account: "joint", source: "api", id: "x" }, by: "mila", at: "x" },
+  });
+  const samples = samplesOf(
+    [
+      row("2026-01-01", -1, byRule("food")),
+      marked(row("2026-01-02", -1, byRule("food"))),
+      marked(row("2026-01-03", -1, none)),
+    ],
+    [],
+    2026,
+    nameOf,
+  );
+  assert.deepEqual(samples.category, [
+    { text: tableCopy.columns.category, dot: false },
+    { text: `Food${tableCopy.dot}${tableCopy.markRule}`, dot: false },
+    {
+      text: `Food${tableCopy.dot}${tableCopy.markRule}${tableCopy.dot}${oneOffCopy.rowMark}`,
+      dot: false,
+    },
+    { text: `${tableCopy.uncategorised}${tableCopy.dot}${oneOffCopy.rowMark}`, dot: true },
+  ]);
+});
+
 test("the accounts are those shown, after the column's head", () => {
   const samples = samplesOf([row("2026-01-01", -1)], ["joint", "joint-savings"], 2026, nameOf);
   assert.deepEqual(samples.account, [tableCopy.columns.account, "joint", "joint-savings"]);
@@ -145,14 +171,20 @@ test("the samples are as wide as every row measured one by one", () => {
   for (let i = 0; i < 800; i++) {
     const day = new Date(Date.UTC(2025, 6, 1) + i * 86_400_000).toISOString().slice(0, 10);
     const amount = ((i * 7919) % 2_000_003) * (i % 3 === 0 ? 1 : -1);
-    rows.push(row(day, amount, whys[i % whys.length], i % 50 === 0 ? "USD" : "EUR"));
+    const plain = row(day, amount, whys[i % whys.length], i % 50 === 0 ? "USD" : "EUR");
+    // A one-off now and then, never between own accounts, as the rows are made.
+    const oneOff =
+      i % 11 === 0 && !plain.categorised.own
+        ? { transaction: { account: "joint", source: "api" as const, id: day }, by: "tom", at: "x" }
+        : null;
+    rows.push({ ...plain, oneOff });
   }
   const accounts = ["joint", "personal-savings"];
   const got = widthsOf(samplesOf(rows, accounts, 2026, nameOf), measure);
 
   const slack = 0.05;
   const widest = (texts: string[]): number => Math.max(...texts.map(measure)) + slack;
-  const categoryText = ({ categorised: c }: Row): string => {
+  const categoryText = ({ categorised: c, oneOff }: Row): string => {
     if (c.own) return nameOf(OWN_ACCOUNTS);
     const mark =
       c.why.kind === "hand"
@@ -160,7 +192,11 @@ test("the samples are as wide as every row measured one by one", () => {
         : c.why.kind === "rule"
           ? tableCopy.markRule
           : null;
-    return nameOf(c.category) + (mark === null ? "" : tableCopy.dot + mark);
+    return (
+      nameOf(c.category) +
+      (mark === null ? "" : tableCopy.dot + mark) +
+      (oneOff === null ? "" : tableCopy.dot + oneOffCopy.rowMark)
+    );
   };
   assert.deepEqual(got, {
     date: widest([

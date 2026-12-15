@@ -212,3 +212,13 @@ test("grouping by account is offered only when more than one account is shown", 
   assert.equal(accountGroupOffered([], ["a", "b"]), true);
   assert.equal(accountGroupOffered([], ["a"]), false);
 });
+
+test("the one-offs filter is a chip, cleared to Any", () => {
+  const filters = { ...EMPTY_FILTERS, oneOffs: "without" as const };
+  assert.deepEqual(activeFilters(filters, []), ["oneOffs"]);
+  assert.equal(withoutFilter(filters, "oneOffs", []).oneOffs, null);
+  assert.deepEqual(activeFilters({ ...EMPTY_FILTERS, how: ["hand"], oneOffs: "only" }, []), [
+    "how",
+    "oneOffs",
+  ]);
+});

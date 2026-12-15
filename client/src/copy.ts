@@ -319,6 +319,34 @@ export const sheetCopy = {
   openRule: "Open the rule that set it",
 } as const;
 
+// A transaction marked as one-off: in its sheet, on the selection bar, on its row and as a
+// filter. The name and the day arrive written out.
+export const oneOffCopy = {
+  heading: "One-off",
+  mark: "Mark as one-off",
+  markSelected: (n: number) => `Mark as one-off (${formatCount(n)})`,
+  note: "Note (optional)",
+  confirm: "Mark",
+  save: "Save",
+  cancel: "Cancel",
+  changeNote: "Change the note",
+  unmark: "Not a one-off",
+  unmarkSelected: (n: number) => `Not one-offs (${formatCount(n)})`,
+  markedBy: (name: string, day: string) => `Marked by ${name} on ${day}`,
+  // On the row, after the category's own mark.
+  rowMark: "one-off",
+  filter: "One-offs",
+  any: "Any",
+  only: "Only one-offs",
+  leaveOut: "Leave out one-offs",
+  chipOnly: "One-offs only",
+  chipLeftOut: "One-offs left out",
+  marked: (n: number) => (n === 1 ? "Marked as one-off." : `${formatCount(n)} marked as one-offs.`),
+  unmarked: (n: number) =>
+    n === 1 ? "One-off mark removed." : `${formatCount(n)} one-off marks removed.`,
+  noteSaved: "Note saved.",
+} as const;
+
 // A dated rule, made from the table's date range.
 export const datedCopy = {
   title: "A rule for these dates",

@@ -20,7 +20,7 @@ export const SORTS = {
 export type SortKey = keyof typeof SORTS;
 
 export type FilterKey =
-  "rule" | "accounts" | "categories" | "how" | "direction" | "dates" | "amount";
+  "rule" | "accounts" | "categories" | "how" | "oneOffs" | "direction" | "dates" | "amount";
 
 // The accounts the screen opens on: the lens's default account, or none, which is every
 // account.
@@ -38,6 +38,7 @@ export const activeFilters = (filters: Filters, opening: readonly string[]): Fil
   if (!sameAccounts(filters.accounts, opening)) on.push("accounts");
   if (filters.categories.length > 0) on.push("categories");
   if (filters.how.length > 0) on.push("how");
+  if (filters.oneOffs !== null) on.push("oneOffs");
   if (filters.direction !== null) on.push("direction");
   if (filters.from !== null || filters.to !== null) on.push("dates");
   if (filters.amountMin !== null || filters.amountMax !== null) on.push("amount");
@@ -59,6 +60,8 @@ export const withoutFilter = (
       return { ...filters, categories: [] };
     case "how":
       return { ...filters, how: [] };
+    case "oneOffs":
+      return { ...filters, oneOffs: null };
     case "direction":
       return { ...filters, direction: null };
     case "dates":

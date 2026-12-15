@@ -7,7 +7,7 @@ import { identityOf, UNCATEGORISED } from "@money/shared";
 import { memo, useEffect, useId, useRef } from "react";
 import type { CSSProperties } from "react";
 
-import { tableCopy } from "../copy.ts";
+import { oneOffCopy, tableCopy } from "../copy.ts";
 import type { Household } from "../household.ts";
 import type { ColumnWidths } from "./columns.ts";
 import { formatAmount, formatColumnAmount, formatMonth, formatShortDate } from "../format.ts";
@@ -119,6 +119,12 @@ const TransactionRow = memo(function TransactionRow({
             <span className={styles.mark}>
               {tableCopy.dot}
               {mark}
+            </span>
+          )}
+          {row.oneOff === null ? null : (
+            <span className={styles.mark}>
+              {tableCopy.dot}
+              {oneOffCopy.rowMark}
             </span>
           )}
         </span>

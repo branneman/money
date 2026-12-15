@@ -29,6 +29,8 @@ export type Filters = {
   rule: string | null;
   amountMin: number | null;
   amountMax: number | null;
+  // The one-offs: only the marked rows, all but them, or null for either.
+  oneOffs: "only" | "without" | null;
 };
 
 export const EMPTY_FILTERS: Filters = {
@@ -42,6 +44,7 @@ export const EMPTY_FILTERS: Filters = {
   rule: null,
   amountMin: null,
   amountMax: null,
+  oneOffs: null,
 };
 
 export type Sort = { by: "date" | "amount" | "counterparty"; descending: boolean };
@@ -93,6 +96,9 @@ const keeps =
     const size = Math.abs(t.amount);
     if (filters.amountMin !== null && size < filters.amountMin) return false;
     if (filters.amountMax !== null && size > filters.amountMax) return false;
+    // A transfer between own accounts carries no mark in force, so it is never a one-off.
+    if (filters.oneOffs === "only" && row.oneOff === null) return false;
+    if (filters.oneOffs === "without" && row.oneOff !== null) return false;
     return true;
   };
 

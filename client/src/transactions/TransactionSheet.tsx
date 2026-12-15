@@ -1,7 +1,7 @@
 // One transaction: where its money went, then every other field of the normalised view, its
-// category and why, and what can be done about it: change it by hand, send it back to its rule,
-// or open the rule that set it. A transfer between own accounts has no category, and none of
-// these is offered for it. The amount, the account and the counterparty are in the flow, so
+// category and why, its mark as one-off, and what can be done about it: change it by hand, send
+// it back to its rule, or open the rule that set it. A transfer between own accounts has no
+// category and is never a one-off, and none of these is offered for it. The amount, the account and the counterparty are in the flow, so
 // the list does not repeat them.
 import type { Category, OwnerSet, Rule } from "@money/shared";
 
@@ -15,6 +15,7 @@ import { Sheet } from "../ui/Sheet.tsx";
 import styles from "../ui/Sheet.module.css";
 import { CategoryPicker } from "./CategoryPicker.tsx";
 import { MoneyFlow } from "./MoneyFlow.tsx";
+import { OneOffSection } from "./OneOffSection.tsx";
 import { categoryKeyOf } from "./query.ts";
 import type { Row } from "./query.ts";
 import type { Notice } from "./use-change-save.ts";
@@ -35,6 +36,9 @@ export function TransactionSheet({
   onSetByHand,
   onBackToRule,
   onOpenRule,
+  onMark,
+  onChangeNote,
+  onUnmark,
   onClose,
   returnFocus,
 }: {
@@ -56,6 +60,10 @@ export function TransactionSheet({
   onSetByHand: (category: Category) => void;
   onBackToRule: () => void;
   onOpenRule: (rule: Rule) => void;
+  // Each answers whether the save worked.
+  onMark: (note: string | null) => Promise<boolean>;
+  onChangeNote: (note: string | null) => Promise<boolean>;
+  onUnmark: () => void;
   onClose: () => void;
   returnFocus: () => void;
 }) {
@@ -129,6 +137,16 @@ export function TransactionSheet({
           </p>
         ))}
       </section>
+
+      {categorised.own ? null : (
+        <OneOffSection
+          mark={row.oneOff}
+          saving={saving}
+          onMark={onMark}
+          onChangeNote={onChangeNote}
+          onUnmark={onUnmark}
+        />
+      )}
 
       {byHand ? (
         <section className={styles.section}>

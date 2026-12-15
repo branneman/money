@@ -2,8 +2,8 @@
 // preferences, or on every account without one: search, filters, sort and grouping, kept for
 // the next visit while the page lasts (./remembered.ts); rows drawn a page at a time; a
 // selection of rows, one at a time, a range with shift, or all that match, to set by hand,
-// send back to the rules, or to make a rule for the filtered dates from; and a sheet for one
-// transaction. A change of the search, a filter, the sort or the grouping starts the drawing
+// send back to the rules, mark as one-off or unmark, or to make a rule for the filtered dates
+// from; and a sheet for one transaction. A change of the search, a filter, the sort or the grouping starts the drawing
 // again from the top and clears the selection.
 import { UNCATEGORISED, defaultAccountOf, identityOf } from "@money/shared";
 import type { Category, Rule } from "@money/shared";
@@ -11,7 +11,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 
 import type { ScreenProps } from "../app/screen.ts";
 import { SaveStatus } from "../app/SaveStatus.tsx";
-import { labels, tableCopy } from "../copy.ts";
+import { labels, oneOffCopy, tableCopy } from "../copy.ts";
 import type { Store } from "../data/store.ts";
 import { rowsOf } from "../data/rows.ts";
 import { formatAmount } from "../format.ts";
@@ -37,6 +37,7 @@ import {
 } from "./filters.ts";
 import type { SortKey } from "./filters.ts";
 import { forKey } from "./keyed.ts";
+import { markable, markChange, marked, noteChange, unmarkChange } from "./one-offs.ts";
 import type { Keyed } from "./keyed.ts";
 import { builtInTitleOf, isBuiltIn } from "../rules/built-in.ts";
 import { OWN_ACCOUNTS, PAGE, groupRows, query, shownCount } from "./query.ts";
@@ -57,7 +58,7 @@ import {
 } from "./selection.ts";
 import styles from "./Transactions.module.css";
 import { TransactionSheet } from "./TransactionSheet.tsx";
-import { OVERRIDES, told, useChangeSave } from "./use-change-save.ts";
+import { ONE_OFFS, OVERRIDES, told, useChangeSave } from "./use-change-save.ts";
 import { drawnGroups } from "./window.ts";
 
 type Open = { kind: "transaction"; identity: string } | { kind: "dated" } | null;
@@ -267,6 +268,13 @@ export function Transactions(props: ScreenProps) {
     }));
   }, []);
 
+  // The selection the save was made from is let go once it has worked; any other made since
+  // is left alone.
+  const letGo = (madeFrom: ReadonlySet<string>): void =>
+    setChosen((current) =>
+      current.value === madeFrom ? { key: current.key, value: NOTHING } : current,
+    );
+
   const sendSelected = async (category: Category | null): Promise<void> => {
     const these = selected;
     const madeFrom = chosen;
@@ -284,11 +292,24 @@ export function Transactions(props: ScreenProps) {
             (version) => setByHand(these, version, category.id),
             (n) => tableCopy.setTo(n, category.name),
           );
-    // The selection the save was made from is let go; any other made since is left alone.
-    if (ok)
-      setChosen((current) =>
-        current.value === madeFrom ? { key: current.key, value: NOTHING } : current,
-      );
+    if (ok) letGo(madeFrom);
+  };
+
+  // Marks the selected as one-off, or takes their marks away. The bar offers neither when
+  // there is nothing for it to change, so an empty change is never sent.
+  const markSelected = async (mark: boolean): Promise<void> => {
+    const these = selected;
+    const madeFrom = chosen;
+    if ((mark ? markable(these) : marked(these)).length === 0) return;
+    const ok = mark
+      ? await send("screen", ONE_OFFS, (version) => markChange(these, version), oneOffCopy.marked)
+      : await send(
+          "screen",
+          ONE_OFFS,
+          (version) => unmarkChange(these, version),
+          oneOffCopy.unmarked,
+        );
+    if (ok) letGo(madeFrom);
   };
 
   // The sheet's row, looked up in the store as it is now, so it shows a save at once.
@@ -391,11 +412,15 @@ export function Transactions(props: ScreenProps) {
         total={selectedTotal}
         handCount={handCount(selected)}
         ownCount={ownCount(selected)}
+        markableCount={markable(selected).length}
+        markedCount={marked(selected).length}
         datedRule={datedRuleOffered}
         categories={categories}
         saving={saving}
         onSetByHand={(category) => void sendSelected(category)}
         onBackToRules={() => void sendSelected(null)}
+        onMark={() => void markSelected(true)}
+        onUnmark={() => void markSelected(false)}
         onDatedRule={(element) => openSheet({ kind: "dated" }, element)}
         onClear={() => choose(NOTHING)}
       />
@@ -436,6 +461,30 @@ export function Transactions(props: ScreenProps) {
             )
           }
           onOpenRule={(rule) => navigate(placeOfRule(rule, household))}
+          onMark={(note) =>
+            send(
+              "sheet",
+              ONE_OFFS,
+              (version) => noteChange(openRow, version, note),
+              oneOffCopy.marked,
+            )
+          }
+          onChangeNote={(note) =>
+            send(
+              "sheet",
+              ONE_OFFS,
+              (version) => noteChange(openRow, version, note),
+              () => oneOffCopy.noteSaved,
+            )
+          }
+          onUnmark={() =>
+            void send(
+              "sheet",
+              ONE_OFFS,
+              (version) => unmarkChange([openRow], version),
+              oneOffCopy.unmarked,
+            )
+          }
           onClose={closeSheet}
           returnFocus={returnFocus}
         />
