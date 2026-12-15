@@ -89,7 +89,7 @@ export function useRuleEdit({
 }): Side | null {
   const id = useId();
   const categories = store.data.categories.categories;
-  const { saving, rules, rows, previewOf, save } = useRuleSave({
+  const { saving, rules, rows, own, previewOf, save } = useRuleSave({
     store,
     lens,
     api,
@@ -103,9 +103,9 @@ export function useRuleEdit({
     if (lagging === null) return null;
     if (lagging.mode === "delete") return previewOf({ kind: "remove", id: lagging.id });
     if (lagging.form === null) return null;
-    const made = ruleOf(lagging.form, lagging.id, lens.accounts, household, lagging.base);
+    const made = ruleOf(lagging.form, lagging.id, lens.accounts, household, own, lagging.base);
     return made.ok ? previewOf(ruleEditOf(lagging, made.rule, rules, household)) : null;
-  }, [lagging, lens.accounts, household, rules, previewOf]);
+  }, [lagging, lens.accounts, household, own, rules, previewOf]);
   const shares = useMemo((): SharedWith[] => {
     if (lagging === null || lagging.mode === "delete" || change === null) return [];
     const after = change.kind === "change" ? change.rules : change.kind === "same" ? rules : null;
@@ -137,7 +137,7 @@ export function useRuleEdit({
     );
 
   // The fields say their problems as they are typed, once Save has been tried.
-  const now = form === null ? null : ruleOf(form, editId, lens.accounts, household, base);
+  const now = form === null ? null : ruleOf(form, editId, lens.accounts, household, own, base);
   const problems = editing.tried && now !== null && !now.ok ? now.problems : {};
   // Save was tried with fields to change: the status line says so, as a problem.
   const fix = editing.tried && now !== null && !now.ok && mode === "edit";
@@ -245,6 +245,7 @@ export function useRuleEdit({
           nameOf={nameOf}
           accounts={lens.accounts}
           groups={groups}
+          own={own}
           checked={
             places === null
               ? null
@@ -258,7 +259,7 @@ export function useRuleEdit({
             update((current) =>
               current.form === null
                 ? current
-                : { ...current, form: othersTicked(current.form, household) },
+                : { ...current, form: othersTicked(current.form, household, own) },
             )
           }
           onAdd={(condition) => update((current) => withCondition(current, condition, categories))}

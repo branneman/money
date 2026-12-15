@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Rule } from "@money/shared";
+import { ownNumbers } from "@money/shared";
+import type { OwnNumbers, Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
 import { householdOf } from "../household.ts";
 import { parseAmountText } from "../transactions/filters.ts";
@@ -17,6 +18,7 @@ import {
   phraseText,
   ruleOf,
   shapedFor,
+  tickDisabled,
 } from "./form.ts";
 import type { RuleForm } from "./form.ts";
 
@@ -33,6 +35,13 @@ const HOUSEHOLD = householdOf({
   otherAccounts: { "bnka-tom": { owners: ["tom"], number: "NL00BNKA0000000013" } },
 });
 const ID = "r-aaaaaaaa";
+// The lens's own accounts: none, where a test is not about them, or the joint ones, whose
+// transfers between each other are built in.
+const NO_OWN: OwnNumbers = new Map();
+const OWN = ownNumbers(["bnka-joint", "bnka-joint-savings"], {
+  "bnka-joint": "NL00BNKA0000000011",
+  "bnka-joint-savings": "NL00BNKA0000000019",
+});
 
 const form = (changes: Partial<RuleForm>): RuleForm => ({
   ...emptyForm(),
@@ -41,13 +50,13 @@ const form = (changes: Partial<RuleForm>): RuleForm => ({
 });
 
 const made = (f: RuleForm, accounts: readonly string[] = ACCOUNTS): Rule => {
-  const result = ruleOf(f, ID, accounts, HOUSEHOLD);
+  const result = ruleOf(f, ID, accounts, HOUSEHOLD, NO_OWN);
   if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.problems)}`);
   return result.rule;
 };
 
 const problems = (f: RuleForm, accounts: readonly string[] = ACCOUNTS) => {
-  const result = ruleOf(f, ID, accounts, HOUSEHOLD);
+  const result = ruleOf(f, ID, accounts, HOUSEHOLD, NO_OWN);
   if (result.ok) throw new Error("accepted");
   return result.problems;
 };
@@ -226,7 +235,7 @@ test("a stored phrase holding | or an account holding a comma is kept as it is",
     description: false,
     counterpartyAccounts: true,
   });
-  const unchanged = ruleOf({ ...f, direction: "out" }, ID, ACCOUNTS, HOUSEHOLD, base);
+  const unchanged = ruleOf({ ...f, direction: "out" }, ID, ACCOUNTS, HOUSEHOLD, NO_OWN, base);
   assert.ok(unchanged.ok);
   assert.deepEqual(unchanged.rule.match, { ...base.match, direction: "out" });
   // Once the field is changed, it is read as typed.
@@ -235,6 +244,7 @@ test("a stored phrase holding | or an account holding a comma is kept as it is",
     ID,
     ACCOUNTS,
     HOUSEHOLD,
+    NO_OWN,
     base,
   );
   assert.ok(edited.ok);
@@ -269,7 +279,7 @@ test("formOf shows one of the person's own accounts by its key, and keeps its nu
   assert.deepEqual(f.counterpartyTicks, ["NL00BNKA0000000019"]);
   assert.equal(f.counterpartyOthers, "NL00BNKB0000000002");
   // Left as it was, the field keeps the numbers exactly as they were stored.
-  const unchanged = ruleOf({ ...f, direction: "out" }, ID, ACCOUNTS, HOUSEHOLD, base);
+  const unchanged = ruleOf({ ...f, direction: "out" }, ID, ACCOUNTS, HOUSEHOLD, NO_OWN, base);
   assert.ok(unchanged.ok);
   assert.deepEqual(unchanged.rule.match.counterparty_accounts, base.match.counterparty_accounts);
   // Without the person's accounts, the numbers are shown as they are.
@@ -293,6 +303,7 @@ test("the other person's account is given by its key and shown ticked", () => {
     ID,
     ACCOUNTS,
     HOUSEHOLD,
+    NO_OWN,
   );
   if (!result.ok) throw new Error("refused");
   assert.deepEqual(result.rule.match.counterparty_accounts, [
@@ -313,7 +324,7 @@ const rule = (counterpartyAccounts: string[]): Rule => ({
 const reopenedWith = (base: Rule, change: Partial<RuleForm> = {}): Rule => {
   const f = formOf(base, HOUSEHOLD);
   if (f === null) throw new Error("not editable");
-  const result = ruleOf({ ...f, ...change }, ID, ACCOUNTS, HOUSEHOLD, base);
+  const result = ruleOf({ ...f, ...change }, ID, ACCOUNTS, HOUSEHOLD, NO_OWN, base);
   if (!result.ok) throw new Error(`refused: ${JSON.stringify(result.problems)}`);
   return result.rule;
 };
@@ -330,6 +341,7 @@ test("ticking the other person's account writes its number", () => {
     ID,
     ACCOUNTS,
     HOUSEHOLD,
+    NO_OWN,
   );
   assert.ok(result.ok);
   assert.deepEqual(result.rule.match.counterparty_accounts, ["NL00BNKA0000000013"]);
@@ -391,14 +403,14 @@ test("leaving the others field ticks the household accounts typed there", () => 
     counterpartyTicks: ["NL00BNKA0000000011"],
     counterpartyOthers: "BNKA-TOM, NL00BNKC0000000007, nl00 bnka 0000 0000 11",
   });
-  assert.deepEqual(othersTicked(typed, HOUSEHOLD), {
+  assert.deepEqual(othersTicked(typed, HOUSEHOLD, NO_OWN), {
     ...typed,
     counterpartyTicks: ["NL00BNKA0000000011", "NL00BNKA0000000013"],
     counterpartyOthers: "NL00BNKC0000000007",
   });
   // With none of the household's typed there, the field is left exactly as it is.
   const strangers = form({ counterpartyOthers: "acct, one ,NL00BNKC0000000007" });
-  assert.equal(othersTicked(strangers, HOUSEHOLD), strangers);
+  assert.equal(othersTicked(strangers, HOUSEHOLD, NO_OWN), strangers);
 });
 
 test("the tab a form makes follows its fields: dates, then a household account, else Common", () => {
@@ -477,4 +489,74 @@ test("owner groups put one owner before several", () => {
       ],
     ],
   );
+});
+
+test("a rule that already names one of the lens's own accounts is saved unchanged when left as it was", () => {
+  const base = rule([" nl00 bnka 0000 0000 11", "NL00BNKA0000000013", "NL00BNKC0000000007"]);
+  const f = formOf(base, HOUSEHOLD);
+  if (f === null) throw new Error("not editable");
+  assert.deepEqual(f.counterpartyTicks, ["NL00BNKA0000000011", "NL00BNKA0000000013"]);
+  const unchanged = ruleOf({ ...f, direction: "out" }, ID, ACCOUNTS, HOUSEHOLD, OWN, base);
+  assert.ok(unchanged.ok);
+  assert.deepEqual(unchanged.rule.match.counterparty_accounts, base.match.counterparty_accounts);
+  // Unticked, it is left out, and the rest stay as stored.
+  const unticked = ruleOf(
+    { ...f, counterpartyTicks: ["NL00BNKA0000000013"] },
+    ID,
+    ACCOUNTS,
+    HOUSEHOLD,
+    OWN,
+    base,
+  );
+  assert.ok(unticked.ok);
+  assert.deepEqual(unticked.rule.match.counterparty_accounts, [
+    "NL00BNKA0000000013",
+    "NL00BNKC0000000007",
+  ]);
+});
+
+test("leaving the others field leaves one of the lens's own accounts typed there in the field", () => {
+  const typed = form({ counterpartyOthers: "bnka-joint, BNKA-TOM, NL00BNKC0000000007" });
+  assert.deepEqual(othersTicked(typed, HOUSEHOLD, OWN), {
+    ...typed,
+    counterpartyTicks: ["NL00BNKA0000000013"],
+    counterpartyOthers: "bnka-joint, NL00BNKC0000000007",
+  });
+  // With only the lens's own typed there, the field is left exactly as it is.
+  const own = form({ counterpartyOthers: "nl00 bnka 0000 0000 19" });
+  assert.equal(othersTicked(own, HOUSEHOLD, OWN), own);
+});
+
+test("one of the lens's own accounts typed among the others is a problem, unless the rule held it", () => {
+  for (const typed of ["NL00 BNKA 0000 0000 11", "BNKA-JOINT-SAVINGS"]) {
+    const result = ruleOf(form({ counterpartyOthers: typed }), ID, ACCOUNTS, HOUSEHOLD, OWN);
+    assert.ok(!result.ok);
+    assert.equal(result.problems.counterpartyAccounts, rulesCopy.problems.ownAccounts);
+  }
+  // Another lens's accounts are anyone's to name.
+  const theirs = ruleOf(form({ counterpartyOthers: "bnka-tom" }), ID, ACCOUNTS, HOUSEHOLD, OWN);
+  assert.ok(theirs.ok);
+  // One the rule held, unticked and typed again, is written as it was before.
+  const base = rule(["NL00BNKA0000000011"]);
+  const f = formOf(base, HOUSEHOLD);
+  if (f === null) throw new Error("not editable");
+  const again = ruleOf(
+    { ...f, counterpartyTicks: [], counterpartyOthers: "bnka-joint" },
+    ID,
+    ACCOUNTS,
+    HOUSEHOLD,
+    OWN,
+    base,
+  );
+  assert.ok(again.ok);
+  assert.deepEqual(again.rule.match.counterparty_accounts, ["NL00BNKA0000000011"]);
+});
+
+test("a tick for one of the lens's own accounts can be unticked, but not ticked", () => {
+  // Unticked, it is out of reach.
+  assert.equal(tickDisabled("NL00BNKA0000000011", [], OWN), true);
+  // Ticked, as a stored rule may have it, it can be unticked, whatever its spelling.
+  assert.equal(tickDisabled("NL00BNKA0000000011", ["nl00 bnka 0000 0000 11"], OWN), false);
+  // Anyone else's account is ticked as ever.
+  assert.equal(tickDisabled("NL00BNKA0000000013", [], OWN), false);
 });

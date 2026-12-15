@@ -1,10 +1,12 @@
 // The rule editor's fields, as typed, and the rule they make: phrases separated by |, amounts in
 // euros, the household's counterparty accounts as ticks and anyone else's numbers separated by
 // commas. A household account typed among those others counts as its tick, so it is written
-// once, where a tick goes. Whatever the shared validation refuses comes back as plain words
-// per field, so an invalid rule is never sent.
+// once, where a tick goes. The lens's own accounts are the exception: money between them is
+// built in, so a rule cannot newly name one, though one it already names is kept. Whatever the
+// shared validation refuses comes back as plain words per field, so an invalid rule is never
+// sent.
 import { parseRules, plainIban } from "@money/shared";
-import type { Category, Match, Rule } from "@money/shared";
+import type { Category, Match, OwnNumbers, Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
 import { formatAmount } from "../format.ts";
 import { parseAmountText } from "../transactions/filters.ts";
@@ -130,21 +132,49 @@ const typedTicks = (entries: readonly string[], household: Household): string[] 
   ...new Set(entries.flatMap((entry) => householdEntry(entry, household)?.number ?? [])),
 ];
 
+// The plain number of one of the lens's own accounts an entry typed among the others names, by
+// its number or its key, or null.
+const ownEntry = (entry: string, household: Household, own: OwnNumbers): string | null => {
+  const number = householdEntry(entry, household)?.number ?? plainIban(entry);
+  return own.has(number) ? number : null;
+};
+
 // Leaving the others field: a household account typed there is ticked instead, so the field
-// shows what a save writes. With none typed there, the form is left exactly as it is, so the
-// others as stored still stand.
-export const othersTicked = (form: RuleForm, household: Household): RuleForm => {
+// shows what a save writes. One of the lens's own accounts is not, since its tick cannot be
+// ticked; it stays in the field, which says why. With none to tick, the form is left exactly
+// as it is, so the others as stored still stand.
+export const othersTicked = (form: RuleForm, household: Household, own: OwnNumbers): RuleForm => {
   const entries = accountsOf(form.counterpartyOthers);
-  const numbers = typedTicks(entries, household);
+  const ticking = (entry: string): boolean =>
+    householdEntry(entry, household) !== null && ownEntry(entry, household, own) === null;
+  const numbers = typedTicks(entries.filter(ticking), household);
   if (numbers.length === 0) return form;
   const ticked = new Set(form.counterpartyTicks.map(plainIban));
   return {
     ...form,
     counterpartyTicks: [...form.counterpartyTicks, ...numbers.filter((n) => !ticked.has(n))],
-    counterpartyOthers: othersText(
-      entries.filter((entry) => householdEntry(entry, household) === null),
-    ),
+    counterpartyOthers: othersText(entries.filter((entry) => !ticking(entry))),
   };
+};
+
+// Whether the tick for a household account is out of reach: one of the lens's own accounts,
+// not ticked. One a stored rule names is shown ticked and can be unticked, but once unticked
+// it cannot be ticked again, so a save changes nothing the household did not touch.
+export const tickDisabled = (number: string, ticks: readonly string[], own: OwnNumbers): boolean =>
+  own.has(number) && !ticks.some((tick) => plainIban(tick) === number);
+
+// Whether the others name one of the lens's own accounts the rule did not already name.
+const ownTyped = (
+  form: RuleForm,
+  household: Household,
+  own: OwnNumbers,
+  base: Rule | null,
+): boolean => {
+  const stored = new Set((base?.match.counterparty_accounts ?? []).map(plainIban));
+  return accountsOf(form.counterpartyOthers).some((entry) => {
+    const number = ownEntry(entry, household, own);
+    return number !== null && !stored.has(number);
+  });
 };
 
 // The numbers the ticks and the others make. Left as opened, they are the stored ones exactly,
@@ -270,16 +300,20 @@ const textCondition = (
 
 export type Made = { ok: true; rule: Rule } | { ok: false; problems: Problems };
 
-// The rule the form makes, checked as the server will check it. `accounts` are the view's;
-// `base` is the rule the form was opened on, whose values a field left as it was keeps exactly.
+// The rule the form makes, checked as the server will check it. `accounts` are the view's and
+// `own` the numbers of the lens's own accounts; `base` is the rule the form was opened on, whose
+// values a field left as it was keeps exactly.
 export const ruleOf = (
   form: RuleForm,
   id: string,
   accounts: readonly string[],
   household: Household,
+  own: OwnNumbers,
   base: Rule | null = null,
 ): Made => {
   const problems: Problems = {};
+  if (ownTyped(form, household, own, base))
+    problems.counterpartyAccounts = rulesCopy.problems.ownAccounts;
   const min = parseAmountText(form.amountFrom);
   const max = parseAmountText(form.amountTo);
   if (min === "invalid") problems.amountFrom = rulesCopy.problems.amount;

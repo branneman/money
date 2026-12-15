@@ -516,6 +516,8 @@ export const rulesCopy = {
   // The household's accounts as ticks, under their owners: one by name, several as "Ours".
   owners: (owners: readonly string[]) =>
     owners.length === 1 ? capitalised(owners[0]) : copy.lensOurs,
+  // Under the owners whose accounts are the lens's own, which a rule cannot newly name.
+  ownTicks: "Money between these is built in, as Own accounts.",
   otherAccounts: "Other account numbers",
   otherAccountsHint:
     "Anyone else's, separated by commas. One of the household's typed here is ticked instead.",
@@ -600,6 +602,8 @@ export const rulesCopy = {
     dateOrder: "This is before the date from.",
     accounts: "Untick the accounts that are not in this view.",
     counterpartyAccounts: "Each account can be at most 64 characters.",
+    ownAccounts:
+      "Money between this lens's own accounts is built in, as Own accounts: a rule cannot name them.",
     name: "The name can be at most 100 characters.",
     takesFrom: "One of these categories is not there any more. Untick it.",
     rule: "This rule cannot be saved as it is.",

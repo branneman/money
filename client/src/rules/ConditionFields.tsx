@@ -4,7 +4,7 @@
 // a condition", offering the rest. A field left empty is no condition. Each field says its own
 // problem once Save has been tried.
 import { UNCATEGORISED } from "@money/shared";
-import type { Category } from "@money/shared";
+import type { Category, OwnNumbers } from "@money/shared";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
@@ -189,6 +189,7 @@ function ConditionField({
   nameOf,
   accounts,
   groups,
+  own,
   onChange,
   onOthersLeft,
 }: {
@@ -201,6 +202,8 @@ function ConditionField({
   nameOf: (category: string | null) => string;
   accounts: readonly string[];
   groups: readonly OwnerGroup[];
+  // The numbers of the lens's own accounts, whose ticks a rule cannot newly tick.
+  own: OwnNumbers;
   onChange: Update;
   onOthersLeft: () => void;
 }) {
@@ -258,6 +261,7 @@ function ConditionField({
             id={fieldId}
             labelId={labelId}
             groups={groups}
+            own={own}
             ticks={form.counterpartyTicks}
             others={form.counterpartyOthers}
             held={held?.counterpartyAccounts === true}
@@ -411,6 +415,7 @@ export function ConditionFields({
   nameOf,
   accounts,
   groups,
+  own,
   checked,
   onChange,
   onOthersLeft,
@@ -432,6 +437,8 @@ export function ConditionFields({
   accounts: readonly string[];
   // The household's accounts under their owners.
   groups: readonly OwnerGroup[];
+  // The numbers of the lens's own accounts.
+  own: OwnNumbers;
   // For a rule that goes in Between us: the places offered and the one it has.
   checked: { places: Places; place: number } | null;
   onChange: Update;
@@ -495,6 +502,7 @@ export function ConditionFields({
           nameOf={nameOf}
           accounts={accounts}
           groups={groups}
+          own={own}
           onChange={onChange}
           onOthersLeft={onOthersLeft}
         />
