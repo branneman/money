@@ -24,6 +24,7 @@ const row = (
   extra: Partial<Transaction> = {},
   categorised: Categorised = none,
 ): Row => ({
+  oneOff: null,
   transaction: {
     account: "joint",
     source: "api",

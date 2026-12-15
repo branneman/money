@@ -1,10 +1,13 @@
 import {
   parseCategories,
+  parseOneOffs,
   parseOverrides,
   parsePreferences,
   parseRules,
   type CategoriesDocument,
   type Category,
+  type OneOffChange,
+  type OneOffsDocument,
   type OverrideChange,
   type OtherAccount,
   type OverridesDocument,
@@ -38,6 +41,7 @@ export type Data = {
   categories: CategoriesDocument;
   rules: Record<string, RulesDocument>;
   overrides: Record<string, OverridesDocument>;
+  oneOffs: Record<string, OneOffsDocument>;
   // The IBAN of each of the person's accounts that has one, by account key, compact.
   accountNumbers: Record<string, string>;
   // The accounts of other people who share a set with the person, by account key.
@@ -154,8 +158,10 @@ const parseData = (body: unknown): Data | null => {
   const categories = parseCategories(body["categories"]);
   const rules = parseAll(body["rules"], parseRules);
   const overrides = parseAll(body["overrides"], parseOverrides);
+  const oneOffs = parseAll(body["oneOffs"], parseOneOffs);
   const preferences = parsePreferences(body["preferences"]);
-  if (!categories.ok || rules === null || overrides === null || !preferences.ok) return null;
+  if (!categories.ok || rules === null || overrides === null || oneOffs === null || !preferences.ok)
+    return null;
   // The server built the transactions; only their being objects is checked here.
   return {
     person,
@@ -164,6 +170,7 @@ const parseData = (body: unknown): Data | null => {
     categories: categories.value,
     rules,
     overrides,
+    oneOffs,
     accountNumbers: accountNumbers as Record<string, string>,
     otherAccounts: otherAccounts as Record<string, OtherAccount>,
     preferences: preferences.value,
@@ -229,6 +236,11 @@ export const makeApi = (
     set: string,
     change: OverrideChange,
   ): Promise<SaveResult<OverridesDocument>>;
+  saveOneOffs(
+    csrf: string,
+    set: string,
+    change: OneOffChange,
+  ): Promise<SaveResult<OneOffsDocument>>;
   savePreferences(
     csrf: string,
     preferences: PreferencesDocument,
@@ -326,6 +338,17 @@ export const makeApi = (
           saveJson("POST", csrf, change),
         );
         return saved(response, parseOverrides);
+      });
+    },
+
+    saveOneOffs(csrf, set, change) {
+      return counted(async () => {
+        const response = await send(
+          fetch,
+          `/api/one-offs/${encodeURIComponent(set)}`,
+          saveJson("POST", csrf, change),
+        );
+        return saved(response, parseOneOffs);
       });
     },
 

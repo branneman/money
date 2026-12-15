@@ -26,6 +26,7 @@ const row = (
   categorised: Categorised = none,
   currency = "EUR",
 ): Row => ({
+  oneOff: null,
   transaction: {
     account: "joint",
     source: "api",

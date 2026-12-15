@@ -9,6 +9,7 @@ const cats: Category[] = [
   { id: "c-2", name: "B", description: "", group: "day-to-day" },
 ];
 const row = (id: string, description: string, categorised: Categorised): Row => ({
+  oneOff: null,
   transaction: {
     account: "joint",
     source: "api",
@@ -74,7 +75,11 @@ const SAVINGS = "NL00BNKA0000000022";
 const own: Categorised = { own: true };
 const transfer = (id: string, counterparty: string): Row => {
   const { transaction } = row(id, "transfer", own);
-  return { transaction: { ...transaction, counterparty_account: counterparty }, categorised: own };
+  return {
+    transaction: { ...transaction, counterparty_account: counterparty },
+    categorised: own,
+    oneOff: null,
+  };
 };
 const toSavings = (id: string, category = "c-1"): Rule => ({
   id,

@@ -34,6 +34,7 @@ const data: Data = {
   categories: { version: 0, categories: [] },
   rules: {},
   overrides: {},
+  oneOffs: {},
   accountNumbers: {},
   otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },
@@ -63,4 +64,38 @@ test("rowsOf: a transaction the store did not categorise is an error, not a gues
   const store = storeOf(data);
   store.categorised.delete(identityOf(data.transactions[0]));
   assert.throws(() => rowsOf(store, data.lenses[0]));
+});
+
+const markOf = (t: Transaction, by = "ana") => ({
+  transaction: { account: t.account, source: t.source, id: t.id },
+  by,
+  at: "2026-01-06T00:00:00Z",
+});
+
+test("a row carries its lens's mark, and a transfer between own accounts never does", () => {
+  const savings = { ...tx("NL00A", "4"), counterparty_account: "NL00BNKA0000000002" };
+  const marked = {
+    ...data,
+    transactions: [tx("NL00A", "1"), tx("NL00A", "3"), savings],
+    accountNumbers: { a: "NL00BNKA0000000001", s: "NL00BNKA0000000002" },
+    lenses: [{ key: "ana", members: ["ana"], accounts: ["NL00A", "s"] }, data.lenses[1]],
+    oneOffs: {
+      ana: { version: 1, one_offs: [markOf(data.transactions[0]), markOf(savings)] },
+    },
+  };
+  const rows = rowsOf(storeOf(marked), marked.lenses[0]);
+  const byId = (id: string) => rows.find((r) => r.transaction.id === id);
+  assert.deepEqual(byId("1")?.oneOff, markOf(data.transactions[0]));
+  assert.equal(byId("3")?.oneOff, null);
+  assert.equal(byId("4")?.categorised.own, true);
+  assert.equal(byId("4")?.oneOff, null);
+});
+
+test("another set's marks are never read", () => {
+  const other = {
+    ...data,
+    oneOffs: { "ana+bo": { version: 1, one_offs: [markOf(data.transactions[0])] } },
+  };
+  const rows = rowsOf(storeOf(other), other.lenses[0]);
+  assert.ok(rows.every((r) => r.oneOff === null));
 });

@@ -43,6 +43,7 @@ const data: Data = {
     },
   },
   overrides: {},
+  oneOffs: {},
   accountNumbers: {},
   otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },

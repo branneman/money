@@ -31,7 +31,7 @@ const transaction = {
   counterparty_name: "Corner Shop",
   description: "card payment",
 } as Transaction;
-const row = (categorised: Categorised): Row => ({ transaction, categorised });
+const row = (categorised: Categorised): Row => ({ oneOff: null, transaction, categorised });
 
 test("by hand: who, the day, and what the rules would give without it, by which rule", () => {
   const why = explain(

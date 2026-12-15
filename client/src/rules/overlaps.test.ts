@@ -37,6 +37,7 @@ const shop = { counterparty_contains: ["shop"] };
 const toSavings = (id: string): Transaction => ({ ...tx(id), counterparty_account: SAVINGS });
 const none: Categorised = { own: false, category: null, why: { kind: "none" } };
 const rowOf = (transaction: Transaction, categorised: Categorised = none): Row => ({
+  oneOff: null,
   transaction,
   categorised,
 });
@@ -49,6 +50,7 @@ const storeWith = (rules: Rule[], transactions: Transaction[] = [tx("1")]) => {
     categories: { version: 0, categories: [] },
     rules: { mila: { version: 1, rules } },
     overrides: {},
+    oneOffs: {},
     accountNumbers: { "bnka-personal": "NL00BNKA0000000001", "bnka-savings": SAVINGS },
     otherAccounts: {},
     preferences: { version: 0, defaultAccounts: {} },

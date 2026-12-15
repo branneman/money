@@ -5,6 +5,7 @@ import {
   type OwnNumbers,
   type CategoriesDocument,
   type Categorised,
+  type OneOffsDocument,
   type OverridesDocument,
   type OwnerSet,
   type PreferencesDocument,
@@ -88,6 +89,12 @@ export const withOverrides = (store: Store, set: OwnerSet, doc: OverridesDocumen
   const data = { ...store.data, overrides: { ...store.data.overrides, [set.key]: doc } };
   return { data, categorised: merged(store.categorised, [categoriseSet(data, set)]) };
 };
+
+// A mark changes no category, so the categorised map is the one already held.
+export const withOneOffs = (store: Store, set: OwnerSet, doc: OneOffsDocument): Store => ({
+  data: { ...store.data, oneOffs: { ...store.data.oneOffs, [set.key]: doc } },
+  categorised: store.categorised,
+});
 
 const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 const ID_LENGTH = 12;

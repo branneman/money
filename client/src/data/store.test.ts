@@ -13,6 +13,7 @@ import {
   ownNumbersOf,
   storeOf,
   withCategories,
+  withOneOffs,
   withOverrides,
   withRules,
   withSavedRules,
@@ -63,6 +64,7 @@ const data: Data = {
     },
   },
   overrides: {},
+  oneOffs: {},
   accountNumbers: {},
   otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },
@@ -145,6 +147,23 @@ test("withOverrides applies a hand choice to that set only", () => {
   });
   assert.equal(categoryOf(next.categorised.get(identityOf(first))), "c-bbbbbbbb");
   assert.equal(next.categorised.get(identityOf(second)), store.categorised.get(identityOf(second)));
+});
+
+test("withOneOffs puts the lens's document in and categorises nothing again", () => {
+  const store = storeOf(data);
+  const doc = {
+    version: 1,
+    one_offs: [
+      {
+        transaction: { account: first.account, source: first.source, id: first.id },
+        by: "ana",
+        at: "2026-01-06T00:00:00Z",
+      },
+    ],
+  };
+  const next = withOneOffs(store, data.lenses[0], doc);
+  assert.equal(next.data.oneOffs["ana"], doc);
+  assert.equal(next.categorised, store.categorised);
 });
 
 test("withCategories recategorises every set", () => {

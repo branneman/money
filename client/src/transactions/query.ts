@@ -1,11 +1,13 @@
 import { UNCATEGORISED, identityOf } from "@money/shared";
-import type { Categorised, Transaction } from "@money/shared";
+import type { Categorised, OneOff, Transaction } from "@money/shared";
 import { LOCALE } from "../format.ts";
 import type { Household } from "../household.ts";
 import { OWN_RULE_ID } from "../rules/built-in.ts";
 import { counterpartyAccountOf } from "./flow.ts";
 
-export type Row = { transaction: Transaction; categorised: Categorised };
+// oneOff is the mark in force in the lens: null when there is none, or the row is between own
+// accounts.
+export type Row = { transaction: Transaction; categorised: Categorised; oneOff: OneOff | null };
 
 // Where a category would be, the key of a transfer between own accounts: in the category
 // filter, beside the categories and null for uncategorised, and as a group. No category id

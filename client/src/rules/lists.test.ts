@@ -121,6 +121,7 @@ test("date ranges are newest first, by their from date or else their to date", (
 });
 
 const row = (id: string, date: string, categorised: Categorised): Row => ({
+  oneOff: null,
   transaction: {
     account: "bnka-mila",
     source: "api",

@@ -148,6 +148,7 @@ test("a rule that matches only transfers between own accounts says so", () => {
 test("the latest it takes are its four newest", () => {
   const shop = rule("r-1", { counterparty_contains: ["shop"] });
   const byShop = (t: Transaction): Row => ({
+    oneOff: null,
     transaction: t,
     categorised: { own: false, category: "c-food", why: { kind: "rule", ruleId: "r-1", index: 0 } },
   });

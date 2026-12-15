@@ -28,6 +28,7 @@ const row = (
   categorised: Categorised = none,
   amount = -1000,
 ): Row => ({
+  oneOff: null,
   transaction: {
     account: "NL00A",
     source: "api",

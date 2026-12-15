@@ -26,6 +26,7 @@ const byHand: Categorised = {
   why: { kind: "hand", by: "mila", at: "2026-12-02T20:14:05Z" },
 };
 const row = (id: string, amount: number, categorised: Categorised, currency = "EUR"): Row => ({
+  oneOff: null,
   transaction: {
     account: "joint",
     source: "api",

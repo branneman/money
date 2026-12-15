@@ -162,6 +162,7 @@ const emptyData = {
   categories: { version: 0, categories: [] },
   rules: { ana: { version: 0, rules: [] } },
   overrides: { ana: { version: 0, overrides: [] } },
+  oneOffs: { ana: { version: 0, one_offs: [] } },
   accountNumbers: { a: "NL00BNKA0000000001" },
   otherAccounts: { b: { owners: ["ben"], number: "NL00BNKA0000000002" } },
   preferences: { version: 2, defaultAccounts: { ana: "a" } },
@@ -301,6 +302,22 @@ test("saveRules and saveOverrides encode the set in the path", async () => {
     set: [],
     clear: [],
   });
+});
+
+test("data whose one-offs do not parse is unavailable", async () => {
+  const body = { ...emptyData, oneOffs: { ana: { version: 0, one_offs: "no" } } };
+  assert.deepEqual(await makeApi(replying(200, body).fetch).data(), { kind: "unavailable" });
+});
+
+test("saveOneOffs posts the change to the set's one-offs", async () => {
+  const document = { version: 1, one_offs: [] };
+  const world = replying(200, document);
+  const change = { version: 0, set: [], clear: [] };
+  const result = await makeApi(world.fetch).saveOneOffs("tok", "ana+bo", change);
+  assert.deepEqual(result, { kind: "ok", document });
+  assert.equal(world.calls[0]?.input, "/api/one-offs/ana%2Bbo");
+  assert.equal(world.calls[0]?.init?.method, "POST");
+  assert.deepEqual(JSON.parse(world.calls[0]?.init?.body as string), change);
 });
 
 test("data refuses lenses and transactions of the wrong shape", async () => {
