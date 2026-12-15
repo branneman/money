@@ -23,7 +23,7 @@
     },
     {
       "id": "r-fromown001",
-      "name": "Into the joint account from our own",
+      "name": "Contributions from our private accounts",
       "category": "c-between01",
       "match": { "direction": "in", "counterparty_accounts": ["NL00BNKA0000000001"] }
     },

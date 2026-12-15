@@ -92,3 +92,16 @@ and the Inbox, Transactions and Rules screens.
 - **The shape in code holds**, with two details: `categoriseAll` takes the set's own account
   numbers as its fifth argument, and `categoriseOne`, which explains a single transaction,
   returns only the assigned shape and leaves ruling out own accounts to its callers.
+
+## What moved with the built-in rule
+
+Before this slice shipped, a follow-up on the same branch, [the built-in rule in Between
+us](2026-12-15-built-in-rule.md), changed two of the calls above.
+
+- **The takes-none line is in the list's rows too**, not only in the rule's panel or sheet, and
+  the panel or sheet offers "Delete this rule" under it.
+- **A rule filter can match a transfer between own accounts**: the built-in rule's,
+  `own-accounts`, matches only them. A stored rule's filter still never matches one.
+
+The Rules screen also gained the built-in rule itself, first in Between us, and an editor that
+does not offer the lens's own accounts to a rule; that spec says how.

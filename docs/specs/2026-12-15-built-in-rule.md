@@ -55,3 +55,39 @@ the phone uses the same row and sheet.
 
 `docs/app.md` describes the built-in rule under Rules and in the screen's Between us; this
 spec gets a closing section, and so does the one for between own accounts.
+
+## What moved while building
+
+[docs/app.md](../app.md) now says all of this as how the app is, under Between own accounts and
+the Transactions and Rules screens, and in the router.
+
+- **Transactions knows the built-in rule.** Its id, `own-accounts`, is a rule filter like any
+  rule's: `/transactions?rule=own-accounts` shows the lens's transfers between own accounts under
+  the chip "Rule: Between own accounts", which is where "Show all n in Transactions" leads. Every
+  lens has the rule, so a remembered view keeps the filter in each lens. The spec named only the
+  link.
+- **An address naming the built-in rule under another tab**, such as
+  `/rules/common/own-accounts`, opens Between us with it read, in the lens shown, never another.
+  On a laptop Between us reads it when no rule is chosen, as the tab's first, and it shows when
+  the tab holds no stored rule, in place of the line saying there are none.
+- **"These accounts" is left out** when none of the lens's accounts has a number, rather than
+  drawn empty.
+- **The quiet weight is in the row only.** The row's "Own accounts" is in the muted ink; the
+  panel's category, "None: neither spending nor income", is in the normal ink, as any category
+  there is.
+- **On a phone** the built-in row reads the tag, the title and what it takes, over Own accounts
+  and its words, as a Between us row reads.
+- **The takes-none line in a row** sits under the rule's words: in Common's laptop layout inside
+  the When column, and on a phone under the second line. It shows in every tab. "Delete this
+  rule" in the panel opens the same deletion preview as the editor's, so its "Keep it" returns
+  to the editor, not to the reading.
+- **An own account typed among the others.** The spec covered the ticks only. One of the lens's
+  own accounts typed in the field for anyone else's numbers is not ticked, stays as typed, and
+  the field says, as soon as it is left rather than once Save has been tried, "Money between
+  this lens's own accounts is built in, as Own accounts: a rule cannot name them." The rule
+  cannot be saved with it. A number the rule already held is accepted when typed back, which
+  restores what was stored.
+- **Focus.** Choosing Counterparty account under "Add a condition" puts focus on its first tick
+  that is not greyed, since in a person's own lens the first ones are.
+- **The fixture rule is renamed** as decided. A development server whose `tmp/dev/` already
+  holds app data keeps the old name, since the fixtures are copied only once.
