@@ -1,7 +1,7 @@
 // The Totals table: the lines and cells the screen draws, from a lens's categorised rows.
 import type { Category, Group } from "@money/shared";
 import { groupsOf } from "../categories/totals.ts";
-import { inUse } from "../inbox/queue.ts";
+import { countedRows } from "./counting.ts";
 import type { Row } from "../transactions/query.ts";
 import { calendarMonth } from "./months.ts";
 import type { Month, PeriodOf } from "./months.ts";
@@ -86,47 +86,24 @@ export const totalsTable = (input: {
   const { rows, categories, columns, averaged, earliest, leaveOutOneOffs } = input;
   const periodOf = input.periodOf ?? calendarMonth;
   const shown = new Set<Month>([...columns, ...averaged]);
-  const byId = new Map(categories.map((c) => [c.id, c]));
 
+  const counted = countedRows({
+    rows,
+    categories,
+    months: shown,
+    leaveOutOneOffs,
+    periodOf,
+  });
   const sums = new Map<string, Map<Month, number>>();
   const withRows = new Set<string>();
-  let otherCurrencies = 0;
-  let hasUncategorised = false;
-  let oneOffs = 0;
-
-  for (const { transaction, categorised, oneOff } of rows) {
-    if (categorised.own) continue;
-    let key: string;
-    let direction: "in" | "out" | null = null;
-    if (categorised.category === null) {
-      key = "uncategorised";
-    } else {
-      const category = byId.get(categorised.category);
-      if (category === undefined || !inUse(category)) {
-        throw new Error("a transaction is categorised as a category that is not in use");
-      }
-      if (category.group === "not-spending") continue;
-      key = category.id;
-      if (category.group === "between-us") direction = transaction.amount > 0 ? "in" : "out";
-    }
-    const month = periodOf(transaction.date);
-    if (!shown.has(month)) continue;
-    // Only a row that is summed counts, so a one-off left out leaves no note behind.
-    if (key === "uncategorised" && !(oneOff !== null && leaveOutOneOffs)) hasUncategorised = true;
-    if (transaction.currency !== "EUR") {
-      otherCurrencies += 1;
-      continue;
-    }
-    if (oneOff !== null) {
-      oneOffs += 1;
-      if (leaveOutOneOffs) continue;
-    }
+  for (const { row, month, key, direction } of counted.counted) {
+    const { amount } = row.transaction;
     withRows.add(key);
     if (direction === null) {
-      add(sums, key, month, transaction.amount);
-    } else if (transaction.amount !== 0) {
+      add(sums, key, month, amount);
+    } else if (amount !== 0) {
       // Out is kept as a negative sum, like any other outgoing money.
-      add(sums, direction, month, transaction.amount);
+      add(sums, direction, month, amount);
     }
   }
 
@@ -222,8 +199,8 @@ export const totalsTable = (input: {
     columns: [...columns],
     averaged: [...averaged],
     lines,
-    otherCurrencies,
-    hasUncategorised,
-    oneOffs,
+    otherCurrencies: counted.otherCurrencies,
+    hasUncategorised: counted.hasUncategorised,
+    oneOffs: counted.oneOffs.length,
   };
 };

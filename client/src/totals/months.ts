@@ -52,3 +52,11 @@ export const monthBounds = (month: Month): { from: string; to: string } => ({
 
 export const earliestMonth = (dates: readonly string[]): Month | null =>
   dates.length === 0 ? null : dates.map(calendarMonth).reduce((a, b) => (b < a ? b : a));
+
+// Every month from `from` to `to`, inclusive, oldest first; none when `from` is after `to`.
+export const monthsBetween = (from: Month, to: Month): Month[] => {
+  const { year: fromYear, number: fromNumber } = parse(from);
+  const { year: toYear, number: toNumber } = parse(to);
+  const length = (toYear - fromYear) * 12 + (toNumber - fromNumber) + 1;
+  return length <= 0 ? [] : spanEnding(to, length);
+};

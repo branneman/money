@@ -6,6 +6,7 @@ import {
   earliestMonth,
   lastComplete,
   monthBounds,
+  monthsBetween,
   spanEnding,
   todayOf,
 } from "./months.ts";
@@ -51,4 +52,15 @@ test("a month's first and last day, leap years right", () => {
 test("the earliest month of some dates, or null for none", () => {
   assert.equal(earliestMonth([]), null);
   assert.equal(earliestMonth(["2026-03-02", "2025-11-30", "2026-01-01"]), "2025-11");
+});
+
+test("monthsBetween runs over a year's end, and is empty when the order is wrong", () => {
+  assert.deepEqual(monthsBetween("2025-11", "2026-02"), [
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+  ]);
+  assert.deepEqual(monthsBetween("2026-03", "2026-03"), ["2026-03"]);
+  assert.deepEqual(monthsBetween("2026-12", "2026-11"), []);
 });
