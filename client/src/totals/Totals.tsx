@@ -28,6 +28,7 @@ import { viewKey } from "../transactions/remembered.ts";
 import controls from "../ui/controls.module.css";
 import { useWide } from "../ui/wide.ts";
 import {
+  monthOpens,
   monthSteps,
   openingMonth,
   SPAN,
@@ -371,18 +372,11 @@ export function Totals(props: ScreenProps) {
 
   const body = table.lines.filter((l) => l.kind !== "kept");
 
-  // A month's header: on a wide screen, the key that reads the month on its own.
-  const monthHeader = (m: Month, under: string | null, className: string): ReactNode => (
-    <th key={m} scope="col" className={className}>
-      <button
-        type="button"
-        className={styles.header}
-        data-month={m}
-        aria-label={totalsCopy.openMonth(formatMonthLong(m))}
-        onClick={() => {
-          readMonth(m);
-        }}
-      >
+  // A month's header: its short name, and the year or "so far" under it. Within the lens's
+  // history it is the key that reads the month on its own, named by its own words.
+  const monthHeader = (m: Month, under: string | null, className: string): ReactNode => {
+    const words = (
+      <>
         {formatMonthShort(m)}
         {/* The space keeps the year a word of its own in the name. */}
         {under === null ? null : (
@@ -391,9 +385,28 @@ export function Totals(props: ScreenProps) {
             <span className={styles.under}>{under}</span>
           </>
         )}
-      </button>
-    </th>
-  );
+      </>
+    );
+    return (
+      <th key={m} scope="col" className={className}>
+        {monthOpens(m, earliest) ? (
+          <button
+            type="button"
+            className={styles.header}
+            data-month={m}
+            onClick={() => {
+              readMonth(m);
+            }}
+          >
+            {words}
+            <span className="visually-hidden">{totalsCopy.onItsOwn}</span>
+          </button>
+        ) : (
+          words
+        )}
+      </th>
+    );
+  };
 
   const notes = (hint: string): ReactNode => (
     <>
@@ -482,7 +495,7 @@ export function Totals(props: ScreenProps) {
 
       {intro(
         <>
-          {totalsCopy.explain}
+          {totalsCopy.calendarMonths}
           {counted.length === 0 ? null : (
             <>
               {" "}

@@ -48,6 +48,11 @@ export const spanSteps = (
   later: earliest !== null && end < latest,
 });
 
+// Whether a month's header opens it on its own: only within the lens's history, as a month
+// before it has nothing to read and could not be kept.
+export const monthOpens = (month: Month, earliest: Month | null): boolean =>
+  earliest !== null && month >= earliest;
+
 // Which way one month can step: back to the lens's earliest month, on to the current one.
 export const monthSteps = (
   month: Month,

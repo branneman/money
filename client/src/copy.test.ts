@@ -242,6 +242,7 @@ test("over a single month counted, the totals name the month", () => {
 
 test("one month is read on its own, beside the average per month", () => {
   assert.equal(totalsCopy.twelveMonths, "Twelve months");
+  assert.equal(totalsCopy.calendarMonths, "Calendar months, in euros.");
   assert.equal(totalsCopy.whichMonth, "Which month");
   assert.equal(totalsCopy.keptIn("€355", "November"), "Kept €355 in November.");
   assert.equal(
@@ -294,7 +295,8 @@ test("a cell of the totals is named for what it opens; the amount alone is shown
     totalsCopy.cell("Groceries", "November 2026", "€654"),
     "Groceries, November 2026: €654. Show its transactions.",
   );
-  assert.equal(totalsCopy.openMonth("November 2026"), "November 2026, on its own");
+  // After a month header's visible words, hidden: "Nov 2026, on its own".
+  assert.equal(totalsCopy.onItsOwn, ", on its own");
   assert.equal(totalsCopy.monthSoFar("December 2026"), "December 2026, so far");
   assert.equal(totalsCopy.totalOver("Dec 2025 – Nov 2026"), "Total over Dec 2025 – Nov 2026");
   assert.equal(

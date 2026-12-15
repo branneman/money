@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  monthOpens,
   monthSteps,
   openingMonth,
   spanSteps,
@@ -101,4 +102,14 @@ test("one month opens on the month kept, or the last complete one", () => {
   assert.equal(openingMonth(null, LATEST, null), LATEST);
   // A lens whose history starts this month opens on this month, so far.
   assert.equal(openingMonth(null, LATEST, "2026-12"), "2026-12");
+});
+
+test("a month opens on its own only from the lens's earliest month", () => {
+  // The span holding the earliest month starts before it: those months stay text.
+  assert.equal(monthOpens("2023-12", EARLIEST), false);
+  assert.equal(monthOpens("2024-02", EARLIEST), false);
+  assert.equal(monthOpens(EARLIEST, EARLIEST), true);
+  assert.equal(monthOpens("2026-12", EARLIEST), true);
+  // Without history nothing opens.
+  assert.equal(monthOpens(LATEST, null), false);
 });

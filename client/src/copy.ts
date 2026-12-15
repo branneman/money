@@ -741,11 +741,13 @@ export const totalsCopy = {
   monthSoFar: (month: string) => `${month}, so far`,
   totalOver: (span: string) => `Total over ${span}`,
   perMonthOver: (span: string) => `Per month over ${span}`,
-  openMonth: (month: string) => `${month}, on its own`,
+  // Hidden after a month header's visible words, which open the month: "Nov 2026, on its own".
+  onItsOwn: ", on its own",
   hint: "Every amount opens its transactions in Transactions. Choose a month to read it on its own.",
   // One month on its own: the way back to the twelve months, the keys either side of the
   // month, named for the month each goes to, and the lines around the table.
   twelveMonths: "Twelve months",
+  calendarMonths: "Calendar months, in euros.",
   whichMonth: "Which month",
   previousMonth: (month: string) => `Previous month: ${month}`,
   nextMonth: (month: string) => `Next month: ${month}`,
