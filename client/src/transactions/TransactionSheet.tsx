@@ -1,8 +1,8 @@
 // One transaction: where its money went, then every other field of the normalised view, its
 // category and why, its mark as one-off, and what can be done about it: change it by hand, send
 // it back to its rule, or open the rule that set it. A transfer between own accounts has no
-// category and is never a one-off, and none of these is offered for it. The amount, the account and the counterparty are in the flow, so
-// the list does not repeat them.
+// category and is never a one-off, and none of these is offered for it. The amount, the
+// account and the counterparty are in the flow, so the list does not repeat them.
 import type { Category, OwnerSet, Rule } from "@money/shared";
 
 import { SaveStatus } from "../app/SaveStatus.tsx";
@@ -63,7 +63,7 @@ export function TransactionSheet({
   // Each answers whether the save worked.
   onMark: (note: string | null) => Promise<boolean>;
   onChangeNote: (note: string | null) => Promise<boolean>;
-  onUnmark: () => void;
+  onUnmark: () => Promise<boolean>;
   onClose: () => void;
   returnFocus: () => void;
 }) {

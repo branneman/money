@@ -1,12 +1,17 @@
 // The changes to the lens's one-offs made from the selection bar and from the sheet. A
 // transfer between own accounts is never a one-off, so it is never marked.
+import { isLineOrControl } from "@money/shared";
 import type { OneOffChange } from "@money/shared";
 import type { Row } from "./query.ts";
 import { refOf } from "./selection.ts";
 
-// The note as typed, trimmed; none when nothing is left.
+// The note as typed: a control or line-separating character, such as a pasted tab, becomes a
+// space, which the server would refuse otherwise; then trimmed, and none when nothing is left.
 export const noteOf = (text: string): string | null => {
-  const trimmed = text.trim();
+  const trimmed = [...text]
+    .map((c) => (isLineOrControl(c) ? " " : c))
+    .join("")
+    .trim();
   return trimmed === "" ? null : trimmed;
 };
 

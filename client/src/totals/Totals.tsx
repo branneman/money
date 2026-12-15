@@ -6,8 +6,8 @@
 // One month can be read on its own, beside the average per month of the last twelve
 // complete months, stepping a month at a time: a narrow screen shows only that, and a wide
 // one opens it from a month's header. Every amount opens its transactions on the
-// Transactions screen, through the view kept for the lens. The span and the month are kept
-// for the next visit while the page lasts (./kept.ts).
+// Transactions screen, through the view kept for the lens. The span, the month and whether
+// one-offs are left out are kept for the next visit while the page lasts (./kept.ts).
 import { defaultAccountOf } from "@money/shared";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";

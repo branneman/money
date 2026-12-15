@@ -1,6 +1,6 @@
 // What the totals keep of themselves for the next visit, per lens, while the page lasts: the
-// twelve months shown, by their last, and the month read on its own, if one is. And the steps
-// either view can take.
+// twelve months shown, by their last, the month read on its own, if one is, and whether
+// one-offs are left out. And the steps either view can take.
 import { addMonths, spanEnding } from "./months.ts";
 import type { Month } from "./months.ts";
 import type { Row } from "../transactions/query.ts";

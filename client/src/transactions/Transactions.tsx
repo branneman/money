@@ -3,8 +3,8 @@
 // the next visit while the page lasts (./remembered.ts); rows drawn a page at a time; a
 // selection of rows, one at a time, a range with shift, or all that match, to set by hand,
 // send back to the rules, mark as one-off or unmark, or to make a rule for the filtered dates
-// from; and a sheet for one transaction. A change of the search, a filter, the sort or the grouping starts the drawing
-// again from the top and clears the selection.
+// from; and a sheet for one transaction. A change of the search, a filter, the sort or the
+// grouping starts the drawing again from the top and clears the selection.
 import { UNCATEGORISED, defaultAccountOf, identityOf } from "@money/shared";
 import type { Category, Rule } from "@money/shared";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
@@ -478,7 +478,7 @@ export function Transactions(props: ScreenProps) {
             )
           }
           onUnmark={() =>
-            void send(
+            send(
               "sheet",
               ONE_OFFS,
               (version) => unmarkChange([openRow], version),

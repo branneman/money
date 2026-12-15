@@ -28,8 +28,8 @@ import { codeOf, isRefused, writeAtomic } from "@money/shared/node";
 import type { Log } from "./log.ts";
 
 // The documents people write in the app, kept as JSON files inside APP_DATA_DIR: the
-// categories, per owner set its rules, its overrides and its one-offs, and per person their preferences.
-// A missing file is the empty
+// categories, per owner set its rules, its overrides and its one-offs, and per person their
+// preferences. A missing file is the empty
 // document at version 0. A file that is there but fails its shape is unreadable, and is
 // never written over. Every write goes through one queue, so two saves never interleave.
 

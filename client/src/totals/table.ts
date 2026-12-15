@@ -111,7 +111,8 @@ export const totalsTable = (input: {
     }
     const month = periodOf(transaction.date);
     if (!shown.has(month)) continue;
-    if (key === "uncategorised") hasUncategorised = true;
+    // Only a row that is summed counts, so a one-off left out leaves no note behind.
+    if (key === "uncategorised" && !(oneOff !== null && leaveOutOneOffs)) hasUncategorised = true;
     if (transaction.currency !== "EUR") {
       otherCurrencies += 1;
       continue;

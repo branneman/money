@@ -25,7 +25,7 @@ export function OneOffSection({
   // Each answers whether the save worked.
   onMark: (note: string | null) => Promise<boolean>;
   onChangeNote: (note: string | null) => Promise<boolean>;
-  onUnmark: () => void;
+  onUnmark: () => Promise<boolean>;
 }) {
   const id = useId();
   // The note as typed while the field is open; null while it is closed.
@@ -33,10 +33,23 @@ export function OneOffSection({
   // The button that opens the field, which focus goes back to when the field closes.
   const opener = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
+  // Set once the mark is taken away: the button that took it away is gone with the mark, so
+  // focus goes to the one that marks again.
+  const focusOpener = useRef(false);
   useEffect(() => {
     if (wasOpen.current && text === null) opener.current?.focus();
     wasOpen.current = text !== null;
   }, [text]);
+  useEffect(() => {
+    if (mark === null && focusOpener.current) {
+      focusOpener.current = false;
+      opener.current?.focus();
+    }
+  }, [mark]);
+
+  const unmark = async (): Promise<void> => {
+    if (await onUnmark()) focusOpener.current = true;
+  };
 
   const save = async (): Promise<void> => {
     if (text === null || saving) return;
@@ -53,7 +66,7 @@ export function OneOffSection({
       // Kept from the dialog, whose cancel would close the whole sheet.
       event.preventDefault();
       event.stopPropagation();
-      setText(null);
+      if (!saving) setText(null);
     }
   };
 
@@ -131,7 +144,12 @@ export function OneOffSection({
           >
             {oneOffCopy.changeNote}
           </button>
-          <button type="button" className={controls.button} disabled={saving} onClick={onUnmark}>
+          <button
+            type="button"
+            className={controls.button}
+            disabled={saving}
+            onClick={() => void unmark()}
+          >
             {oneOffCopy.unmark}
           </button>
         </div>

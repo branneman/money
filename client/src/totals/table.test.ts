@@ -352,3 +352,13 @@ test("a category with only one-offs has no line with the switch on", () => {
   assert.ok(line(off, "category", "fuel"));
   assert.ok(line(build(rows), "category", "groceries"));
 });
+
+test("with the switch on, uncategorised one-offs leave no uncategorised note", () => {
+  const rows = [marked(row("2026-11-03", -100, null)), row("2026-11-04", -100, "groceries")];
+  assert.equal(build(rows, { leaveOutOneOffs: true }).hasUncategorised, false);
+  assert.equal(build(rows).hasUncategorised, true);
+  assert.equal(
+    build([...rows, row("2026-11-05", -100, null)], { leaveOutOneOffs: true }).hasUncategorised,
+    true,
+  );
+});
