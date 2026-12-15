@@ -20,7 +20,7 @@ export type ScreenProps = {
   // rule it is filtered on.
   place: Place;
   // Another screen, or a place on one, as a new entry, as a menu click goes there.
-  navigate: (place: Place) => void;
+  navigate: (place: Place, options?: { inPage?: boolean }) => void;
   // Another place on this screen in the current entry, so back never steps through it: a
   // tab, a rule chosen. An entry that is a layer's stays the layer's.
   replace: (place: Place) => void;

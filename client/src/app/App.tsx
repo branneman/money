@@ -230,10 +230,14 @@ export function App({
   }, [phase.kind, screen, focusOnReady, headingRef]);
 
   // Another screen, or a place on one, as a new entry: the menu, or a link from a screen.
-  const navigate = (next: Place): void => {
+  const navigate = (next: Place, options?: { inPage?: boolean }): void => {
     const url = urlOf(next);
     if (url === urlOf(place)) return;
-    if (loadsInFull(releaseSeen.current, loadedAt.current, Date.now(), api.saving())) {
+    // A full load forgets the page's memory, which carries the view this move opens on.
+    if (
+      options?.inPage !== true &&
+      loadsInFull(releaseSeen.current, loadedAt.current, Date.now(), api.saving())
+    ) {
       loadScreen(url);
       return;
     }
