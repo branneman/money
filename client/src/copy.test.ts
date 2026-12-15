@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { datedCopy, inboxCopy, rulesCopy, tableCopy } from "./copy.ts";
+import { datedCopy, inboxCopy, labels, rulesCopy, tableCopy, totalsCopy } from "./copy.ts";
 
 // Every string and template literal in a TypeScript source, comments left out. A template
 // gives its text with each ${…} as "…", and the strings inside the ${…} on their own.
@@ -208,4 +208,66 @@ test("a dated rule's help says the tab it goes in, as the tabs do", () => {
 test("owners are named by first name, and several as Ours", () => {
   assert.equal(rulesCopy.owners(["mila"]), "Mila");
   assert.equal(rulesCopy.owners(["mila", "tom"]), "Ours");
+});
+
+test("the totals say what was kept over the months shown, counting them", () => {
+  assert.equal(labels.totals, "Totals");
+  assert.equal(totalsCopy.title, "Totals");
+  assert.equal(totalsCopy.span("Dec 2025", "Nov 2026"), "Dec 2025 – Nov 2026");
+  assert.equal(
+    totalsCopy.keptOver("€1,431", "€119", 12),
+    "Kept €1,431 over these 12 months, €119 a month.",
+  );
+  assert.equal(
+    totalsCopy.keptOver("€1,431", "€159", 9),
+    "Kept €1,431 over these 9 months, €159 a month.",
+  );
+  assert.equal(
+    totalsCopy.overspentOver("€1,569", "€131", 12),
+    "€1,569 more went out than came in over these 12 months, €131 a month.",
+  );
+  assert.equal(
+    totalsCopy.overspentOver("€1,569", "€174", 9),
+    "€1,569 more went out than came in over these 9 months, €174 a month.",
+  );
+  assert.equal(totalsCopy.keptOver("€40", "€40", 1), "Kept €40 over this 1 month, €40 a month.");
+});
+
+test("the totals' lines under the table", () => {
+  assert.equal(
+    totalsCopy.otherCurrencies(1),
+    "1 transaction in another currency is not in these totals.",
+  );
+  assert.equal(
+    totalsCopy.otherCurrencies(3),
+    "3 transactions in other currencies are not in these totals.",
+  );
+  assert.equal(
+    totalsCopy.otherCurrencies(1240),
+    "1,240 transactions in other currencies are not in these totals.",
+  );
+  assert.equal(totalsCopy.uncategorisedNote, "Uncategorised is in neither Spending nor Kept.");
+  assert.equal(
+    totalsCopy.hint,
+    "Every amount opens its transactions in Transactions. Choose a month to read it on its own.",
+  );
+  assert.equal(
+    totalsCopy.explain,
+    "Calendar months, in euros. Spending is fixed costs, day to day and irregular; Not spending and Own accounts are left out.",
+  );
+  assert.equal(totalsCopy.empty, "No transactions in this lens yet.");
+});
+
+test("a cell of the totals is named for what it opens; the amount alone is shown", () => {
+  assert.equal(
+    totalsCopy.cell("Groceries", "November 2026", "€654"),
+    "Groceries, November 2026: €654. Show its transactions.",
+  );
+  assert.equal(totalsCopy.openMonth("November 2026"), "November 2026, on its own");
+  assert.equal(totalsCopy.monthSoFar("December 2026"), "December 2026, so far");
+  assert.equal(totalsCopy.totalOver("Dec 2025 – Nov 2026"), "Total over Dec 2025 – Nov 2026");
+  assert.equal(
+    totalsCopy.perMonthOver("Dec 2025 – Nov 2026"),
+    "Per month over Dec 2025 – Nov 2026",
+  );
 });

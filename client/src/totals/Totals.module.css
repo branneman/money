@@ -1,0 +1,205 @@
+@layer components {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* The title, and the span's keys on its right; under it when there is no room. */
+  .head {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .step {
+    gap: 0.375em;
+    white-space: nowrap;
+  }
+
+  /* At the first or the last span: nothing further, and nothing on its way. */
+  button.step:disabled {
+    border-color: var(--color-rule);
+    color: var(--color-ink-muted);
+    cursor: default;
+  }
+
+  .span {
+    min-inline-size: 10.5em;
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .line,
+  .lead,
+  .hint {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .lead {
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    font-weight: 500;
+  }
+
+  .hint {
+    color: var(--color-ink-muted);
+  }
+
+  /* The table on a panel. Wider than the panel, it scrolls sideways in it, and the row names
+     stay in place. The panel's own padding is the outer cells', so nothing scrolls past the
+     names into it. */
+  .panel {
+    overflow-x: auto;
+    padding-block: var(--space-1) var(--space-3);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
+  }
+
+  .table {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+
+  .table th,
+  .table td {
+    block-size: var(--row);
+    padding-block: 0;
+    padding-inline: var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-rule);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .table th:first-child {
+    padding-inline-start: var(--space-4);
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    padding-inline-end: var(--space-4);
+  }
+
+  .table thead th {
+    padding-block: var(--space-2) var(--space-1);
+    border-block-end-color: var(--color-ink);
+    color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    vertical-align: bottom;
+  }
+
+  /* The year under the first month and under January; "so far" under the current month. */
+  .under {
+    display: block;
+  }
+
+  /* A line's name; the column is what the amounts leave. */
+  .name,
+  .indented {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background-color: var(--color-panel);
+    text-align: start;
+  }
+
+  /* After the first cell's padding, which it would otherwise take. */
+  .table th.indented {
+    padding-inline-start: calc(var(--space-4) + var(--space-4));
+  }
+
+  /* Every amount column at least this wide, so the months line up across the year. */
+  .amount {
+    min-inline-size: 4rem;
+    inline-size: 4rem;
+    text-align: end;
+  }
+
+  .group th,
+  .group td {
+    padding-block-start: var(--space-3);
+    font-weight: 700;
+  }
+
+  .sum th,
+  .sum td {
+    border-block-start: var(--border-width) solid var(--color-ink);
+    font-weight: 700;
+  }
+
+  .muted th,
+  .muted td {
+    color: var(--color-ink-muted);
+  }
+
+  .foot th,
+  .foot td {
+    padding-block-start: var(--space-2);
+    border-block-start: calc(2 * var(--border-width)) solid var(--color-ink);
+    border-block-end: 0;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+    font-weight: 700;
+  }
+
+  /* Total and Per month, set off by a rule. */
+  .first {
+    border-inline-start: var(--border-width) solid var(--color-rule);
+  }
+
+  /* The current month, apart: in neither the total nor the average. */
+  .soFar {
+    border-inline-start: var(--border-width) solid var(--color-rule);
+    background-color: var(--color-ground);
+    color: var(--color-ink-muted);
+  }
+
+  .in {
+    color: var(--color-in);
+  }
+
+  /* An amount that opens its transactions: the amount alone, the whole cell its hit area. */
+  .open {
+    display: block;
+    inline-size: calc(100% + 2 * var(--space-2));
+    min-block-size: max(var(--hit-min), var(--row));
+    margin-inline: calc(-1 * var(--space-2));
+    padding-block: 0;
+    padding-inline: var(--space-2);
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: inherit;
+    text-align: end;
+    cursor: pointer;
+  }
+
+  .open:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .open:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+}

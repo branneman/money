@@ -25,6 +25,7 @@ import { LensSwitch } from "../shell/LensSwitch.tsx";
 import shell from "../shell/Shell.module.css";
 import { Settings } from "../settings/Settings.tsx";
 import { TopBar } from "../shell/TopBar.tsx";
+import { Totals } from "../totals/Totals.tsx";
 import { Transactions } from "../transactions/Transactions.tsx";
 import { enterScreen, layerOpen, loadScreen, replaceAddress, watchPops } from "../ui/backCloses.ts";
 import controls from "../ui/controls.module.css";
@@ -80,6 +81,7 @@ const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   transactions: Transactions,
   rules: Rules,
   categories: Categories,
+  totals: Totals,
   settings: Settings,
 };
 

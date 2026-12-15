@@ -58,6 +58,7 @@ export const labels = {
   transactions: "Transactions",
   rules: "Rules",
   categories: "Categories",
+  totals: "Totals",
   settings: "Settings",
   screens: "Screens",
   menu: "Menu",
@@ -693,6 +694,51 @@ export const categoriesCopy = {
   stateDeleted: "It is deleted.",
   stateMerged: (into: string) => `It is merged into ${into}.`,
   meanwhileApply: "Applying your change goes on top of theirs.",
+} as const;
+
+// "these 12 months", or "this 1 month".
+const theseMonths = (n: number): string =>
+  n === 1 ? "this 1 month" : `these ${formatCount(n)} months`;
+
+// The totals: what each category came to, month by month. Amounts and months arrive
+// formatted.
+export const totalsCopy = {
+  title: "Totals",
+  // The span's keys and its words between them.
+  which: "Which twelve months",
+  earlier: "Earlier",
+  later: "Later",
+  span: (from: string, to: string) => `${from} – ${to}`,
+  // Over the months counted, the total and the average per month, both positive.
+  keptOver: (amount: string, perMonth: string, months: number) =>
+    `Kept ${amount} over ${theseMonths(months)}, ${perMonth} a month.`,
+  overspentOver: (amount: string, perMonth: string, months: number) =>
+    `${amount} more went out than came in over ${theseMonths(months)}, ${perMonth} a month.`,
+  explain:
+    "Calendar months, in euros. Spending is fixed costs, day to day and irregular; Not spending and Own accounts are left out.",
+  category: "Category",
+  total: "Total",
+  perMonth: "Per month",
+  soFar: "so far",
+  spending: "Spending",
+  inFrom: "In from our other lenses",
+  outTo: "Out to our other lenses",
+  uncategorised: "Uncategorised",
+  kept: "Kept",
+  uncategorisedNote: "Uncategorised is in neither Spending nor Kept.",
+  otherCurrencies: (n: number) =>
+    n === 1
+      ? "1 transaction in another currency is not in these totals."
+      : `${formatCount(n)} transactions in other currencies are not in these totals.`,
+  empty: "No transactions in this lens yet.",
+  // A cell's accessible name: its line, its months and its amount; it shows the amount alone.
+  cell: (label: string, month: string, amount: string) =>
+    `${label}, ${month}: ${amount}. Show its transactions.`,
+  monthSoFar: (month: string) => `${month}, so far`,
+  totalOver: (span: string) => `Total over ${span}`,
+  perMonthOver: (span: string) => `Per month over ${span}`,
+  openMonth: (month: string) => `${month}, on its own`,
+  hint: "Every amount opens its transactions in Transactions. Choose a month to read it on its own.",
 } as const;
 
 // The settings screen: what each person chooses for themselves.

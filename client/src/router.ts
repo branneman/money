@@ -8,7 +8,7 @@ export type Place =
   // tab null: the rule's own tab, or Common.
   | { screen: "rules"; tab: Tab | null; rule: string | null }
   | { screen: "transactions"; rule: string | null }
-  | { screen: "inbox" | "categories" | "settings" };
+  | { screen: "inbox" | "categories" | "totals" | "settings" };
 
 export type Screen = Place["screen"];
 
@@ -69,6 +69,7 @@ export const placeOf = (pathname: string, search: string, hash: string): Place =
       return { screen, rule: rule === "" ? null : rule };
     }
     case "categories":
+    case "totals":
     case "settings":
       return { screen };
     default:
