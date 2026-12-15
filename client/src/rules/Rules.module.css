@@ -238,7 +238,7 @@
 
   /* Between own accounts, where a category would be: quiet, as in the transactions table. */
   .ownAccounts {
-    color: var(--color-ink-muted);
+    composes: ownAccounts from "../transactions/Transactions.module.css";
   }
 
   .takes {

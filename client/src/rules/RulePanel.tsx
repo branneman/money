@@ -4,6 +4,7 @@
 // them, reading, its conditions, a label and a value each, and its category; then what it
 // takes, what it shares with another Common rule or why it takes none, and the latest it takes.
 // Editing, the edit (RuleEdit.tsx) gives the parts.
+import type { Transaction } from "@money/shared";
 import { useId, useState } from "react";
 import type { ReactNode, Ref, RefObject } from "react";
 
@@ -16,6 +17,7 @@ import sheet from "../ui/Sheet.module.css";
 import { OWN_RULE_ID } from "./built-in.ts";
 import type { BuiltInReading } from "./built-in.ts";
 import { categoryLabel } from "./category-label.ts";
+import type { ConditionRow } from "./conditions.ts";
 import type { Reading, SharedWith } from "./reading.ts";
 import styles from "./Rules.module.css";
 
@@ -90,6 +92,61 @@ export function Overlapping({
   );
 }
 
+// A rule's conditions, a label and a value each, then its category, whose value is given as
+// drawn: a stored rule's may need a hand.
+function Fields({ conditions, category }: { conditions: ConditionRow[]; category: ReactNode }) {
+  return (
+    <dl className={sheet.fields}>
+      {conditions.map((row, index) => (
+        <div key={index} className={sheet.field}>
+          <dt>{row.label}</dt>
+          <dd>{row.value}</dd>
+        </div>
+      ))}
+      <div className={sheet.field}>
+        <dt>{rulesCopy.ruleCategory}</dt>
+        {category}
+      </div>
+    </dl>
+  );
+}
+
+// The latest a rule takes, when it takes any, and a key to all of them in Transactions.
+function LatestAndAll({
+  latest,
+  takes,
+  household,
+  onShowAll,
+}: {
+  latest: Transaction[];
+  takes: number;
+  household: Household;
+  onShowAll: () => void;
+}) {
+  return (
+    <>
+      {latest.length === 0 ? null : (
+        <section className={styles.latest}>
+          <h3 className={styles.subheading}>{rulesCopy.latest}</h3>
+          <MovedList
+            transactions={latest}
+            shown={latest.length}
+            andMore={rulesCopy.andMore}
+            household={household}
+          />
+        </section>
+      )}
+      {takes === 0 ? null : (
+        <div className={styles.actions}>
+          <button type="button" className={controls.button} onClick={onShowAll}>
+            {rulesCopy.showAllInTransactions(takes)}
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
 // Everything under the title of a rule read. Keyed by the rule where it is drawn, so a list
 // opened for one rule is not left open for the next.
 function RuleBody({
@@ -110,20 +167,14 @@ function RuleBody({
   return (
     <>
       {gone === null ? null : <p className={styles.line}>{rulesCopy.noLongerThere(gone.title)}</p>}
-      <dl className={sheet.fields}>
-        {reading.conditions.map((row, index) => (
-          <div key={index} className={sheet.field}>
-            <dt>{row.label}</dt>
-            <dd>{row.value}</dd>
-          </div>
-        ))}
-        <div className={sheet.field}>
-          <dt>{rulesCopy.ruleCategory}</dt>
+      <Fields
+        conditions={reading.conditions}
+        category={
           <dd className={category.kind === "live" ? undefined : styles.problem}>
             {categoryLabel(category)}
           </dd>
-        </div>
-      </dl>
+        }
+      />
       <div className={styles.part}>
         <p className={styles.line}>
           {rulesCopy.takes(reading.takes)}
@@ -145,24 +196,12 @@ function RuleBody({
         {reading.shadowedBy === null ? null : (
           <p className={styles.problem}>{rulesCopy.shadowed(reading.shadowedBy)}</p>
         )}
-        {reading.latest.length === 0 ? null : (
-          <section className={styles.latest}>
-            <h3 className={styles.subheading}>{rulesCopy.latest}</h3>
-            <MovedList
-              transactions={reading.latest}
-              shown={reading.latest.length}
-              andMore={rulesCopy.andMore}
-              household={household}
-            />
-          </section>
-        )}
-        {reading.takes === 0 ? null : (
-          <div className={styles.actions}>
-            <button type="button" className={controls.button} onClick={onShowAll}>
-              {rulesCopy.showAllInTransactions(reading.takes)}
-            </button>
-          </div>
-        )}
+        <LatestAndAll
+          latest={reading.latest}
+          takes={reading.takes}
+          household={household}
+          onShowAll={onShowAll}
+        />
       </div>
     </>
   );
@@ -229,18 +268,7 @@ function BuiltInBody({
     <>
       {gone === null ? null : <p className={styles.line}>{rulesCopy.noLongerThere(gone.title)}</p>}
       <p className={styles.line}>{reading.line}</p>
-      <dl className={sheet.fields}>
-        {reading.conditions.map((row, index) => (
-          <div key={index} className={sheet.field}>
-            <dt>{row.label}</dt>
-            <dd>{row.value}</dd>
-          </div>
-        ))}
-        <div className={sheet.field}>
-          <dt>{rulesCopy.ruleCategory}</dt>
-          <dd>{reading.category}</dd>
-        </div>
-      </dl>
+      <Fields conditions={reading.conditions} category={<dd>{reading.category}</dd>} />
       <div className={styles.part}>
         <p className={styles.line}>
           {rulesCopy.takes(reading.takes)}
@@ -249,24 +277,12 @@ function BuiltInBody({
             {rulesCopy.beforeAnyRule}
           </span>
         </p>
-        {reading.latest.length === 0 ? null : (
-          <section className={styles.latest}>
-            <h3 className={styles.subheading}>{rulesCopy.latest}</h3>
-            <MovedList
-              transactions={reading.latest}
-              shown={reading.latest.length}
-              andMore={rulesCopy.andMore}
-              household={household}
-            />
-          </section>
-        )}
-        {reading.takes === 0 ? null : (
-          <div className={styles.actions}>
-            <button type="button" className={controls.button} onClick={onShowAll}>
-              {rulesCopy.showAllInTransactions(reading.takes)}
-            </button>
-          </div>
-        )}
+        <LatestAndAll
+          latest={reading.latest}
+          takes={reading.takes}
+          household={household}
+          onShowAll={onShowAll}
+        />
       </div>
     </>
   );

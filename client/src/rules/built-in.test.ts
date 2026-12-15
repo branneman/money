@@ -116,3 +116,16 @@ test("a lens with no transfers between its own accounts: the built-in rule takes
     value: "Mila's bnka-personal",
   });
 });
+
+test("a lens whose accounts have no numbers: the built-in rule names no accounts", () => {
+  const data = dataWith([tx("1", "2026-01-01", null)], {});
+  const reading = readingOver(data);
+  assert.equal(reading.takes, 0);
+  assert.deepEqual(reading.conditions, [
+    {
+      condition: "counterpartyAccounts",
+      label: "Counterparty account",
+      value: "Another account with the same owners",
+    },
+  ]);
+});

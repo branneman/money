@@ -61,9 +61,17 @@ export const builtInReadingOf = (
     .filter((row) => row.categorised.own)
     .map((row) => row.transaction)
     .sort(byNewest);
-  // The lens's own accounts, as a rule naming their numbers as counterparty accounts reads.
-  const [accounts] = conditionsOf({ counterparty_accounts: [...own.keys()] }, names, household);
-  if (accounts === undefined) throw new Error("a counterparty account condition read as nothing");
+  // The lens's own accounts, as a rule naming their numbers as counterparty accounts reads; no
+  // row when none of them has a number, as a rule has none for a condition it does not hold.
+  const numbers = [...own.keys()];
+  const accounts: ConditionRow[] =
+    numbers.length === 0
+      ? []
+      : conditionsOf({ counterparty_accounts: numbers }, names, household).map((row) => ({
+          ...row,
+          condition: "accounts",
+          label: rulesCopy.builtInAccounts,
+        }));
   return {
     place: rulesCopy.builtInPlace,
     title: rulesCopy.builtInTitle,
@@ -74,7 +82,7 @@ export const builtInReadingOf = (
         label: rulesCopy.counterpartyAccounts,
         value: rulesCopy.builtInCounterparty,
       },
-      { condition: "accounts", label: rulesCopy.builtInAccounts, value: accounts.value },
+      ...accounts,
     ],
     category: rulesCopy.builtInCategory,
     takes: taken.length,
