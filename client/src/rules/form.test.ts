@@ -403,14 +403,14 @@ test("leaving the others field ticks the household accounts typed there", () => 
     counterpartyTicks: ["NL00BNKA0000000011"],
     counterpartyOthers: "BNKA-TOM, NL00BNKC0000000007, nl00 bnka 0000 0000 11",
   });
-  assert.deepEqual(othersTicked(typed, HOUSEHOLD, NO_OWN), {
+  assert.deepEqual(othersTicked(typed, HOUSEHOLD, NO_OWN, null), {
     ...typed,
     counterpartyTicks: ["NL00BNKA0000000011", "NL00BNKA0000000013"],
     counterpartyOthers: "NL00BNKC0000000007",
   });
   // With none of the household's typed there, the field is left exactly as it is.
   const strangers = form({ counterpartyOthers: "acct, one ,NL00BNKC0000000007" });
-  assert.equal(othersTicked(strangers, HOUSEHOLD, NO_OWN), strangers);
+  assert.equal(othersTicked(strangers, HOUSEHOLD, NO_OWN, null), strangers);
 });
 
 test("the tab a form makes follows its fields: dates, then a household account, else Common", () => {
@@ -517,14 +517,23 @@ test("a rule that already names one of the lens's own accounts is saved unchange
 
 test("leaving the others field leaves one of the lens's own accounts typed there in the field", () => {
   const typed = form({ counterpartyOthers: "bnka-joint, BNKA-TOM, NL00BNKC0000000007" });
-  assert.deepEqual(othersTicked(typed, HOUSEHOLD, OWN), {
+  assert.deepEqual(othersTicked(typed, HOUSEHOLD, OWN, null), {
     ...typed,
     counterpartyTicks: ["NL00BNKA0000000013"],
     counterpartyOthers: "bnka-joint, NL00BNKC0000000007",
   });
   // With only the lens's own typed there, the field is left exactly as it is.
   const own = form({ counterpartyOthers: "nl00 bnka 0000 0000 19" });
-  assert.equal(othersTicked(own, HOUSEHOLD, OWN), own);
+  assert.equal(othersTicked(own, HOUSEHOLD, OWN, null), own);
+});
+
+test("an own account the stored rule held, typed back among the others, is ticked again", () => {
+  const base = rule(["NL00BNKA0000000011", "NL00BNKA0000000013"]);
+  const typed = form({ counterpartyOthers: "bnka-joint, NL00BNKA0000000019" });
+  const left = othersTicked(typed, HOUSEHOLD, OWN, base);
+  assert.deepEqual(left.counterpartyTicks, ["NL00BNKA0000000011"]);
+  assert.equal(left.counterpartyOthers, "NL00BNKA0000000019");
+  assert.equal(tickDisabled("NL00BNKA0000000011", left.counterpartyTicks, OWN), false);
 });
 
 test("one of the lens's own accounts typed among the others is a problem, unless the rule held it", () => {

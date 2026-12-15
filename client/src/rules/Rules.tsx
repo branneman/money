@@ -333,24 +333,18 @@ export function Rules(props: ScreenProps) {
     if (next !== null) replace(next);
   };
 
-  // Edit, on the rule read: the panel or the sheet becomes its editor.
-  const startEdit = (): void => {
-    if (reading === null) throw new Error("Edit was pressed with no rule read");
+  // Edit, or "Delete this rule" on a rule the built-in rule made idle: on the rule read, the
+  // panel or the sheet becomes its editor, in the state `editingFor` makes of it.
+  const startEditing = (editingFor: typeof editingOf, what: string): void => {
+    if (reading === null) throw new Error(`${what} was pressed with no rule read`);
     setGone(null);
     setNotice(null);
-    setEditing(editingOf(reading.rule, household));
+    setEditing(editingFor(reading.rule, household));
     if (wide === true) afterDraw.current = () => panelHeading.current?.focus();
   };
-
-  // "Delete this rule", on a rule the built-in rule made idle: the editor, at the deletion's
-  // preview, as Edit's own "Delete this rule" leads to.
-  const startDelete = (): void => {
-    if (reading === null) throw new Error("Delete was pressed with no rule read");
-    setGone(null);
-    setNotice(null);
-    setEditing(deletingOf(reading.rule, household));
-    if (wide === true) afterDraw.current = () => panelHeading.current?.focus();
-  };
+  const startEdit = (): void => startEditing(editingOf, "Edit");
+  // The editor at the deletion's preview, as Edit's own "Delete this rule" leads to.
+  const startDelete = (): void => startEditing(deletingOf, "Delete");
 
   // "Add a rule": the editor, for a rule shaped for the open tab.
   const startNew = (element: HTMLElement): void => {

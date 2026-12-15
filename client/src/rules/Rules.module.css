@@ -551,14 +551,15 @@
   }
 
   /* One of the lens's own accounts, which a rule cannot tick: greyed, and no hand. */
-  .closedTick {
+  .ownerTicks .closedTick {
     color: var(--color-ink-muted);
     cursor: default;
   }
 
   /* Why those are greyed, under their ticks. */
-  .ownersHint {
+  .owners .ownersHint {
     grid-column: 2;
+    margin-block-end: var(--space-3);
   }
 
   .others {

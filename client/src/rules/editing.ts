@@ -84,7 +84,11 @@ export const newEditing = (tab: Tab, categories: readonly Category[], id: string
 export const leftOthers = (editing: EditState, household: Household, own: OwnNumbers): EditState =>
   editing.form === null
     ? editing
-    : { ...editing, form: othersTicked(editing.form, household, own), othersLeft: true };
+    : {
+        ...editing,
+        form: othersTicked(editing.form, household, own, editing.base),
+        othersLeft: true,
+      };
 
 // The problems the fields say: every one once Save has been tried; before that, only the
 // others field's word on one of the lens's own accounts, once that field has been left.

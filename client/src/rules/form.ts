@@ -139,14 +139,26 @@ const ownEntry = (entry: string, household: Household, own: OwnNumbers): string 
   return own.has(number) ? number : null;
 };
 
+// The plain numbers a stored rule names among its counterparty accounts.
+const storedNumbers = (base: Rule | null): Set<string> =>
+  new Set((base?.match.counterparty_accounts ?? []).map(plainIban));
+
 // Leaving the others field: a household account typed there is ticked instead, so the field
 // shows what a save writes. One of the lens's own accounts is not, since its tick cannot be
-// ticked; it stays in the field, which says why. With none to tick, the form is left exactly
-// as it is, so the others as stored still stand.
-export const othersTicked = (form: RuleForm, household: Household, own: OwnNumbers): RuleForm => {
+// ticked, unless the stored rule held it; it stays in the field, which says why. With none to
+// tick, the form is left exactly as it is, so the others as stored still stand.
+export const othersTicked = (
+  form: RuleForm,
+  household: Household,
+  own: OwnNumbers,
+  base: Rule | null,
+): RuleForm => {
   const entries = accountsOf(form.counterpartyOthers);
-  const ticking = (entry: string): boolean =>
-    householdEntry(entry, household) !== null && ownEntry(entry, household, own) === null;
+  const stored = storedNumbers(base);
+  const ticking = (entry: string): boolean => {
+    const number = ownEntry(entry, household, own);
+    return householdEntry(entry, household) !== null && (number === null || stored.has(number));
+  };
   const numbers = typedTicks(entries.filter(ticking), household);
   if (numbers.length === 0) return form;
   const ticked = new Set(form.counterpartyTicks.map(plainIban));
@@ -170,7 +182,7 @@ const ownTyped = (
   own: OwnNumbers,
   base: Rule | null,
 ): boolean => {
-  const stored = new Set((base?.match.counterparty_accounts ?? []).map(plainIban));
+  const stored = storedNumbers(base);
   return accountsOf(form.counterpartyOthers).some((entry) => {
     const number = ownEntry(entry, household, own);
     return number !== null && !stored.has(number);
