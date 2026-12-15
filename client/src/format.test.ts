@@ -7,7 +7,11 @@ import {
   formatDate,
   formatDateTime,
   formatMonth,
+  formatMonthLong,
+  formatMonthName,
+  formatMonthShort,
   formatShortDate,
+  formatWholeEuros,
 } from "./format.ts";
 
 test("a euro amount in the British form, minus sign first", () => {
@@ -56,4 +60,24 @@ test("a count in the British form, grouped in thousands", () => {
   assert.equal(formatCount(446), "446");
   assert.equal(formatCount(1240), "1,240");
   assert.equal(formatCount(1234567), "1,234,567");
+});
+
+test("whole euros, rounded half away from zero", () => {
+  assert.equal(formatWholeEuros(65449), "654");
+  assert.equal(formatWholeEuros(-7450), "−75");
+  assert.equal(formatWholeEuros(50), "1");
+  assert.equal(formatWholeEuros(-50), "−1");
+  assert.equal(formatWholeEuros(143100, { symbol: true }), "€1,431");
+  assert.equal(formatWholeEuros(-143100, { symbol: true }), "−€1,431");
+  assert.equal(formatWholeEuros(0), "0");
+});
+
+test("a month by its short, long and bare name", () => {
+  assert.equal(formatMonthShort("2026-11"), "Nov");
+  assert.equal(formatMonthLong("2026-11"), "November 2026");
+  assert.equal(formatMonthName("2026-11"), "November");
+  assert.equal(formatMonthName("2026-05"), "May");
+  assert.throws(() => formatMonthShort("2026"), /not a month/);
+  assert.throws(() => formatMonthLong("2026-13"), /not a month/);
+  assert.throws(() => formatMonthName("nov"), /not a month/);
 });

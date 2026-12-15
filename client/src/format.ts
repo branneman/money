@@ -41,15 +41,50 @@ export const formatAmount = (
 export const formatColumnAmount = (amount: number, currency: string): string =>
   formatAmount(amount, currency, { symbol: currency !== "EUR", sign: "always" });
 
+// Euros in cents, rounded half away from zero to whole euros: 654, −75, or €1,431 with its
+// symbol. Zero is "0"; the caller shows a dash where nothing happened.
+export const formatWholeEuros = (
+  cents: number,
+  { symbol = false }: { symbol?: boolean } = {},
+): string => {
+  const whole = Math.floor((Math.abs(cents) + 50) / 100);
+  const prefix = cents < 0 && whole > 0 ? MINUS : "";
+  return `${prefix}${symbol ? "€" : ""}${formatCount(whole)}`;
+};
+
 // A count of things, grouped in thousands: 1,240.
 export const formatCount = (n: number): string => n.toLocaleString(LOCALE);
 
 // Our own month names, so no ICU version can print "Sept".
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const monthName = (month: string): string => {
+const MONTHS_LONG = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const monthIndex = (month: string): number => {
   if (!/^(0[1-9]|1[0-2])$/.test(month)) throw new Error("a month to show is not a month");
-  return MONTHS[Number(month) - 1];
+  return Number(month) - 1;
+};
+
+const monthName = (month: string): string => MONTHS[monthIndex(month)];
+
+const parseMonth = (month: string): { year: string; number: string } => {
+  const match = /^(\d{4})-(\d{2})$/.exec(month);
+  if (match === null) throw new Error("a month to show is not a month");
+  monthIndex(match[2]);
+  return { year: match[1], number: match[2] };
 };
 
 // "2026-11-24" as "24 Nov 2026", read from the text so no time zone moves it.
@@ -77,4 +112,17 @@ export const formatMonth = (month: string): string => {
   const match = /^(\d{4})-(\d{2})$/.exec(month);
   if (match === null) throw new Error("a month to show is not a month");
   return `${monthName(match[2])} ${match[1]}`;
+};
+
+// "2026-11" as "Nov".
+export const formatMonthShort = (month: string): string => monthName(parseMonth(month).number);
+
+// "2026-11" as "November".
+export const formatMonthName = (month: string): string =>
+  MONTHS_LONG[monthIndex(parseMonth(month).number)];
+
+// "2026-11" as "November 2026".
+export const formatMonthLong = (month: string): string => {
+  const { year, number } = parseMonth(month);
+  return `${MONTHS_LONG[monthIndex(number)]} ${year}`;
 };
