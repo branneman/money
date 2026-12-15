@@ -8,7 +8,9 @@ import {
   EMPTY_RULES,
   ownerSetsOf,
   ownNumbers,
+  oneOffChangeProblems,
   parseCategories,
+  parseOneOffs,
   parsePreferences,
   parseRules,
   preferencesChangeProblems,
@@ -82,6 +84,44 @@ for (const set of ownerSetsOf(config)) {
     const uncategorised = transactions.length - categorised;
     assert.ok(uncategorised >= 20, `only ${uncategorised} left uncategorised`);
     assert.ok(categorised * 2 >= transactions.length, `only ${categorised} categorised`);
+  });
+}
+
+for (const set of ownerSetsOf(config)) {
+  const path = join(APP_DATA_DIR, "one-offs", `${set.key}.json`);
+  if (!existsSync(path)) continue;
+
+  test(`the one-offs of ${set.key} parse, name accounts of the set, and mark transactions of the archive`, () => {
+    const parsed = parseOneOffs(readJson(path));
+    assert.ok(parsed.ok, parsed.ok ? "" : parsed.problems.join("; "));
+    const entries = parsed.value.one_offs;
+    assert.deepEqual(
+      oneOffChangeProblems(
+        {
+          version: 0,
+          set: entries.map(({ transaction, note }) =>
+            note === undefined ? { transaction } : { transaction, note },
+          ),
+          clear: [],
+        },
+        set.accounts,
+      ),
+      [],
+    );
+    const identities = new Set(
+      view(
+        records.filter((record) => set.accounts.includes(record.account)),
+        config,
+      ).map(({ account, source, id }) => JSON.stringify([account, source, id])),
+    );
+    for (const { transaction } of entries) {
+      const { account, source, id } = transaction;
+      assert.ok(
+        identities.has(JSON.stringify([account, source, id])),
+        `${id} is not in the archive`,
+      );
+    }
+    assert.ok(entries.some((entry) => entry.note !== undefined));
   });
 }
 
