@@ -38,3 +38,11 @@ export const dodge = (ys: readonly number[], gap: number): number[] => {
   }
   return placed;
 };
+
+// Label baselines moved apart upwards: bottom to top each is at least `gap` above the one
+// below, so the lowest stays where it is. Returned in the order given.
+export const dodgeUp = (ys: readonly number[], gap: number): number[] =>
+  dodge(
+    ys.map((y) => -y),
+    gap,
+  ).map((y) => -y);

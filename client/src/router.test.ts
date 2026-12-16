@@ -37,6 +37,14 @@ test("the wall chart has its own address, and nothing after it", () => {
   assert.deepEqual(at("/wall"), { screen: "inbox" });
 });
 
+test("income has its own address, and nothing after it", () => {
+  assert.deepEqual(at("/income"), { screen: "income" });
+  assert.deepEqual(at("/income/2025-08"), { screen: "income" });
+  assert.equal(urlOf({ screen: "income" }), "/income");
+  assert.deepEqual(placeOfScreen("income"), { screen: "income" });
+  assert.deepEqual(at("/incomes"), { screen: "inbox" });
+});
+
 test("a rules address names a tab, and a rule in it", () => {
   assert.deepEqual(at("/rules/between-us"), { screen: "rules", tab: "between-us", rule: null });
   assert.deepEqual(at("/rules/common"), { screen: "rules", tab: "common", rule: null });
@@ -99,6 +107,7 @@ test("every place is written as an address that reads back as it", () => {
     { screen: "categories" },
     { screen: "totals" },
     { screen: "wall-chart" },
+    { screen: "income" },
     { screen: "settings" },
     { screen: "transactions", rule: null },
     { screen: "transactions", rule: "r-1" },
@@ -135,6 +144,7 @@ test("the menu reaches each screen with nothing on it named", () => {
     "categories",
     "totals",
     "wall-chart",
+    "income",
     "settings",
   ];
   for (const screen of screens) {

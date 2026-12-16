@@ -1,0 +1,90 @@
+/* Income in the wall chart's manner: the lead and its muted lines, the chart on a panel with
+   its readout under it, and the years' table on a panel of Totals' own. */
+@layer components {
+  .screen {
+    composes: screen from "../totals/Totals.module.css";
+  }
+
+  .intro {
+    composes: intro from "../totals/Totals.module.css";
+  }
+
+  .line {
+    composes: line from "../totals/Totals.module.css";
+  }
+
+  .lead {
+    composes: lead from "../totals/Totals.module.css";
+  }
+
+  .hint {
+    composes: hint from "../totals/Totals.module.css";
+  }
+
+  .chartPanel {
+    composes: chartPanel from "../wall-chart/WallChart.module.css";
+  }
+
+  .readout {
+    composes: readout from "../wall-chart/WallChart.module.css";
+  }
+
+  .readoutMonth {
+    composes: readoutMonth from "../wall-chart/WallChart.module.css";
+  }
+
+  .payments {
+    margin: 0;
+  }
+
+  /* As wide as its words, not the panel. */
+  .show {
+    align-self: flex-start;
+  }
+
+  /* The years: Totals' table on Totals' panel. */
+  .panel {
+    composes: panel from "../totals/Totals.module.css";
+  }
+
+  .table {
+    composes: table from "../totals/Totals.module.css";
+  }
+
+  .name {
+    composes: name from "../totals/Totals.module.css";
+  }
+
+  .amount {
+    composes: amount from "../totals/Totals.module.css";
+  }
+
+  .under {
+    composes: under from "../totals/Totals.module.css";
+  }
+
+  .foot {
+    composes: foot from "../totals/Totals.module.css";
+  }
+
+  /* Average, set off by a rule, as Totals sets off its Total. */
+  .first {
+    composes: first from "../totals/Totals.module.css";
+  }
+
+  .open {
+    composes: open from "../totals/Totals.module.css";
+  }
+
+  /* The small ring by an amount that holds a one-off, in money in's colour, as on the bar. */
+  .ring {
+    display: inline-block;
+    inline-size: 0.75em;
+    block-size: 0.75em;
+    margin-inline-end: 0.25em;
+    vertical-align: -0.05em;
+    fill: none;
+    stroke: var(--color-in);
+    stroke-width: 1.5px;
+  }
+}

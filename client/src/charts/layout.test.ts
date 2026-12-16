@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { barWidth, dodge, plotOf, slotAt, slotCentre, slotWidth } from "./layout.ts";
+import { barWidth, dodge, dodgeUp, plotOf, slotAt, slotCentre, slotWidth } from "./layout.ts";
 
 const plot = plotOf({ width: 600, height: 320, em: 16, yLabelEm: 3 });
 
@@ -28,4 +28,11 @@ test("a bar keeps a gap of at least a pixel", () => {
 test("labels too close are moved apart, in the order given", () => {
   assert.deepEqual(dodge([100, 95], 12), [107, 95]);
   assert.deepEqual(dodge([10, 50], 12), [10, 50]);
+});
+
+test("labels moved apart upwards keep the lowest in place", () => {
+  assert.deepEqual(dodgeUp([100, 95], 12), [100, 88]);
+  assert.deepEqual(dodgeUp([95, 100], 12), [88, 100]);
+  assert.deepEqual(dodgeUp([10, 50], 12), [10, 50]);
+  assert.deepEqual(dodgeUp([100, 100, 100], 12), [100, 88, 76]);
 });

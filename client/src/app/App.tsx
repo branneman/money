@@ -13,6 +13,7 @@ import { rowsOf } from "../data/rows.ts";
 import { assetsIn, isNewRelease, loadsInFull, reloadsOnReturn } from "../fresh.ts";
 import { storeOf } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
+import { Income } from "../income/Income.tsx";
 import { Inbox } from "../inbox/Inbox.tsx";
 import { uncategorisedCount } from "../inbox/queue.ts";
 import { readLens, writeLens } from "../lens.ts";
@@ -84,6 +85,7 @@ const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   categories: Categories,
   totals: Totals,
   "wall-chart": WallChart,
+  income: Income,
   settings: Settings,
 };
 

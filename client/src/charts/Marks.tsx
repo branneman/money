@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import type { Scales } from "./Chart.tsx";
 import { crisp } from "./Chart.tsx";
 import styles from "./Charts.module.css";
-import { barWidth, dodge } from "./layout.ts";
+import { barWidth, dodge, dodgeUp } from "./layout.ts";
 import { linePath } from "./series.ts";
 
 type Tone = "in" | "out";
@@ -74,23 +74,43 @@ export function Rings(props: {
   );
 }
 
-// A dashed hairline across the plot at a value, its label above its right end.
-export function Reference(props: { scales: Scales; value: number; label: string }): ReactNode {
-  const { scales, value, label } = props;
-  const { plot } = scales;
-  const at = crisp(scales.y(value));
+// A dashed hairline across the plot at each value, its label above its right end. Labels too
+// close are moved apart, a line of their text apart, the upper one up, so the lowest label
+// stays by its line and never drops onto the month axis.
+export function References(props: {
+  scales: Scales;
+  lines: readonly { value: number; label: string }[];
+}): ReactNode {
+  const { scales, lines } = props;
+  const { plot, em } = scales;
+  const at = lines.map((line) => crisp(scales.y(line.value)));
+  const baselines = dodgeUp(
+    at.map((y) => y - 0.4 * em),
+    1.1 * em,
+  );
   return (
     <>
-      <line className={styles.dashed} x1={plot.left} x2={plot.right} y1={at} y2={at} />
-      <text
-        className={`${styles.label} ${styles.halo}`}
-        x={plot.right}
-        y={at}
-        dy="-0.4em"
-        textAnchor="end"
-      >
-        {label}
-      </text>
+      {lines.map((line, i) => (
+        <line
+          key={`line ${line.label}`}
+          className={styles.dashed}
+          x1={plot.left}
+          x2={plot.right}
+          y1={at[i]}
+          y2={at[i]}
+        />
+      ))}
+      {lines.map((line, i) => (
+        <text
+          key={`label ${line.label}`}
+          className={`${styles.label} ${styles.halo}`}
+          x={plot.right}
+          y={baselines[i]}
+          textAnchor="end"
+        >
+          {line.label}
+        </text>
+      ))}
     </>
   );
 }
