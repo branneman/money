@@ -80,7 +80,7 @@ export const wallOneOffs = (
   for (const { row, month, group, direction } of oneOffs) {
     if (group === null) continue;
     const index = months.indexOf(month);
-    if (index < 0) continue;
+    if (index < 0) throw new Error("a one-off is in a month the wall chart does not show");
     const line = group === "income" || direction === "in" ? "in" : "out";
     const note = row.oneOff?.note;
     found.push({

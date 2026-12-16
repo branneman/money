@@ -1,8 +1,8 @@
 // The Totals table: the lines and cells the screen draws, from a lens's categorised rows.
 import type { Category, Group } from "@money/shared";
 import { groupsOf } from "../categories/totals.ts";
-import { countedRows } from "./counting.ts";
 import type { Row } from "../transactions/query.ts";
+import { countedRows } from "./counting.ts";
 import { calendarMonth } from "./months.ts";
 import type { Month, PeriodOf } from "./months.ts";
 

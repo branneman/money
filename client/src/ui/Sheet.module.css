@@ -182,6 +182,7 @@
   }
 
   .tick input {
+    flex: none;
     inline-size: 1.25em;
     block-size: 1.25em;
     margin: 0;

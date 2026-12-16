@@ -115,7 +115,7 @@ export const monthlySums = (input: {
   );
   for (const { row, month, group, direction } of counted) {
     const sum = sums.get(month);
-    if (sum === undefined) continue;
+    if (sum === undefined) throw new Error("a counted row is in a month that is not summed");
     const { amount } = row.transaction;
     if (direction === "in") sum.moneyIn += amount;
     else if (direction === "out") sum.moneyOut -= amount;
@@ -123,7 +123,11 @@ export const monthlySums = (input: {
     else if (group !== null && SPENDING_GROUPS.includes(group)) sum.spending -= amount;
   }
   return {
-    months: input.months.map((month) => sums.get(month) as MonthSums),
+    months: input.months.map((month) => {
+      const sum = sums.get(month);
+      if (sum === undefined) throw new Error("a month asked for has no sums");
+      return sum;
+    }),
     oneOffs,
     otherCurrencies,
     hasUncategorised,
