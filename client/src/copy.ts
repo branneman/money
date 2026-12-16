@@ -792,6 +792,18 @@ export const totalsCopy = {
   describedTapHint: "Tap a dotted name to read its category's description.",
 } as const;
 
+// What the chart screens share: the lens by name, the marks' words in a legend, and the lines
+// for a lens with nothing to chart and for the current month. Months arrive formatted.
+export const chartCopy = {
+  // One person's lens by first name, the household's as Ours.
+  lensName: (members: readonly string[]) =>
+    members.length === 1 ? capitalised(members[0]) : copy.lensOurs,
+  oneOff: "One-off",
+  eachMonth: "Each month",
+  nothingYet: (month: string) => `Nothing to chart yet: the first full month is ${month}.`,
+  currentLeftOut: (month: string) => `${month} so far is in neither the chart nor the table.`,
+} as const;
+
 // The settings screen: what each person chooses for themselves.
 export const settingsCopy = {
   transactions: "Transactions",

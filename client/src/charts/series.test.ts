@@ -13,5 +13,14 @@ test("the running average starts at the twelfth month", () => {
 
 test("a line path rounds to a tenth and breaks at a gap", () => {
   assert.equal(linePath([null, { x: 1, y: 2 }, { x: 12.34, y: 4.06 }]), "M1 2L12.3 4.1");
-  assert.equal(linePath([{ x: 0, y: 0 }, null, { x: 2, y: 2 }, { x: 3, y: 3 }]), "M0 0M2 2L3 3");
+  assert.equal(
+    linePath([{ x: 0, y: 0 }, null, { x: 2, y: 2 }, { x: 3, y: 3 }]),
+    "M0 0L0 0M2 2L3 3",
+  );
+});
+
+test("a point alone is drawn to itself, so its round cap paints a dot", () => {
+  assert.equal(linePath([{ x: 5, y: 6 }]), "M5 6L5 6");
+  assert.equal(linePath([null, { x: 1, y: 1 }, null, { x: 2, y: 2 }]), "M1 1L1 1M2 2L2 2");
+  assert.equal(linePath([]), "");
 });

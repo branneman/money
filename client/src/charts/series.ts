@@ -8,17 +8,29 @@ export const runningAverage = (values: readonly number[], over: number): (number
 
 const tenth = (n: number): string => String(Math.round(n * 10) / 10);
 
-// An SVG path through the points; a null breaks the line, and the next point starts anew.
-export const linePath = (points: readonly ({ x: number; y: number } | null)[]): string => {
-  let broken = true;
-  let path = "";
+// An SVG path through the points; a null breaks the line, and the next point starts anew. A
+// point with no neighbour is drawn to itself, since a move alone paints nothing, while a line
+// of no length paints its round cap: a dot.
+export const linePath = (points: readonly ({ x: number; y: number } | null)[]): string =>
+  runsOf(points)
+    .map((run) => {
+      const [first, ...rest] = run.map((point) => `${tenth(point.x)} ${tenth(point.y)}`);
+      return `M${first}${(rest.length === 0 ? [first] : rest).map((at) => `L${at}`).join("")}`;
+    })
+    .join("");
+
+// The points between the nulls, each run in order.
+const runsOf = <T>(points: readonly (T | null)[]): T[][] => {
+  const runs: T[][] = [];
+  let run: T[] = [];
   for (const point of points) {
-    if (point === null) {
-      broken = true;
+    if (point !== null) {
+      run.push(point);
       continue;
     }
-    path += `${broken ? "M" : "L"}${tenth(point.x)} ${tenth(point.y)}`;
-    broken = false;
+    if (run.length > 0) runs.push(run);
+    run = [];
   }
-  return path;
+  if (run.length > 0) runs.push(run);
+  return runs;
 };

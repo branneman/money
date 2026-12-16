@@ -1,0 +1,120 @@
+@layer components {
+  /* The chart: one focusable element, the drawing filling its width. No padding, so a
+     pointer's place in it is its place in the drawing. A vertical swipe still scrolls. Its
+     text is its labels', so its em, which the drawing is laid out in, is theirs. */
+  .frame {
+    padding: 0;
+    font-size: var(--text-xs);
+    touch-action: pan-y;
+  }
+
+  .frame:focus-visible {
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
+  }
+
+  .drawing {
+    display: block;
+  }
+
+  /* A mark's colour, which its kind takes as a stroke or a fill. */
+  .in {
+    --tone: var(--color-in);
+  }
+
+  .out {
+    --tone: var(--color-out);
+  }
+
+  .ink {
+    --tone: var(--color-ink);
+  }
+
+  .grid {
+    stroke: var(--color-rule);
+    stroke-width: 1px;
+  }
+
+  /* The gridline at 0, after .grid so it wins. */
+  .zero {
+    stroke: var(--color-ink-muted);
+  }
+
+  .label {
+    fill: var(--color-ink-muted);
+    font-size: var(--text-xs);
+  }
+
+  /* A direct label, in its line's colour, after .label so it wins. */
+  .named {
+    fill: var(--tone);
+  }
+
+  .line {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  /* After .line, so its weight wins. */
+  .faint {
+    stroke-width: 1px;
+    opacity: 0.35;
+  }
+
+  .bar {
+    fill: var(--tone);
+  }
+
+  .ring {
+    fill: var(--color-panel);
+    stroke: var(--tone);
+    stroke-width: 1.5px;
+  }
+
+  .dashed {
+    stroke: var(--color-ink);
+    stroke-width: 1px;
+    stroke-dasharray: 4 3;
+  }
+
+  .chosen {
+    stroke: var(--color-ink);
+    stroke-width: 1px;
+  }
+
+  /* A label stays readable over a line: the panel's colour drawn round it, under it. */
+  .halo {
+    stroke: var(--color-panel);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  /* The legend: a row above the chart, wrapping, each mark beside its words. */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs);
+    color: var(--color-ink-muted);
+  }
+
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* Twice as wide as the text is tall, drawn in a 24 by 12 box. */
+  .swatch {
+    width: 2em;
+    height: 1em;
+    flex: none;
+  }
+}

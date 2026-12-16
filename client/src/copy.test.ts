@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  chartCopy,
   datedCopy,
   inboxCopy,
   labels,
@@ -211,6 +212,19 @@ test("a dated rule's help says the tab it goes in, as the tabs do", () => {
     "It goes in Date ranges: on its days it takes over the categories ticked below. Only the dates and those categories go into it.",
   );
   assert.ok(datedCopy.help.includes(rulesCopy.tabs["date-ranges"]));
+});
+
+test("a chart names its lens, and says when there is nothing to chart", () => {
+  assert.equal(chartCopy.lensName(["mila"]), "Mila");
+  assert.equal(chartCopy.lensName(["mila", "tom"]), "Ours");
+  assert.equal(
+    chartCopy.nothingYet("December"),
+    "Nothing to chart yet: the first full month is December.",
+  );
+  assert.equal(
+    chartCopy.currentLeftOut("December"),
+    "December so far is in neither the chart nor the table.",
+  );
 });
 
 test("owners are named by first name, and several as Ours", () => {
