@@ -155,6 +155,17 @@ The rules the first charts start from:
 - **Bars and lines, no pies** (principle 7). One axis per chart.
 - **A table under the chart** holds the same numbers.
 
+What the wall chart and income over time settled ([their spec](specs/2026-12-15-wall-chart-and-income.md)):
+
+- **A running average over faint months.** The average of the twelve months up to each month is a 2 px line, over the faint line of each month on its own (1 px at 35%). With fewer than twelve months there is no average, and the monthly lines are drawn at full weight.
+- **The chosen month.** The chart is one focusable element: ← → Home End move the choice, hovering and tapping choose it, and a 1 px ink rule marks it. The readout under the chart is text, `aria-live="polite"`, and the chart itself is an image named by its title.
+- **A one-off** is a ring in the line's or bar's colour on the panel, drawn only while the Leave out one-offs switch is off.
+- **A reference line** (an average, a lowest month) is a dashed ink hairline, labelled at its right end; labels that would overlap are moved apart, the lowest staying by its line.
+- **The axis** has round ticks of 1, 2 or 5 × 10ⁿ, four to six of them with 0, in whole euros, over hairline gridlines. The month axis marks the first month and each January: the short month with the year under it, or the year alone on a narrow chart.
+- **Direct labels** sit just above the right end of their line, right-aligned to the plot's edge.
+- **Size.** 320 px high on a laptop and 240 px on a phone, the width measured. The chart is laid out in its labels' size (`--text-xs`).
+- **Under the Content Security Policy**, positions are SVG attributes and every colour comes from a class.
+
 ## What it never does
 
 A checklist to read a screen against before it ships:

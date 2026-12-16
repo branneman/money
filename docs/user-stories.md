@@ -107,6 +107,7 @@ Each story has an identifier, a priority and a source.
 - **D8. Savings rate.** The share of income not spent, per period and per year, under a definition shown on screen: income less spending, over income, where in a lens what came in from the other lenses counts with its income. Never a total of transfers into savings, which leaves out what came back out. _Later; one._
 - **D9. Search.** I can find when something was last paid and what it cost. _Now; one._
 - **D10. Income over time.** For each person, income per month over the last years: each month's total, the average, the lowest months and how often they come. A month opens onto its payments. _First; both._
+  - "For each person" across the household, Ours showing both people's income and its low line when either income is flexible, waits on reading a partner's private accounts at arm's length (F2); until then each lens shows its own income group.
 - **D11. Moved to savings.** In each lens, per period and per year, how much moved into savings, how much came back out, and the difference. _First; one._
 
 ### E. Categorising and trust

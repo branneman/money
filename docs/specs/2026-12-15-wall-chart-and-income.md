@@ -86,3 +86,18 @@ Every word through `copy.ts`, every amount and month through `format.ts`. The se
 - [visual-design.md](../visual-design.md): Charts, with what this settles: the running average over faint monthly lines, the chosen month and readout, rings for one-offs, the dashed reference lines.
 - [architecture.md](../architecture.md): status and the 5d entry.
 - [user-stories.md](../user-stories.md): D10's "for each person" across the household waits on F2; say so under D10.
+
+## What moved while building
+
+The decisions the plan settled, now in [app.md](../app.md) and [visual-design.md](../visual-design.md): (1) a lens's name in the muted lines is one member's name with a capital, or "Ours"; (2) without averages the finding has no prefix; (3) a tie counts as came in; (4) steady is within 5% of the median for three quarters of the last twelve months; (5) the wall chart counts one-offs as Totals does, Income only those in the income group, while its switch shows for any; (6) the wall chart's readout names one-offs only with the switch off; (7) a month with no income payments reads "No payments." with no key; (8) a year's key on a phone opens Totals on that year's last month; (9) the Months column's wording; (10) Income's averages are plain text; (11) the month axis marks the first month and each January; (12) direct labels sit above the right end of their line and are nudged apart.
+
+Built differently from the spec:
+
+- **`countedRows` is the one loop** that counts a month's sums for Totals and both charts, with `monthlySums` over it, so the three screens never disagree.
+- **`OneOffSwitch`** is one component in `client/src/ui/`, shared with Totals.
+- **The chart is laid out in its labels' em**: `.frame` has `font-size: var(--text-xs)`, and `Scales` carries `em`.
+- **`linePath` draws a zero-length segment** for a lone point, since a path of one `M` paints nothing.
+- **`References` replaces `Reference`**: it draws every dashed line and moves the labels apart with `dodgeUp`, so Average and Lowest never overlap.
+- **On a phone, Lowest is a key only when its month has payments** (decision 7).
+- **The chosen month is kept as a Month, not an index**, so it stays right if the months change.
+- **Ours shows its own income group.** The ask that Ours show the low line when either partner's income is flexible is deferred to F2, as the spec's non-goal says.
