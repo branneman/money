@@ -29,6 +29,14 @@ test("/totals is the totals, with nothing else in its address", () => {
   assert.deepEqual(at("/total"), { screen: "inbox" });
 });
 
+test("the wall chart has its own address, and nothing after it", () => {
+  assert.deepEqual(at("/wall-chart"), { screen: "wall-chart" });
+  assert.deepEqual(at("/wall-chart/2025"), { screen: "wall-chart" });
+  assert.equal(urlOf({ screen: "wall-chart" }), "/wall-chart");
+  assert.deepEqual(placeOfScreen("wall-chart"), { screen: "wall-chart" });
+  assert.deepEqual(at("/wall"), { screen: "inbox" });
+});
+
 test("a rules address names a tab, and a rule in it", () => {
   assert.deepEqual(at("/rules/between-us"), { screen: "rules", tab: "between-us", rule: null });
   assert.deepEqual(at("/rules/common"), { screen: "rules", tab: "common", rule: null });
@@ -90,6 +98,7 @@ test("every place is written as an address that reads back as it", () => {
     { screen: "inbox" },
     { screen: "categories" },
     { screen: "totals" },
+    { screen: "wall-chart" },
     { screen: "settings" },
     { screen: "transactions", rule: null },
     { screen: "transactions", rule: "r-1" },
@@ -119,7 +128,15 @@ test("a rule with no tab is written under common, and nothing writes the old has
 });
 
 test("the menu reaches each screen with nothing on it named", () => {
-  const screens: Screen[] = ["inbox", "transactions", "rules", "categories", "totals", "settings"];
+  const screens: Screen[] = [
+    "inbox",
+    "transactions",
+    "rules",
+    "categories",
+    "totals",
+    "wall-chart",
+    "settings",
+  ];
   for (const screen of screens) {
     const place = placeOfScreen(screen);
     assert.equal(place.screen, screen);

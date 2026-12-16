@@ -81,21 +81,6 @@
     gap: var(--space-1);
   }
 
-  .switch {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-block-size: var(--hit-min);
-    cursor: pointer;
-  }
-
-  .switch input {
-    flex: none;
-    inline-size: 1.25em;
-    block-size: 1.25em;
-    margin: 0;
-  }
-
   .line,
   .lead,
   .hint {

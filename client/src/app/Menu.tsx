@@ -1,4 +1,4 @@
-// The menu of the five screens, and what is the person's own: their name, the theme and
+// The menu of the six screens, and what is the person's own: their name, the theme and
 // logout. The screens are links, so each has its own address and opens in a new tab when
 // asked to; a plain click is the app's own. On a narrow bar both wait behind a disclosure
 // button, the screens first, then a rule, then the person's own, with the rest of the app
@@ -22,6 +22,7 @@ const SCREENS: readonly { screen: Screen; label: string }[] = [
   { screen: "rules", label: labels.rules },
   { screen: "categories", label: labels.categories },
   { screen: "totals", label: labels.totals },
+  { screen: "wall-chart", label: labels.wallChart },
 ];
 
 const isPlainClick = (event: MouseEvent): boolean =>

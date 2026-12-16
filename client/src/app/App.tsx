@@ -29,6 +29,7 @@ import { Unavailable } from "../shell/Unavailable.tsx";
 import { Totals } from "../totals/Totals.tsx";
 import { Transactions } from "../transactions/Transactions.tsx";
 import { enterScreen, layerOpen, loadScreen, replaceAddress, watchPops } from "../ui/backCloses.ts";
+import { WallChart } from "../wall-chart/WallChart.tsx";
 import styles from "./App.module.css";
 import type { ScreenProps } from "./screen.ts";
 
@@ -82,6 +83,7 @@ const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   rules: Rules,
   categories: Categories,
   totals: Totals,
+  "wall-chart": WallChart,
   settings: Settings,
 };
 

@@ -26,6 +26,7 @@ import {
 import { openingAccounts } from "../transactions/filters.ts";
 import { viewKey } from "../transactions/remembered.ts";
 import controls from "../ui/controls.module.css";
+import { OneOffSwitch } from "../ui/OneOffSwitch.tsx";
 import { useWide } from "../ui/wide.ts";
 import { CategoryName } from "./CategoryName.tsx";
 import type { NoteShown } from "./CategoryName.tsx";
@@ -470,18 +471,7 @@ export function Totals(props: ScreenProps) {
     </div>
   );
 
-  const leaveOutSwitch = hasOneOffs ? (
-    <label className={styles.switch}>
-      <input
-        type="checkbox"
-        checked={leaveOut}
-        onChange={(event) => {
-          setLeaveOut(event.target.checked);
-        }}
-      />
-      {oneOffCopy.leaveOut}
-    </label>
-  ) : null;
+  const leaveOutSwitch = hasOneOffs ? <OneOffSwitch on={leaveOut} onChange={setLeaveOut} /> : null;
 
   const twelveMonths = (
     <>

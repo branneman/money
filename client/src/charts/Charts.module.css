@@ -1,8 +1,10 @@
 @layer components {
   /* The chart: one focusable element, the drawing filling its width. No padding, so a
-     pointer's place in it is its place in the drawing. A vertical swipe still scrolls. Its
+     pointer's place in it is its place in the drawing, and no minimum width, so it shrinks
+     with the window in a flex or grid parent. A vertical swipe still scrolls. Its
      text is its labels', so its em, which the drawing is laid out in, is theirs. */
   .frame {
+    min-inline-size: 0;
     padding: 0;
     font-size: var(--text-xs);
     touch-action: pan-y;

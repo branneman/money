@@ -1,0 +1,142 @@
+/* The wall chart in Totals' manner: the lead and its muted line, the chart on a panel with its
+   readout under it, and the years' table on a panel of Totals' own. */
+@layer components {
+  .screen {
+    composes: screen from "../totals/Totals.module.css";
+  }
+
+  .intro {
+    composes: intro from "../totals/Totals.module.css";
+  }
+
+  .line {
+    composes: line from "../totals/Totals.module.css";
+  }
+
+  .lead {
+    composes: lead from "../totals/Totals.module.css";
+  }
+
+  .hint {
+    composes: hint from "../totals/Totals.module.css";
+  }
+
+  /* The legend, the chart and the readout on one panel. The chart fills what the padding
+     leaves, and shrinks with the window. */
+  .chartPanel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-inline-size: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
+  }
+
+  /* The chosen month: its name, its numbers, its one-offs. */
+  .readout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .readoutMonth {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  /* As wide as its numbers, not the panel. */
+  .readoutTable {
+    align-self: flex-start;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+  }
+
+  .readoutTable th,
+  .readoutTable td {
+    padding-block: var(--space-1);
+    padding-inline: 0 var(--space-4);
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .readoutTable thead th {
+    color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    vertical-align: bottom;
+  }
+
+  .readoutName {
+    text-align: start;
+  }
+
+  .readoutAmount {
+    min-inline-size: 5rem;
+    text-align: end;
+  }
+
+  .oneOffs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    overflow-wrap: anywhere;
+  }
+
+  /* The years: Totals' table on Totals' panel. */
+  .panel {
+    composes: panel from "../totals/Totals.module.css";
+  }
+
+  .table {
+    composes: table from "../totals/Totals.module.css";
+  }
+
+  .name {
+    composes: name from "../totals/Totals.module.css";
+  }
+
+  .amount {
+    composes: amount from "../totals/Totals.module.css";
+  }
+
+  .under {
+    composes: under from "../totals/Totals.module.css";
+  }
+
+  .foot {
+    composes: foot from "../totals/Totals.module.css";
+  }
+
+  /* A year's name: the key that opens Totals on it, looking like the name it is, the whole
+     cell its hit area. */
+  .yearKey {
+    display: block;
+    inline-size: calc(100% + 2 * var(--space-2));
+    min-block-size: max(var(--hit-min), var(--row));
+    margin-inline: calc(-1 * var(--space-2));
+    padding-block: 0;
+    padding-inline: var(--space-2);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .yearKey:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .yearKey:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+}
