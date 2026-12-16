@@ -2,7 +2,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000121",
+    "id": "000000000000000111",
     "format": "account-export",
     "date": "2024-01-26",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -10,7 +10,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000121",
+      "Sequence": "000000000000000111",
       "Booked": "2024-01-26",
       "Value date": "2024-01-26",
       "Amount": "+400,00",
@@ -27,7 +27,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000122",
+    "id": "000000000000000112",
     "format": "account-export",
     "date": "2024-01-29",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -35,10 +35,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000122",
+      "Sequence": "000000000000000112",
       "Booked": "2024-01-29",
       "Value date": "2024-01-29",
-      "Amount": "+800,00",
+      "Amount": "+550,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -52,7 +52,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000123",
+    "id": "000000000000000113",
     "format": "account-export",
     "date": "2024-02-26",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -60,7 +60,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000123",
+      "Sequence": "000000000000000113",
       "Booked": "2024-02-26",
       "Value date": "2024-02-26",
       "Amount": "+400,00",
@@ -77,7 +77,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000124",
+    "id": "000000000000000114",
     "format": "account-export",
     "date": "2024-02-28",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -85,10 +85,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000124",
+      "Sequence": "000000000000000114",
       "Booked": "2024-02-28",
       "Value date": "2024-02-28",
-      "Amount": "+1050,00",
+      "Amount": "+800,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -102,7 +102,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000125",
+    "id": "000000000000000115",
     "format": "account-export",
     "date": "2024-03-26",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -110,7 +110,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000125",
+      "Sequence": "000000000000000115",
       "Booked": "2024-03-26",
       "Value date": "2024-03-26",
       "Amount": "+400,00",
@@ -127,7 +127,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000126",
+    "id": "000000000000000116",
     "format": "account-export",
     "date": "2024-03-28",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -135,10 +135,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000126",
+      "Sequence": "000000000000000116",
       "Booked": "2024-03-28",
       "Value date": "2024-03-28",
-      "Amount": "+800,00",
+      "Amount": "+550,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -152,7 +152,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000127",
+    "id": "000000000000000117",
     "format": "account-export",
     "date": "2024-04-26",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -160,7 +160,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000127",
+      "Sequence": "000000000000000117",
       "Booked": "2024-04-26",
       "Value date": "2024-04-26",
       "Amount": "+400,00",
@@ -177,7 +177,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000128",
+    "id": "000000000000000118",
     "format": "account-export",
     "date": "2024-04-29",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -185,10 +185,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000128",
+      "Sequence": "000000000000000118",
       "Booked": "2024-04-29",
       "Value date": "2024-04-29",
-      "Amount": "+950,00",
+      "Amount": "+700,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -202,7 +202,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000129",
+    "id": "000000000000000119",
     "format": "account-export",
     "date": "2024-05-27",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -210,7 +210,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000129",
+      "Sequence": "000000000000000119",
       "Booked": "2024-05-27",
       "Value date": "2024-05-27",
       "Amount": "+400,00",
@@ -227,7 +227,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000130",
+    "id": "000000000000000120",
     "format": "account-export",
     "date": "2024-05-28",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -235,10 +235,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000130",
+      "Sequence": "000000000000000120",
       "Booked": "2024-05-28",
       "Value date": "2024-05-28",
-      "Amount": "+3800,00",
+      "Amount": "+3550,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -252,7 +252,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000131",
+    "id": "000000000000000121",
     "format": "account-export",
     "date": "2024-06-26",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -260,7 +260,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000131",
+      "Sequence": "000000000000000121",
       "Booked": "2024-06-26",
       "Value date": "2024-06-26",
       "Amount": "+400,00",
@@ -277,7 +277,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000132",
+    "id": "000000000000000122",
     "format": "account-export",
     "date": "2024-06-28",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -285,10 +285,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000132",
+      "Sequence": "000000000000000122",
       "Booked": "2024-06-28",
       "Value date": "2024-06-28",
-      "Amount": "+850,00",
+      "Amount": "+600,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -302,7 +302,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000133",
+    "id": "000000000000000123",
     "format": "account-export",
     "date": "2024-07-26",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -310,7 +310,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000133",
+      "Sequence": "000000000000000123",
       "Booked": "2024-07-26",
       "Value date": "2024-07-26",
       "Amount": "+400,00",
@@ -327,7 +327,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000134",
+    "id": "000000000000000124",
     "format": "account-export",
     "date": "2024-07-29",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -335,10 +335,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000134",
+      "Sequence": "000000000000000124",
       "Booked": "2024-07-29",
       "Value date": "2024-07-29",
-      "Amount": "+1000,00",
+      "Amount": "+750,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -352,7 +352,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000135",
+    "id": "000000000000000125",
     "format": "account-export",
     "date": "2024-08-26",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -360,7 +360,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000135",
+      "Sequence": "000000000000000125",
       "Booked": "2024-08-26",
       "Value date": "2024-08-26",
       "Amount": "+400,00",
@@ -377,7 +377,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000136",
+    "id": "000000000000000126",
     "format": "account-export",
     "date": "2024-08-28",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -385,10 +385,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000136",
+      "Sequence": "000000000000000126",
       "Booked": "2024-08-28",
       "Value date": "2024-08-28",
-      "Amount": "+900,00",
+      "Amount": "+650,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -402,7 +402,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000137",
+    "id": "000000000000000127",
     "format": "account-export",
     "date": "2024-09-26",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -410,7 +410,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000137",
+      "Sequence": "000000000000000127",
       "Booked": "2024-09-26",
       "Value date": "2024-09-26",
       "Amount": "+400,00",
@@ -427,7 +427,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000138",
+    "id": "000000000000000128",
     "format": "account-export",
     "date": "2024-09-30",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -435,10 +435,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000138",
+      "Sequence": "000000000000000128",
       "Booked": "2024-09-30",
       "Value date": "2024-09-30",
-      "Amount": "+900,00",
+      "Amount": "+650,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -452,7 +452,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000139",
+    "id": "000000000000000129",
     "format": "account-export",
     "date": "2024-10-28",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -460,7 +460,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000139",
+      "Sequence": "000000000000000129",
       "Booked": "2024-10-28",
       "Value date": "2024-10-28",
       "Amount": "+400,00",
@@ -477,7 +477,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000140",
+    "id": "000000000000000130",
     "format": "account-export",
     "date": "2024-10-28",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -485,10 +485,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000140",
+      "Sequence": "000000000000000130",
       "Booked": "2024-10-28",
       "Value date": "2024-10-28",
-      "Amount": "+900,00",
+      "Amount": "+650,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -502,7 +502,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000141",
+    "id": "000000000000000131",
     "format": "account-export",
     "date": "2024-11-26",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -510,7 +510,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000141",
+      "Sequence": "000000000000000131",
       "Booked": "2024-11-26",
       "Value date": "2024-11-26",
       "Amount": "+400,00",
@@ -527,7 +527,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000142",
+    "id": "000000000000000132",
     "format": "account-export",
     "date": "2024-11-28",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -535,10 +535,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000142",
+      "Sequence": "000000000000000132",
       "Booked": "2024-11-28",
       "Value date": "2024-11-28",
-      "Amount": "+850,00",
+      "Amount": "+6600,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -552,7 +552,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000143",
+    "id": "000000000000000133",
     "format": "account-export",
     "date": "2024-12-26",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -560,7 +560,7 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000143",
+      "Sequence": "000000000000000133",
       "Booked": "2024-12-26",
       "Value date": "2024-12-26",
       "Amount": "+400,00",
@@ -577,7 +577,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000144",
+    "id": "000000000000000134",
     "format": "account-export",
     "date": "2024-12-30",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -585,10 +585,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000144",
+      "Sequence": "000000000000000134",
       "Booked": "2024-12-30",
       "Value date": "2024-12-30",
-      "Amount": "+2200,00",
+      "Amount": "+1950,00",
       "Counterparty account": "NL00BNKA0000000001",
       "Counterparty": "M. Visser",
       "Type": "ovb",
@@ -602,7 +602,7 @@
   {
     "account": "bnka-personal-savings",
     "source": "import",
-    "id": "000000000000000145",
+    "id": "000000000000000135",
     "format": "account-export",
     "date": "2024-12-31",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -610,10 +610,10 @@
     "raw": {
       "Account": "NL00BNKA0000000003",
       "Currency": "EUR",
-      "Sequence": "000000000000000145",
+      "Sequence": "000000000000000135",
       "Booked": "2024-12-31",
       "Value date": "2024-12-31",
-      "Amount": "+1307,03",
+      "Amount": "+1142,42",
       "Counterparty account": "",
       "Counterparty": "",
       "Type": "rnt",

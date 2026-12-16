@@ -2,12 +2,12 @@
   "version": 1,
   "one_offs": [
     {
-      "transaction": { "account": "bnka-joint", "source": "api", "id": "20260228-82790271" },
+      "transaction": { "account": "bnka-joint", "source": "api", "id": "20260228-82790961" },
       "by": "tom",
       "at": "2026-12-10T19:30:00Z"
     },
     {
-      "transaction": { "account": "bnkb-joint", "source": "api", "id": "20260426-52885798" },
+      "transaction": { "account": "bnkb-joint", "source": "api", "id": "20260426-52886159" },
       "note": "New lawnmower",
       "by": "mila",
       "at": "2026-12-12T09:15:00Z"

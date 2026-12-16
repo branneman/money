@@ -40,6 +40,9 @@ export type Event = {
   remittance: string[];
   daysBeforeBooking?: number;
   exchange?: ExchangeRate;
+  // Set on a purchase or a gift that happens once, such as the car, so the tests can find it.
+  // It never reaches the archive.
+  oneOff?: true;
 };
 
 // ---------------------------------------------------------------------------

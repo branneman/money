@@ -53,12 +53,63 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250102-45863921",
+    "id": "20250102-45863959",
     "date": "2025-01-02",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250102-45863921",
+      "entry_reference": "20250102-45863959",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "250.00"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2025-01-02",
+      "value_date": "2025-01-02",
+      "transaction_date": "2025-01-02",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000004"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Sparen keuken"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20250102-45863972",
+    "date": "2025-01-02",
+    "first_seen": "2025-04-01T03:00:40Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20250102-45863972",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.56"
@@ -103,12 +154,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250103-29086420",
+    "id": "20250103-29086543",
     "date": "2025-01-03",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250103-29086420",
+      "entry_reference": "20250103-29086543",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "58.48"
@@ -153,12 +204,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250106-32974665",
+    "id": "20250106-32974394",
     "date": "2025-01-06",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250106-32974665",
+      "entry_reference": "20250106-32974394",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -206,12 +257,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250109-62641334",
+    "id": "20250109-62642068",
     "date": "2025-01-09",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250109-62641334",
+      "entry_reference": "20250109-62642068",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.07"
@@ -256,12 +307,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250115-80991208",
+    "id": "20250115-80991412",
     "date": "2025-01-15",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250115-80991208",
+      "entry_reference": "20250115-80991412",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.50"
@@ -306,12 +357,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250115-80991887",
+    "id": "20250115-80991609",
     "date": "2025-01-15",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250115-80991887",
+      "entry_reference": "20250115-80991609",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "85.69"
@@ -356,12 +407,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250117-34545897",
+    "id": "20250117-34546178",
     "date": "2025-01-17",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250117-34545897",
+      "entry_reference": "20250117-34546178",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3593.30"
@@ -408,12 +459,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250120-89992071",
+    "id": "20250120-89992901",
     "date": "2025-01-20",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250120-89992071",
+      "entry_reference": "20250120-89992901",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -461,12 +512,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250125-26623028",
+    "id": "20250125-26622906",
     "date": "2025-01-25",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250125-26623028",
+      "entry_reference": "20250125-26622906",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.53"
@@ -511,12 +562,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250127-73067937",
+    "id": "20250127-73068247",
     "date": "2025-01-27",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250127-73067937",
+      "entry_reference": "20250127-73068247",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5226.62"
@@ -563,12 +614,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250127-73068674",
+    "id": "20250127-73068343",
     "date": "2025-01-27",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250127-73068674",
+      "entry_reference": "20250127-73068343",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.62"
@@ -613,12 +664,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250128-22734506",
+    "id": "20250128-22735381",
     "date": "2025-01-28",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250128-22734506",
+      "entry_reference": "20250128-22735381",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2557.61"
@@ -665,12 +716,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250203-56465041",
+    "id": "20250203-56464568",
     "date": "2025-02-03",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250203-56465041",
+      "entry_reference": "20250203-56464568",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -716,12 +767,63 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250206-60353225",
+    "id": "20250203-56465041",
+    "date": "2025-02-03",
+    "first_seen": "2025-04-01T03:00:40Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20250203-56465041",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "250.00"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2025-02-03",
+      "value_date": "2025-02-03",
+      "transaction_date": "2025-02-03",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000004"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Sparen keuken"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20250206-60352491",
     "date": "2025-02-06",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250206-60353225",
+      "entry_reference": "20250206-60352491",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -769,12 +871,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250207-43574700",
+    "id": "20250207-43574745",
     "date": "2025-02-07",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250207-43574700",
+      "entry_reference": "20250207-43574745",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.86"
@@ -819,57 +921,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250211-69206847",
+    "id": "20250211-69206946",
     "date": "2025-02-11",
     "first_seen": "2025-04-01T03:00:40Z",
-    "revisions": [
-      {
-        "replaced_at": "2025-04-02T03:00:36Z",
-        "raw": {
-          "entry_reference": "20250211-69206847",
-          "transaction_amount": {
-            "currency": "EUR",
-            "amount": "88.81"
-          },
-          "credit_debit_indicator": "DBIT",
-          "status": "BOOK",
-          "booking_date": "2025-02-11",
-          "value_date": "2025-02-11",
-          "transaction_date": "2025-02-11",
-          "creditor": {
-            "name": "Decathlon Utrecht"
-          },
-          "creditor_account": null,
-          "creditor_agent": null,
-          "debtor": {
-            "name": "T. Bakker"
-          },
-          "debtor_account": {
-            "iban": "NL00BNKA0000000005"
-          },
-          "debtor_agent": null,
-          "bank_transaction_code": {
-            "description": "Betaalautomaat",
-            "code": "BEA",
-            "sub_code": null
-          },
-          "merchant_category_code": null,
-          "remittance_information": [
-            "Decathlon Utrecht UTRECHT NLD"
-          ],
-          "exchange_rate": null,
-          "balance_after_transaction": null,
-          "reference_number": null,
-          "reference_number_schema": null,
-          "debtor_account_additional_identification": null,
-          "creditor_account_additional_identification": null,
-          "note": null,
-          "transaction_id": null
-        }
-      }
-    ],
+    "revisions": [],
     "raw": {
-      "entry_reference": "20250211-69206847",
+      "entry_reference": "20250211-69206946",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "88.81"
@@ -914,12 +971,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250218-26650798",
+    "id": "20250218-26650420",
     "date": "2025-02-18",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250218-26650798",
+      "entry_reference": "20250218-26650420",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1472.17"
@@ -966,12 +1023,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250218-26651044",
+    "id": "20250218-26651321",
     "date": "2025-02-18",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250218-26651044",
+      "entry_reference": "20250218-26651321",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -1019,12 +1076,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250219-43428279",
+    "id": "20250219-43428555",
     "date": "2025-02-19",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250219-43428279",
+      "entry_reference": "20250219-43428555",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.86"
@@ -1069,12 +1126,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250220-60205799",
+    "id": "20250220-60205710",
     "date": "2025-02-20",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250220-60205799",
+      "entry_reference": "20250220-60205710",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.64"
@@ -1119,12 +1176,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250222-61338703",
+    "id": "20250222-61338968",
     "date": "2025-02-22",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250222-61338703",
+      "entry_reference": "20250222-61338968",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "17.84"
@@ -1169,12 +1226,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250228-27783388",
+    "id": "20250228-27783189",
     "date": "2025-02-28",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250228-27783388",
+      "entry_reference": "20250228-27783189",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4416.51"
@@ -1221,12 +1278,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250301-52337367",
+    "id": "20250301-52336959",
     "date": "2025-03-01",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250301-52337367",
+      "entry_reference": "20250301-52336959",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "57.19"
@@ -1271,12 +1328,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250303-57302942",
+    "id": "20250303-57303303",
     "date": "2025-03-03",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250303-57302942",
+      "entry_reference": "20250303-57303303",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -1322,12 +1379,63 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250303-57303391",
+    "id": "20250303-57303473",
     "date": "2025-03-03",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250303-57303391",
+      "entry_reference": "20250303-57303473",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "250.00"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2025-03-03",
+      "value_date": "2025-03-03",
+      "transaction_date": "2025-03-03",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000004"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Sparen keuken"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20250303-57304131",
+    "date": "2025-03-03",
+    "first_seen": "2025-04-01T03:00:40Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20250303-57304131",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.93"
@@ -1372,12 +1480,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250304-74080624",
+    "id": "20250304-74081400",
     "date": "2025-03-04",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250304-74080624",
+      "entry_reference": "20250304-74081400",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.34"
@@ -1422,12 +1530,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250306-40525329",
+    "id": "20250306-40525385",
     "date": "2025-03-06",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250306-40525329",
+      "entry_reference": "20250306-40525385",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -1475,12 +1583,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250313-25839065",
+    "id": "20250313-25838981",
     "date": "2025-03-13",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250313-25839065",
+      "entry_reference": "20250313-25838981",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.11"
@@ -1525,12 +1633,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250317-38728387",
+    "id": "20250317-38728421",
     "date": "2025-03-17",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250317-38728387",
+      "entry_reference": "20250317-38728421",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3737.05"
@@ -1577,12 +1685,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250318-21950699",
+    "id": "20250318-21951429",
     "date": "2025-03-18",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250318-21950699",
+      "entry_reference": "20250318-21951429",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -1630,12 +1738,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250318-21950955",
+    "id": "20250318-21951559",
     "date": "2025-03-18",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250318-21950955",
+      "entry_reference": "20250318-21951559",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.66"
@@ -1680,12 +1788,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250327-17916109",
+    "id": "20250327-17915801",
     "date": "2025-03-27",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250327-17916109",
+      "entry_reference": "20250327-17915801",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.97"
@@ -1730,12 +1838,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250327-17916544",
+    "id": "20250327-17916694",
     "date": "2025-03-27",
     "first_seen": "2025-04-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250327-17916544",
+      "entry_reference": "20250327-17916694",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.94"
@@ -1780,12 +1888,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250401-47583372",
+    "id": "20250401-47583457",
     "date": "2025-04-01",
-    "first_seen": "2025-04-02T03:00:36Z",
+    "first_seen": "2025-04-03T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250401-47583372",
+      "entry_reference": "20250401-47583457",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -1831,12 +1939,108 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250404-70606287",
-    "date": "2025-04-04",
-    "first_seen": "2025-04-05T03:00:29Z",
+    "id": "20250402-37051870",
+    "date": "2025-04-02",
+    "first_seen": "2025-04-04T03:00:48Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250404-70606287",
+      "entry_reference": "20250402-37051870",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "250.00"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2025-04-02",
+      "value_date": "2025-04-02",
+      "transaction_date": "2025-04-02",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000004"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Sparen keuken"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20250404-70606777",
+    "date": "2025-04-04",
+    "first_seen": "2025-04-05T03:00:29Z",
+    "revisions": [
+      {
+        "replaced_at": "2025-04-08T03:00:24Z",
+        "raw": {
+          "entry_reference": "20250404-70606777",
+          "transaction_amount": {
+            "currency": "EUR",
+            "amount": "9.30"
+          },
+          "credit_debit_indicator": "DBIT",
+          "status": "BOOK",
+          "booking_date": "2025-04-04",
+          "value_date": "2025-04-04",
+          "transaction_date": "2025-04-04",
+          "creditor": {
+            "name": "Koffiebar De Ontmoeting"
+          },
+          "creditor_account": null,
+          "creditor_agent": null,
+          "debtor": {
+            "name": "T. Bakker"
+          },
+          "debtor_account": {
+            "iban": "NL00BNKA0000000005"
+          },
+          "debtor_agent": null,
+          "bank_transaction_code": {
+            "description": "Betaalautomaat",
+            "code": "BEA",
+            "sub_code": null
+          },
+          "merchant_category_code": null,
+          "remittance_information": [
+            "Koffiebar De Ontmoeting UTRECHT NLD"
+          ],
+          "exchange_rate": null,
+          "balance_after_transaction": null,
+          "reference_number": null,
+          "reference_number_schema": null,
+          "debtor_account_additional_identification": null,
+          "creditor_account_additional_identification": null,
+          "note": null,
+          "transaction_id": null
+        }
+      }
+    ],
+    "raw": {
+      "entry_reference": "20250404-70606777",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.30"
@@ -1881,12 +2085,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250407-87384453",
+    "id": "20250407-87384169",
     "date": "2025-04-07",
-    "first_seen": "2025-04-09T03:00:05Z",
+    "first_seen": "2025-04-08T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250407-87384453",
+      "entry_reference": "20250407-87384169",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -1934,12 +2138,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250410-11272721",
+    "id": "20250410-11272500",
     "date": "2025-04-10",
     "first_seen": "2025-04-11T03:00:19Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250410-11272721",
+      "entry_reference": "20250410-11272500",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.99"
@@ -1984,12 +2188,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250418-52456585",
+    "id": "20250418-52457105",
     "date": "2025-04-18",
     "first_seen": "2025-04-20T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250418-52456585",
+      "entry_reference": "20250418-52457105",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -2037,12 +2241,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250419-69234103",
+    "id": "20250419-69234458",
     "date": "2025-04-19",
-    "first_seen": "2025-04-21T03:00:48Z",
+    "first_seen": "2025-04-20T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250419-69234103",
+      "entry_reference": "20250419-69234458",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "44.31"
@@ -2087,12 +2291,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250423-67958648",
+    "id": "20250423-67958122",
     "date": "2025-04-23",
     "first_seen": "2025-04-24T03:00:37Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250423-67958648",
+      "entry_reference": "20250423-67958122",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.15"
@@ -2137,12 +2341,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250425-34403582",
+    "id": "20250425-34403626",
     "date": "2025-04-25",
     "first_seen": "2025-04-26T03:00:25Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250425-34403582",
+      "entry_reference": "20250425-34403626",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5322.46"
@@ -2189,12 +2393,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250425-34403799",
+    "id": "20250425-34404525",
     "date": "2025-04-25",
     "first_seen": "2025-04-26T03:00:25Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250425-34403799",
+      "entry_reference": "20250425-34404525",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.03"
@@ -2239,12 +2443,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250426-38291174",
+    "id": "20250426-38291788",
     "date": "2025-04-26",
     "first_seen": "2025-04-27T03:00:44Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250426-38291174",
+      "entry_reference": "20250426-38291788",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.60"
@@ -2289,12 +2493,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250427-55069407",
+    "id": "20250427-55069427",
     "date": "2025-04-27",
     "first_seen": "2025-04-28T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250427-55069407",
+      "entry_reference": "20250427-55069427",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.96"
@@ -2339,12 +2543,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250428-84736050",
+    "id": "20250428-84736222",
     "date": "2025-04-28",
     "first_seen": "2025-04-29T03:00:32Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250428-84736050",
+      "entry_reference": "20250428-84736222",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2540.40"
@@ -2391,12 +2595,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250428-84736514",
+    "id": "20250428-84736509",
     "date": "2025-04-28",
     "first_seen": "2025-04-29T03:00:32Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250428-84736514",
+      "entry_reference": "20250428-84736509",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.80"
@@ -2441,12 +2645,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250430-25402096",
+    "id": "20250430-25402252",
     "date": "2025-04-30",
     "first_seen": "2025-05-01T03:00:20Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250430-25402096",
+      "entry_reference": "20250430-25402252",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.65"
@@ -2491,12 +2695,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250501-42179784",
+    "id": "20250501-42179611",
     "date": "2025-05-01",
     "first_seen": "2025-05-02T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250501-42179784",
+      "entry_reference": "20250501-42179611",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -2542,12 +2746,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250501-42180292",
+    "id": "20250501-42179914",
     "date": "2025-05-01",
     "first_seen": "2025-05-02T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250501-42180292",
+      "entry_reference": "20250501-42179914",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.77"
@@ -2592,12 +2796,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250505-88771191",
+    "id": "20250505-88771360",
     "date": "2025-05-05",
     "first_seen": "2025-05-06T03:00:16Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250505-88771191",
+      "entry_reference": "20250505-88771360",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.46"
@@ -2642,12 +2846,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250506-84882975",
+    "id": "20250506-84883266",
     "date": "2025-05-06",
     "first_seen": "2025-05-07T03:00:47Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250506-84882975",
+      "entry_reference": "20250506-84883266",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -2695,12 +2899,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250507-68105455",
+    "id": "20250507-68106125",
     "date": "2025-05-07",
     "first_seen": "2025-05-08T03:00:28Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250507-68105455",
+      "entry_reference": "20250507-68106125",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.52"
@@ -2745,12 +2949,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250508-38438704",
+    "id": "20250508-38438691",
     "date": "2025-05-08",
-    "first_seen": "2025-05-09T03:00:09Z",
+    "first_seen": "2025-05-10T03:00:42Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250508-38438704",
+      "entry_reference": "20250508-38438691",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.28"
@@ -2795,12 +2999,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250510-46214595",
+    "id": "20250510-46214850",
     "date": "2025-05-10",
     "first_seen": "2025-05-11T03:00:23Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250510-46214595",
+      "entry_reference": "20250510-46214850",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.58"
@@ -2845,12 +3049,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250512-78904033",
+    "id": "20250512-78903796",
     "date": "2025-05-12",
     "first_seen": "2025-05-13T03:00:18Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250512-78904033",
+      "entry_reference": "20250512-78903796",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "17.33"
@@ -2895,12 +3099,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250515-49236741",
+    "id": "20250515-49236364",
     "date": "2025-05-15",
     "first_seen": "2025-05-16T03:00:23Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250515-49236741",
+      "entry_reference": "20250515-49236364",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.75"
@@ -2945,12 +3149,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250516-11793656",
+    "id": "20250516-11793635",
     "date": "2025-05-16",
-    "first_seen": "2025-05-17T03:00:42Z",
+    "first_seen": "2025-05-18T03:00:35Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250516-11793656",
+      "entry_reference": "20250516-11793635",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.54"
@@ -2995,12 +3199,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250519-62126821",
+    "id": "20250519-62126829",
     "date": "2025-05-19",
     "first_seen": "2025-05-20T03:00:51Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250519-62126821",
+      "entry_reference": "20250519-62126829",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -3048,12 +3252,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250520-24682697",
+    "id": "20250520-24683287",
     "date": "2025-05-20",
     "first_seen": "2025-05-21T03:00:20Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250520-24682697",
+      "entry_reference": "20250520-24683287",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.15"
@@ -3098,12 +3302,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250520-24682707",
+    "id": "20250520-24683651",
     "date": "2025-05-20",
     "first_seen": "2025-05-21T03:00:20Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250520-24682707",
+      "entry_reference": "20250520-24683651",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "34.19"
@@ -3148,12 +3352,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250524-53697251",
+    "id": "20250524-53696270",
     "date": "2025-05-24",
     "first_seen": "2025-05-25T03:00:27Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250524-53697251",
+      "entry_reference": "20250524-53696270",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "36.96"
@@ -3198,12 +3402,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250602-54055760",
+    "id": "20250602-54055685",
     "date": "2025-06-02",
     "first_seen": "2025-06-04T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250602-54055760",
+      "entry_reference": "20250602-54055685",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -3249,12 +3453,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250602-54055994",
+    "id": "20250602-54056085",
     "date": "2025-06-02",
     "first_seen": "2025-06-03T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250602-54055994",
+      "entry_reference": "20250602-54056085",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "58.48"
@@ -3299,12 +3503,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250605-50167507",
+    "id": "20250605-50167573",
     "date": "2025-06-05",
     "first_seen": "2025-06-06T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250605-50167507",
+      "entry_reference": "20250605-50167573",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.23"
@@ -3349,12 +3553,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250606-66945404",
+    "id": "20250606-66945200",
     "date": "2025-06-06",
     "first_seen": "2025-06-07T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250606-66945404",
+      "entry_reference": "20250606-66945200",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -3402,12 +3606,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250612-41313576",
+    "id": "20250612-41313314",
     "date": "2025-06-12",
     "first_seen": "2025-06-13T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250612-41313576",
+      "entry_reference": "20250612-41313314",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.49"
@@ -3452,12 +3656,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250616-28423881",
+    "id": "20250616-28424475",
     "date": "2025-06-16",
     "first_seen": "2025-06-17T03:00:48Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250616-28423881",
+      "entry_reference": "20250616-28424475",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "43.44"
@@ -3502,12 +3706,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250618-61978916",
+    "id": "20250618-61979509",
     "date": "2025-06-18",
     "first_seen": "2025-06-19T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250618-61978916",
+      "entry_reference": "20250618-61979509",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -3555,12 +3759,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250620-67092107",
+    "id": "20250620-67092277",
     "date": "2025-06-20",
-    "first_seen": "2025-06-22T03:00:32Z",
+    "first_seen": "2025-06-21T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250620-67092107",
+      "entry_reference": "20250620-67092277",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.49"
@@ -3605,12 +3809,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250624-33417567",
+    "id": "20250624-33417627",
     "date": "2025-06-24",
     "first_seen": "2025-06-25T03:00:39Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250624-33417567",
+      "entry_reference": "20250624-33417627",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.86"
@@ -3655,12 +3859,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250626-66973170",
+    "id": "20250626-66972930",
     "date": "2025-06-26",
     "first_seen": "2025-06-27T03:00:51Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250626-66973170",
+      "entry_reference": "20250626-66972930",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.25"
@@ -3705,12 +3909,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250701-16465447",
+    "id": "20250701-16465407",
     "date": "2025-07-01",
     "first_seen": "2025-07-02T03:00:03Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250701-16465447",
+      "entry_reference": "20250701-16465407",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -3756,12 +3960,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250701-16466247",
+    "id": "20250701-16466262",
     "date": "2025-07-01",
-    "first_seen": "2025-07-03T03:00:10Z",
+    "first_seen": "2025-07-02T03:00:03Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250701-16466247",
+      "entry_reference": "20250701-16466262",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.29"
@@ -3806,12 +4010,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250706-66798336",
+    "id": "20250706-66798383",
     "date": "2025-07-06",
     "first_seen": "2025-07-14T03:00:20Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250706-66798336",
+      "entry_reference": "20250706-66798383",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.90"
@@ -3856,12 +4060,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250707-50020554",
+    "id": "20250707-50020532",
     "date": "2025-07-07",
     "first_seen": "2025-07-14T03:00:20Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250707-50020554",
+      "entry_reference": "20250707-50020532",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -3909,12 +4113,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250717-34458492",
+    "id": "20250717-34457712",
     "date": "2025-07-17",
     "first_seen": "2025-07-18T03:00:46Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250717-34458492",
+      "entry_reference": "20250717-34457712",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2264.88"
@@ -3961,12 +4165,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250718-51235292",
+    "id": "20250718-51235717",
     "date": "2025-07-18",
-    "first_seen": "2025-07-19T03:00:11Z",
+    "first_seen": "2025-07-20T03:00:30Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250718-51235292",
+      "entry_reference": "20250718-51235717",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -4014,12 +4218,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250728-63950369",
+    "id": "20250728-63950685",
     "date": "2025-07-28",
-    "first_seen": "2025-07-29T03:00:20Z",
+    "first_seen": "2025-07-30T03:00:51Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250728-63950369",
+      "entry_reference": "20250728-63950685",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5043.17"
@@ -4066,12 +4270,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250801-23287254",
+    "id": "20250801-23287147",
     "date": "2025-08-01",
     "first_seen": "2025-08-02T03:00:44Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250801-23287254",
+      "entry_reference": "20250801-23287147",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -4117,12 +4321,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250804-27175732",
+    "id": "20250804-27175480",
     "date": "2025-08-04",
     "first_seen": "2025-08-05T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250804-27175732",
+      "entry_reference": "20250804-27175480",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.50"
@@ -4167,12 +4371,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250805-10397760",
+    "id": "20250805-10398163",
     "date": "2025-08-05",
     "first_seen": "2025-08-07T03:00:51Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250805-10397760",
+      "entry_reference": "20250805-10398163",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.17"
@@ -4217,12 +4421,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250806-73619914",
+    "id": "20250806-73619814",
     "date": "2025-08-06",
     "first_seen": "2025-08-07T03:00:51Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250806-73619914",
+      "entry_reference": "20250806-73619814",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -4270,12 +4474,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250807-56842175",
+    "id": "20250807-56842159",
     "date": "2025-08-07",
     "first_seen": "2025-08-08T03:00:04Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250807-56842175",
+      "entry_reference": "20250807-56842159",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "16.00"
@@ -4320,12 +4524,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250811-36030087",
+    "id": "20250811-36029510",
     "date": "2025-08-11",
-    "first_seen": "2025-08-12T03:00:09Z",
+    "first_seen": "2025-08-13T03:00:28Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250811-36030087",
+      "entry_reference": "20250811-36029510",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "26.06"
@@ -4370,12 +4574,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250812-52806969",
+    "id": "20250812-52807099",
     "date": "2025-08-12",
     "first_seen": "2025-08-13T03:00:28Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250812-52806969",
+      "entry_reference": "20250812-52807099",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.43"
@@ -4420,12 +4624,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250818-19998131",
+    "id": "20250818-19998546",
     "date": "2025-08-18",
     "first_seen": "2025-08-19T03:00:18Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250818-19998131",
+      "entry_reference": "20250818-19998546",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "27104.00"
@@ -4472,12 +4676,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250818-19998161",
+    "id": "20250818-19999517",
     "date": "2025-08-18",
     "first_seen": "2025-08-19T03:00:18Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250818-19998161",
+      "entry_reference": "20250818-19999517",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -4525,12 +4729,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250820-12342398",
+    "id": "20250820-12341722",
     "date": "2025-08-20",
-    "first_seen": "2025-08-21T03:00:19Z",
+    "first_seen": "2025-08-22T03:00:50Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250820-12342398",
+      "entry_reference": "20250820-12341722",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.02"
@@ -4575,12 +4779,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250821-75564497",
+    "id": "20250821-75564864",
     "date": "2025-08-21",
     "first_seen": "2025-08-22T03:00:50Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250821-75564497",
+      "entry_reference": "20250821-75564864",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.09"
@@ -4625,12 +4829,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250822-45897291",
+    "id": "20250822-45897250",
     "date": "2025-08-22",
-    "first_seen": "2025-08-23T03:00:31Z",
+    "first_seen": "2025-08-24T03:00:14Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250822-45897291",
+      "entry_reference": "20250822-45897250",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4529.76"
@@ -4677,12 +4881,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250822-45898262",
+    "id": "20250822-45898168",
     "date": "2025-08-22",
     "first_seen": "2025-08-23T03:00:31Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250822-45898262",
+      "entry_reference": "20250822-45898168",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.55"
@@ -4727,12 +4931,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250823-29120097",
+    "id": "20250823-29119513",
     "date": "2025-08-23",
     "first_seen": "2025-08-24T03:00:14Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250823-29120097",
+      "entry_reference": "20250823-29119513",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "25.64"
@@ -4777,12 +4981,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250826-33008187",
+    "id": "20250826-33007989",
     "date": "2025-08-26",
     "first_seen": "2025-08-27T03:00:07Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250826-33008187",
+      "entry_reference": "20250826-33007989",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.48"
@@ -4827,12 +5031,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250826-33008223",
+    "id": "20250826-33008371",
     "date": "2025-08-26",
     "first_seen": "2025-08-27T03:00:07Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250826-33008223",
+      "entry_reference": "20250826-33008371",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.25"
@@ -4877,12 +5081,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250901-27322931",
+    "id": "20250901-27322898",
     "date": "2025-09-01",
     "first_seen": "2025-09-02T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250901-27322931",
+      "entry_reference": "20250901-27322898",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -4928,12 +5132,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250901-27323915",
+    "id": "20250901-27323721",
     "date": "2025-09-01",
     "first_seen": "2025-09-02T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250901-27323915",
+      "entry_reference": "20250901-27323721",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.44"
@@ -4978,12 +5182,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250908-23434332",
+    "id": "20250908-23434443",
     "date": "2025-09-08",
-    "first_seen": "2025-09-10T03:00:33Z",
+    "first_seen": "2025-09-09T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250908-23434332",
+      "entry_reference": "20250908-23434443",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -5031,12 +5235,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250908-23434789",
+    "id": "20250908-23434782",
     "date": "2025-09-08",
     "first_seen": "2025-09-09T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250908-23434789",
+      "entry_reference": "20250908-23434782",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.69"
@@ -5081,12 +5285,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250910-37189604",
+    "id": "20250910-37190203",
     "date": "2025-09-10",
     "first_seen": "2025-09-11T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250910-37189604",
+      "entry_reference": "20250910-37190203",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.64"
@@ -5131,12 +5335,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250912-83634695",
+    "id": "20250912-83635014",
     "date": "2025-09-12",
     "first_seen": "2025-09-13T03:00:26Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250912-83634695",
+      "entry_reference": "20250912-83635014",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2717.85"
@@ -5183,12 +5387,62 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250916-16524600",
+    "id": "20250913-66856993",
+    "date": "2025-09-13",
+    "first_seen": "2025-09-14T03:00:07Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20250913-66856993",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "1849.00"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2025-09-13",
+      "value_date": "2025-09-13",
+      "transaction_date": "2025-09-13",
+      "creditor": {
+        "name": "Rijwielhandel Twijnstraat"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Rijwielhandel Twijnstraat UTRECHT NLD",
+        "Pasvolgnr 005 13-09-2025 16:40"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20250916-16524814",
     "date": "2025-09-16",
     "first_seen": "2025-09-17T03:00:04Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250916-16524600",
+      "entry_reference": "20250916-16524814",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "20.24"
@@ -5233,12 +5487,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250918-11410688",
+    "id": "20250918-11411352",
     "date": "2025-09-18",
     "first_seen": "2025-09-19T03:00:11Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250918-11410688",
+      "entry_reference": "20250918-11411352",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -5286,12 +5540,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250925-79599233",
+    "id": "20250925-79599977",
     "date": "2025-09-25",
     "first_seen": "2025-09-26T03:00:18Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250925-79599233",
+      "entry_reference": "20250925-79599977",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.19"
@@ -5336,12 +5590,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20250925-79599530",
+    "id": "20250925-79600842",
     "date": "2025-09-25",
     "first_seen": "2025-09-26T03:00:18Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20250925-79599530",
+      "entry_reference": "20250925-79600842",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "25.83"
@@ -5386,12 +5640,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251001-61716816",
+    "id": "20251001-61716449",
     "date": "2025-10-01",
     "first_seen": "2025-10-02T03:00:03Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251001-61716816",
+      "entry_reference": "20251001-61716449",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -5437,12 +5691,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251001-61717512",
+    "id": "20251001-61717018",
     "date": "2025-10-01",
-    "first_seen": "2025-10-02T03:00:03Z",
+    "first_seen": "2025-10-03T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251001-61717512",
+      "entry_reference": "20251001-61717018",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.60"
@@ -5487,12 +5741,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251006-57828439",
+    "id": "20251006-57828466",
     "date": "2025-10-06",
-    "first_seen": "2025-10-08T03:00:39Z",
+    "first_seen": "2025-10-07T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251006-57828439",
+      "entry_reference": "20251006-57828466",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -5540,12 +5794,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251007-53940431",
+    "id": "20251007-53940409",
     "date": "2025-10-07",
     "first_seen": "2025-10-08T03:00:39Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251007-53940431",
+      "entry_reference": "20251007-53940409",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.80"
@@ -5590,12 +5844,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251010-24125578",
+    "id": "20251010-24125936",
     "date": "2025-10-10",
     "first_seen": "2025-10-11T03:00:39Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251010-24125578",
+      "entry_reference": "20251010-24125936",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.26"
@@ -5640,12 +5894,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251013-74458851",
+    "id": "20251013-74458474",
     "date": "2025-10-13",
     "first_seen": "2025-10-14T03:00:44Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251013-74458851",
+      "entry_reference": "20251013-74458474",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1925.15"
@@ -5692,12 +5946,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251020-48532739",
+    "id": "20251020-48532877",
     "date": "2025-10-20",
     "first_seen": "2025-10-21T03:00:04Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251020-48532739",
+      "entry_reference": "20251020-48532877",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -5745,12 +5999,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251021-31755261",
+    "id": "20251021-31754856",
     "date": "2025-10-21",
     "first_seen": "2025-10-22T03:00:35Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251021-31755261",
+      "entry_reference": "20251021-31754856",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2038.39"
@@ -5797,12 +6051,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251021-31755593",
+    "id": "20251021-31755523",
     "date": "2025-10-21",
-    "first_seen": "2025-10-23T03:00:42Z",
+    "first_seen": "2025-10-22T03:00:35Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251021-31755593",
+      "entry_reference": "20251021-31755523",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.49"
@@ -5847,12 +6101,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251028-47786892",
+    "id": "20251028-47786157",
     "date": "2025-10-28",
     "first_seen": "2025-10-29T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251028-47786892",
+      "entry_reference": "20251028-47786157",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4303.27"
@@ -5899,12 +6153,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251028-47787754",
+    "id": "20251028-47786765",
     "date": "2025-10-28",
     "first_seen": "2025-10-29T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251028-47787754",
+      "entry_reference": "20251028-47786765",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2638.68"
@@ -5951,12 +6205,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251029-44497443",
+    "id": "20251029-44498155",
     "date": "2025-10-29",
     "first_seen": "2025-10-30T03:00:48Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251029-44497443",
+      "entry_reference": "20251029-44498155",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.84"
@@ -6001,12 +6255,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251031-78052606",
+    "id": "20251031-78052723",
     "date": "2025-10-31",
     "first_seen": "2025-11-01T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251031-78052606",
+      "entry_reference": "20251031-78052723",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.72"
@@ -6051,12 +6305,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251103-48385979",
+    "id": "20251103-48385659",
     "date": "2025-11-03",
     "first_seen": "2025-11-04T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251103-48385979",
+      "entry_reference": "20251103-48385659",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -6102,12 +6356,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251104-65163869",
+    "id": "20251104-65163202",
     "date": "2025-11-04",
     "first_seen": "2025-11-05T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251104-65163869",
+      "entry_reference": "20251104-65163202",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "144.58"
@@ -6152,12 +6406,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251106-18718888",
+    "id": "20251106-18718436",
     "date": "2025-11-06",
     "first_seen": "2025-11-07T03:00:46Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251106-18718888",
+      "entry_reference": "20251106-18718436",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -6205,12 +6459,57 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251106-18718920",
+    "id": "20251106-18719137",
     "date": "2025-11-06",
     "first_seen": "2025-11-07T03:00:46Z",
-    "revisions": [],
+    "revisions": [
+      {
+        "replaced_at": "2025-11-09T03:00:36Z",
+        "raw": {
+          "entry_reference": "20251106-18719137",
+          "transaction_amount": {
+            "currency": "EUR",
+            "amount": "8.95"
+          },
+          "credit_debit_indicator": "DBIT",
+          "status": "BOOK",
+          "booking_date": "2025-11-06",
+          "value_date": "2025-11-06",
+          "transaction_date": "2025-11-06",
+          "creditor": {
+            "name": "Lunchroom Het Werkhuis"
+          },
+          "creditor_account": null,
+          "creditor_agent": null,
+          "debtor": {
+            "name": "T. Bakker"
+          },
+          "debtor_account": {
+            "iban": "NL00BNKA0000000005"
+          },
+          "debtor_agent": null,
+          "bank_transaction_code": {
+            "description": "Betaalautomaat",
+            "code": "BEA",
+            "sub_code": null
+          },
+          "merchant_category_code": null,
+          "remittance_information": [
+            "Lunchroom Het Werkhuis UTRECHT NLD"
+          ],
+          "exchange_rate": null,
+          "balance_after_transaction": null,
+          "reference_number": null,
+          "reference_number_schema": null,
+          "debtor_account_additional_identification": null,
+          "creditor_account_additional_identification": null,
+          "note": null,
+          "transaction_id": null
+        }
+      }
+    ],
     "raw": {
-      "entry_reference": "20251106-18718920",
+      "entry_reference": "20251106-18719137",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.95"
@@ -6255,12 +6554,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251110-81376472",
+    "id": "20251110-81375892",
     "date": "2025-11-10",
-    "first_seen": "2025-11-11T03:00:48Z",
+    "first_seen": "2025-11-12T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251110-81376472",
+      "entry_reference": "20251110-81375892",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.50"
@@ -6305,12 +6604,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251111-18153537",
+    "id": "20251111-18153509",
     "date": "2025-11-11",
-    "first_seen": "2025-11-12T03:00:41Z",
+    "first_seen": "2025-11-13T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251111-18153537",
+      "entry_reference": "20251111-18153509",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.88"
@@ -6355,12 +6654,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251112-60709920",
+    "id": "20251112-60710480",
     "date": "2025-11-12",
     "first_seen": "2025-11-13T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251112-60709920",
+      "entry_reference": "20251112-60710480",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.43"
@@ -6405,12 +6704,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251113-77487935",
+    "id": "20251113-77488229",
     "date": "2025-11-13",
     "first_seen": "2025-11-14T03:00:03Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251113-77487935",
+      "entry_reference": "20251113-77488229",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.16"
@@ -6455,12 +6754,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251117-38819636",
+    "id": "20251117-38819272",
     "date": "2025-11-17",
     "first_seen": "2025-11-18T03:00:26Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251117-38819636",
+      "entry_reference": "20251117-38819272",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "22.91"
@@ -6505,12 +6804,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251118-56168902",
+    "id": "20251118-56168419",
     "date": "2025-11-18",
-    "first_seen": "2025-11-20T03:00:14Z",
+    "first_seen": "2025-11-19T03:00:07Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251118-56168902",
+      "entry_reference": "20251118-56168419",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -6558,12 +6857,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251119-39391372",
+    "id": "20251119-39390852",
     "date": "2025-11-19",
     "first_seen": "2025-11-20T03:00:14Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251119-39391372",
+      "entry_reference": "20251119-39390852",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.81"
@@ -6608,12 +6907,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251120-22613779",
+    "id": "20251120-22614131",
     "date": "2025-11-20",
     "first_seen": "2025-11-21T03:00:45Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251120-22613779",
+      "entry_reference": "20251120-22614131",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.24"
@@ -6658,12 +6957,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251122-69058497",
+    "id": "20251122-69058782",
     "date": "2025-11-22",
     "first_seen": "2025-11-23T03:00:33Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251122-69058497",
+      "entry_reference": "20251122-69058782",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "138.60"
@@ -6708,12 +7007,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251124-35503267",
+    "id": "20251124-35503671",
     "date": "2025-11-24",
     "first_seen": "2025-11-25T03:00:21Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251124-35503267",
+      "entry_reference": "20251124-35503671",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1698.66"
@@ -6760,12 +7059,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251126-30389543",
+    "id": "20251126-30390099",
     "date": "2025-11-26",
-    "first_seen": "2025-11-28T03:00:17Z",
+    "first_seen": "2025-11-27T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251126-30389543",
+      "entry_reference": "20251126-30390099",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.98"
@@ -6810,12 +7109,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251127-13612545",
+    "id": "20251127-13612310",
     "date": "2025-11-27",
     "first_seen": "2025-11-28T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251127-13612545",
+      "entry_reference": "20251127-13612310",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.05"
@@ -6860,12 +7159,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251128-76982194",
+    "id": "20251128-76981774",
     "date": "2025-11-28",
     "first_seen": "2025-11-29T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251128-76982194",
+      "entry_reference": "20251128-76981774",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.87"
@@ -6910,12 +7209,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251201-60203725",
+    "id": "20251201-60204449",
     "date": "2025-12-01",
-    "first_seen": "2025-12-03T03:00:12Z",
+    "first_seen": "2025-12-02T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251201-60203725",
+      "entry_reference": "20251201-60204449",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1930.27"
@@ -6961,12 +7260,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251202-64092028",
+    "id": "20251202-64091857",
     "date": "2025-12-02",
-    "first_seen": "2025-12-04T03:00:31Z",
+    "first_seen": "2025-12-03T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251202-64092028",
+      "entry_reference": "20251202-64091857",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.33"
@@ -7011,12 +7310,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251208-17794746",
+    "id": "20251208-17795004",
     "date": "2025-12-08",
     "first_seen": "2025-12-09T03:00:07Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251208-17794746",
+      "entry_reference": "20251208-17795004",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "72.59"
@@ -7064,12 +7363,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251209-81017385",
+    "id": "20251209-81016656",
     "date": "2025-12-09",
     "first_seen": "2025-12-10T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251209-81017385",
+      "entry_reference": "20251209-81016656",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.54"
@@ -7114,12 +7413,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251211-34572240",
+    "id": "20251211-34571785",
     "date": "2025-12-11",
     "first_seen": "2025-12-12T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251211-34572240",
+      "entry_reference": "20251211-34571785",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.05"
@@ -7164,12 +7463,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251212-30684528",
+    "id": "20251212-30684298",
     "date": "2025-12-12",
     "first_seen": "2025-12-13T03:00:33Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251212-30684528",
+      "entry_reference": "20251212-30684298",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.64"
@@ -7214,12 +7513,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251215-47461260",
+    "id": "20251215-47462066",
     "date": "2025-12-15",
     "first_seen": "2025-12-16T03:00:28Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251215-47461260",
+      "entry_reference": "20251215-47462066",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.54"
@@ -7264,12 +7563,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251217-26796203",
+    "id": "20251217-26795477",
     "date": "2025-12-17",
     "first_seen": "2025-12-18T03:00:31Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251217-26796203",
+      "entry_reference": "20251217-26795477",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2944.34"
@@ -7316,12 +7615,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251218-88885304",
+    "id": "20251218-88885116",
     "date": "2025-12-18",
     "first_seen": "2025-12-19T03:00:50Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251218-88885304",
+      "entry_reference": "20251218-88885116",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.95"
@@ -7369,12 +7668,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251221-59218412",
+    "id": "20251221-59218677",
     "date": "2025-12-21",
     "first_seen": "2025-12-22T03:00:07Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251221-59218412",
+      "entry_reference": "20251221-59218677",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "90.26"
@@ -7419,12 +7718,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251223-12773667",
+    "id": "20251223-12773745",
     "date": "2025-12-23",
-    "first_seen": "2025-12-24T03:00:19Z",
+    "first_seen": "2025-12-25T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251223-12773667",
+      "entry_reference": "20251223-12773745",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2378.12"
@@ -7471,12 +7770,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251224-29551017",
+    "id": "20251224-29551622",
     "date": "2025-12-24",
     "first_seen": "2025-12-25T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251224-29551017",
+      "entry_reference": "20251224-29551622",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.61"
@@ -7521,12 +7820,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251225-46328963",
+    "id": "20251225-46328699",
     "date": "2025-12-25",
-    "first_seen": "2025-12-26T03:00:33Z",
+    "first_seen": "2025-12-27T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251225-46328963",
+      "entry_reference": "20251225-46328699",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "74.88"
@@ -7571,12 +7870,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251226-34665016",
+    "id": "20251226-34664384",
     "date": "2025-12-26",
-    "first_seen": "2025-12-27T03:00:52Z",
+    "first_seen": "2025-12-28T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251226-34665016",
+      "entry_reference": "20251226-34664384",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "45.47"
@@ -7621,12 +7920,12 @@
   {
     "account": "bnka-tom",
     "source": "api",
-    "id": "20251229-12920556",
+    "id": "20251229-12920919",
     "date": "2025-12-29",
-    "first_seen": "2025-12-31T03:00:09Z",
+    "first_seen": "2025-12-30T03:00:28Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20251229-12920556",
+      "entry_reference": "20251229-12920919",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "59.61"

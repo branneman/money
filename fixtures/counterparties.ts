@@ -9,6 +9,8 @@ export const KNOWN_COUNTERPARTIES: readonly (string | RegExp)[] = [
   "M. Visser",
   "M. Visser en/of T. Bakker",
   "T. Bakker",
+  // Mila's parents, who gave her a gift
+  "H.J. Visser",
   // What a payment request between friends is booked under
   "INZ BETAALVERZOEK",
 
@@ -61,6 +63,7 @@ export const KNOWN_COUNTERPARTIES: readonly (string | RegExp)[] = [
   "P+R Westraven",
   "Parkeren Gemeente Utrecht",
   "Autobedrijf Van Dijk",
+  "Rijwielhandel Twijnstraat",
 
   // Grocers, as their terminals spell them
   "Albert Heijn 1411",
@@ -92,6 +95,9 @@ export const KNOWN_COUNTERPARTIES: readonly (string | RegExp)[] = [
   "HEMA EV143",
   "Intratuin Utrecht",
   "Blokker 392",
+  // The new kitchen, and who fitted it
+  "Keukenhuis Lunetten B.V.",
+  "Keukenmontage De Bilt V.O.F.",
 
   // Restaurants and takeaway
   "Restaurant De Zwaan",

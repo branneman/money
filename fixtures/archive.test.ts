@@ -7,7 +7,7 @@ import type { ArchiveRecord } from "@money/shared";
 import { readArchive } from "@money/shared/node";
 
 import { KNOWN_CARD_TEXTS, KNOWN_COUNTERPARTIES } from "./counterparties.ts";
-import { iso, utcDay } from "./dates.ts";
+import { iso, parts, utcDay } from "./dates.ts";
 import {
   ARCHIVE_DIR,
   buildArchive,
@@ -17,7 +17,8 @@ import {
   renderConfig,
 } from "./generate.ts";
 import { CLIENTS, TOM_BARS, TOM_BUFFER } from "./freelance.ts";
-import { BARS, EMPLOYERS, END, LOCKDOWNS, RESTAURANTS } from "./household.ts";
+import { BARS, EMPLOYERS, END, LOCKDOWNS, RESTAURANTS, simulate } from "./household.ts";
+import type { Posting } from "./household.ts";
 import { parseHash, verifyPassword } from "../server/src/auth/password.ts";
 import { serverConfigProblems } from "../server/src/people.ts";
 import { ACCOUNTS, CONFIG, importedAt, PEOPLE, SWITCH } from "./world.ts";
@@ -402,6 +403,22 @@ const monthsFrom = (first: string, last: string): string[] => {
 // The twelve complete months before the morning the screens treat as now.
 const TWELVE_MONTHS = monthsFrom("2025-10", "2026-09");
 
+// Money in less money out over each twelve months, from the twelfth month on: the gap
+// between the wall chart's two 12-month averages, twelve times over. They compare as their
+// sums do.
+const twelveMonthMargins = (inflow: readonly number[], outflow: readonly number[]): number[] =>
+  inflow
+    .slice(11)
+    .map((_, i) =>
+      inflow.slice(i, i + 12).reduce((sum, cents, j) => sum + cents - outflow[i + j], 0),
+    );
+
+const euros = (cents: number): string => `€${Math.round(cents / 100)}`;
+
+// The least each margin below may come to, in cents a month.
+const TOM_LAST_MARGIN = 15_000;
+const OURS_MARGIN = 15_000;
+
 const perMonth = (items: readonly (typeof shown)[number][], months: readonly string[]) =>
   months.map((month) =>
     items.filter((item) => item.date.startsWith(month)).reduce((sum, item) => sum + item.amount, 0),
@@ -459,15 +476,16 @@ test("Tom's money in and out cross", () => {
     tom.filter((item) => item.amount < 0),
     months,
   ).map((cents) => -cents);
-  // Two 12-month averages compare as their sums do.
-  const window = (cents: readonly number[], end: number): number =>
-    cents.slice(end - 11, end + 1).reduce((sum, c) => sum + c, 0);
-  const higher = new Set<number>();
-  for (let end = 11; end < months.length; end++) {
-    higher.add(Math.sign(window(inflow, end) - window(outflow, end)));
-  }
+  const higher = new Set(twelveMonthMargins(inflow, outflow).map(Math.sign));
   assert.ok(higher.has(1), "money in is never higher");
   assert.ok(higher.has(-1), "money out is never higher");
+  // Where his wall chart ends, the last averaged month, more comes in than goes out, by a
+  // margin a change elsewhere cannot use up unnoticed.
+  const last = twelveMonthMargins(inflow, outflow).at(-1) ?? 0;
+  assert.ok(
+    last >= 12 * TOM_LAST_MARGIN,
+    `money in is above money out in ${months.at(-1)} by only ${euros(last / 12)} a month`,
+  );
 });
 
 test("Tom never spends money he does not have", () => {
@@ -502,6 +520,101 @@ test("Tom's contribution comes from his own account", () => {
   assert.deepEqual(
     contributions.map((item) => item.date.slice(0, 7)),
     monthsFrom("2019-02", iso(END).slice(0, 7)),
+  );
+});
+
+const postings = simulate();
+const yearOf = (posting: Posting): number => parts(posting.day).y;
+
+test("the household's one-offs", () => {
+  const oneOffs = postings.filter((posting) => posting.event.oneOff === true);
+  const payments = (year: number, accounts: readonly AccountKey[]) =>
+    oneOffs.filter(
+      (posting) =>
+        yearOf(posting) === year && accounts.includes(posting.account) && posting.event.cents < 0,
+    );
+  const joint: AccountKey[] = ["bnka-joint", "bnkb-joint"];
+  assert.ok(
+    payments(2023, joint).some((posting) => posting.event.party === "Autobedrijf Van Dijk"),
+    "a car from the garage in 2023",
+  );
+  assert.ok(payments(2025, joint).length >= 2, "a kitchen in 2025");
+  assert.ok(
+    payments(2022, ["bnka-personal"]).some((posting) => posting.event.party === "Coolblue B.V."),
+    "Mila's laptop in 2022",
+  );
+  const gift = oneOffs.filter(
+    (posting) =>
+      yearOf(posting) === 2024 && posting.account === "bnka-personal" && posting.event.cents > 0,
+  );
+  assert.equal(gift.length, 1, "a gift from Mila's parent in 2024");
+  assert.match(gift[0].event.iban ?? "", /^NL00/);
+  assert.ok(payments(2025, ["bnka-tom"]).length > 0, "Tom's bike in 2025");
+  // A one-off is money that leaves or reaches the household, never a move between its own
+  // accounts.
+  const holders = new Set(Object.values(ACCOUNTS).map((account) => account.holder));
+  assert.ok(oneOffs.every((posting) => !holders.has(posting.event.party ?? "")));
+});
+
+test("the joint savings never go below zero", () => {
+  // The two savings accounts are one: the switch moves the balance from one to the other.
+  let balance = 0;
+  for (const posting of postings) {
+    if (posting.account !== "bnka-joint-savings" && posting.account !== "bnkb-joint-savings") {
+      continue;
+    }
+    balance += posting.event.cents;
+    assert.ok(balance >= 0, `the joint savings are overdrawn on ${iso(posting.day)}`);
+  }
+});
+
+// Ours as its wall chart counts it, approximately: over the accounts that Mila and Tom own
+// together, money in is everything credited from outside them, Mila's and Tom's own accounts
+// included, and money out is everything debited to outside them. Moves between them, and
+// the card's settlement, are left out. Unlike the chart, it also counts what no rule has
+// categorised yet.
+const oursMargins = (keep: (posting: Posting) => boolean) => {
+  const ours = new Set(
+    Object.entries(CONFIG.accounts)
+      .filter(([, account]) => account.owners?.toSorted().join("+") === "mila+tom")
+      .map(([key]) => key),
+  );
+  const ourIbans = new Set([...ours].flatMap((key) => CONFIG.accounts[key].iban ?? []));
+  const outside = postings.filter(
+    (posting) =>
+      ours.has(posting.account) &&
+      !(posting.event.iban !== null && ourIbans.has(posting.event.iban)) &&
+      posting.event.remittance[0] !== "Afrekening creditcard" &&
+      keep(posting),
+  );
+  const months = monthsFrom(iso(postings[0].day).slice(0, 7), TWELVE_MONTHS.at(-1) ?? "");
+  const sums = (sign: 1 | -1): number[] => {
+    const byMonth = Map.groupBy(
+      outside.filter((posting) => Math.sign(posting.event.cents) === sign),
+      (posting) => iso(posting.day).slice(0, 7),
+    );
+    return months.map((month) =>
+      (byMonth.get(month) ?? []).reduce((sum, posting) => sum + sign * posting.event.cents, 0),
+    );
+  };
+  return { months: months.slice(11), margins: twelveMonthMargins(sums(1), sums(-1)) };
+};
+
+test("Ours' averages cross with the one-offs, and not without them", () => {
+  const withOneOffs = oursMargins(() => true);
+  const crossed = withOneOffs.months.filter((_, i) => withOneOffs.margins[i] < 0);
+  assert.ok(crossed.length > 0, "money out is never higher with the one-offs");
+  assert.ok(
+    withOneOffs.margins.some((margin) => margin > 0),
+    "money in is never higher",
+  );
+
+  const without = oursMargins((posting) => posting.event.oneOff !== true);
+  const least = Math.min(...without.margins);
+  const at = without.months[without.margins.indexOf(least)];
+  assert.ok(
+    least >= 12 * OURS_MARGIN,
+    `without the one-offs, money in is above money out by only ${euros(least / 12)} a month in ${at}`,
   );
 });
 

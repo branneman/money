@@ -466,6 +466,13 @@ const fixedRules = (r: Rng, day: number): Event[] => {
       );
     }
   }
+  // Each saves toward the car, then the kitchen, straight into the joint savings.
+  if (due(day, 2) && day < SAVING_UNTIL) {
+    const line = day < CAR ? "Sparen auto" : "Sparen keuken";
+    for (const from of ["personal", "tom"] as const) {
+      events.push(...internal(day, from, "joint-savings", "standing", SAVING_TOWARD, [line]));
+    }
+  }
   if (day >= SWITCH) {
     if (due(day, 1))
       events.push(...internal(day, "personal", "second-personal", "standing", 15_000, ["Zakgeld"]));
@@ -475,6 +482,81 @@ const fixedRules = (r: Rng, day: number): Event[] => {
       );
   }
   return events;
+};
+
+// ---------------------------------------------------------------------------
+// One-offs
+// ---------------------------------------------------------------------------
+
+// What each of Mila and Tom puts into the joint savings a month, toward the car and then
+// the kitchen, until the kitchen is paid for.
+const SAVING_TOWARD = 25_000;
+const CAR = utcDay(2023, 3, 10);
+const KITCHEN = "Keukenhuis Lunetten B.V.";
+const FITTER = "Keukenmontage De Bilt V.O.F.";
+const SAVING_UNTIL = utcDay(2025, 5, 1);
+const PARENT = "H.J. Visser";
+const BIKE_SHOP = "Rijwielhandel Twijnstraat";
+
+// What the household bought, or was given, once. Each joint one is paid for from the joint
+// savings, moved to the joint account the day before. From a stream of randomness of their
+// own, so that they leave the other draws as they were.
+const oneOffs = (): Map<number, Event[]> => {
+  const r = makeRng(20230310);
+  const once = (event: Event): Event => ({ ...event, oneOff: true });
+  const invoice = (party: string, cents: number, lines: string[]): Event =>
+    once({
+      role: "joint",
+      kind: "transfer",
+      cents: -cents,
+      party,
+      iban: fakeIban(party),
+      remittance: lines,
+    });
+  const paid = (day: number, event: Event): [number, Event[]][] => [
+    [
+      day - 1,
+      internal(day - 1, "joint-savings", "joint", "transfer", -event.cents, [event.remittance[1]]),
+    ],
+    [day, [event]],
+  ];
+  const laptop = utcDay(2022, 9, 26);
+  const gift = utcDay(2024, 11, 20);
+  const bike = utcDay(2025, 9, 13);
+  const all: [number, Event[]][] = [
+    [laptop, [once(ideal(r, "personal", "Coolblue B.V.", 139_900, ["Bestelling 902341785"]))]],
+    ...paid(
+      CAR,
+      invoice("Autobedrijf Van Dijk", 1_895_000, [
+        "Factuur 2023-0187",
+        "Aankoop auto, inruil verrekend",
+      ]),
+    ),
+    [
+      gift,
+      [
+        once(
+          credit("personal", "transfer", PARENT, fakeIban(PARENT), 600_000, [
+            "Schenking",
+            "Liefs, papa en mama",
+          ]),
+        ),
+      ],
+    ],
+    ...paid(
+      utcDay(2025, 1, 17),
+      invoice(KITCHEN, 400_000, ["Order 25-0042", "Aanbetaling keuken"]),
+    ),
+    ...paid(
+      utcDay(2025, 3, 14),
+      invoice(KITCHEN, 1_425_000, ["Order 25-0042", "Restbetaling keuken bij levering"]),
+    ),
+    ...paid(utcDay(2025, 4, 11), invoice(FITTER, 264_000, ["Factuur 2025-031", "Montage keuken"])),
+    [bike, [once(card(r, bike, "tom", BIKE_SHOP, 184_900, { hours: [10, 17] }))]],
+  ];
+  const byDay = new Map<number, Event[]>();
+  for (const [day, events] of all) byDay.set(day, [...(byDay.get(day) ?? []), ...events]);
+  return byDay;
 };
 
 // ---------------------------------------------------------------------------
@@ -908,6 +990,7 @@ export const simulate = (): Posting[] => {
   balances["bnka-joint"] = 124_000;
   balances["bnka-tom"] = TOM_BUFFER;
   const tom = freelanceLife(20190301);
+  const once = oneOffs();
   const scheduled = new Map<number, Event[]>();
   const postings: Posting[] = [];
 
@@ -935,6 +1018,7 @@ export const simulate = (): Posting[] => {
       ...fixedRules(r, day),
       ...(trip ? tripRules(r, day, trip) : dailyRules(r, day, schedule)),
       ...tom(day, { lockdown: inLockdown(day), away: trip !== undefined }),
+      ...(once.get(day) ?? []),
     ];
     for (const event of events) post(day, event);
     for (const event of balancingRules(day, byRole(day))) post(day, event);

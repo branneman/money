@@ -2,7 +2,7 @@
   {
     "account": "bnka-joint-savings",
     "source": "import",
-    "id": "000000000000000013",
+    "id": "000000000000000169",
     "format": "account-export",
     "date": "2026-01-28",
     "first_seen": "2026-04-01T20:00:00Z",
@@ -10,7 +10,7 @@
     "raw": {
       "Account": "NL00BNKA0000000004",
       "Currency": "EUR",
-      "Sequence": "000000000000000013",
+      "Sequence": "000000000000000169",
       "Booked": "2026-01-28",
       "Value date": "2026-01-28",
       "Amount": "+1500,00",
@@ -27,7 +27,7 @@
   {
     "account": "bnka-joint-savings",
     "source": "import",
-    "id": "000000000000000014",
+    "id": "000000000000000170",
     "format": "account-export",
     "date": "2026-03-02",
     "first_seen": "2026-04-01T20:00:00Z",
@@ -35,7 +35,7 @@
     "raw": {
       "Account": "NL00BNKA0000000004",
       "Currency": "EUR",
-      "Sequence": "000000000000000014",
+      "Sequence": "000000000000000170",
       "Booked": "2026-03-02",
       "Value date": "2026-03-02",
       "Amount": "+1500,00",
@@ -52,7 +52,7 @@
   {
     "account": "bnka-joint-savings",
     "source": "import",
-    "id": "000000000000000015",
+    "id": "000000000000000171",
     "format": "account-export",
     "date": "2026-04-01",
     "first_seen": "2026-07-01T20:00:00Z",
@@ -60,10 +60,10 @@
     "raw": {
       "Account": "NL00BNKA0000000004",
       "Currency": "EUR",
-      "Sequence": "000000000000000015",
+      "Sequence": "000000000000000171",
       "Booked": "2026-04-01",
       "Value date": "2026-04-01",
-      "Amount": "-13884,55",
+      "Amount": "-12577,02",
       "Counterparty account": "NL00BNKB0000000004",
       "Counterparty": "M. Visser en/of T. Bakker",
       "Type": "ovb",
