@@ -2,7 +2,26 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100007919",
+    "id": "P000100625601",
+    "format": "card-export",
+    "date": "2021-01-09",
+    "first_seen": "2025-04-02T19:14:05Z",
+    "revisions": [],
+    "raw": {
+      "Card": "1001",
+      "Currency": "EUR",
+      "Reference": "P000100625601",
+      "Booked": "2021-01-09",
+      "Amount": "-13,99",
+      "Text": "NETFLIX.COM              AMSTERDAM NLD",
+      "Original amount": "",
+      "Original currency": ""
+    }
+  },
+  {
+    "account": "bnka-card",
+    "source": "import",
+    "id": "P000100633520",
     "format": "card-export",
     "date": "2021-01-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -10,7 +29,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100007919",
+      "Reference": "P000100633520",
       "Booked": "2021-01-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY PFC064046        STOCKHOLM SWE",
@@ -21,7 +40,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100015838",
+    "id": "P000100641439",
     "format": "card-export",
     "date": "2021-01-27",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -29,9 +48,9 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100015838",
+      "Reference": "P000100641439",
       "Booked": "2021-01-27",
-      "Amount": "+12,99",
+      "Amount": "+26,98",
       "Text": "Afrekening creditcard",
       "Original amount": "",
       "Original currency": ""
@@ -40,7 +59,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100023757",
+    "id": "P000100649358",
     "format": "card-export",
     "date": "2021-02-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -48,7 +67,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100023757",
+      "Reference": "P000100649358",
       "Booked": "2021-02-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -59,7 +78,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100031676",
+    "id": "P000100657277",
     "format": "card-export",
     "date": "2021-02-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -67,7 +86,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100031676",
+      "Reference": "P000100657277",
       "Booked": "2021-02-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY PFD040342        STOCKHOLM SWE",
@@ -78,7 +97,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100039595",
+    "id": "P000100665196",
     "format": "card-export",
     "date": "2021-03-01",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -86,7 +105,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100039595",
+      "Reference": "P000100665196",
       "Booked": "2021-03-01",
       "Amount": "+26,98",
       "Text": "Afrekening creditcard",
@@ -97,7 +116,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100047514",
+    "id": "P000100673115",
     "format": "card-export",
     "date": "2021-03-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -105,7 +124,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100047514",
+      "Reference": "P000100673115",
       "Booked": "2021-03-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -116,7 +135,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100055433",
+    "id": "P000100681034",
     "format": "card-export",
     "date": "2021-03-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -124,7 +143,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100055433",
+      "Reference": "P000100681034",
       "Booked": "2021-03-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY PF3A75F48        STOCKHOLM SWE",
@@ -135,7 +154,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100063352",
+    "id": "P000100688953",
     "format": "card-export",
     "date": "2021-03-29",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -143,7 +162,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100063352",
+      "Reference": "P000100688953",
       "Booked": "2021-03-29",
       "Amount": "+26,98",
       "Text": "Afrekening creditcard",
@@ -154,7 +173,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100071271",
+    "id": "P000100696872",
     "format": "card-export",
     "date": "2021-04-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -162,7 +181,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100071271",
+      "Reference": "P000100696872",
       "Booked": "2021-04-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -173,7 +192,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100079190",
+    "id": "P000100704791",
     "format": "card-export",
     "date": "2021-04-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -181,7 +200,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100079190",
+      "Reference": "P000100704791",
       "Booked": "2021-04-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY PF8A9A5BE        STOCKHOLM SWE",
@@ -192,7 +211,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100087109",
+    "id": "P000100712710",
     "format": "card-export",
     "date": "2021-04-27",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -200,7 +219,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100087109",
+      "Reference": "P000100712710",
       "Booked": "2021-04-27",
       "Amount": "+26,98",
       "Text": "Afrekening creditcard",
@@ -211,7 +230,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100095028",
+    "id": "P000100720629",
     "format": "card-export",
     "date": "2021-05-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -219,7 +238,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100095028",
+      "Reference": "P000100720629",
       "Booked": "2021-05-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -230,7 +249,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100102947",
+    "id": "P000100728548",
     "format": "card-export",
     "date": "2021-05-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -238,7 +257,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100102947",
+      "Reference": "P000100728548",
       "Booked": "2021-05-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY PF6B66E8B        STOCKHOLM SWE",
@@ -249,7 +268,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100110866",
+    "id": "P000100736467",
     "format": "card-export",
     "date": "2021-05-27",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -257,7 +276,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100110866",
+      "Reference": "P000100736467",
       "Booked": "2021-05-27",
       "Amount": "+26,98",
       "Text": "Afrekening creditcard",
@@ -268,7 +287,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100118785",
+    "id": "P000100744386",
     "format": "card-export",
     "date": "2021-06-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -276,7 +295,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100118785",
+      "Reference": "P000100744386",
       "Booked": "2021-06-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -287,7 +306,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100126704",
+    "id": "P000100752305",
     "format": "card-export",
     "date": "2021-06-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -295,7 +314,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100126704",
+      "Reference": "P000100752305",
       "Booked": "2021-06-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY PE59182EF        STOCKHOLM SWE",
@@ -306,7 +325,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100134623",
+    "id": "P000100760224",
     "format": "card-export",
     "date": "2021-06-28",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -314,7 +333,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100134623",
+      "Reference": "P000100760224",
       "Booked": "2021-06-28",
       "Amount": "+26,98",
       "Text": "Afrekening creditcard",
@@ -325,7 +344,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100142542",
+    "id": "P000100768143",
     "format": "card-export",
     "date": "2021-07-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -333,7 +352,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100142542",
+      "Reference": "P000100768143",
       "Booked": "2021-07-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -344,7 +363,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100150461",
+    "id": "P000100776062",
     "format": "card-export",
     "date": "2021-07-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -352,7 +371,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100150461",
+      "Reference": "P000100776062",
       "Booked": "2021-07-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY P3E17FB75        STOCKHOLM SWE",
@@ -363,7 +382,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100158380",
+    "id": "P000100783981",
     "format": "card-export",
     "date": "2021-07-27",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -371,7 +390,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100158380",
+      "Reference": "P000100783981",
       "Booked": "2021-07-27",
       "Amount": "+26,98",
       "Text": "Afrekening creditcard",
@@ -382,7 +401,26 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100166299",
+    "id": "P000100791900",
+    "format": "card-export",
+    "date": "2021-08-07",
+    "first_seen": "2025-04-02T19:14:05Z",
+    "revisions": [],
+    "raw": {
+      "Card": "1001",
+      "Currency": "EUR",
+      "Reference": "P000100791900",
+      "Booked": "2021-08-07",
+      "Amount": "-39,47",
+      "Text": "Strandpaviljoen Paal 17  DE KOOG NLD",
+      "Original amount": "",
+      "Original currency": ""
+    }
+  },
+  {
+    "account": "bnka-card",
+    "source": "import",
+    "id": "P000100799819",
     "format": "card-export",
     "date": "2021-08-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -390,7 +428,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100166299",
+      "Reference": "P000100799819",
       "Booked": "2021-08-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -401,17 +439,17 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100174218",
+    "id": "P000100807738",
     "format": "card-export",
-    "date": "2021-08-09",
+    "date": "2021-08-14",
     "first_seen": "2025-04-02T19:14:05Z",
     "revisions": [],
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100174218",
-      "Booked": "2021-08-09",
-      "Amount": "-6,61",
+      "Reference": "P000100807738",
+      "Booked": "2021-08-14",
+      "Amount": "-14,34",
       "Text": "IJssalon Labora          DE KOOG NLD",
       "Original amount": "",
       "Original currency": ""
@@ -420,7 +458,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100182137",
+    "id": "P000100815657",
     "format": "card-export",
     "date": "2021-08-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -428,7 +466,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100182137",
+      "Reference": "P000100815657",
       "Booked": "2021-08-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY PBD0BF76F        STOCKHOLM SWE",
@@ -439,7 +477,83 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100190056",
+    "id": "P000100823576",
+    "format": "card-export",
+    "date": "2021-08-17",
+    "first_seen": "2025-04-02T19:14:05Z",
+    "revisions": [],
+    "raw": {
+      "Card": "1001",
+      "Currency": "EUR",
+      "Reference": "P000100823576",
+      "Booked": "2021-08-17",
+      "Amount": "-11,14",
+      "Text": "IJssalon Labora          DE KOOG NLD",
+      "Original amount": "",
+      "Original currency": ""
+    }
+  },
+  {
+    "account": "bnka-card",
+    "source": "import",
+    "id": "P000100831495",
+    "format": "card-export",
+    "date": "2021-08-18",
+    "first_seen": "2025-04-02T19:14:05Z",
+    "revisions": [],
+    "raw": {
+      "Card": "1001",
+      "Currency": "EUR",
+      "Reference": "P000100831495",
+      "Booked": "2021-08-18",
+      "Amount": "-42,92",
+      "Text": "TESO Bootdienst          DE KOOG NLD",
+      "Original amount": "",
+      "Original currency": ""
+    }
+  },
+  {
+    "account": "bnka-card",
+    "source": "import",
+    "id": "P000100839414",
+    "format": "card-export",
+    "date": "2021-08-19",
+    "first_seen": "2025-04-02T19:14:05Z",
+    "revisions": [],
+    "raw": {
+      "Card": "1001",
+      "Currency": "EUR",
+      "Reference": "P000100839414",
+      "Booked": "2021-08-19",
+      "Amount": "-15,16",
+      "Text": "IJssalon Labora          DE KOOG NLD",
+      "Original amount": "",
+      "Original currency": ""
+    }
+  },
+  {
+    "account": "bnka-card",
+    "source": "import",
+    "id": "P000100847333",
+    "format": "card-export",
+    "date": "2021-08-20",
+    "first_seen": "2025-04-02T19:14:05Z",
+    "revisions": [],
+    "raw": {
+      "Card": "1001",
+      "Currency": "EUR",
+      "Reference": "P000100847333",
+      "Booked": "2021-08-20",
+      "Amount": "-17,50",
+      "Text": "IJssalon Labora          DE KOOG NLD",
+      "Original amount": "",
+      "Original currency": ""
+    }
+  },
+  {
+    "account": "bnka-card",
+    "source": "import",
+    "id": "P000100855252",
     "format": "card-export",
     "date": "2021-08-27",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -447,9 +561,9 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100190056",
+      "Reference": "P000100855252",
       "Booked": "2021-08-27",
-      "Amount": "+33,59",
+      "Amount": "+167,51",
       "Text": "Afrekening creditcard",
       "Original amount": "",
       "Original currency": ""
@@ -458,7 +572,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100197975",
+    "id": "P000100863171",
     "format": "card-export",
     "date": "2021-09-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -466,7 +580,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100197975",
+      "Reference": "P000100863171",
       "Booked": "2021-09-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -477,7 +591,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100205894",
+    "id": "P000100871090",
     "format": "card-export",
     "date": "2021-09-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -485,7 +599,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100205894",
+      "Reference": "P000100871090",
       "Booked": "2021-09-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY P3C2702D9        STOCKHOLM SWE",
@@ -496,7 +610,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100213813",
+    "id": "P000100879009",
     "format": "card-export",
     "date": "2021-09-27",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -504,7 +618,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100213813",
+      "Reference": "P000100879009",
       "Booked": "2021-09-27",
       "Amount": "+26,98",
       "Text": "Afrekening creditcard",
@@ -515,7 +629,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100221732",
+    "id": "P000100886928",
     "format": "card-export",
     "date": "2021-10-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -523,7 +637,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100221732",
+      "Reference": "P000100886928",
       "Booked": "2021-10-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -534,7 +648,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100229651",
+    "id": "P000100894847",
     "format": "card-export",
     "date": "2021-10-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -542,7 +656,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100229651",
+      "Reference": "P000100894847",
       "Booked": "2021-10-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY P28A7BCDF        STOCKHOLM SWE",
@@ -553,7 +667,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100237570",
+    "id": "P000100902766",
     "format": "card-export",
     "date": "2021-10-27",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -561,7 +675,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100237570",
+      "Reference": "P000100902766",
       "Booked": "2021-10-27",
       "Amount": "+26,98",
       "Text": "Afrekening creditcard",
@@ -572,7 +686,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100245489",
+    "id": "P000100910685",
     "format": "card-export",
     "date": "2021-11-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -580,7 +694,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100245489",
+      "Reference": "P000100910685",
       "Booked": "2021-11-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -591,7 +705,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100253408",
+    "id": "P000100918604",
     "format": "card-export",
     "date": "2021-11-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -599,7 +713,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100253408",
+      "Reference": "P000100918604",
       "Booked": "2021-11-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY PABA03C53        STOCKHOLM SWE",
@@ -610,7 +724,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100261327",
+    "id": "P000100926523",
     "format": "card-export",
     "date": "2021-11-29",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -618,7 +732,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100261327",
+      "Reference": "P000100926523",
       "Booked": "2021-11-29",
       "Amount": "+26,98",
       "Text": "Afrekening creditcard",
@@ -629,7 +743,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100269246",
+    "id": "P000100934442",
     "format": "card-export",
     "date": "2021-12-09",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -637,7 +751,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100269246",
+      "Reference": "P000100934442",
       "Booked": "2021-12-09",
       "Amount": "-13,99",
       "Text": "NETFLIX.COM              AMSTERDAM NLD",
@@ -648,7 +762,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100277165",
+    "id": "P000100942361",
     "format": "card-export",
     "date": "2021-12-17",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -656,7 +770,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100277165",
+      "Reference": "P000100942361",
       "Booked": "2021-12-17",
       "Amount": "-12,99",
       "Text": "SPOTIFY PA9997D68        STOCKHOLM SWE",
@@ -667,7 +781,7 @@
   {
     "account": "bnka-card",
     "source": "import",
-    "id": "P000100285084",
+    "id": "P000100950280",
     "format": "card-export",
     "date": "2021-12-27",
     "first_seen": "2025-04-02T19:14:05Z",
@@ -675,7 +789,7 @@
     "raw": {
       "Card": "1001",
       "Currency": "EUR",
-      "Reference": "P000100285084",
+      "Reference": "P000100950280",
       "Booked": "2021-12-27",
       "Amount": "+26,98",
       "Text": "Afrekening creditcard",

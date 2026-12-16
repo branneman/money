@@ -132,8 +132,23 @@ export const KNOWN_COUNTERPARTIES: readonly (string | RegExp)[] = [
   "Eurocamp Travel B.V.",
   "Novasol A/S",
   "Sykes Cottages Ltd",
+  "Vacansoleil Camping Holidays B.V.",
+  "Roompot Vakanties B.V.",
 
-  // On holiday: the Netherlands
+  // On holiday: Spain
+  "MERCADONA",
+  "CONDIS",
+  "FORN DE PA SANT JORDI",
+  "RESTAURANT CAN PEP",
+  "REPSOL",
+  "AUTOPISTAS AP7",
+  // The Netherlands: Limburg
+  "Plus Valkenburg",
+  "Brasserie De Geul",
+  "Kabelbaan Valkenburg",
+  "Fietsverhuur Heuvelland",
+  "Vlaaierij Valkenburg",
+  // The Netherlands: Texel
   "Jumbo De Koog",
   "Strandpaviljoen Paal 17",
   "TESO Bootdienst",
@@ -191,6 +206,8 @@ export const KNOWN_CARD_TEXTS: readonly (string | RegExp)[] = [
   // Card purchases on holiday: a merchant, padded, the place and the country. Which
   // merchants the card happens to visit is the generator's draw, so each holiday is one
   // pattern.
+  /^(MERCADONA|CONDIS|FORN DE PA SANT JORDI|RESTAURANT CAN PEP|REPSOL|AUTOPISTAS AP7) {2,}L ESTARTIT ESP$/,
+  /^(Plus Valkenburg|Brasserie De Geul|Kabelbaan Valkenburg|Fietsverhuur Heuvelland|Vlaaierij Valkenburg) {2,}VALKENBURG NLD$/,
   /^(Jumbo De Koog|Strandpaviljoen Paal 17|TESO Bootdienst|Fietsverhuur Kikkert|IJssalon Labora) {2,}DE KOOG NLD$/,
   /^(CARREFOUR MARKET|E\.LECLERC|BOULANGERIE DU PONT|RESTAURANT LE CHARABIA|TOTALENERGIES|APRR AUTOROUTE) {2,}VALLON PONT D ARC FRA$/,
   /^(SUPERBRUGSEN|NETTO|SKAGEN FISKERESTAURANT|CIRCLE K|BAGERIET) {2,}SKAGEN DNK$/,

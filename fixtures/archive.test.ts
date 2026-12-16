@@ -16,7 +16,7 @@ import {
   renderArchive,
   renderConfig,
 } from "./generate.ts";
-import { END } from "./household.ts";
+import { BARS, END, LOCKDOWNS, RESTAURANTS } from "./household.ts";
 import { parseHash, verifyPassword } from "../server/src/auth/password.ts";
 import { serverConfigProblems } from "../server/src/people.ts";
 import { ACCOUNTS, CONFIG, importedAt, PEOPLE, SWITCH } from "./world.ts";
@@ -327,6 +327,53 @@ test("the archive contains the cases the app has to handle", () => {
     record.first_seen.slice(0, 10),
   );
   assert.ok(!firstSeen.has("2025-07-08"), "a night without a sync");
+});
+
+test("the history starts on 12 January 2019", () => {
+  // Mid-month on purpose: the first month is a partial one. The first booking is on the
+  // start day or soon after it.
+  const first = shown[0].date;
+  assert.ok(first >= "2019-01-12" && first <= "2019-01-31", `starts on ${first}`);
+});
+
+// A card payment's first line of text ends in the country it was paid in.
+const countryOf = (item: (typeof shown)[number]): string | null => {
+  const isCard =
+    item.code?.toUpperCase() === "BEA" ||
+    ACCOUNTS[item.account as AccountKey].format === "card-export";
+  return isCard ? (/ ([A-Z]{3})$/.exec(item.description.split("\n")[0])?.[1] ?? null) : null;
+};
+
+test("2020 has no card payment abroad", () => {
+  // The music subscription is billed from Stockholm every month, wherever the household is.
+  const abroad = (year: string) =>
+    shown.filter(
+      (item) =>
+        item.date.startsWith(year) &&
+        !item.description.startsWith("SPOTIFY ") &&
+        (countryOf(item) ?? "NLD") !== "NLD",
+    );
+  assert.ok(abroad("2019").length > 10, "2019's trip abroad");
+  assert.deepEqual(
+    abroad("2020").map((item) => `${item.date} ${item.description}`),
+    [],
+  );
+});
+
+test("restaurants and bars take nothing during the lockdowns", () => {
+  const goingOut = new Set<string>([...RESTAURANTS, ...BARS]);
+  const inLockdown = (date: string): boolean =>
+    LOCKDOWNS.some(([from, to]) => date >= iso(from) && date <= iso(to));
+  const out = shown.filter(
+    (item) => item.counterparty_name !== null && goingOut.has(item.counterparty_name),
+  );
+  assert.ok(out.length > 100, `only ${out.length} payments to restaurants and bars`);
+  assert.deepEqual(
+    out
+      .filter((item) => inLockdown(item.date))
+      .map((item) => `${item.date} ${item.counterparty_name}`),
+    [],
+  );
 });
 
 test("the configuration satisfies the server", () => {

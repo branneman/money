@@ -122,7 +122,16 @@
       "id": "r-holiday001",
       "name": "Holiday homes",
       "category": "c-holiday01",
-      "match": { "counterparty_contains": ["Landal", "Eurocamp", "Novasol", "Sykes Cottages"] }
+      "match": {
+        "counterparty_contains": [
+          "Landal",
+          "Eurocamp",
+          "Novasol",
+          "Sykes Cottages",
+          "Vacansoleil",
+          "Roompot"
+        ]
+      }
     },
     {
       "id": "r-eatout0001",

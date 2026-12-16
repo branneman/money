@@ -27,8 +27,16 @@ export type ExchangeRate = {
 // The world
 // ---------------------------------------------------------------------------
 
-export const START = utcDay(2021, 1, 12);
+export const START = utcDay(2019, 1, 12);
 export const END = utcDay(2026, 10, 6);
+
+// The two lockdowns: restaurants and bars are closed, and takeaway is ordered more often.
+export const LOCKDOWNS: readonly (readonly [number, number])[] = [
+  [utcDay(2020, 3, 15), utcDay(2020, 5, 31)],
+  [utcDay(2020, 10, 14), utcDay(2021, 6, 4)],
+];
+const inLockdown = (day: number): boolean =>
+  LOCKDOWNS.some(([from, to]) => day >= from && day <= to);
 
 // The morning after the fixtures' last night, 07:30 UTC, in ms: the instant the screens
 // treat as now, which dates what they show from today, such as this year's totals.
@@ -227,6 +235,8 @@ const indexed = (baseCents: number, year: number, yearlyRate: number): number =>
 // ---------------------------------------------------------------------------
 
 const SALARY: Record<number, number> = {
+  2019: 296_380,
+  2020: 304_615,
   2021: 312_044,
   2022: 321_407,
   2023: 343_890,
@@ -236,6 +246,8 @@ const SALARY: Record<number, number> = {
 };
 const JOB_CHANGE = utcDay(2024, 3, 1);
 const HEALTH_PREMIUM: Record<number, number> = {
+  2019: 23_160,
+  2020: 23_940,
   2021: 24_750,
   2022: 25_590,
   2023: 27_780,
@@ -244,6 +256,8 @@ const HEALTH_PREMIUM: Record<number, number> = {
   2026: 32_610,
 };
 const ENERGY_ADVANCE: Record<number, number> = {
+  2019: 13_400,
+  2020: 13_750,
   2021: 14_200,
   2022: 18_900,
   2023: 26_500,
@@ -252,6 +266,10 @@ const ENERGY_ADVANCE: Record<number, number> = {
   2026: 18_100,
 };
 const GYM_START = utcDay(2021, 6, 7);
+// From the first lockdown to the end of 2021, Mila works from home: fewer lunches out and
+// fewer train journeys.
+const HOME_WORKING = [utcDay(2020, 3, 15), utcDay(2021, 12, 31)] as const;
+const worksFromHome = (day: number): boolean => day >= HOME_WORKING[0] && day <= HOME_WORKING[1];
 
 type Trip = {
   start: number;
@@ -265,6 +283,40 @@ type Trip = {
 };
 
 const TRIPS: readonly Trip[] = [
+  {
+    start: utcDay(2019, 7, 20),
+    days: 14,
+    country: "ESP",
+    city: "L ESTARTIT",
+    currency: "EUR",
+    unitsPerEuro: 1,
+    operator: "Vacansoleil Camping Holidays B.V.",
+    merchants: [
+      ["MERCADONA", 15, 120],
+      ["CONDIS", 8, 60],
+      ["FORN DE PA SANT JORDI", 3, 14],
+      ["RESTAURANT CAN PEP", 28, 95],
+      ["REPSOL", 45, 90],
+      ["AUTOPISTAS AP7", 8, 40],
+    ],
+  },
+  // No trip abroad in 2020: a week in the south of the Netherlands instead.
+  {
+    start: utcDay(2020, 8, 8),
+    days: 7,
+    country: "NLD",
+    city: "VALKENBURG",
+    currency: "EUR",
+    unitsPerEuro: 1,
+    operator: "Roompot Vakanties B.V.",
+    merchants: [
+      ["Plus Valkenburg", 12, 85],
+      ["Brasserie De Geul", 25, 80],
+      ["Kabelbaan Valkenburg", 15, 40],
+      ["Fietsverhuur Heuvelland", 18, 55],
+      ["Vlaaierij Valkenburg", 5, 22],
+    ],
+  },
   {
     start: utcDay(2021, 8, 7),
     days: 14,
@@ -425,7 +477,7 @@ const fixedRules = (r: Rng, day: number): Event[] => {
   }
   if (due(day, 5)) {
     events.push(
-      debit("personal", "NS Groep iz NS Reizigers", r.cents(15, y === 2021 ? 60 : 170), [
+      debit("personal", "NS Groep iz NS Reizigers", r.cents(15, worksFromHome(day) ? 60 : 170), [
         `NS Flex factuur ${period}`,
       ]),
     );
@@ -555,7 +607,7 @@ const fixedRules = (r: Rng, day: number): Event[] => {
       ]),
     );
   }
-  if (m === 3 && due(day, 14) && y > 2021) {
+  if (m === 3 && due(day, 14) && y > parts(START).y) {
     const settlement = (hash(`energy:${y}`) % 75_000) - 30_000;
     const lines = [`Jaarafrekening ${y - 1}`, "Stroom en gas"];
     const supplier = "Vattenfall Sales Nederland N.V.";
@@ -647,7 +699,7 @@ const HOME = [
   "Intratuin Utrecht",
   "Blokker 392",
 ] as const;
-const RESTAURANTS = [
+export const RESTAURANTS = [
   "Restaurant De Zwaan",
   "Pizzeria Il Pozzo",
   "Eetcafe De Poort",
@@ -663,7 +715,7 @@ const LUNCH = [
   "Broodje Ben",
   "SumUp *Soepkar",
 ] as const;
-const BARS = [
+export const BARS = [
   "Cafe De Zaak",
   "Kafe Belgie",
   "Stadsbrouwerij Oproer",
@@ -756,14 +808,15 @@ const dailyRules = (r: Rng, day: number, schedule: Schedule): Event[] => {
     );
   if (r.chance(0.045 * festive))
     events.push(card(r, day, "joint", r.pick(HOME), r.cents(6 * prices, 190 * prices)));
-  if (r.chance(wd >= 5 ? 0.12 : 0.04)) {
+  const lockdown = inLockdown(day);
+  if (r.chance(lockdown ? 0 : wd >= 5 ? 0.12 : 0.04)) {
     events.push(
       card(r, day, "joint", r.pick(RESTAURANTS), r.cents(28 * prices, 115 * prices), {
         hours: [18, 22],
       }),
     );
   }
-  if (r.chance(wd === 0 || wd >= 5 ? 0.09 : 0.03)) {
+  if (r.chance((wd === 0 || wd >= 5 ? 0.09 : 0.03) * (lockdown ? 2 : 1))) {
     events.push(
       ideal(r, "joint", "Thuisbezorgd.nl via Takeaway.com", r.cents(19 * prices, 48 * prices), [
         "Thuisbezorgd.nl bestelling",
@@ -803,7 +856,7 @@ const dailyRules = (r: Rng, day: number, schedule: Schedule): Event[] => {
   }
 
   // Personal account
-  if (workday && r.chance(y === 2021 ? 0.15 : 0.5)) {
+  if (workday && r.chance(worksFromHome(day) ? 0.15 : 0.5)) {
     const canteen = day < JOB_CHANGE ? "Bedrijfsrestaurant Noordkade" : "Kantine Erfgoedhuis";
     const place = r.chance(0.4) ? canteen : r.pick(LUNCH);
     const lunch = card(r, day, "personal", place, r.cents(2.8 * prices, 13 * prices), {
@@ -813,7 +866,7 @@ const dailyRules = (r: Rng, day: number, schedule: Schedule): Event[] => {
     // Two purchases that look exactly alike on the same day are still two purchases.
     if (r.chance(0.05)) events.push({ ...lunch, remittance: [...lunch.remittance] });
   }
-  if (r.chance(wd >= 5 ? 0.22 : 0.06)) {
+  if (r.chance(lockdown ? 0 : wd >= 5 ? 0.22 : 0.06)) {
     events.push(
       card(r, day, "personal", r.pick(BARS), r.cents(6 * prices, 62 * prices), { hours: [17, 23] }),
     );

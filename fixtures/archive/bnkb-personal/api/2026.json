@@ -2,12 +2,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260401-58881167",
+    "id": "20260401-58881125",
     "date": "2026-04-01",
-    "first_seen": "2026-04-03T03:00:44Z",
+    "first_seen": "2026-04-02T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260401-58881167",
+      "entry_reference": "20260401-58881125",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -53,12 +53,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260402-75658404",
+    "id": "20260402-75658907",
     "date": "2026-04-02",
     "first_seen": "2026-04-03T03:00:44Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260402-75658404",
+      "entry_reference": "20260402-75658907",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -104,21 +104,21 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260405-45991770",
-    "date": "2026-04-05",
-    "first_seen": "2026-04-06T03:00:39Z",
+    "id": "20260403-12436521",
+    "date": "2026-04-03",
+    "first_seen": "2026-04-04T03:00:25Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260405-45991770",
+      "entry_reference": "20260403-12436521",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "3.64"
+        "amount": "4.29"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
-      "booking_date": "2026-04-05",
-      "value_date": "2026-04-05",
-      "transaction_date": "2026-04-04",
+      "booking_date": "2026-04-03",
+      "value_date": "2026-04-03",
+      "transaction_date": "2026-04-03",
       "creditor": {
         "name": "Bakker Bart 214"
       },
@@ -139,7 +139,7 @@
       "merchant_category_code": null,
       "remittance_information": [
         "Bakker Bart 214 UTRECHT NLD",
-        "Pasvolgnr 004 04-04-2026 18:00"
+        "Pasvolgnr 004 03-04-2026 18:21"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -154,23 +154,23 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260408-75806123",
-    "date": "2026-04-08",
-    "first_seen": "2026-04-09T03:00:03Z",
+    "id": "20260404-29214554",
+    "date": "2026-04-04",
+    "first_seen": "2026-04-05T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260408-75806123",
+      "entry_reference": "20260404-29214554",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "8.27"
+        "amount": "3.58"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
-      "booking_date": "2026-04-08",
-      "value_date": "2026-04-08",
-      "transaction_date": "2026-04-08",
+      "booking_date": "2026-04-04",
+      "value_date": "2026-04-04",
+      "transaction_date": "2026-04-04",
       "creditor": {
-        "name": "Broodje Ben"
+        "name": "SumUp *Soepkar"
       },
       "creditor_account": null,
       "creditor_agent": null,
@@ -188,8 +188,8 @@
       },
       "merchant_category_code": null,
       "remittance_information": [
-        "Broodje Ben UTRECHT NLD",
-        "Pasvolgnr 004 08-04-2026 18:08"
+        "SumUp *Soepkar UTRECHT NLD",
+        "Pasvolgnr 004 04-04-2026 19:10"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -204,23 +204,23 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260425-87617398",
-    "date": "2026-04-25",
-    "first_seen": "2026-04-26T03:00:03Z",
+    "id": "20260410-42250228",
+    "date": "2026-04-10",
+    "first_seen": "2026-04-11T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260425-87617398",
+      "entry_reference": "20260410-42250228",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "4.45"
+        "amount": "11.23"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
-      "booking_date": "2026-04-25",
-      "value_date": "2026-04-25",
-      "transaction_date": "2026-04-25",
+      "booking_date": "2026-04-10",
+      "value_date": "2026-04-10",
+      "transaction_date": "2026-04-09",
       "creditor": {
-        "name": "Koffiebar De Ontmoeting"
+        "name": "SumUp *Soepkar"
       },
       "creditor_account": null,
       "creditor_agent": null,
@@ -238,8 +238,8 @@
       },
       "merchant_category_code": null,
       "remittance_information": [
-        "Koffiebar De Ontmoeting UTRECHT NLD",
-        "Pasvolgnr 004 25-04-2026 09:15"
+        "SumUp *Soepkar UTRECHT NLD",
+        "Pasvolgnr 004 09-04-2026 19:32"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -254,12 +254,62 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260501-41319340",
+    "id": "20260420-16618592",
+    "date": "2026-04-20",
+    "first_seen": "2026-04-21T03:00:50Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260420-16618592",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "6.05"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-20",
+      "value_date": "2026-04-20",
+      "transaction_date": "2026-04-20",
+      "creditor": {
+        "name": "SumUp *Soepkar"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKB0000000001"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "SumUp *Soepkar UTRECHT NLD",
+        "Pasvolgnr 004 20-04-2026 19:29"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnkb-personal",
+    "source": "api",
+    "id": "20260501-41319274",
     "date": "2026-05-01",
     "first_seen": "2026-05-02T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260501-41319340",
+      "entry_reference": "20260501-41319274",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -305,12 +355,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260504-58097257",
+    "id": "20260504-58096801",
     "date": "2026-05-04",
     "first_seen": "2026-05-05T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260504-58097257",
+      "entry_reference": "20260504-58096801",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -356,21 +406,21 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260508-52173133",
+    "id": "20260508-52172520",
     "date": "2026-05-08",
     "first_seen": "2026-05-10T03:00:45Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260508-52173133",
+      "entry_reference": "20260508-52172520",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "9.08"
+        "amount": "11.82"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
       "booking_date": "2026-05-08",
       "value_date": "2026-05-08",
-      "transaction_date": "2026-05-08",
+      "transaction_date": "2026-05-07",
       "creditor": {
         "name": "Koffiebar De Ontmoeting"
       },
@@ -391,7 +441,7 @@
       "merchant_category_code": null,
       "remittance_information": [
         "Koffiebar De Ontmoeting UTRECHT NLD",
-        "Pasvolgnr 004 08-05-2026 20:14"
+        "Pasvolgnr 004 07-05-2026 19:44"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -406,23 +456,23 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260512-65062515",
-    "date": "2026-05-12",
-    "first_seen": "2026-05-13T03:00:38Z",
+    "id": "20260515-89615797",
+    "date": "2026-05-15",
+    "first_seen": "2026-05-16T03:00:35Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260512-65062515",
+      "entry_reference": "20260515-89615797",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "4.02"
+        "amount": "14.52"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
-      "booking_date": "2026-05-12",
-      "value_date": "2026-05-12",
-      "transaction_date": "2026-05-12",
+      "booking_date": "2026-05-15",
+      "value_date": "2026-05-15",
+      "transaction_date": "2026-05-15",
       "creditor": {
-        "name": "SumUp *Soepkar"
+        "name": "AH to go 5802"
       },
       "creditor_account": null,
       "creditor_agent": null,
@@ -440,8 +490,8 @@
       },
       "merchant_category_code": null,
       "remittance_information": [
-        "SumUp *Soepkar UTRECHT NLD",
-        "Pasvolgnr 004 12-05-2026 09:42"
+        "AH to go 5802 UTRECHT NLD",
+        "Pasvolgnr 004 15-05-2026 19:12"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -456,21 +506,21 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260520-85874797",
-    "date": "2026-05-20",
-    "first_seen": "2026-05-21T03:00:17Z",
+    "id": "20260521-69097174",
+    "date": "2026-05-21",
+    "first_seen": "2026-05-22T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260520-85874797",
+      "entry_reference": "20260521-69097174",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "6.09"
+        "amount": "9.53"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
-      "booking_date": "2026-05-20",
-      "value_date": "2026-05-20",
-      "transaction_date": "2026-05-20",
+      "booking_date": "2026-05-21",
+      "value_date": "2026-05-21",
+      "transaction_date": "2026-05-21",
       "creditor": {
         "name": "Broodje Ben"
       },
@@ -491,7 +541,7 @@
       "merchant_category_code": null,
       "remittance_information": [
         "Broodje Ben UTRECHT NLD",
-        "Pasvolgnr 004 20-05-2026 19:41"
+        "Pasvolgnr 004 21-05-2026 13:23"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -506,12 +556,162 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260601-42276685",
+    "id": "20260523-35542511",
+    "date": "2026-05-23",
+    "first_seen": "2026-05-24T03:00:24Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260523-35542511",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.85"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-23",
+      "value_date": "2026-05-23",
+      "transaction_date": "2026-05-23",
+      "creditor": {
+        "name": "Bakker Bart 214"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKB0000000001"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bakker Bart 214 UTRECHT NLD",
+        "Pasvolgnr 004 23-05-2026 20:01"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnkb-personal",
+    "source": "api",
+    "id": "20260529-12609542",
+    "date": "2026-05-29",
+    "first_seen": "2026-05-30T03:00:10Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260529-12609542",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.40"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-29",
+      "value_date": "2026-05-29",
+      "transaction_date": "2026-05-29",
+      "creditor": {
+        "name": "AH to go 5802"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKB0000000001"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "AH to go 5802 UTRECHT NLD",
+        "Pasvolgnr 004 29-05-2026 15:53"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnkb-personal",
+    "source": "api",
+    "id": "20260530-75831348",
+    "date": "2026-05-30",
+    "first_seen": "2026-05-31T03:00:27Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260530-75831348",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "9.08"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-30",
+      "value_date": "2026-05-30",
+      "transaction_date": "2026-05-30",
+      "creditor": {
+        "name": "AH to go 5802"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKB0000000001"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "AH to go 5802 UTRECHT NLD",
+        "Pasvolgnr 004 30-05-2026 17:32"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnkb-personal",
+    "source": "api",
+    "id": "20260601-42276701",
     "date": "2026-06-01",
     "first_seen": "2026-06-02T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260601-42276685",
+      "entry_reference": "20260601-42276701",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -557,12 +757,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260602-25499096",
+    "id": "20260602-25498509",
     "date": "2026-06-02",
-    "first_seen": "2026-06-03T03:00:34Z",
+    "first_seen": "2026-06-04T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260602-25499096",
+      "entry_reference": "20260602-25498509",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -608,21 +808,21 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260604-20385446",
-    "date": "2026-06-04",
-    "first_seen": "2026-06-05T03:00:24Z",
+    "id": "20260621-16469857",
+    "date": "2026-06-21",
+    "first_seen": "2026-06-22T03:00:09Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260604-20385446",
+      "entry_reference": "20260621-16469857",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "12.55"
+        "amount": "13.73"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
-      "booking_date": "2026-06-04",
-      "value_date": "2026-06-04",
-      "transaction_date": "2026-06-04",
+      "booking_date": "2026-06-21",
+      "value_date": "2026-06-21",
+      "transaction_date": "2026-06-21",
       "creditor": {
         "name": "Broodje Ben"
       },
@@ -643,7 +843,7 @@
       "merchant_category_code": null,
       "remittance_information": [
         "Broodje Ben UTRECHT NLD",
-        "Pasvolgnr 004 04-06-2026 14:17"
+        "Pasvolgnr 004 21-06-2026 14:52"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -658,21 +858,21 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260608-58907250",
-    "date": "2026-06-08",
-    "first_seen": "2026-06-10T03:00:36Z",
+    "id": "20260623-50025447",
+    "date": "2026-06-23",
+    "first_seen": "2026-06-25T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260608-58907250",
+      "entry_reference": "20260623-50025447",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "10.23"
+        "amount": "7.06"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
-      "booking_date": "2026-06-08",
-      "value_date": "2026-06-08",
-      "transaction_date": "2026-06-07",
+      "booking_date": "2026-06-23",
+      "value_date": "2026-06-23",
+      "transaction_date": "2026-06-23",
       "creditor": {
         "name": "Bakker Bart 214"
       },
@@ -693,7 +893,7 @@
       "merchant_category_code": null,
       "remittance_information": [
         "Bakker Bart 214 UTRECHT NLD",
-        "Pasvolgnr 004 07-06-2026 19:59"
+        "Pasvolgnr 004 23-06-2026 19:54"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -708,23 +908,23 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260615-16350315",
-    "date": "2026-06-15",
-    "first_seen": "2026-06-16T03:00:21Z",
+    "id": "20260624-46137306",
+    "date": "2026-06-24",
+    "first_seen": "2026-06-26T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260615-16350315",
+      "entry_reference": "20260624-46137306",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "12.25"
+        "amount": "12.90"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
-      "booking_date": "2026-06-15",
-      "value_date": "2026-06-15",
-      "transaction_date": "2026-06-15",
+      "booking_date": "2026-06-24",
+      "value_date": "2026-06-24",
+      "transaction_date": "2026-06-24",
       "creditor": {
-        "name": "SumUp *Soepkar"
+        "name": "Koffiebar De Ontmoeting"
       },
       "creditor_account": null,
       "creditor_agent": null,
@@ -742,8 +942,8 @@
       },
       "merchant_category_code": null,
       "remittance_information": [
-        "SumUp *Soepkar UTRECHT NLD",
-        "Pasvolgnr 004 15-06-2026 15:02"
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 004 24-06-2026 10:25"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -758,62 +958,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260629-50199692",
-    "date": "2026-06-29",
-    "first_seen": "2026-07-01T03:00:17Z",
-    "revisions": [],
-    "raw": {
-      "entry_reference": "20260629-50199692",
-      "transaction_amount": {
-        "currency": "EUR",
-        "amount": "12.28"
-      },
-      "credit_debit_indicator": "DBIT",
-      "status": "BOOK",
-      "booking_date": "2026-06-29",
-      "value_date": "2026-06-29",
-      "transaction_date": "2026-06-29",
-      "creditor": {
-        "name": "AH to go 5802"
-      },
-      "creditor_account": null,
-      "creditor_agent": null,
-      "debtor": {
-        "name": "M. Visser"
-      },
-      "debtor_account": {
-        "iban": "NL00BNKB0000000001"
-      },
-      "debtor_agent": null,
-      "bank_transaction_code": {
-        "description": "Betaalautomaat",
-        "code": "BEA",
-        "sub_code": null
-      },
-      "merchant_category_code": null,
-      "remittance_information": [
-        "AH to go 5802 UTRECHT NLD",
-        "Pasvolgnr 004 29-06-2026 20:28"
-      ],
-      "exchange_rate": null,
-      "balance_after_transaction": null,
-      "reference_number": null,
-      "reference_number_schema": null,
-      "debtor_account_additional_identification": null,
-      "creditor_account_additional_identification": null,
-      "note": null,
-      "transaction_id": null
-    }
-  },
-  {
-    "account": "bnkb-personal",
-    "source": "api",
-    "id": "20260701-70865539",
+    "id": "20260701-70865560",
     "date": "2026-07-01",
     "first_seen": "2026-07-02T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260701-70865539",
+      "entry_reference": "20260701-70865560",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -859,12 +1009,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260702-20532449",
+    "id": "20260702-20532545",
     "date": "2026-07-02",
     "first_seen": "2026-07-03T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260702-20532449",
+      "entry_reference": "20260702-20532545",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -910,23 +1060,23 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260703-37310388",
-    "date": "2026-07-03",
-    "first_seen": "2026-07-04T03:00:10Z",
+    "id": "20260715-41262884",
+    "date": "2026-07-15",
+    "first_seen": "2026-07-16T03:00:48Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260703-37310388",
+      "entry_reference": "20260715-41262884",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "4.49"
+        "amount": "8.73"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
-      "booking_date": "2026-07-03",
-      "value_date": "2026-07-03",
-      "transaction_date": "2026-07-03",
+      "booking_date": "2026-07-15",
+      "value_date": "2026-07-15",
+      "transaction_date": "2026-07-15",
       "creditor": {
-        "name": "SumUp *Soepkar"
+        "name": "Koffiebar De Ontmoeting"
       },
       "creditor_account": null,
       "creditor_agent": null,
@@ -944,8 +1094,8 @@
       },
       "merchant_category_code": null,
       "remittance_information": [
-        "SumUp *Soepkar UTRECHT NLD",
-        "Pasvolgnr 004 03-07-2026 17:47"
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 004 15-07-2026 18:08"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -960,312 +1110,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260704-12756294",
-    "date": "2026-07-04",
-    "first_seen": "2026-07-06T03:00:39Z",
-    "revisions": [],
-    "raw": {
-      "entry_reference": "20260704-12756294",
-      "transaction_amount": {
-        "currency": "EUR",
-        "amount": "5.09"
-      },
-      "credit_debit_indicator": "DBIT",
-      "status": "BOOK",
-      "booking_date": "2026-07-04",
-      "value_date": "2026-07-04",
-      "transaction_date": "2026-07-04",
-      "creditor": {
-        "name": "AH to go 5802"
-      },
-      "creditor_account": null,
-      "creditor_agent": null,
-      "debtor": {
-        "name": "M. Visser"
-      },
-      "debtor_account": {
-        "iban": "NL00BNKB0000000001"
-      },
-      "debtor_agent": null,
-      "bank_transaction_code": {
-        "description": "Betaalautomaat",
-        "code": "BEA",
-        "sub_code": null
-      },
-      "merchant_category_code": null,
-      "remittance_information": [
-        "AH to go 5802 UTRECHT NLD",
-        "Pasvolgnr 004 04-07-2026 20:01"
-      ],
-      "exchange_rate": null,
-      "balance_after_transaction": null,
-      "reference_number": null,
-      "reference_number_schema": null,
-      "debtor_account_additional_identification": null,
-      "creditor_account_additional_identification": null,
-      "note": null,
-      "transaction_id": null
-    }
-  },
-  {
-    "account": "bnkb-personal",
-    "source": "api",
-    "id": "20260705-29534494",
-    "date": "2026-07-05",
-    "first_seen": "2026-07-06T03:00:39Z",
-    "revisions": [],
-    "raw": {
-      "entry_reference": "20260705-29534494",
-      "transaction_amount": {
-        "currency": "EUR",
-        "amount": "5.63"
-      },
-      "credit_debit_indicator": "DBIT",
-      "status": "BOOK",
-      "booking_date": "2026-07-05",
-      "value_date": "2026-07-05",
-      "transaction_date": "2026-07-05",
-      "creditor": {
-        "name": "SumUp *Soepkar"
-      },
-      "creditor_account": null,
-      "creditor_agent": null,
-      "debtor": {
-        "name": "M. Visser"
-      },
-      "debtor_account": {
-        "iban": "NL00BNKB0000000001"
-      },
-      "debtor_agent": null,
-      "bank_transaction_code": {
-        "description": "Betaalautomaat",
-        "code": "BEA",
-        "sub_code": null
-      },
-      "merchant_category_code": null,
-      "remittance_information": [
-        "SumUp *Soepkar UTRECHT NLD",
-        "Pasvolgnr 004 05-07-2026 14:40"
-      ],
-      "exchange_rate": null,
-      "balance_after_transaction": null,
-      "reference_number": null,
-      "reference_number_schema": null,
-      "debtor_account_additional_identification": null,
-      "creditor_account_additional_identification": null,
-      "note": null,
-      "transaction_id": null
-    }
-  },
-  {
-    "account": "bnkb-personal",
-    "source": "api",
-    "id": "20260706-32261620",
-    "date": "2026-07-06",
-    "first_seen": "2026-07-07T03:00:08Z",
-    "revisions": [],
-    "raw": {
-      "entry_reference": "20260706-32261620",
-      "transaction_amount": {
-        "currency": "EUR",
-        "amount": "13.21"
-      },
-      "credit_debit_indicator": "DBIT",
-      "status": "BOOK",
-      "booking_date": "2026-07-06",
-      "value_date": "2026-07-06",
-      "transaction_date": "2026-07-06",
-      "creditor": {
-        "name": "Broodje Ben"
-      },
-      "creditor_account": null,
-      "creditor_agent": null,
-      "debtor": {
-        "name": "M. Visser"
-      },
-      "debtor_account": {
-        "iban": "NL00BNKB0000000001"
-      },
-      "debtor_agent": null,
-      "bank_transaction_code": {
-        "description": "Betaalautomaat",
-        "code": "BEA",
-        "sub_code": null
-      },
-      "merchant_category_code": null,
-      "remittance_information": [
-        "Broodje Ben UTRECHT NLD",
-        "Pasvolgnr 004 06-07-2026 19:58"
-      ],
-      "exchange_rate": null,
-      "balance_after_transaction": null,
-      "reference_number": null,
-      "reference_number_schema": null,
-      "debtor_account_additional_identification": null,
-      "creditor_account_additional_identification": null,
-      "note": null,
-      "transaction_id": null
-    }
-  },
-  {
-    "account": "bnkb-personal",
-    "source": "api",
-    "id": "20260709-61928884",
-    "date": "2026-07-09",
-    "first_seen": "2026-07-11T03:00:34Z",
-    "revisions": [],
-    "raw": {
-      "entry_reference": "20260709-61928884",
-      "transaction_amount": {
-        "currency": "EUR",
-        "amount": "3.56"
-      },
-      "credit_debit_indicator": "DBIT",
-      "status": "BOOK",
-      "booking_date": "2026-07-09",
-      "value_date": "2026-07-09",
-      "transaction_date": "2026-07-09",
-      "creditor": {
-        "name": "AH to go 5802"
-      },
-      "creditor_account": null,
-      "creditor_agent": null,
-      "debtor": {
-        "name": "M. Visser"
-      },
-      "debtor_account": {
-        "iban": "NL00BNKB0000000001"
-      },
-      "debtor_agent": null,
-      "bank_transaction_code": {
-        "description": "Betaalautomaat",
-        "code": "BEA",
-        "sub_code": null
-      },
-      "merchant_category_code": null,
-      "remittance_information": [
-        "AH to go 5802 UTRECHT NLD",
-        "Pasvolgnr 004 09-07-2026 10:22"
-      ],
-      "exchange_rate": null,
-      "balance_after_transaction": null,
-      "reference_number": null,
-      "reference_number_schema": null,
-      "debtor_account_additional_identification": null,
-      "creditor_account_additional_identification": null,
-      "note": null,
-      "transaction_id": null
-    }
-  },
-  {
-    "account": "bnkb-personal",
-    "source": "api",
-    "id": "20260711-82594322",
-    "date": "2026-07-11",
-    "first_seen": "2026-07-12T03:00:03Z",
-    "revisions": [],
-    "raw": {
-      "entry_reference": "20260711-82594322",
-      "transaction_amount": {
-        "currency": "EUR",
-        "amount": "11.59"
-      },
-      "credit_debit_indicator": "DBIT",
-      "status": "BOOK",
-      "booking_date": "2026-07-11",
-      "value_date": "2026-07-11",
-      "transaction_date": "2026-07-11",
-      "creditor": {
-        "name": "SumUp *Soepkar"
-      },
-      "creditor_account": null,
-      "creditor_agent": null,
-      "debtor": {
-        "name": "M. Visser"
-      },
-      "debtor_account": {
-        "iban": "NL00BNKB0000000001"
-      },
-      "debtor_agent": null,
-      "bank_transaction_code": {
-        "description": "Betaalautomaat",
-        "code": "BEA",
-        "sub_code": null
-      },
-      "merchant_category_code": null,
-      "remittance_information": [
-        "SumUp *Soepkar UTRECHT NLD",
-        "Pasvolgnr 004 11-07-2026 10:09"
-      ],
-      "exchange_rate": null,
-      "balance_after_transaction": null,
-      "reference_number": null,
-      "reference_number_schema": null,
-      "debtor_account_additional_identification": null,
-      "creditor_account_additional_identification": null,
-      "note": null,
-      "transaction_id": null
-    }
-  },
-  {
-    "account": "bnkb-personal",
-    "source": "api",
-    "id": "20260712-65817545",
-    "date": "2026-07-12",
-    "first_seen": "2026-07-13T03:00:22Z",
-    "revisions": [],
-    "raw": {
-      "entry_reference": "20260712-65817545",
-      "transaction_amount": {
-        "currency": "EUR",
-        "amount": "13.11"
-      },
-      "credit_debit_indicator": "DBIT",
-      "status": "BOOK",
-      "booking_date": "2026-07-12",
-      "value_date": "2026-07-12",
-      "transaction_date": "2026-07-12",
-      "creditor": {
-        "name": "Broodje Ben"
-      },
-      "creditor_account": null,
-      "creditor_agent": null,
-      "debtor": {
-        "name": "M. Visser"
-      },
-      "debtor_account": {
-        "iban": "NL00BNKB0000000001"
-      },
-      "debtor_agent": null,
-      "bank_transaction_code": {
-        "description": "Betaalautomaat",
-        "code": "BEA",
-        "sub_code": null
-      },
-      "merchant_category_code": null,
-      "remittance_information": [
-        "Broodje Ben UTRECHT NLD",
-        "Pasvolgnr 004 12-07-2026 14:11"
-      ],
-      "exchange_rate": null,
-      "balance_after_transaction": null,
-      "reference_number": null,
-      "reference_number_schema": null,
-      "debtor_account_additional_identification": null,
-      "creditor_account_additional_identification": null,
-      "note": null,
-      "transaction_id": null
-    }
-  },
-  {
-    "account": "bnkb-personal",
-    "source": "api",
-    "id": "20260803-58759526",
+    "id": "20260803-58759918",
     "date": "2026-08-03",
     "first_seen": "2026-08-04T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260803-58759526",
+      "entry_reference": "20260803-58759918",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -1311,12 +1161,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260803-58759862",
+    "id": "20260803-58760272",
     "date": "2026-08-03",
-    "first_seen": "2026-08-05T03:00:44Z",
+    "first_seen": "2026-08-04T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260803-58759862",
+      "entry_reference": "20260803-58760272",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -1362,15 +1212,15 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260807-19519921",
+    "id": "20260807-19519529",
     "date": "2026-08-07",
     "first_seen": "2026-08-08T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260807-19519921",
+      "entry_reference": "20260807-19519529",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "3.56"
+        "amount": "6.49"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
@@ -1378,7 +1228,7 @@
       "value_date": "2026-08-07",
       "transaction_date": "2026-08-07",
       "creditor": {
-        "name": "Broodje Ben"
+        "name": "Bakker Bart 214"
       },
       "creditor_account": null,
       "creditor_agent": null,
@@ -1396,8 +1246,8 @@
       },
       "merchant_category_code": null,
       "remittance_information": [
-        "Broodje Ben UTRECHT NLD",
-        "Pasvolgnr 004 07-08-2026 11:45"
+        "Bakker Bart 214 UTRECHT NLD",
+        "Pasvolgnr 004 07-08-2026 18:44"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -1412,12 +1262,162 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260901-48200443",
-    "date": "2026-09-01",
-    "first_seen": "2026-09-02T03:00:36Z",
+    "id": "20260808-36297103",
+    "date": "2026-08-08",
+    "first_seen": "2026-08-09T03:00:20Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260901-48200443",
+      "entry_reference": "20260808-36297103",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.69"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-08",
+      "value_date": "2026-08-08",
+      "transaction_date": "2026-08-08",
+      "creditor": {
+        "name": "Bakker Bart 214"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKB0000000001"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bakker Bart 214 UTRECHT NLD",
+        "Pasvolgnr 004 08-08-2026 14:05"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnkb-personal",
+    "source": "api",
+    "id": "20260823-19105472",
+    "date": "2026-08-23",
+    "first_seen": "2026-08-24T03:00:10Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260823-19105472",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "5.33"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-23",
+      "value_date": "2026-08-23",
+      "transaction_date": "2026-08-22",
+      "creditor": {
+        "name": "AH to go 5802"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKB0000000001"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "AH to go 5802 UTRECHT NLD",
+        "Pasvolgnr 004 22-08-2026 14:08"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnkb-personal",
+    "source": "api",
+    "id": "20260829-77868478",
+    "date": "2026-08-29",
+    "first_seen": "2026-08-30T03:00:43Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260829-77868478",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "8.16"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-29",
+      "value_date": "2026-08-29",
+      "transaction_date": "2026-08-29",
+      "creditor": {
+        "name": "AH to go 5802"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKB0000000001"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "AH to go 5802 UTRECHT NLD",
+        "Pasvolgnr 004 29-08-2026 10:50"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnkb-personal",
+    "source": "api",
+    "id": "20260901-48200862",
+    "date": "2026-09-01",
+    "first_seen": "2026-09-03T03:00:17Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260901-48200862",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -1463,62 +1463,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260901-48200662",
-    "date": "2026-09-01",
-    "first_seen": "2026-09-02T03:00:36Z",
-    "revisions": [],
-    "raw": {
-      "entry_reference": "20260901-48200662",
-      "transaction_amount": {
-        "currency": "EUR",
-        "amount": "4.41"
-      },
-      "credit_debit_indicator": "DBIT",
-      "status": "BOOK",
-      "booking_date": "2026-09-01",
-      "value_date": "2026-09-01",
-      "transaction_date": "2026-09-01",
-      "creditor": {
-        "name": "Bakker Bart 214"
-      },
-      "creditor_account": null,
-      "creditor_agent": null,
-      "debtor": {
-        "name": "M. Visser"
-      },
-      "debtor_account": {
-        "iban": "NL00BNKB0000000001"
-      },
-      "debtor_agent": null,
-      "bank_transaction_code": {
-        "description": "Betaalautomaat",
-        "code": "BEA",
-        "sub_code": null
-      },
-      "merchant_category_code": null,
-      "remittance_information": [
-        "Bakker Bart 214 UTRECHT NLD",
-        "Pasvolgnr 004 01-09-2026 15:36"
-      ],
-      "exchange_rate": null,
-      "balance_after_transaction": null,
-      "reference_number": null,
-      "reference_number_schema": null,
-      "debtor_account_additional_identification": null,
-      "creditor_account_additional_identification": null,
-      "note": null,
-      "transaction_id": null
-    }
-  },
-  {
-    "account": "bnkb-personal",
-    "source": "api",
-    "id": "20260902-10757699",
+    "id": "20260902-10757104",
     "date": "2026-09-02",
-    "first_seen": "2026-09-04T03:00:10Z",
+    "first_seen": "2026-09-03T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260902-10757699",
+      "entry_reference": "20260902-10757104",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -1564,21 +1514,71 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260904-59196825",
-    "date": "2026-09-04",
-    "first_seen": "2026-09-05T03:00:41Z",
+    "id": "20260908-72086828",
+    "date": "2026-09-08",
+    "first_seen": "2026-09-10T03:00:22Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260904-59196825",
+      "entry_reference": "20260908-72086828",
       "transaction_amount": {
         "currency": "EUR",
-        "amount": "5.62"
+        "amount": "7.92"
       },
       "credit_debit_indicator": "DBIT",
       "status": "BOOK",
-      "booking_date": "2026-09-04",
-      "value_date": "2026-09-04",
-      "transaction_date": "2026-09-04",
+      "booking_date": "2026-09-08",
+      "value_date": "2026-09-08",
+      "transaction_date": "2026-09-08",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKB0000000001"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 004 08-09-2026 19:56"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnkb-personal",
+    "source": "api",
+    "id": "20260915-86348077",
+    "date": "2026-09-15",
+    "first_seen": "2026-09-16T03:00:13Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260915-86348077",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "10.72"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-15",
+      "value_date": "2026-09-15",
+      "transaction_date": "2026-09-15",
       "creditor": {
         "name": "Bakker Bart 214"
       },
@@ -1599,7 +1599,7 @@
       "merchant_category_code": null,
       "remittance_information": [
         "Bakker Bart 214 UTRECHT NLD",
-        "Pasvolgnr 004 04-09-2026 16:07"
+        "Pasvolgnr 004 15-09-2026 19:40"
       ],
       "exchange_rate": null,
       "balance_after_transaction": null,
@@ -1614,12 +1614,112 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20261001-67479469",
+    "id": "20260923-60569320",
+    "date": "2026-09-23",
+    "first_seen": "2026-09-24T03:00:10Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260923-60569320",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "11.94"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-23",
+      "value_date": "2026-09-23",
+      "transaction_date": "2026-09-23",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKB0000000001"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 004 23-09-2026 17:45"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnkb-personal",
+    "source": "api",
+    "id": "20260926-38558550",
+    "date": "2026-09-26",
+    "first_seen": "2026-09-27T03:00:03Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260926-38558550",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.76"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-26",
+      "value_date": "2026-09-26",
+      "transaction_date": "2026-09-25",
+      "creditor": {
+        "name": "SumUp *Soepkar"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKB0000000001"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "SumUp *Soepkar UTRECHT NLD",
+        "Pasvolgnr 004 25-09-2026 19:20"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnkb-personal",
+    "source": "api",
+    "id": "20261001-67479532",
     "date": "2026-10-01",
     "first_seen": "2026-10-02T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261001-67479469",
+      "entry_reference": "20261001-67479532",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -1665,12 +1765,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20261002-30782752",
+    "id": "20261002-30782913",
     "date": "2026-10-02",
-    "first_seen": "2026-10-04T03:00:51Z",
+    "first_seen": "2026-10-03T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261002-30782752",
+      "entry_reference": "20261002-30782913",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
