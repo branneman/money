@@ -58,7 +58,7 @@
     {
       "id": "c-transport",
       "name": "Transport",
-      "description": "Trains, fuel and parking.",
+      "description": "Trains, fuel and parking, the car and the bikes.",
       "group": "day-to-day"
     },
     {
@@ -76,7 +76,7 @@
     {
       "id": "c-home00001",
       "name": "Home and garden",
-      "description": "Furniture, tools and plants.",
+      "description": "Furniture, appliances, computers, tools and plants.",
       "group": "irregular"
     },
     {
@@ -101,6 +101,18 @@
       "id": "c-interest1",
       "name": "Interest",
       "description": "Yearly interest on the accounts.",
+      "group": "income"
+    },
+    {
+      "id": "c-freelance",
+      "name": "Freelance income",
+      "description": "What clients pay for work invoiced.",
+      "group": "income"
+    },
+    {
+      "id": "c-gifts0001",
+      "name": "Gifts received",
+      "description": "Money given by family or friends.",
       "group": "income"
     }
   ]

@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "one_offs": [
+    {
+      "transaction": { "account": "bnka-personal", "source": "import", "id": "000000000000001046" },
+      "note": "New laptop",
+      "by": "mila",
+      "at": "2026-10-03T09:04:12Z"
+    },
+    {
+      "transaction": { "account": "bnka-personal", "source": "import", "id": "000000000000001804" },
+      "note": "From mum and dad",
+      "by": "mila",
+      "at": "2026-10-03T09:05:38Z"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
     {
       "id": "r-clients001",
       "name": "Clients",
-      "category": "c-salary001",
+      "category": "c-freelance",
       "match": {
         "direction": "in",
         "counterparty_contains": [
@@ -40,6 +40,15 @@
       "match": { "description_contains": ["Bijdrage huishouden"] }
     },
     {
+      "id": "r-savings001",
+      "name": "Into the joint savings",
+      "category": "c-between01",
+      "match": {
+        "direction": "out",
+        "counterparty_accounts": ["NL00BNKA0000000004", "NL00BNKB0000000004"]
+      }
+    },
+    {
       "id": "r-lunchroom1",
       "name": "Lunchrooms",
       "category": "c-lunch0001",
@@ -68,6 +77,18 @@
       "name": "Sports shop",
       "category": "c-clothing1",
       "match": { "counterparty_contains": ["Decathlon"] }
+    },
+    {
+      "id": "r-bars000001",
+      "name": "Bars",
+      "category": "c-eatout001",
+      "match": { "counterparty_contains": ["Kafe Belgie"] }
+    },
+    {
+      "id": "r-bike000001",
+      "name": "Bike shop",
+      "category": "c-transport",
+      "match": { "counterparty_contains": ["Rijwielhandel"] }
     }
   ]
 }

@@ -1,16 +1,27 @@
 {
-  "version": 1,
+  "version": 2,
   "one_offs": [
     {
-      "transaction": { "account": "bnka-joint", "source": "api", "id": "20260228-82790961" },
+      "transaction": { "account": "bnka-joint", "source": "import", "id": "000000000000002394" },
       "by": "tom",
-      "at": "2026-12-10T19:30:00Z"
+      "at": "2026-10-01T19:42:10Z"
     },
     {
-      "transaction": { "account": "bnkb-joint", "source": "api", "id": "20260426-52886159" },
-      "note": "New lawnmower",
+      "transaction": { "account": "bnka-joint", "source": "api", "id": "20250117-67465046" },
+      "note": "Kitchen",
       "by": "mila",
-      "at": "2026-12-12T09:15:00Z"
+      "at": "2026-10-03T08:55:31Z"
+    },
+    {
+      "transaction": { "account": "bnka-joint", "source": "api", "id": "20250314-29516160" },
+      "note": "Kitchen",
+      "by": "mila",
+      "at": "2026-10-03T08:56:04Z"
+    },
+    {
+      "transaction": { "account": "bnka-joint", "source": "api", "id": "20250411-14949180" },
+      "by": "mila",
+      "at": "2026-10-03T08:56:47Z"
     }
   ]
 }

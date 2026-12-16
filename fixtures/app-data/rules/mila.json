@@ -94,6 +94,18 @@
         "direction": "out",
         "accounts": ["bnka-personal", "bnkb-personal"]
       }
+    },
+    {
+      "id": "r-coolblue01",
+      "name": "Coolblue",
+      "category": "c-home00001",
+      "match": { "counterparty_contains": ["Coolblue"] }
+    },
+    {
+      "id": "r-parents001",
+      "name": "From mum and dad",
+      "category": "c-gifts0001",
+      "match": { "direction": "in", "counterparty_accounts": ["NL00BNKH4269343625"] }
     }
   ]
 }

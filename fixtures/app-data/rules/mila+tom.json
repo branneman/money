@@ -2,6 +2,26 @@
   "version": 0,
   "rules": [
     {
+      "id": "r-trip201901",
+      "name": "Spain, summer 2019",
+      "category": "c-holiday01",
+      "match": {
+        "date_from": "2019-07-20",
+        "date_to": "2019-08-02",
+        "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"]
+      }
+    },
+    {
+      "id": "r-trip202001",
+      "name": "Valkenburg, August 2020",
+      "category": "c-holiday01",
+      "match": {
+        "date_from": "2020-08-08",
+        "date_to": "2020-08-14",
+        "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"]
+      }
+    },
+    {
       "id": "r-tripmay001",
       "name": "A week away, May 2025",
       "category": "c-holiday01",
@@ -25,7 +45,10 @@
       "id": "r-fromown001",
       "name": "Contributions from our private accounts",
       "category": "c-between01",
-      "match": { "direction": "in", "counterparty_accounts": ["NL00BNKA0000000001"] }
+      "match": {
+        "direction": "in",
+        "counterparty_accounts": ["NL00BNKA0000000001", "NL00BNKA0000000005"]
+      }
     },
     {
       "id": "r-between01",
@@ -117,6 +140,18 @@
           "Parkeren Gemeente"
         ]
       }
+    },
+    {
+      "id": "r-garage0001",
+      "name": "The garage",
+      "category": "c-transport",
+      "match": { "counterparty_contains": ["Autobedrijf Van Dijk"] }
+    },
+    {
+      "id": "r-kitchen001",
+      "name": "The kitchen",
+      "category": "c-home00001",
+      "match": { "counterparty_contains": ["Keukenhuis Lunetten", "Keukenmontage De Bilt"] }
     },
     {
       "id": "r-holiday001",
