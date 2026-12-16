@@ -1,4 +1,4 @@
 {
   "version": 1,
-  "defaultAccounts": { "mila+tom": "bnkb-joint" }
+  "defaultAccounts": { "tom": "bnka-tom", "mila+tom": "bnkb-joint" }
 }

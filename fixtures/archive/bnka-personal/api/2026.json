@@ -2,12 +2,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260101-46354422",
+    "id": "20260101-46354664",
     "date": "2026-01-01",
     "first_seen": "2026-01-02T03:00:45Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260101-46354422",
+      "entry_reference": "20260101-46354664",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2007.48"
@@ -53,12 +53,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260102-29576298",
+    "id": "20260102-29576831",
     "date": "2026-01-02",
     "first_seen": "2026-01-03T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260102-29576298",
+      "entry_reference": "20260102-29576831",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.03"
@@ -100,12 +100,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260102-29576900",
+    "id": "20260102-29577054",
     "date": "2026-01-02",
     "first_seen": "2026-01-03T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260102-29576900",
+      "entry_reference": "20260102-29577054",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.59"
@@ -150,12 +150,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260105-87685933",
+    "id": "20260105-87685938",
     "date": "2026-01-05",
     "first_seen": "2026-01-06T03:00:23Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260105-87685933",
+      "entry_reference": "20260105-87685938",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "16.48"
@@ -203,12 +203,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260105-87686007",
+    "id": "20260105-87686177",
     "date": "2026-01-05",
     "first_seen": "2026-01-06T03:00:23Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260105-87686007",
+      "entry_reference": "20260105-87686177",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.93"
@@ -253,12 +253,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260106-70907867",
+    "id": "20260106-70907797",
     "date": "2026-01-06",
     "first_seen": "2026-01-07T03:00:35Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260106-70907867",
+      "entry_reference": "20260106-70907797",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.33"
@@ -303,12 +303,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260109-88257568",
+    "id": "20260109-88257120",
     "date": "2026-01-09",
     "first_seen": "2026-01-10T03:00:42Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260109-88257568",
+      "entry_reference": "20260109-88257120",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.60"
@@ -353,12 +353,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260112-45700713",
+    "id": "20260112-45700687",
     "date": "2026-01-12",
-    "first_seen": "2026-01-14T03:00:16Z",
+    "first_seen": "2026-01-13T03:00:47Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260112-45700713",
+      "entry_reference": "20260112-45700687",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.99"
@@ -407,12 +407,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260112-45701581",
+    "id": "20260112-45701266",
     "date": "2026-01-12",
-    "first_seen": "2026-01-13T03:00:47Z",
+    "first_seen": "2026-01-14T03:00:16Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260112-45701581",
+      "entry_reference": "20260112-45701266",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.61"
@@ -457,12 +457,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260112-45701767",
+    "id": "20260112-45702145",
     "date": "2026-01-12",
-    "first_seen": "2026-01-14T03:00:16Z",
+    "first_seen": "2026-01-13T03:00:47Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260112-45701767",
+      "entry_reference": "20260112-45702145",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.49"
@@ -507,12 +507,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260113-75367976",
+    "id": "20260113-75368141",
     "date": "2026-01-13",
-    "first_seen": "2026-01-14T03:00:16Z",
+    "first_seen": "2026-01-15T03:00:33Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260113-75367976",
+      "entry_reference": "20260113-75368141",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.18"
@@ -557,12 +557,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260114-12145902",
+    "id": "20260114-12145456",
     "date": "2026-01-14",
     "first_seen": "2026-01-15T03:00:33Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260114-12145902",
+      "entry_reference": "20260114-12145456",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.40"
@@ -607,12 +607,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260114-12146630",
+    "id": "20260114-12145814",
     "date": "2026-01-14",
-    "first_seen": "2026-01-15T03:00:33Z",
+    "first_seen": "2026-01-16T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260114-12146630",
+      "entry_reference": "20260114-12145814",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "35.74"
@@ -657,12 +657,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260116-84369885",
+    "id": "20260116-84369600",
     "date": "2026-01-16",
     "first_seen": "2026-01-17T03:00:44Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260116-84369885",
+      "entry_reference": "20260116-84369600",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.44"
@@ -707,12 +707,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260116-84370269",
+    "id": "20260116-84369873",
     "date": "2026-01-16",
     "first_seen": "2026-01-17T03:00:44Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260116-84370269",
+      "entry_reference": "20260116-84369873",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "19.22"
@@ -757,12 +757,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260117-62625925",
+    "id": "20260117-62625758",
     "date": "2026-01-17",
-    "first_seen": "2026-01-18T03:00:25Z",
+    "first_seen": "2026-01-19T03:00:06Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260117-62625925",
+      "entry_reference": "20260117-62625758",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.98"
@@ -810,12 +810,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260119-16180523",
+    "id": "20260119-16181137",
     "date": "2026-01-19",
-    "first_seen": "2026-01-21T03:00:18Z",
+    "first_seen": "2026-01-20T03:00:37Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260119-16180523",
+      "entry_reference": "20260119-16181137",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.67"
@@ -860,12 +860,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260119-16180633",
+    "id": "20260119-16182028",
     "date": "2026-01-19",
     "first_seen": "2026-01-20T03:00:37Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260119-16180633",
+      "entry_reference": "20260119-16182028",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "46.65"
@@ -910,12 +910,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260120-79403561",
+    "id": "20260120-79403101",
     "date": "2026-01-20",
-    "first_seen": "2026-01-21T03:00:18Z",
+    "first_seen": "2026-01-22T03:00:49Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260120-79403561",
+      "entry_reference": "20260120-79403101",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.00"
@@ -963,12 +963,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260120-79404121",
+    "id": "20260120-79403298",
     "date": "2026-01-20",
     "first_seen": "2026-01-21T03:00:18Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260120-79404121",
+      "entry_reference": "20260120-79403298",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.00"
@@ -1013,12 +1013,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260121-75515121",
+    "id": "20260121-75515043",
     "date": "2026-01-21",
-    "first_seen": "2026-01-23T03:00:30Z",
+    "first_seen": "2026-01-22T03:00:49Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260121-75515121",
+      "entry_reference": "20260121-75515043",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "131.81"
@@ -1065,12 +1065,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260122-58737555",
+    "id": "20260122-58737005",
     "date": "2026-01-22",
     "first_seen": "2026-01-23T03:00:30Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260122-58737555",
+      "entry_reference": "20260122-58737005",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.34"
@@ -1115,12 +1115,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260123-29070646",
+    "id": "20260123-29069990",
     "date": "2026-01-23",
-    "first_seen": "2026-01-24T03:00:11Z",
+    "first_seen": "2026-01-25T03:00:42Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260123-29070646",
+      "entry_reference": "20260123-29069990",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3861.02"
@@ -1166,12 +1166,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260123-29070920",
+    "id": "20260123-29070578",
     "date": "2026-01-23",
-    "first_seen": "2026-01-25T03:00:42Z",
+    "first_seen": "2026-01-24T03:00:11Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260123-29070920",
+      "entry_reference": "20260123-29070578",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.51"
@@ -1216,12 +1216,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260123-29071774",
+    "id": "20260123-29071335",
     "date": "2026-01-23",
     "first_seen": "2026-01-24T03:00:11Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260123-29071774",
+      "entry_reference": "20260123-29071335",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "24.65"
@@ -1266,12 +1266,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260126-71627421",
+    "id": "20260126-71627038",
     "date": "2026-01-26",
     "first_seen": "2026-01-27T03:00:49Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260126-71627421",
+      "entry_reference": "20260126-71627038",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "400.00"
@@ -1317,12 +1317,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260126-71627949",
+    "id": "20260126-71627674",
     "date": "2026-01-26",
     "first_seen": "2026-01-27T03:00:49Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260126-71627949",
+      "entry_reference": "20260126-71627674",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.51"
@@ -1367,12 +1367,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260126-71628506",
+    "id": "20260126-71627875",
     "date": "2026-01-26",
-    "first_seen": "2026-01-28T03:00:18Z",
+    "first_seen": "2026-01-27T03:00:49Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260126-71628506",
+      "entry_reference": "20260126-71627875",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "33.15"
@@ -1417,12 +1417,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260127-23994773",
+    "id": "20260127-23994528",
     "date": "2026-01-27",
     "first_seen": "2026-01-28T03:00:18Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260127-23994773",
+      "entry_reference": "20260127-23994528",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.00"
@@ -1471,12 +1471,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260128-40772062",
+    "id": "20260128-40771908",
     "date": "2026-01-28",
     "first_seen": "2026-01-29T03:00:11Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260128-40772062",
+      "entry_reference": "20260128-40771908",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.59"
@@ -1521,12 +1521,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260128-40772872",
+    "id": "20260128-40772219",
     "date": "2026-01-28",
-    "first_seen": "2026-01-29T03:00:11Z",
+    "first_seen": "2026-01-30T03:00:30Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260128-40772872",
+      "entry_reference": "20260128-40772219",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "950.00"
@@ -1572,12 +1572,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260131-11104840",
+    "id": "20260131-11105644",
     "date": "2026-01-31",
-    "first_seen": "2026-02-01T03:00:42Z",
+    "first_seen": "2026-02-02T03:00:35Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260131-11104840",
+      "entry_reference": "20260131-11105644",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "19.46"
@@ -1622,12 +1622,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260202-44660796",
+    "id": "20260202-44660414",
     "date": "2026-02-02",
     "first_seen": "2026-02-03T03:00:04Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260202-44660796",
+      "entry_reference": "20260202-44660414",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2007.48"
@@ -1673,12 +1673,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260202-44660882",
+    "id": "20260202-44661380",
     "date": "2026-02-02",
     "first_seen": "2026-02-03T03:00:04Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260202-44660882",
+      "entry_reference": "20260202-44661380",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.36"
@@ -1723,12 +1723,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260204-78216125",
+    "id": "20260204-78215542",
     "date": "2026-02-04",
     "first_seen": "2026-02-05T03:00:16Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260204-78216125",
+      "entry_reference": "20260204-78215542",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.92"
@@ -1773,12 +1773,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260205-14993435",
+    "id": "20260205-14993442",
     "date": "2026-02-05",
-    "first_seen": "2026-02-06T03:00:50Z",
+    "first_seen": "2026-02-07T03:00:31Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260205-14993435",
+      "entry_reference": "20260205-14993442",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.42"
@@ -1826,12 +1826,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260208-11252750",
+    "id": "20260208-11252587",
     "date": "2026-02-08",
     "first_seen": "2026-02-09T03:00:19Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260208-11252750",
+      "entry_reference": "20260208-11252587",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.51"
@@ -1879,12 +1879,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260209-74474503",
+    "id": "20260209-74474992",
     "date": "2026-02-09",
     "first_seen": "2026-02-13T03:00:45Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260209-74474503",
+      "entry_reference": "20260209-74474992",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.99"
@@ -1933,12 +1933,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260210-31917571",
+    "id": "20260210-31918006",
     "date": "2026-02-10",
     "first_seen": "2026-02-13T03:00:45Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260210-31917571",
+      "entry_reference": "20260210-31918006",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "37.68"
@@ -1986,12 +1986,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260211-15140001",
+    "id": "20260211-15140845",
     "date": "2026-02-11",
     "first_seen": "2026-02-13T03:00:45Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260211-15140001",
+      "entry_reference": "20260211-15140845",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.06"
@@ -2036,12 +2036,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260213-61584861",
+    "id": "20260213-61585468",
     "date": "2026-02-13",
     "first_seen": "2026-02-14T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260213-61584861",
+      "entry_reference": "20260213-61585468",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.87"
@@ -2086,12 +2086,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260213-61585165",
+    "id": "20260213-61586127",
     "date": "2026-02-13",
     "first_seen": "2026-02-14T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260213-61585165",
+      "entry_reference": "20260213-61586127",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.56"
@@ -2136,12 +2136,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260216-86505134",
+    "id": "20260216-86505218",
     "date": "2026-02-16",
     "first_seen": "2026-02-17T03:00:09Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260216-86505134",
+      "entry_reference": "20260216-86505218",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.63"
@@ -2186,12 +2186,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260217-69727406",
+    "id": "20260217-69727192",
     "date": "2026-02-17",
     "first_seen": "2026-02-18T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260217-69727406",
+      "entry_reference": "20260217-69727192",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.06"
@@ -2236,12 +2236,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260219-23282857",
+    "id": "20260219-23282716",
     "date": "2026-02-19",
     "first_seen": "2026-02-20T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260219-23282857",
+      "entry_reference": "20260219-23282716",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.31"
@@ -2286,12 +2286,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260220-73615627",
+    "id": "20260220-73615938",
     "date": "2026-02-20",
-    "first_seen": "2026-02-21T03:00:33Z",
+    "first_seen": "2026-02-22T03:00:14Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260220-73615627",
+      "entry_reference": "20260220-73615938",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.00"
@@ -2339,12 +2339,57 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260223-10393597",
+    "id": "20260223-10392922",
     "date": "2026-02-23",
     "first_seen": "2026-02-24T03:00:26Z",
-    "revisions": [],
+    "revisions": [
+      {
+        "replaced_at": "2026-02-25T03:00:07Z",
+        "raw": {
+          "entry_reference": "20260223-10392922",
+          "transaction_amount": {
+            "currency": "EUR",
+            "amount": "5.62"
+          },
+          "credit_debit_indicator": "DBIT",
+          "status": "BOOK",
+          "booking_date": "2026-02-23",
+          "value_date": "2026-02-23",
+          "transaction_date": "2026-02-23",
+          "creditor": {
+            "name": "Kantine Erfgoedhuis"
+          },
+          "creditor_account": null,
+          "creditor_agent": null,
+          "debtor": {
+            "name": "M. Visser"
+          },
+          "debtor_account": {
+            "iban": "NL00BNKA0000000001"
+          },
+          "debtor_agent": null,
+          "bank_transaction_code": {
+            "description": "Betaalautomaat",
+            "code": "BEA",
+            "sub_code": null
+          },
+          "merchant_category_code": null,
+          "remittance_information": [
+            "Kantine Erfgoedhuis UTRECHT NLD"
+          ],
+          "exchange_rate": null,
+          "balance_after_transaction": null,
+          "reference_number": null,
+          "reference_number_schema": null,
+          "debtor_account_additional_identification": null,
+          "creditor_account_additional_identification": null,
+          "note": null,
+          "transaction_id": null
+        }
+      }
+    ],
     "raw": {
-      "entry_reference": "20260223-10393597",
+      "entry_reference": "20260223-10392922",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.62"
@@ -2389,12 +2434,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260223-10394417",
+    "id": "20260223-10393426",
     "date": "2026-02-23",
     "first_seen": "2026-02-24T03:00:26Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260223-10394417",
+      "entry_reference": "20260223-10393426",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "27.42"
@@ -2439,12 +2484,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260224-60726397",
+    "id": "20260224-60726069",
     "date": "2026-02-24",
     "first_seen": "2026-02-25T03:00:07Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260224-60726397",
+      "entry_reference": "20260224-60726069",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3861.02"
@@ -2490,12 +2535,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260224-60727027",
+    "id": "20260224-60726548",
     "date": "2026-02-24",
     "first_seen": "2026-02-25T03:00:07Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260224-60727027",
+      "entry_reference": "20260224-60726548",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "35.74"
@@ -2540,12 +2585,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260226-42575746",
+    "id": "20260226-42576190",
     "date": "2026-02-26",
     "first_seen": "2026-02-27T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260226-42575746",
+      "entry_reference": "20260226-42576190",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "400.00"
@@ -2591,12 +2636,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260226-42576714",
+    "id": "20260226-42576899",
     "date": "2026-02-26",
-    "first_seen": "2026-02-27T03:00:52Z",
+    "first_seen": "2026-02-28T03:00:21Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260226-42576714",
+      "entry_reference": "20260226-42576899",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.41"
@@ -2641,12 +2686,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260227-59354158",
+    "id": "20260227-59353393",
     "date": "2026-02-27",
     "first_seen": "2026-02-28T03:00:21Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260227-59354158",
+      "entry_reference": "20260227-59353393",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.00"
@@ -2695,12 +2740,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260228-89020808",
+    "id": "20260228-89020449",
     "date": "2026-02-28",
     "first_seen": "2026-03-01T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260228-89020808",
+      "entry_reference": "20260228-89020449",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "52.86"
@@ -2748,12 +2793,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260302-55466073",
+    "id": "20260302-55465726",
     "date": "2026-03-02",
     "first_seen": "2026-03-03T03:00:26Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260302-55466073",
+      "entry_reference": "20260302-55465726",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2007.48"
@@ -2799,12 +2844,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260302-55466350",
+    "id": "20260302-55466682",
     "date": "2026-03-02",
     "first_seen": "2026-03-03T03:00:26Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260302-55466350",
+      "entry_reference": "20260302-55466682",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.87"
@@ -2849,12 +2894,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260303-72242813",
+    "id": "20260303-72243601",
     "date": "2026-03-03",
     "first_seen": "2026-03-04T03:00:45Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260303-72242813",
+      "entry_reference": "20260303-72243601",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.35"
@@ -2899,12 +2944,57 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260304-21910593",
+    "id": "20260304-21910556",
     "date": "2026-03-04",
     "first_seen": "2026-03-05T03:00:14Z",
-    "revisions": [],
+    "revisions": [
+      {
+        "replaced_at": "2026-03-07T03:00:50Z",
+        "raw": {
+          "entry_reference": "20260304-21910556",
+          "transaction_amount": {
+            "currency": "EUR",
+            "amount": "4.15"
+          },
+          "credit_debit_indicator": "DBIT",
+          "status": "BOOK",
+          "booking_date": "2026-03-04",
+          "value_date": "2026-03-04",
+          "transaction_date": "2026-03-03",
+          "creditor": {
+            "name": "Koffiebar De Ontmoeting"
+          },
+          "creditor_account": null,
+          "creditor_agent": null,
+          "debtor": {
+            "name": "M. Visser"
+          },
+          "debtor_account": {
+            "iban": "NL00BNKA0000000001"
+          },
+          "debtor_agent": null,
+          "bank_transaction_code": {
+            "description": "Betaalautomaat",
+            "code": "BEA",
+            "sub_code": null
+          },
+          "merchant_category_code": null,
+          "remittance_information": [
+            "Koffiebar De Ontmoeting UTRECHT NLD"
+          ],
+          "exchange_rate": null,
+          "balance_after_transaction": null,
+          "reference_number": null,
+          "reference_number_schema": null,
+          "debtor_account_additional_identification": null,
+          "creditor_account_additional_identification": null,
+          "note": null,
+          "transaction_id": null
+        }
+      }
+    ],
     "raw": {
-      "entry_reference": "20260304-21910593",
+      "entry_reference": "20260304-21910556",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.15"
@@ -2949,12 +3039,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260304-21911157",
+    "id": "20260304-21910747",
     "date": "2026-03-04",
     "first_seen": "2026-03-05T03:00:14Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260304-21911157",
+      "entry_reference": "20260304-21910747",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "44.33"
@@ -3001,12 +3091,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260305-38687706",
+    "id": "20260305-38687805",
     "date": "2026-03-05",
     "first_seen": "2026-03-06T03:00:31Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260305-38687706",
+      "entry_reference": "20260305-38687805",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "27.47"
@@ -3054,12 +3144,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260305-38687823",
+    "id": "20260305-38687902",
     "date": "2026-03-05",
     "first_seen": "2026-03-06T03:00:31Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260305-38687823",
+      "entry_reference": "20260305-38687902",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.69"
@@ -3104,12 +3194,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260309-72417891",
+    "id": "20260309-72417780",
     "date": "2026-03-09",
     "first_seen": "2026-03-10T03:00:26Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260309-72417891",
+      "entry_reference": "20260309-72417780",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.99"
@@ -3158,12 +3248,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260309-72418127",
+    "id": "20260309-72418300",
     "date": "2026-03-09",
-    "first_seen": "2026-03-10T03:00:26Z",
+    "first_seen": "2026-03-11T03:00:07Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260309-72418127",
+      "entry_reference": "20260309-72418300",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.52"
@@ -3208,12 +3298,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260312-76305330",
+    "id": "20260312-76306268",
     "date": "2026-03-12",
     "first_seen": "2026-03-13T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260312-76305330",
+      "entry_reference": "20260312-76306268",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.57"
@@ -3258,12 +3348,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260313-59528578",
+    "id": "20260313-59528229",
     "date": "2026-03-13",
     "first_seen": "2026-03-14T03:00:50Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260313-59528578",
+      "entry_reference": "20260313-59528229",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.15"
@@ -3308,12 +3398,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260313-59529070",
+    "id": "20260313-59528897",
     "date": "2026-03-13",
     "first_seen": "2026-03-14T03:00:50Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260313-59529070",
+      "entry_reference": "20260313-59528897",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.47"
@@ -3358,12 +3448,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260314-42750788",
+    "id": "20260314-42750301",
     "date": "2026-03-14",
     "first_seen": "2026-03-15T03:00:31Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260314-42750788",
+      "entry_reference": "20260314-42750301",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.73"
@@ -3411,12 +3501,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260315-25972782",
+    "id": "20260315-25973114",
     "date": "2026-03-15",
-    "first_seen": "2026-03-17T03:00:21Z",
+    "first_seen": "2026-03-16T03:00:40Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260315-25972782",
+      "entry_reference": "20260315-25973114",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "100.00"
@@ -3461,12 +3551,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260316-34973977",
+    "id": "20260316-34974066",
     "date": "2026-03-16",
-    "first_seen": "2026-03-17T03:00:21Z",
+    "first_seen": "2026-03-18T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260316-34973977",
+      "entry_reference": "20260316-34974066",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.62"
@@ -3511,12 +3601,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260316-34974173",
+    "id": "20260316-34974819",
     "date": "2026-03-16",
     "first_seen": "2026-03-17T03:00:21Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260316-34974173",
+      "entry_reference": "20260316-34974819",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.62"
@@ -3561,12 +3651,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260316-34974983",
+    "id": "20260316-34974912",
     "date": "2026-03-16",
     "first_seen": "2026-03-17T03:00:21Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260316-34974983",
+      "entry_reference": "20260316-34974912",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "121.37"
@@ -3613,12 +3703,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260317-18196620",
+    "id": "20260317-18197099",
     "date": "2026-03-17",
-    "first_seen": "2026-03-19T03:00:48Z",
+    "first_seen": "2026-03-18T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260317-18196620",
+      "entry_reference": "20260317-18197099",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.71"
@@ -3663,12 +3753,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260319-85160375",
+    "id": "20260319-85159928",
     "date": "2026-03-19",
     "first_seen": "2026-03-20T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260319-85160375",
+      "entry_reference": "20260319-85159928",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.67"
@@ -3713,12 +3803,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260320-21938198",
+    "id": "20260320-21937460",
     "date": "2026-03-20",
     "first_seen": "2026-03-21T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260320-21938198",
+      "entry_reference": "20260320-21937460",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.00"
@@ -3766,12 +3856,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260320-21938566",
+    "id": "20260320-21938029",
     "date": "2026-03-20",
     "first_seen": "2026-03-21T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260320-21938566",
+      "entry_reference": "20260320-21938029",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.99"
@@ -3816,12 +3906,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260320-21939184",
+    "id": "20260320-21938754",
     "date": "2026-03-20",
     "first_seen": "2026-03-21T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260320-21939184",
+      "entry_reference": "20260320-21938754",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.19"
@@ -3866,12 +3956,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260324-89047920",
+    "id": "20260324-89048147",
     "date": "2026-03-24",
     "first_seen": "2026-03-25T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260324-89047920",
+      "entry_reference": "20260324-89048147",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3861.02"
@@ -3917,12 +4007,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260324-89048703",
+    "id": "20260324-89049093",
     "date": "2026-03-24",
     "first_seen": "2026-03-25T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260324-89048703",
+      "entry_reference": "20260324-89049093",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.55"
@@ -3967,12 +4057,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260326-14161561",
+    "id": "20260326-14161783",
     "date": "2026-03-26",
     "first_seen": "2026-03-27T03:00:50Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260326-14161561",
+      "entry_reference": "20260326-14161783",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "400.00"
@@ -4018,12 +4108,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260327-30939402",
+    "id": "20260327-30938816",
     "date": "2026-03-27",
-    "first_seen": "2026-03-29T03:00:37Z",
+    "first_seen": "2026-03-28T03:00:06Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260327-30939402",
+      "entry_reference": "20260327-30938816",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "121.37"
@@ -4070,12 +4160,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260327-30939928",
+    "id": "20260327-30939552",
     "date": "2026-03-27",
     "first_seen": "2026-03-29T03:00:37Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260327-30939928",
+      "entry_reference": "20260327-30939552",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.00"
@@ -4124,12 +4214,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260327-30940410",
+    "id": "20260327-30940071",
     "date": "2026-03-27",
-    "first_seen": "2026-03-29T03:00:37Z",
+    "first_seen": "2026-03-28T03:00:06Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260327-30940410",
+      "entry_reference": "20260327-30940071",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.55"
@@ -4174,12 +4264,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260329-60513625",
+    "id": "20260329-60514035",
     "date": "2026-03-29",
     "first_seen": "2026-03-30T03:00:18Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260329-60513625",
+      "entry_reference": "20260329-60514035",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.73"
@@ -4227,12 +4317,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260330-30846723",
+    "id": "20260330-30846300",
     "date": "2026-03-30",
     "first_seen": "2026-03-31T03:00:49Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260330-30846723",
+      "entry_reference": "20260330-30846300",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2350.00"
@@ -4278,12 +4368,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260401-10180752",
+    "id": "20260401-10181086",
     "date": "2026-04-01",
-    "first_seen": "2026-04-03T03:00:44Z",
+    "first_seen": "2026-04-02T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260401-10180752",
+      "entry_reference": "20260401-10181086",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2007.48"
@@ -4329,12 +4419,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260401-10181134",
+    "id": "20260401-10181554",
     "date": "2026-04-01",
-    "first_seen": "2026-04-03T03:00:44Z",
+    "first_seen": "2026-04-02T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260401-10181134",
+      "entry_reference": "20260401-10181554",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -4380,12 +4470,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260401-10181335",
+    "id": "20260401-10181599",
     "date": "2026-04-01",
     "first_seen": "2026-04-02T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260401-10181335",
+      "entry_reference": "20260401-10181599",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.20"
@@ -4430,12 +4520,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260402-73403288",
+    "id": "20260402-73403680",
     "date": "2026-04-02",
     "first_seen": "2026-04-03T03:00:44Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260402-73403288",
+      "entry_reference": "20260402-73403680",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.03"
@@ -4477,12 +4567,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260402-73403385",
+    "id": "20260402-73403997",
     "date": "2026-04-02",
     "first_seen": "2026-04-03T03:00:44Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260402-73403385",
+      "entry_reference": "20260402-73403997",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.95"
@@ -4527,12 +4617,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260406-86292984",
+    "id": "20260406-86292926",
     "date": "2026-04-06",
     "first_seen": "2026-04-07T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260406-86292984",
+      "entry_reference": "20260406-86292926",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "46.88"
@@ -4580,12 +4670,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260406-86293602",
+    "id": "20260406-86293099",
     "date": "2026-04-06",
     "first_seen": "2026-04-07T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260406-86293602",
+      "entry_reference": "20260406-86293099",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.99"
@@ -4634,12 +4724,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260406-86294000",
+    "id": "20260406-86294067",
     "date": "2026-04-06",
     "first_seen": "2026-04-07T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260406-86294000",
+      "entry_reference": "20260406-86294067",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "35.74"
@@ -4684,12 +4774,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260407-56478632",
+    "id": "20260407-56479076",
     "date": "2026-04-07",
-    "first_seen": "2026-04-09T03:00:03Z",
+    "first_seen": "2026-04-08T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260407-56478632",
+      "entry_reference": "20260407-56479076",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.08"
@@ -4734,12 +4824,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260408-73256269",
+    "id": "20260408-73256476",
     "date": "2026-04-08",
     "first_seen": "2026-04-10T03:00:22Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260408-73256269",
+      "entry_reference": "20260408-73256476",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.60"
@@ -4784,12 +4874,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260409-22923966",
+    "id": "20260409-22923568",
     "date": "2026-04-09",
     "first_seen": "2026-04-10T03:00:22Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260409-22923966",
+      "entry_reference": "20260409-22923568",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.52"
@@ -4834,12 +4924,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260410-39701183",
+    "id": "20260410-39701240",
     "date": "2026-04-10",
     "first_seen": "2026-04-11T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260410-39701183",
+      "entry_reference": "20260410-39701240",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.89"
@@ -4884,12 +4974,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260413-10034155",
+    "id": "20260413-10034228",
     "date": "2026-04-13",
-    "first_seen": "2026-04-15T03:00:17Z",
+    "first_seen": "2026-04-14T03:00:48Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260413-10034155",
+      "entry_reference": "20260413-10034228",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.47"
@@ -4934,12 +5024,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260413-10034253",
+    "id": "20260413-10034952",
     "date": "2026-04-13",
     "first_seen": "2026-04-14T03:00:48Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260413-10034253",
+      "entry_reference": "20260413-10034952",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "30.05"
@@ -4987,12 +5077,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260414-26811915",
+    "id": "20260414-26811318",
     "date": "2026-04-14",
     "first_seen": "2026-04-15T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260414-26811915",
+      "entry_reference": "20260414-26811318",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.10"
@@ -5037,12 +5127,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260414-26812028",
+    "id": "20260414-26811975",
     "date": "2026-04-14",
     "first_seen": "2026-04-15T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260414-26812028",
+      "entry_reference": "20260414-26811975",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "23.07"
@@ -5087,12 +5177,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260415-82258110",
+    "id": "20260415-82258083",
     "date": "2026-04-15",
-    "first_seen": "2026-04-16T03:00:36Z",
+    "first_seen": "2026-04-17T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260415-82258110",
+      "entry_reference": "20260415-82258083",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.34"
@@ -5137,12 +5227,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260415-82258958",
+    "id": "20260415-82258654",
     "date": "2026-04-15",
     "first_seen": "2026-04-16T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260415-82258958",
+      "entry_reference": "20260415-82258654",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -5187,12 +5277,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260416-19035434",
+    "id": "20260416-19035124",
     "date": "2026-04-16",
     "first_seen": "2026-04-17T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260416-19035434",
+      "entry_reference": "20260416-19035124",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.65"
@@ -5237,12 +5327,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260417-35666002",
+    "id": "20260417-35665842",
     "date": "2026-04-17",
     "first_seen": "2026-04-18T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260417-35666002",
+      "entry_reference": "20260417-35665842",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.35"
@@ -5287,12 +5377,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260420-65333420",
+    "id": "20260420-65333505",
     "date": "2026-04-20",
     "first_seen": "2026-04-21T03:00:50Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260420-65333420",
+      "entry_reference": "20260420-65333505",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.00"
@@ -5340,12 +5430,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260421-48555265",
+    "id": "20260421-48555096",
     "date": "2026-04-21",
     "first_seen": "2026-04-22T03:00:31Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260421-48555265",
+      "entry_reference": "20260421-48555096",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "18.20"
@@ -5390,12 +5480,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260421-48555904",
+    "id": "20260421-48555435",
     "date": "2026-04-21",
     "first_seen": "2026-04-22T03:00:31Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260421-48555904",
+      "entry_reference": "20260421-48555435",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "100.00"
@@ -5440,12 +5530,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260422-31777566",
+    "id": "20260422-31777600",
     "date": "2026-04-22",
     "first_seen": "2026-04-23T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260422-31777566",
+      "entry_reference": "20260422-31777600",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "34.32"
@@ -5490,12 +5580,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260423-14999975",
+    "id": "20260423-15000031",
     "date": "2026-04-23",
     "first_seen": "2026-04-25T03:00:22Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260423-14999975",
+      "entry_reference": "20260423-15000031",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.36"
@@ -5540,12 +5630,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260424-78222240",
+    "id": "20260424-78222479",
     "date": "2026-04-24",
-    "first_seen": "2026-04-26T03:00:03Z",
+    "first_seen": "2026-04-25T03:00:22Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260424-78222240",
+      "entry_reference": "20260424-78222479",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3861.02"
@@ -5591,12 +5681,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260424-78223171",
+    "id": "20260424-78222517",
     "date": "2026-04-24",
     "first_seen": "2026-04-25T03:00:22Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260424-78223171",
+      "entry_reference": "20260424-78222517",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.04"
@@ -5641,12 +5731,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260427-27317433",
+    "id": "20260427-27317616",
     "date": "2026-04-27",
-    "first_seen": "2026-04-29T03:00:27Z",
+    "first_seen": "2026-04-28T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260427-27317433",
+      "entry_reference": "20260427-27317616",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "400.00"
@@ -5692,12 +5782,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260427-27317595",
+    "id": "20260427-27317631",
     "date": "2026-04-27",
     "first_seen": "2026-04-28T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260427-27317595",
+      "entry_reference": "20260427-27317631",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.00"
@@ -5746,12 +5836,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260427-27317641",
+    "id": "20260427-27318621",
     "date": "2026-04-27",
     "first_seen": "2026-04-28T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260427-27317641",
+      "entry_reference": "20260427-27318621",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.58"
@@ -5796,12 +5886,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260428-44095255",
+    "id": "20260428-44095464",
     "date": "2026-04-28",
-    "first_seen": "2026-04-29T03:00:27Z",
+    "first_seen": "2026-04-30T03:00:46Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260428-44095255",
+      "entry_reference": "20260428-44095464",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "850.00"
@@ -5847,12 +5937,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260429-60873164",
+    "id": "20260429-60873435",
     "date": "2026-04-29",
     "first_seen": "2026-04-30T03:00:46Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260429-60873164",
+      "entry_reference": "20260429-60873435",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.12"
@@ -5897,12 +5987,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260429-60873452",
+    "id": "20260429-60873833",
     "date": "2026-04-29",
-    "first_seen": "2026-05-01T03:00:39Z",
+    "first_seen": "2026-04-30T03:00:46Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260429-60873452",
+      "entry_reference": "20260429-60873833",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.12"
@@ -5947,12 +6037,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260430-77651106",
+    "id": "20260430-77650865",
     "date": "2026-04-30",
     "first_seen": "2026-05-01T03:00:39Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260430-77651106",
+      "entry_reference": "20260430-77650865",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.40"
@@ -5997,12 +6087,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260430-77651585",
+    "id": "20260430-77651474",
     "date": "2026-04-30",
     "first_seen": "2026-05-01T03:00:39Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260430-77651585",
+      "entry_reference": "20260430-77651474",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.43"
@@ -6050,12 +6140,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260501-40207150",
+    "id": "20260501-40207109",
     "date": "2026-05-01",
     "first_seen": "2026-05-02T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260501-40207150",
+      "entry_reference": "20260501-40207109",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2007.48"
@@ -6101,12 +6191,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260501-40207346",
+    "id": "20260501-40207599",
     "date": "2026-05-01",
     "first_seen": "2026-05-02T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260501-40207346",
+      "entry_reference": "20260501-40207599",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -6152,12 +6242,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260501-40208055",
+    "id": "20260501-40208332",
     "date": "2026-05-01",
-    "first_seen": "2026-05-03T03:00:51Z",
+    "first_seen": "2026-05-02T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260501-40208055",
+      "entry_reference": "20260501-40208332",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.65"
@@ -6202,12 +6292,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260502-56985297",
+    "id": "20260502-56985054",
     "date": "2026-05-02",
-    "first_seen": "2026-05-04T03:00:20Z",
+    "first_seen": "2026-05-03T03:00:51Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260502-56985297",
+      "entry_reference": "20260502-56985054",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "43.19"
@@ -6254,12 +6344,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260504-10540033",
+    "id": "20260504-10540092",
     "date": "2026-05-04",
-    "first_seen": "2026-05-06T03:00:36Z",
+    "first_seen": "2026-05-05T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260504-10540033",
+      "entry_reference": "20260504-10540092",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.99"
@@ -6308,12 +6398,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260505-81539033",
+    "id": "20260505-81539318",
     "date": "2026-05-05",
     "first_seen": "2026-05-06T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260505-81539033",
+      "entry_reference": "20260505-81539318",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "90.12"
@@ -6361,12 +6451,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260506-18316392",
+    "id": "20260506-18316750",
     "date": "2026-05-06",
     "first_seen": "2026-05-07T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260506-18316392",
+      "entry_reference": "20260506-18316750",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.81"
@@ -6411,12 +6501,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260506-18316501",
+    "id": "20260506-18316841",
     "date": "2026-05-06",
     "first_seen": "2026-05-07T03:00:52Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260506-18316501",
+      "entry_reference": "20260506-18316841",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.81"
@@ -6461,12 +6551,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260507-33667179",
+    "id": "20260507-33667118",
     "date": "2026-05-07",
     "first_seen": "2026-05-08T03:00:33Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260507-33667179",
+      "entry_reference": "20260507-33667118",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.30"
@@ -6511,12 +6601,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260509-67222749",
+    "id": "20260509-67222356",
     "date": "2026-05-09",
     "first_seen": "2026-05-10T03:00:45Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260509-67222749",
+      "entry_reference": "20260509-67222356",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "54.65"
@@ -6561,12 +6651,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260511-20777732",
+    "id": "20260511-20777425",
     "date": "2026-05-11",
     "first_seen": "2026-05-12T03:00:07Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260511-20777732",
+      "entry_reference": "20260511-20777425",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "43.19"
@@ -6613,12 +6703,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260511-20778612",
+    "id": "20260511-20777942",
     "date": "2026-05-11",
     "first_seen": "2026-05-12T03:00:07Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260511-20778612",
+      "entry_reference": "20260511-20777942",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.40"
@@ -6663,57 +6753,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260513-54332961",
+    "id": "20260513-54332372",
     "date": "2026-05-13",
     "first_seen": "2026-05-14T03:00:19Z",
-    "revisions": [
-      {
-        "replaced_at": "2026-05-16T03:00:35Z",
-        "raw": {
-          "entry_reference": "20260513-54332961",
-          "transaction_amount": {
-            "currency": "EUR",
-            "amount": "6.06"
-          },
-          "credit_debit_indicator": "DBIT",
-          "status": "BOOK",
-          "booking_date": "2026-05-13",
-          "value_date": "2026-05-13",
-          "transaction_date": "2026-05-13",
-          "creditor": {
-            "name": "Broodje Ben"
-          },
-          "creditor_account": null,
-          "creditor_agent": null,
-          "debtor": {
-            "name": "M. Visser"
-          },
-          "debtor_account": {
-            "iban": "NL00BNKA0000000001"
-          },
-          "debtor_agent": null,
-          "bank_transaction_code": {
-            "description": "Betaalautomaat",
-            "code": "BEA",
-            "sub_code": null
-          },
-          "merchant_category_code": null,
-          "remittance_information": [
-            "Broodje Ben UTRECHT NLD"
-          ],
-          "exchange_rate": null,
-          "balance_after_transaction": null,
-          "reference_number": null,
-          "reference_number_schema": null,
-          "debtor_account_additional_identification": null,
-          "creditor_account_additional_identification": null,
-          "note": null,
-          "transaction_id": null
-        }
-      }
-    ],
+    "revisions": [],
     "raw": {
-      "entry_reference": "20260513-54332961",
+      "entry_reference": "20260513-54332372",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.06"
@@ -6758,12 +6803,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260514-37555129",
+    "id": "20260514-37555479",
     "date": "2026-05-14",
     "first_seen": "2026-05-15T03:00:04Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260514-37555129",
+      "entry_reference": "20260514-37555479",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.88"
@@ -6808,12 +6853,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260516-42668105",
+    "id": "20260516-42668091",
     "date": "2026-05-16",
     "first_seen": "2026-05-17T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260516-42668105",
+      "entry_reference": "20260516-42668091",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "21.40"
@@ -6858,12 +6903,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260517-80286526",
+    "id": "20260517-80286702",
     "date": "2026-05-17",
-    "first_seen": "2026-05-19T03:00:31Z",
+    "first_seen": "2026-05-18T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260517-80286526",
+      "entry_reference": "20260517-80286702",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "35.74"
@@ -6908,12 +6953,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260518-17063818",
+    "id": "20260518-17063733",
     "date": "2026-05-18",
-    "first_seen": "2026-05-20T03:00:50Z",
+    "first_seen": "2026-05-19T03:00:31Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260518-17063818",
+      "entry_reference": "20260518-17063733",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.97"
@@ -6958,12 +7003,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260520-63508711",
+    "id": "20260520-63509114",
     "date": "2026-05-20",
-    "first_seen": "2026-05-22T03:00:36Z",
+    "first_seen": "2026-05-21T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260520-63508711",
+      "entry_reference": "20260520-63509114",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.00"
@@ -7011,12 +7056,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260520-63509603",
+    "id": "20260520-63509468",
     "date": "2026-05-20",
     "first_seen": "2026-05-21T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260520-63509603",
+      "entry_reference": "20260520-63509468",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.34"
@@ -7061,12 +7106,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260522-29953867",
+    "id": "20260522-29953561",
     "date": "2026-05-22",
-    "first_seen": "2026-05-24T03:00:24Z",
+    "first_seen": "2026-05-23T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260522-29953867",
+      "entry_reference": "20260522-29953561",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7413.16"
@@ -7112,12 +7157,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260524-76398490",
+    "id": "20260524-76397965",
     "date": "2026-05-24",
-    "first_seen": "2026-05-25T03:00:45Z",
+    "first_seen": "2026-05-26T03:00:14Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260524-76398490",
+      "entry_reference": "20260524-76397965",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "48.31"
@@ -7162,59 +7207,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260524-76399404",
+    "id": "20260524-76398903",
     "date": "2026-05-24",
-    "first_seen": "2026-05-26T03:00:14Z",
-    "revisions": [
-      {
-        "replaced_at": "2026-05-27T03:00:03Z",
-        "raw": {
-          "entry_reference": "20260524-76399404",
-          "transaction_amount": {
-            "currency": "EUR",
-            "amount": "32.63"
-          },
-          "credit_debit_indicator": "DBIT",
-          "status": "BOOK",
-          "booking_date": "2026-05-24",
-          "value_date": "2026-05-24",
-          "transaction_date": "2026-05-24",
-          "creditor": {
-            "name": "Modehuis Online B.V."
-          },
-          "creditor_account": {
-            "iban": "NL00BNKG3001196464"
-          },
-          "creditor_agent": null,
-          "debtor": {
-            "name": "M. Visser"
-          },
-          "debtor_account": {
-            "iban": "NL00BNKA0000000001"
-          },
-          "debtor_agent": null,
-          "bank_transaction_code": {
-            "description": "iDEAL",
-            "code": "IDB",
-            "sub_code": null
-          },
-          "merchant_category_code": null,
-          "remittance_information": [
-            "76377439 53706312"
-          ],
-          "exchange_rate": null,
-          "balance_after_transaction": null,
-          "reference_number": null,
-          "reference_number_schema": null,
-          "debtor_account_additional_identification": null,
-          "creditor_account_additional_identification": null,
-          "note": null,
-          "transaction_id": null
-        }
-      }
-    ],
+    "first_seen": "2026-05-25T03:00:45Z",
+    "revisions": [],
     "raw": {
-      "entry_reference": "20260524-76399404",
+      "entry_reference": "20260524-76398903",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "32.63"
@@ -7261,12 +7259,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260524-76399634",
+    "id": "20260524-76399391",
     "date": "2026-05-24",
     "first_seen": "2026-05-25T03:00:45Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260524-76399634",
+      "entry_reference": "20260524-76399391",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "37.15"
@@ -7314,12 +7312,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260525-54507693",
+    "id": "20260525-54506767",
     "date": "2026-05-25",
     "first_seen": "2026-05-26T03:00:14Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260525-54507693",
+      "entry_reference": "20260525-54506767",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.21"
@@ -7364,12 +7362,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260526-71284499",
+    "id": "20260526-71284635",
     "date": "2026-05-26",
     "first_seen": "2026-05-27T03:00:03Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260526-71284499",
+      "entry_reference": "20260526-71284635",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "400.00"
@@ -7415,12 +7413,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260526-71284684",
+    "id": "20260526-71284927",
     "date": "2026-05-26",
     "first_seen": "2026-05-28T03:00:22Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260526-71284684",
+      "entry_reference": "20260526-71284927",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "44.44"
@@ -7465,12 +7463,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260527-50356639",
+    "id": "20260527-50356352",
     "date": "2026-05-27",
-    "first_seen": "2026-05-28T03:00:22Z",
+    "first_seen": "2026-05-29T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260527-50356639",
+      "entry_reference": "20260527-50356352",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.00"
@@ -7519,12 +7517,57 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260527-50356919",
+    "id": "20260527-50357187",
     "date": "2026-05-27",
     "first_seen": "2026-05-28T03:00:22Z",
-    "revisions": [],
+    "revisions": [
+      {
+        "replaced_at": "2026-05-30T03:00:10Z",
+        "raw": {
+          "entry_reference": "20260527-50357187",
+          "transaction_amount": {
+            "currency": "EUR",
+            "amount": "9.78"
+          },
+          "credit_debit_indicator": "DBIT",
+          "status": "BOOK",
+          "booking_date": "2026-05-27",
+          "value_date": "2026-05-27",
+          "transaction_date": "2026-05-27",
+          "creditor": {
+            "name": "Broodje Ben"
+          },
+          "creditor_account": null,
+          "creditor_agent": null,
+          "debtor": {
+            "name": "M. Visser"
+          },
+          "debtor_account": {
+            "iban": "NL00BNKA0000000001"
+          },
+          "debtor_agent": null,
+          "bank_transaction_code": {
+            "description": "Betaalautomaat",
+            "code": "BEA",
+            "sub_code": null
+          },
+          "merchant_category_code": null,
+          "remittance_information": [
+            "Broodje Ben UTRECHT NLD"
+          ],
+          "exchange_rate": null,
+          "balance_after_transaction": null,
+          "reference_number": null,
+          "reference_number_schema": null,
+          "debtor_account_additional_identification": null,
+          "creditor_account_additional_identification": null,
+          "note": null,
+          "transaction_id": null
+        }
+      }
+    ],
     "raw": {
-      "entry_reference": "20260527-50356919",
+      "entry_reference": "20260527-50357187",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.78"
@@ -7569,12 +7612,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260528-67134313",
+    "id": "20260528-67134330",
     "date": "2026-05-28",
     "first_seen": "2026-05-29T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260528-67134313",
+      "entry_reference": "20260528-67134330",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "32.63"
@@ -7621,12 +7664,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260528-67134511",
+    "id": "20260528-67135114",
     "date": "2026-05-28",
     "first_seen": "2026-05-29T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260528-67134511",
+      "entry_reference": "20260528-67135114",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4350.00"
@@ -7672,12 +7715,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260530-33579256",
+    "id": "20260530-33578504",
     "date": "2026-05-30",
     "first_seen": "2026-05-31T03:00:27Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260530-33579256",
+      "entry_reference": "20260530-33578504",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.45"
@@ -7722,12 +7765,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260601-54244340",
+    "id": "20260601-54244920",
     "date": "2026-06-01",
-    "first_seen": "2026-06-03T03:00:34Z",
+    "first_seen": "2026-06-02T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260601-54244340",
+      "entry_reference": "20260601-54244920",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2007.48"
@@ -7773,12 +7816,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260601-54244615",
+    "id": "20260601-54245679",
     "date": "2026-06-01",
-    "first_seen": "2026-06-03T03:00:34Z",
+    "first_seen": "2026-06-02T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260601-54244615",
+      "entry_reference": "20260601-54245679",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.99"
@@ -7827,12 +7870,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260601-54244911",
+    "id": "20260601-54246583",
     "date": "2026-06-01",
     "first_seen": "2026-06-02T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260601-54244911",
+      "entry_reference": "20260601-54246583",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -7878,12 +7921,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260601-54245343",
+    "id": "20260601-54246623",
     "date": "2026-06-01",
     "first_seen": "2026-06-02T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260601-54245343",
+      "entry_reference": "20260601-54246623",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.58"
@@ -7928,12 +7971,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260602-83911860",
+    "id": "20260602-83911467",
     "date": "2026-06-02",
-    "first_seen": "2026-06-04T03:00:05Z",
+    "first_seen": "2026-06-03T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260602-83911860",
+      "entry_reference": "20260602-83911467",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "23.05"
@@ -7978,12 +8021,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260604-76135453",
+    "id": "20260604-76135438",
     "date": "2026-06-04",
     "first_seen": "2026-06-05T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260604-76135453",
+      "entry_reference": "20260604-76135438",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.54"
@@ -8028,12 +8071,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260605-12913181",
+    "id": "20260605-12913108",
     "date": "2026-06-05",
     "first_seen": "2026-06-06T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260605-12913181",
+      "entry_reference": "20260605-12913108",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "62.58"
@@ -8081,12 +8124,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260605-12913750",
+    "id": "20260605-12913150",
     "date": "2026-06-05",
     "first_seen": "2026-06-06T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260605-12913750",
+      "entry_reference": "20260605-12913150",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.71"
@@ -8131,12 +8174,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260606-71169302",
+    "id": "20260606-71168914",
     "date": "2026-06-06",
     "first_seen": "2026-06-07T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260606-71169302",
+      "entry_reference": "20260606-71168914",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.89"
@@ -8181,12 +8224,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260608-24724764",
+    "id": "20260608-24724153",
     "date": "2026-06-08",
     "first_seen": "2026-06-09T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260608-24724764",
+      "entry_reference": "20260608-24724153",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "40.95"
@@ -8231,12 +8274,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260609-87946844",
+    "id": "20260609-87947135",
     "date": "2026-06-09",
     "first_seen": "2026-06-10T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260609-87946844",
+      "entry_reference": "20260609-87947135",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.55"
@@ -8281,12 +8324,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260610-84058525",
+    "id": "20260610-84059153",
     "date": "2026-06-10",
     "first_seen": "2026-06-11T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260610-84058525",
+      "entry_reference": "20260610-84059153",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.96"
@@ -8331,12 +8374,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260611-67281115",
+    "id": "20260611-67281446",
     "date": "2026-06-11",
     "first_seen": "2026-06-12T03:00:48Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260611-67281115",
+      "entry_reference": "20260611-67281446",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "19.87"
@@ -8383,12 +8426,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260612-37613775",
+    "id": "20260612-37614014",
     "date": "2026-06-12",
-    "first_seen": "2026-06-14T03:00:14Z",
+    "first_seen": "2026-06-13T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260612-37613775",
+      "entry_reference": "20260612-37614014",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.61"
@@ -8433,12 +8476,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260612-37614558",
+    "id": "20260612-37614496",
     "date": "2026-06-12",
-    "first_seen": "2026-06-13T03:00:29Z",
+    "first_seen": "2026-06-14T03:00:14Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260612-37614558",
+      "entry_reference": "20260612-37614496",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "119.01"
@@ -8483,12 +8526,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260613-20836210",
+    "id": "20260613-20836829",
     "date": "2026-06-13",
-    "first_seen": "2026-06-15T03:00:45Z",
+    "first_seen": "2026-06-14T03:00:14Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260613-20836210",
+      "entry_reference": "20260613-20836829",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "19.25"
@@ -8536,12 +8579,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260615-80170837",
+    "id": "20260615-80170432",
     "date": "2026-06-15",
     "first_seen": "2026-06-16T03:00:21Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260615-80170837",
+      "entry_reference": "20260615-80170432",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.69"
@@ -8588,12 +8631,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260618-42285678",
+    "id": "20260618-42285536",
     "date": "2026-06-18",
-    "first_seen": "2026-06-19T03:00:52Z",
+    "first_seen": "2026-06-20T03:00:47Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260618-42285678",
+      "entry_reference": "20260618-42285536",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.46"
@@ -8638,12 +8681,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260619-59063747",
+    "id": "20260619-59063626",
     "date": "2026-06-19",
-    "first_seen": "2026-06-21T03:00:16Z",
+    "first_seen": "2026-06-20T03:00:47Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260619-59063747",
+      "entry_reference": "20260619-59063626",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "17.86"
@@ -8688,12 +8731,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260622-55175342",
+    "id": "20260622-55175835",
     "date": "2026-06-22",
-    "first_seen": "2026-06-24T03:00:19Z",
+    "first_seen": "2026-06-23T03:00:28Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260622-55175342",
+      "entry_reference": "20260622-55175835",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.00"
@@ -8741,12 +8784,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260622-55175515",
+    "id": "20260622-55176471",
     "date": "2026-06-22",
     "first_seen": "2026-06-23T03:00:28Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260622-55175515",
+      "entry_reference": "20260622-55176471",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.91"
@@ -8791,12 +8834,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260623-71953617",
+    "id": "20260623-71953156",
     "date": "2026-06-23",
     "first_seen": "2026-06-24T03:00:19Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260623-71953617",
+      "entry_reference": "20260623-71953156",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.43"
@@ -8841,12 +8884,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260624-62952058",
+    "id": "20260624-62951667",
     "date": "2026-06-24",
     "first_seen": "2026-06-25T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260624-62952058",
+      "entry_reference": "20260624-62951667",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3861.02"
@@ -8892,12 +8935,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260624-62952595",
+    "id": "20260624-62951892",
     "date": "2026-06-24",
     "first_seen": "2026-06-25T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260624-62952595",
+      "entry_reference": "20260624-62951892",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.36"
@@ -8942,12 +8985,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260625-79728969",
+    "id": "20260625-79728908",
     "date": "2026-06-25",
-    "first_seen": "2026-06-27T03:00:43Z",
+    "first_seen": "2026-06-26T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260625-79728969",
+      "entry_reference": "20260625-79728908",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.54"
@@ -8992,12 +9035,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260626-29543555",
+    "id": "20260626-29543838",
     "date": "2026-06-26",
     "first_seen": "2026-06-27T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260626-29543555",
+      "entry_reference": "20260626-29543838",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "400.00"
@@ -9043,12 +9086,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260626-29544176",
+    "id": "20260626-29543872",
     "date": "2026-06-26",
     "first_seen": "2026-06-27T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260626-29544176",
+      "entry_reference": "20260626-29543872",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.62"
@@ -9093,12 +9136,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260627-12765942",
+    "id": "20260627-12765894",
     "date": "2026-06-27",
     "first_seen": "2026-06-28T03:00:50Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260627-12765942",
+      "entry_reference": "20260627-12765894",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "35.74"
@@ -9143,12 +9186,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260629-59210622",
+    "id": "20260629-59210448",
     "date": "2026-06-29",
     "first_seen": "2026-06-30T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260629-59210622",
+      "entry_reference": "20260629-59210448",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.00"
@@ -9197,12 +9240,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260629-59210828",
+    "id": "20260629-59210718",
     "date": "2026-06-29",
     "first_seen": "2026-06-30T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260629-59210828",
+      "entry_reference": "20260629-59210718",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.99"
@@ -9251,12 +9294,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260629-59211580",
+    "id": "20260629-59211645",
     "date": "2026-06-29",
     "first_seen": "2026-06-30T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260629-59211580",
+      "entry_reference": "20260629-59211645",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.61"
@@ -9301,12 +9344,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260629-59212376",
+    "id": "20260629-59212371",
     "date": "2026-06-29",
-    "first_seen": "2026-07-01T03:00:17Z",
+    "first_seen": "2026-06-30T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260629-59212376",
+      "entry_reference": "20260629-59212371",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "700.00"
@@ -9352,12 +9395,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260630-42433234",
+    "id": "20260630-42433158",
     "date": "2026-06-30",
     "first_seen": "2026-07-02T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260630-42433234",
+      "entry_reference": "20260630-42433158",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.47"
@@ -9402,12 +9445,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260701-25655205",
+    "id": "20260701-25655382",
     "date": "2026-07-01",
     "first_seen": "2026-07-02T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260701-25655205",
+      "entry_reference": "20260701-25655382",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2007.48"
@@ -9453,12 +9496,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260701-25656002",
+    "id": "20260701-25656054",
     "date": "2026-07-01",
     "first_seen": "2026-07-03T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260701-25656002",
+      "entry_reference": "20260701-25656054",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -9504,12 +9547,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260702-88877582",
+    "id": "20260702-88877643",
     "date": "2026-07-02",
     "first_seen": "2026-07-03T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260702-88877582",
+      "entry_reference": "20260702-88877643",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.03"
@@ -9551,12 +9594,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260706-36454159",
+    "id": "20260706-36453632",
     "date": "2026-07-06",
     "first_seen": "2026-07-07T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260706-36454159",
+      "entry_reference": "20260706-36453632",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "44.70"
@@ -9604,12 +9647,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260706-36454354",
+    "id": "20260706-36454217",
     "date": "2026-07-06",
-    "first_seen": "2026-07-07T03:00:08Z",
+    "first_seen": "2026-07-08T03:00:27Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260706-36454354",
+      "entry_reference": "20260706-36454217",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "56.81"
@@ -9654,12 +9697,57 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260707-53231016",
+    "id": "20260707-53231183",
     "date": "2026-07-07",
     "first_seen": "2026-07-08T03:00:27Z",
-    "revisions": [],
+    "revisions": [
+      {
+        "replaced_at": "2026-07-11T03:00:34Z",
+        "raw": {
+          "entry_reference": "20260707-53231183",
+          "transaction_amount": {
+            "currency": "EUR",
+            "amount": "3.54"
+          },
+          "credit_debit_indicator": "DBIT",
+          "status": "BOOK",
+          "booking_date": "2026-07-07",
+          "value_date": "2026-07-07",
+          "transaction_date": "2026-07-07",
+          "creditor": {
+            "name": "Kantine Erfgoedhuis"
+          },
+          "creditor_account": null,
+          "creditor_agent": null,
+          "debtor": {
+            "name": "M. Visser"
+          },
+          "debtor_account": {
+            "iban": "NL00BNKA0000000001"
+          },
+          "debtor_agent": null,
+          "bank_transaction_code": {
+            "description": "Betaalautomaat",
+            "code": "BEA",
+            "sub_code": null
+          },
+          "merchant_category_code": null,
+          "remittance_information": [
+            "Kantine Erfgoedhuis UTRECHT NLD"
+          ],
+          "exchange_rate": null,
+          "balance_after_transaction": null,
+          "reference_number": null,
+          "reference_number_schema": null,
+          "debtor_account_additional_identification": null,
+          "creditor_account_additional_identification": null,
+          "note": null,
+          "transaction_id": null
+        }
+      }
+    ],
     "raw": {
-      "entry_reference": "20260707-53231016",
+      "entry_reference": "20260707-53231183",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.54"
@@ -9704,12 +9792,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260708-82898327",
+    "id": "20260708-82898730",
     "date": "2026-07-08",
     "first_seen": "2026-07-09T03:00:46Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260708-82898327",
+      "entry_reference": "20260708-82898730",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.13"
@@ -9754,12 +9842,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260708-82899300",
+    "id": "20260708-82898771",
     "date": "2026-07-08",
     "first_seen": "2026-07-09T03:00:46Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260708-82899300",
+      "entry_reference": "20260708-82898771",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "41.21"
@@ -9807,12 +9895,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260709-19675923",
+    "id": "20260709-19675759",
     "date": "2026-07-09",
-    "first_seen": "2026-07-11T03:00:34Z",
+    "first_seen": "2026-07-10T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260709-19675923",
+      "entry_reference": "20260709-19675759",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.83"
@@ -9857,12 +9945,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260712-15787924",
+    "id": "20260712-15787984",
     "date": "2026-07-12",
     "first_seen": "2026-07-13T03:00:22Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260712-15787924",
+      "entry_reference": "20260712-15787984",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.09"
@@ -9909,12 +9997,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260713-32565737",
+    "id": "20260713-32566062",
     "date": "2026-07-13",
     "first_seen": "2026-07-14T03:00:37Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260713-32565737",
+      "entry_reference": "20260713-32566062",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.14"
@@ -9959,12 +10047,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260715-79010592",
+    "id": "20260715-79010815",
     "date": "2026-07-15",
     "first_seen": "2026-07-16T03:00:48Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260715-79010592",
+      "entry_reference": "20260715-79010815",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.01"
@@ -10009,12 +10097,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260716-80383217",
+    "id": "20260716-80382913",
     "date": "2026-07-16",
     "first_seen": "2026-07-17T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260716-80383217",
+      "entry_reference": "20260716-80382913",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.25"
@@ -10059,12 +10147,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260717-63605473",
+    "id": "20260717-63605052",
     "date": "2026-07-17",
     "first_seen": "2026-07-18T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260717-63605473",
+      "entry_reference": "20260717-63605052",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.54"
@@ -10109,12 +10197,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260720-67493160",
+    "id": "20260720-67493311",
     "date": "2026-07-20",
     "first_seen": "2026-07-22T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260720-67493160",
+      "entry_reference": "20260720-67493311",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.00"
@@ -10162,12 +10250,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260724-54603702",
+    "id": "20260724-54603815",
     "date": "2026-07-24",
     "first_seen": "2026-07-25T03:00:27Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260724-54603702",
+      "entry_reference": "20260724-54603815",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3861.02"
@@ -10213,12 +10301,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260727-79037854",
+    "id": "20260727-79037690",
     "date": "2026-07-27",
     "first_seen": "2026-07-28T03:00:19Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260727-79037854",
+      "entry_reference": "20260727-79037690",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "400.00"
@@ -10264,12 +10352,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260727-79038356",
+    "id": "20260727-79037922",
     "date": "2026-07-27",
     "first_seen": "2026-07-28T03:00:19Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260727-79038356",
+      "entry_reference": "20260727-79037922",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.00"
@@ -10318,12 +10406,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260727-79038999",
+    "id": "20260727-79038537",
     "date": "2026-07-27",
     "first_seen": "2026-07-29T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260727-79038999",
+      "entry_reference": "20260727-79038537",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.99"
@@ -10372,12 +10460,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260728-15815254",
+    "id": "20260728-15815024",
     "date": "2026-07-28",
     "first_seen": "2026-07-29T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260728-15815254",
+      "entry_reference": "20260728-15815024",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "1150.00"
@@ -10423,12 +10511,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260803-88039612",
+    "id": "20260803-88039266",
     "date": "2026-08-03",
     "first_seen": "2026-08-04T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260803-88039612",
+      "entry_reference": "20260803-88039266",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2007.48"
@@ -10474,12 +10562,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260803-88040535",
+    "id": "20260803-88039295",
     "date": "2026-08-03",
     "first_seen": "2026-08-04T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260803-88040535",
+      "entry_reference": "20260803-88039295",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -10525,12 +10613,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260803-88040619",
+    "id": "20260803-88039708",
     "date": "2026-08-03",
     "first_seen": "2026-08-04T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260803-88040619",
+      "entry_reference": "20260803-88039708",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.82"
@@ -10575,12 +10663,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260805-15640985",
+    "id": "20260805-15640545",
     "date": "2026-08-05",
     "first_seen": "2026-08-06T03:00:25Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260805-15640985",
+      "entry_reference": "20260805-15640545",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "116.82"
@@ -10628,12 +10716,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260805-15641224",
+    "id": "20260805-15640806",
     "date": "2026-08-05",
-    "first_seen": "2026-08-07T03:00:32Z",
+    "first_seen": "2026-08-06T03:00:25Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260805-15641224",
+      "entry_reference": "20260805-15640806",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.07"
@@ -10678,12 +10766,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260807-62085787",
+    "id": "20260807-62085360",
     "date": "2026-08-07",
     "first_seen": "2026-08-08T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260807-62085787",
+      "entry_reference": "20260807-62085360",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.27"
@@ -10728,12 +10816,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260807-62086679",
+    "id": "20260807-62086184",
     "date": "2026-08-07",
-    "first_seen": "2026-08-09T03:00:20Z",
+    "first_seen": "2026-08-08T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260807-62086679",
+      "entry_reference": "20260807-62086184",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "57.68"
@@ -10778,12 +10866,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260807-62087162",
+    "id": "20260807-62086668",
     "date": "2026-08-07",
-    "first_seen": "2026-08-09T03:00:20Z",
+    "first_seen": "2026-08-08T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260807-62087162",
+      "entry_reference": "20260807-62086668",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "35.74"
@@ -10828,12 +10916,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260808-45308498",
+    "id": "20260808-45308549",
     "date": "2026-08-08",
     "first_seen": "2026-08-09T03:00:20Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260808-45308498",
+      "entry_reference": "20260808-45308549",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "20.58"
@@ -10878,12 +10966,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260810-65973279",
+    "id": "20260810-65973600",
     "date": "2026-08-10",
     "first_seen": "2026-08-11T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260810-65973279",
+      "entry_reference": "20260810-65973600",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.37"
@@ -10928,12 +11016,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260811-49195995",
+    "id": "20260811-49196478",
     "date": "2026-08-11",
     "first_seen": "2026-08-12T03:00:39Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260811-49195995",
+      "entry_reference": "20260811-49196478",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.33"
@@ -10978,12 +11066,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260812-32418228",
+    "id": "20260812-32418273",
     "date": "2026-08-12",
     "first_seen": "2026-08-13T03:00:46Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260812-32418228",
+      "entry_reference": "20260812-32418273",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.51"
@@ -11028,12 +11116,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260813-41420067",
+    "id": "20260813-41419476",
     "date": "2026-08-13",
     "first_seen": "2026-08-14T03:00:27Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260813-41420067",
+      "entry_reference": "20260813-41419476",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.38"
@@ -11078,12 +11166,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260813-41420454",
+    "id": "20260813-41420013",
     "date": "2026-08-13",
-    "first_seen": "2026-08-14T03:00:27Z",
+    "first_seen": "2026-08-15T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260813-41420454",
+      "entry_reference": "20260813-41420013",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "40.33"
@@ -11130,12 +11218,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260815-20634082",
+    "id": "20260815-20634184",
     "date": "2026-08-15",
     "first_seen": "2026-08-16T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260815-20634082",
+      "entry_reference": "20260815-20634184",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "20.41"
@@ -11180,12 +11268,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260819-87745429",
+    "id": "20260819-87745085",
     "date": "2026-08-19",
     "first_seen": "2026-08-20T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260819-87745429",
+      "entry_reference": "20260819-87745085",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.33"
@@ -11230,12 +11318,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260820-24523099",
+    "id": "20260820-24522845",
     "date": "2026-08-20",
-    "first_seen": "2026-08-22T03:00:24Z",
+    "first_seen": "2026-08-21T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260820-24523099",
+      "entry_reference": "20260820-24522845",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.00"
@@ -11283,59 +11371,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260820-24523779",
+    "id": "20260820-24523646",
     "date": "2026-08-20",
     "first_seen": "2026-08-21T03:00:05Z",
-    "revisions": [
-      {
-        "replaced_at": "2026-08-24T03:00:10Z",
-        "raw": {
-          "entry_reference": "20260820-24523779",
-          "transaction_amount": {
-            "currency": "EUR",
-            "amount": "86.88"
-          },
-          "credit_debit_indicator": "DBIT",
-          "status": "BOOK",
-          "booking_date": "2026-08-20",
-          "value_date": "2026-08-20",
-          "transaction_date": "2026-08-20",
-          "creditor": {
-            "name": "bol.com b.v."
-          },
-          "creditor_account": {
-            "iban": "NL00BNKF0231261627"
-          },
-          "creditor_agent": null,
-          "debtor": {
-            "name": "M. Visser"
-          },
-          "debtor_account": {
-            "iban": "NL00BNKA0000000001"
-          },
-          "debtor_agent": null,
-          "bank_transaction_code": {
-            "description": "iDEAL",
-            "code": "IDB",
-            "sub_code": null
-          },
-          "merchant_category_code": null,
-          "remittance_information": [
-            "72269766 74099229"
-          ],
-          "exchange_rate": null,
-          "balance_after_transaction": null,
-          "reference_number": null,
-          "reference_number_schema": null,
-          "debtor_account_additional_identification": null,
-          "creditor_account_additional_identification": null,
-          "note": null,
-          "transaction_id": null
-        }
-      }
-    ],
+    "revisions": [],
     "raw": {
-      "entry_reference": "20260820-24523779",
+      "entry_reference": "20260820-24523646",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "86.88"
@@ -11382,12 +11423,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260820-24524007",
+    "id": "20260820-24524260",
     "date": "2026-08-20",
     "first_seen": "2026-08-21T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260820-24524007",
+      "entry_reference": "20260820-24524260",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.09"
@@ -11435,12 +11476,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260821-54189527",
+    "id": "20260821-54189821",
     "date": "2026-08-21",
     "first_seen": "2026-08-22T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260821-54189527",
+      "entry_reference": "20260821-54189821",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.81"
@@ -11485,12 +11526,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260822-70966951",
+    "id": "20260822-70967211",
     "date": "2026-08-22",
     "first_seen": "2026-08-23T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260822-70966951",
+      "entry_reference": "20260822-70967211",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.43"
@@ -11535,12 +11576,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260824-11632968",
+    "id": "20260824-11632847",
     "date": "2026-08-24",
     "first_seen": "2026-08-25T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260824-11632968",
+      "entry_reference": "20260824-11632847",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3861.02"
@@ -11586,12 +11627,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260824-11633366",
+    "id": "20260824-11633264",
     "date": "2026-08-24",
     "first_seen": "2026-08-25T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260824-11633366",
+      "entry_reference": "20260824-11633264",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.99"
@@ -11640,12 +11681,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260826-24669286",
+    "id": "20260826-24669498",
     "date": "2026-08-26",
     "first_seen": "2026-08-27T03:00:50Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260826-24669286",
+      "entry_reference": "20260826-24669498",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "400.00"
@@ -11691,61 +11732,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260827-75002616",
+    "id": "20260827-75002159",
     "date": "2026-08-27",
     "first_seen": "2026-08-28T03:00:31Z",
-    "revisions": [
-      {
-        "replaced_at": "2026-08-30T03:00:43Z",
-        "raw": {
-          "entry_reference": "20260827-75002616",
-          "transaction_amount": {
-            "currency": "EUR",
-            "amount": "10.00"
-          },
-          "credit_debit_indicator": "DBIT",
-          "status": "BOOK",
-          "booking_date": "2026-08-27",
-          "value_date": "2026-08-27",
-          "transaction_date": "2026-08-27",
-          "creditor": {
-            "name": "Stichting Artsen zonder Grenzen"
-          },
-          "creditor_account": {
-            "iban": "NL00BNKC2425187316"
-          },
-          "creditor_agent": null,
-          "debtor": {
-            "name": "M. Visser"
-          },
-          "debtor_account": {
-            "iban": "NL00BNKA0000000001"
-          },
-          "debtor_agent": null,
-          "bank_transaction_code": {
-            "description": "Incasso",
-            "code": "INC",
-            "sub_code": null
-          },
-          "merchant_category_code": null,
-          "remittance_information": [
-            "Maandelijkse donatie",
-            "Dank voor uw steun",
-            "Machtiging M250146026"
-          ],
-          "exchange_rate": null,
-          "balance_after_transaction": null,
-          "reference_number": null,
-          "reference_number_schema": null,
-          "debtor_account_additional_identification": null,
-          "creditor_account_additional_identification": null,
-          "note": null,
-          "transaction_id": null
-        }
-      }
-    ],
+    "revisions": [],
     "raw": {
-      "entry_reference": "20260827-75002616",
+      "entry_reference": "20260827-75002159",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.00"
@@ -11794,57 +11786,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260827-75003247",
+    "id": "20260827-75003097",
     "date": "2026-08-27",
-    "first_seen": "2026-08-29T03:00:12Z",
-    "revisions": [
-      {
-        "replaced_at": "2026-08-30T03:00:43Z",
-        "raw": {
-          "entry_reference": "20260827-75003247",
-          "transaction_amount": {
-            "currency": "EUR",
-            "amount": "13.69"
-          },
-          "credit_debit_indicator": "DBIT",
-          "status": "BOOK",
-          "booking_date": "2026-08-27",
-          "value_date": "2026-08-27",
-          "transaction_date": "2026-08-27",
-          "creditor": {
-            "name": "Koffiebar De Ontmoeting"
-          },
-          "creditor_account": null,
-          "creditor_agent": null,
-          "debtor": {
-            "name": "M. Visser"
-          },
-          "debtor_account": {
-            "iban": "NL00BNKA0000000001"
-          },
-          "debtor_agent": null,
-          "bank_transaction_code": {
-            "description": "Betaalautomaat",
-            "code": "BEA",
-            "sub_code": null
-          },
-          "merchant_category_code": null,
-          "remittance_information": [
-            "Koffiebar De Ontmoeting UTRECHT NLD"
-          ],
-          "exchange_rate": null,
-          "balance_after_transaction": null,
-          "reference_number": null,
-          "reference_number_schema": null,
-          "debtor_account_additional_identification": null,
-          "creditor_account_additional_identification": null,
-          "note": null,
-          "transaction_id": null
-        }
-      }
-    ],
+    "first_seen": "2026-08-28T03:00:31Z",
+    "revisions": [],
     "raw": {
-      "entry_reference": "20260827-75003247",
+      "entry_reference": "20260827-75003097",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.69"
@@ -11889,12 +11836,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260827-75004022",
+    "id": "20260827-75003546",
     "date": "2026-08-27",
     "first_seen": "2026-08-28T03:00:31Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260827-75004022",
+      "entry_reference": "20260827-75003546",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "22.87"
@@ -11941,12 +11888,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260828-58225303",
+    "id": "20260828-58224979",
     "date": "2026-08-28",
-    "first_seen": "2026-08-29T03:00:12Z",
+    "first_seen": "2026-08-30T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260828-58225303",
+      "entry_reference": "20260828-58224979",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.35"
@@ -11991,12 +11938,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260828-58225542",
+    "id": "20260828-58225030",
     "date": "2026-08-28",
     "first_seen": "2026-08-29T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260828-58225542",
+      "entry_reference": "20260828-58225030",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "63.41"
@@ -12041,12 +11988,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260828-58225946",
+    "id": "20260828-58225339",
     "date": "2026-08-28",
-    "first_seen": "2026-08-29T03:00:12Z",
+    "first_seen": "2026-08-30T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260828-58225946",
+      "entry_reference": "20260828-58225339",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "700.00"
@@ -12092,12 +12039,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260831-87892304",
+    "id": "20260831-87892208",
     "date": "2026-08-31",
     "first_seen": "2026-09-01T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260831-87892304",
+      "entry_reference": "20260831-87892208",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.56"
@@ -12142,12 +12089,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260901-71114628",
+    "id": "20260901-71114777",
     "date": "2026-09-01",
     "first_seen": "2026-09-02T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260901-71114628",
+      "entry_reference": "20260901-71114777",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2007.48"
@@ -12193,12 +12140,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260901-71114669",
+    "id": "20260901-71114836",
     "date": "2026-09-01",
     "first_seen": "2026-09-02T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260901-71114669",
+      "entry_reference": "20260901-71114836",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -12244,12 +12191,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260901-71115660",
+    "id": "20260901-71114891",
     "date": "2026-09-01",
     "first_seen": "2026-09-02T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260901-71115660",
+      "entry_reference": "20260901-71114891",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.16"
@@ -12294,12 +12241,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260902-15668621",
+    "id": "20260902-15668356",
     "date": "2026-09-02",
     "first_seen": "2026-09-03T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260902-15668621",
+      "entry_reference": "20260902-15668356",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "34.75"
@@ -12346,12 +12293,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260905-27891550",
+    "id": "20260905-27891456",
     "date": "2026-09-05",
-    "first_seen": "2026-09-06T03:00:48Z",
+    "first_seen": "2026-09-07T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260905-27891550",
+      "entry_reference": "20260905-27891456",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "37.41"
@@ -12396,12 +12343,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260907-74336013",
+    "id": "20260907-74335603",
     "date": "2026-09-07",
     "first_seen": "2026-09-08T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260907-74336013",
+      "entry_reference": "20260907-74335603",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "45.58"
@@ -12449,12 +12396,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260907-74336043",
+    "id": "20260907-74335896",
     "date": "2026-09-07",
-    "first_seen": "2026-09-09T03:00:15Z",
+    "first_seen": "2026-09-08T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260907-74336043",
+      "entry_reference": "20260907-74335896",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.39"
@@ -12499,12 +12446,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260907-74336987",
+    "id": "20260907-74336364",
     "date": "2026-09-07",
     "first_seen": "2026-09-08T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260907-74336987",
+      "entry_reference": "20260907-74336364",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "52.02"
@@ -12549,12 +12496,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260909-15001688",
+    "id": "20260909-15002061",
     "date": "2026-09-09",
     "first_seen": "2026-09-10T03:00:22Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260909-15001688",
+      "entry_reference": "20260909-15002061",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.54"
@@ -12599,12 +12546,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260911-61446468",
+    "id": "20260911-61446678",
     "date": "2026-09-11",
     "first_seen": "2026-09-12T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260911-61446468",
+      "entry_reference": "20260911-61446678",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "61.16"
@@ -12649,12 +12596,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260914-23856530",
+    "id": "20260914-23855993",
     "date": "2026-09-14",
     "first_seen": "2026-09-15T03:00:20Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260914-23856530",
+      "entry_reference": "20260914-23855993",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.53"
@@ -12699,12 +12646,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260914-23856740",
+    "id": "20260914-23856018",
     "date": "2026-09-14",
-    "first_seen": "2026-09-15T03:00:20Z",
+    "first_seen": "2026-09-16T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260914-23856740",
+      "entry_reference": "20260914-23856018",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.14"
@@ -12752,12 +12699,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260915-40633959",
+    "id": "20260915-40633252",
     "date": "2026-09-15",
     "first_seen": "2026-09-16T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260915-40633959",
+      "entry_reference": "20260915-40633252",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.32"
@@ -12802,12 +12749,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260916-57411389",
+    "id": "20260916-57410945",
     "date": "2026-09-16",
     "first_seen": "2026-09-17T03:00:32Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260916-57411389",
+      "entry_reference": "20260916-57410945",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.51"
@@ -12852,12 +12799,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260917-74189277",
+    "id": "20260917-74189283",
     "date": "2026-09-17",
     "first_seen": "2026-09-18T03:00:27Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260917-74189277",
+      "entry_reference": "20260917-74189283",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "137.16"
@@ -12902,12 +12849,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260917-74189311",
+    "id": "20260917-74189293",
     "date": "2026-09-17",
     "first_seen": "2026-09-18T03:00:27Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260917-74189311",
+      "entry_reference": "20260917-74189293",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "35.74"
@@ -12952,12 +12899,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260921-61299235",
+    "id": "20260921-61299744",
     "date": "2026-09-21",
     "first_seen": "2026-09-22T03:00:49Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260921-61299235",
+      "entry_reference": "20260921-61299744",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.00"
@@ -13005,12 +12952,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260921-61300162",
+    "id": "20260921-61300509",
     "date": "2026-09-21",
     "first_seen": "2026-09-22T03:00:49Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260921-61300162",
+      "entry_reference": "20260921-61300509",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "29.99"
@@ -13059,12 +13006,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260922-78077141",
+    "id": "20260922-78076932",
     "date": "2026-09-22",
     "first_seen": "2026-09-24T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260922-78077141",
+      "entry_reference": "20260922-78076932",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.64"
@@ -13109,12 +13056,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260924-86295015",
+    "id": "20260924-86294675",
     "date": "2026-09-24",
     "first_seen": "2026-09-25T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260924-86295015",
+      "entry_reference": "20260924-86294675",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3861.02"
@@ -13160,12 +13107,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260924-86295209",
+    "id": "20260924-86295192",
     "date": "2026-09-24",
     "first_seen": "2026-09-25T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260924-86295209",
+      "entry_reference": "20260924-86295192",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.30"
@@ -13210,12 +13157,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260928-73405474",
+    "id": "20260928-73404749",
     "date": "2026-09-28",
     "first_seen": "2026-09-29T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260928-73405474",
+      "entry_reference": "20260928-73404749",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "400.00"
@@ -13261,12 +13208,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260928-73405856",
+    "id": "20260928-73405645",
     "date": "2026-09-28",
     "first_seen": "2026-09-29T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260928-73405856",
+      "entry_reference": "20260928-73405645",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.00"
@@ -13315,12 +13262,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260928-73405864",
+    "id": "20260928-73405838",
     "date": "2026-09-28",
     "first_seen": "2026-09-29T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260928-73405864",
+      "entry_reference": "20260928-73405838",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.10"
@@ -13365,12 +13312,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20260928-73406323",
+    "id": "20260928-73406650",
     "date": "2026-09-28",
     "first_seen": "2026-09-29T03:00:15Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260928-73406323",
+      "entry_reference": "20260928-73406650",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "850.00"
@@ -13416,12 +13363,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20261001-10182335",
+    "id": "20261001-10182862",
     "date": "2026-10-01",
     "first_seen": "2026-10-02T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261001-10182335",
+      "entry_reference": "20261001-10182862",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "2007.48"
@@ -13467,12 +13414,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20261001-10182920",
+    "id": "20261001-10183028",
     "date": "2026-10-01",
     "first_seen": "2026-10-03T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261001-10182920",
+      "entry_reference": "20261001-10183028",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -13518,12 +13465,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20261002-32073902",
+    "id": "20261002-32073922",
     "date": "2026-10-02",
     "first_seen": "2026-10-03T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261002-32073902",
+      "entry_reference": "20261002-32073922",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.03"
@@ -13565,12 +13512,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20261002-32074182",
+    "id": "20261002-32074238",
     "date": "2026-10-02",
     "first_seen": "2026-10-03T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261002-32074182",
+      "entry_reference": "20261002-32074238",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.64"
@@ -13615,12 +13562,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20261005-82259236",
+    "id": "20261005-82259330",
     "date": "2026-10-05",
     "first_seen": "2026-10-06T03:00:39Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261005-82259236",
+      "entry_reference": "20261005-82259330",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "28.65"
@@ -13668,12 +13615,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20261005-82259259",
+    "id": "20261005-82259638",
     "date": "2026-10-05",
     "first_seen": "2026-10-06T03:00:39Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261005-82259259",
+      "entry_reference": "20261005-82259638",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "66.02"
@@ -13718,12 +13665,12 @@
   {
     "account": "bnka-personal",
     "source": "api",
-    "id": "20261006-31926778",
+    "id": "20261006-31926700",
     "date": "2026-10-06",
     "first_seen": "2026-10-07T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261006-31926778",
+      "entry_reference": "20261006-31926700",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "15.36"

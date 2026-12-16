@@ -136,11 +136,10 @@ test("the shared rules show all three tabs: dates, an account of the household, 
   assert.ok(matches.some((match) => !dated(match) && match.counterparty_accounts === undefined));
 });
 
-test("both owner sets of the fixtures have a rules file", () => {
-  assert.deepEqual(
-    ownerSetsOf(config).map((set) => existsSync(join(APP_DATA_DIR, "rules", `${set.key}.json`))),
-    [true, true],
-  );
+test("every owner set of the fixtures has a rules file", () => {
+  const sets = ownerSetsOf(config).map((set) => set.key);
+  assert.deepEqual(sets.toSorted(), ["mila", "mila+tom", "tom"]);
+  for (const key of sets) assert.ok(existsSync(join(APP_DATA_DIR, "rules", `${key}.json`)), key);
 });
 
 for (const person of Object.keys(config.people ?? {})) {

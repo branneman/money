@@ -1,0 +1,73 @@
+{
+  "version": 0,
+  "rules": [
+    {
+      "id": "r-clients001",
+      "name": "Clients",
+      "category": "c-salary001",
+      "match": {
+        "direction": "in",
+        "counterparty_contains": [
+          "Lindegracht Digitaal",
+          "Vaartsche Werkplaats",
+          "Kromme Rijn Uitgevers",
+          "Oudegracht Mobiliteit"
+        ]
+      }
+    },
+    {
+      "id": "r-vat0000001",
+      "name": "VAT",
+      "category": "c-taxes0001",
+      "match": { "direction": "out", "description_contains": ["Omzetbelasting"] }
+    },
+    {
+      "id": "r-phone00001",
+      "name": "Phone",
+      "category": "c-utility01",
+      "match": { "counterparty_contains": ["Vodafone"] }
+    },
+    {
+      "id": "r-software01",
+      "name": "Design software",
+      "category": "c-members01",
+      "match": { "counterparty_contains": ["Adobe"] }
+    },
+    {
+      "id": "r-between01",
+      "name": "To the joint account",
+      "category": "c-between01",
+      "match": { "description_contains": ["Bijdrage huishouden"] }
+    },
+    {
+      "id": "r-lunchroom1",
+      "name": "Lunchrooms",
+      "category": "c-lunch0001",
+      "match": { "counterparty_name": "^Lunchroom " }
+    },
+    {
+      "id": "r-coffee0001",
+      "name": "Coffee",
+      "category": "c-lunch0001",
+      "match": { "counterparty_contains": ["Koffiebar"] }
+    },
+    {
+      "id": "r-sandwich01",
+      "name": "Sandwiches",
+      "category": "c-lunch0001",
+      "match": { "counterparty_contains": ["Broodje Ben"] }
+    },
+    {
+      "id": "r-clothes001",
+      "name": "Clothes",
+      "category": "c-clothing1",
+      "match": { "counterparty_contains": ["UNIQLO", "WE Fashion"] }
+    },
+    {
+      "id": "r-sport00001",
+      "name": "Sports shop",
+      "category": "c-clothing1",
+      "match": { "counterparty_contains": ["Decathlon"] }
+    }
+  ]
+}

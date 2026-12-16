@@ -12,16 +12,23 @@ import {
   parts,
   utcDay,
 } from "./dates.ts";
+import {
+  card,
+  CITY,
+  clock,
+  credit,
+  debit,
+  fakeIban,
+  hash,
+  ideal,
+  indexed,
+  internal,
+  makeRng,
+} from "./events.ts";
+import type { Event, Rng } from "./events.ts";
+import { freelanceLife, TOM_BUFFER } from "./freelance.ts";
 import { ACCOUNTS, accountFor, ROLES, SWITCH } from "./world.ts";
 import type { AccountKey, Role } from "./world.ts";
-
-export type ExchangeRate = {
-  unit_currency: string;
-  exchange_rate: string;
-  rate_type: string;
-  contract_identification: string | null;
-  instructed_amount: { currency: string; amount: string };
-};
 
 // ---------------------------------------------------------------------------
 // The world
@@ -42,194 +49,6 @@ const inLockdown = (day: number): boolean =>
 // treat as now, which dates what they show from today, such as this year's totals.
 export const MORNING_AFTER = (END + 1) * MS_PER_DAY + 7.5 * 3_600_000;
 
-const PARTNER = { name: "T. Bakker", iban: "NL00BNKC0000000004" };
-const CITY = "UTRECHT";
-
-type Kind = "card" | "ideal" | "debit" | "transfer" | "standing" | "atm" | "fee" | "interest";
-
-export const KINDS: Record<Kind, { description: string; code: string }> = {
-  card: { description: "Betaalautomaat", code: "BEA" },
-  ideal: { description: "iDEAL", code: "IDB" },
-  debit: { description: "Incasso", code: "INC" },
-  transfer: { description: "Overboeking", code: "OVB" },
-  standing: { description: "Periodieke overboeking", code: "STO" },
-  atm: { description: "Geldautomaat", code: "GEA" },
-  fee: { description: "Kosten", code: "KST" },
-  interest: { description: "Rente", code: "RNT" },
-};
-
-export type Event = {
-  role: Role;
-  // Set only where an event belongs to one specific account whatever the day.
-  account?: AccountKey;
-  kind: Kind;
-  cents: number; // signed: negative is money leaving the account
-  party: string | null;
-  iban: string | null;
-  remittance: string[];
-  daysBeforeBooking?: number;
-  exchange?: ExchangeRate;
-};
-
-// ---------------------------------------------------------------------------
-// Deterministic randomness
-// ---------------------------------------------------------------------------
-
-// FNV-1a. Used where a value must depend on a name or a date, not on how many random
-// numbers were drawn before it.
-export const hash = (text: string): number => {
-  let h = 0x811c9dc5;
-  for (const char of text) {
-    h ^= char.codePointAt(0) ?? 0;
-    h = Math.imul(h, 0x01000193);
-  }
-  return h >>> 0;
-};
-
-type Rng = {
-  chance: (probability: number) => boolean;
-  int: (min: number, max: number) => number;
-  pick: <T>(items: readonly T[]) => T;
-  cents: (minEuros: number, maxEuros: number) => number;
-};
-
-// mulberry32
-export const makeRng = (seed: number): Rng => {
-  let state = seed >>> 0;
-  const next = (): number => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-  };
-  const int = (min: number, max: number): number => min + Math.floor(next() * (max - min + 1));
-  return {
-    chance: (probability) => next() < probability,
-    int,
-    pick: (items) => items[int(0, items.length - 1)],
-    // Skewed low: most purchases are small, a few are large.
-    cents: (minEuros, maxEuros) => {
-      const u = next();
-      return Math.round((minEuros + (maxEuros - minEuros) * u * u) * 100);
-    },
-  };
-};
-
-// ---------------------------------------------------------------------------
-// Event builders
-// ---------------------------------------------------------------------------
-
-const fakeIban = (name: string): string => {
-  const banks = ["BNKC", "BNKD", "BNKE", "BNKF", "BNKG", "BNKH"];
-  const h = hash(name);
-  return `NL00${banks[h % banks.length]}${pad(h % 10_000_000_000, 10)}`;
-};
-
-const clock = (r: Rng, fromHour: number, toHour: number): string =>
-  `${pad(r.int(fromHour, toHour))}:${pad(r.int(0, 59))}`;
-
-type CardOptions = { country?: string; city?: string; hours?: [number, number]; pas?: string };
-
-const card = (
-  r: Rng,
-  day: number,
-  role: Role,
-  terminal: string,
-  cents: number,
-  options: CardOptions = {},
-): Event => {
-  const daysBeforeBooking = r.chance(0.1) ? 1 : 0;
-  const pas =
-    options.pas ??
-    (role === "personal"
-      ? "003"
-      : role === "second-personal"
-        ? "004"
-        : r.pick(["001", "001", "002"]));
-  const [fromHour, toHour] = options.hours ?? [9, 20];
-  return {
-    role,
-    kind: "card",
-    cents: -cents,
-    party: terminal,
-    iban: null,
-    remittance: [
-      `${terminal} ${options.city ?? CITY} ${options.country ?? "NLD"}`,
-      `Pasvolgnr ${pas} ${dutchDate(day - daysBeforeBooking)} ${clock(r, fromHour, toHour)}`,
-    ],
-    daysBeforeBooking,
-  };
-};
-
-const debit = (role: Role, creditor: string, cents: number, lines: string[]): Event => {
-  const h = hash(`${creditor}:${role}`);
-  return {
-    role,
-    kind: "debit",
-    cents: -cents,
-    party: creditor,
-    iban: fakeIban(creditor),
-    remittance: [
-      ...lines,
-      `Machtiging M${pad(h % 1_000_000_000, 9)}`,
-      `Incassant NL${pad(h % 97)}ZZZ${pad(hash(creditor) % 100_000_000, 8)}0000`,
-    ],
-  };
-};
-
-const ideal = (r: Rng, role: Role, shop: string, cents: number, lines: string[]): Event => ({
-  role,
-  kind: "ideal",
-  cents: -cents,
-  party: shop,
-  iban: fakeIban(shop),
-  remittance: [`${pad(r.int(0, 99_999_999), 8)} ${pad(r.int(0, 99_999_999), 8)}`, ...lines],
-});
-
-const credit = (
-  role: Role,
-  kind: Kind,
-  party: string,
-  iban: string,
-  cents: number,
-  lines: string[],
-): Event => ({ role, kind, cents, party, iban, remittance: lines });
-
-// A transfer between two of the household's own accounts shows up twice, once on each.
-const internal = (
-  day: number,
-  from: Role,
-  to: Role,
-  kind: Kind,
-  cents: number,
-  lines: string[],
-): Event[] => {
-  const source = ACCOUNTS[accountFor(from, day)];
-  const target = ACCOUNTS[accountFor(to, day)];
-  return [
-    {
-      role: from,
-      kind,
-      cents: -cents,
-      party: target.holder,
-      iban: target.iban ?? null,
-      remittance: lines,
-    },
-    {
-      role: to,
-      kind,
-      cents,
-      party: source.holder,
-      iban: source.iban ?? null,
-      remittance: lines,
-    },
-  ];
-};
-
-const indexed = (baseCents: number, year: number, yearlyRate: number): number =>
-  Math.round(baseCents * (1 + yearlyRate) ** (year - 2021));
-
 // ---------------------------------------------------------------------------
 // Fixed costs and income
 // ---------------------------------------------------------------------------
@@ -244,6 +63,8 @@ const SALARY: Record<number, number> = {
   2025: 374_218,
   2026: 386_102,
 };
+// Mila's employers: the first until the job change, the second after it.
+export const EMPLOYERS = ["Noordkade Software B.V.", "Stichting Digitaal Erfgoed Utrecht"] as const;
 const JOB_CHANGE = utcDay(2024, 3, 1);
 const HEALTH_PREMIUM: Record<number, number> = {
   2019: 23_160,
@@ -431,9 +252,7 @@ const fixedRules = (r: Rng, day: number): Event[] => {
       ]),
     );
     events.push(
-      credit("joint", "standing", PARTNER.name, PARTNER.iban, contribution, [
-        "Bijdrage huishouden",
-      ]),
+      ...internal(day, "tom", "joint", "standing", contribution, ["Bijdrage huishouden"]),
     );
     events.push(
       debit("joint", "Thuishaven Hypotheken B.V.", day < utcDay(2025, 6, 1) ? 118_542 : 124_317, [
@@ -531,8 +350,7 @@ const fixedRules = (r: Rng, day: number): Event[] => {
     );
   }
   if (due(day, 24, "before")) {
-    const employer =
-      day < JOB_CHANGE ? "Noordkade Software B.V." : "Stichting Digitaal Erfgoed Utrecht";
+    const employer = day < JOB_CHANGE ? EMPLOYERS[0] : EMPLOYERS[1];
     const holidayPay = m === 5 ? Math.round(SALARY[y] * 0.92) : 0;
     const yearEnd = m === 12 ? 118_000 + 4_000 * (y - 2021) : 0;
     const suffix = m === 5 ? " incl. vakantiegeld" : m === 12 ? " incl. eindejaarsuitkering" : "";
@@ -1087,6 +905,8 @@ export const simulate = (): Posting[] => {
   >;
   balances["bnka-personal"] = 185_000;
   balances["bnka-joint"] = 124_000;
+  balances["bnka-tom"] = TOM_BUFFER;
+  const tom = freelanceLife(20190301);
   const scheduled = new Map<number, Event[]>();
   const postings: Posting[] = [];
 
@@ -1113,6 +933,7 @@ export const simulate = (): Posting[] => {
       ...(scheduled.get(day) ?? []),
       ...fixedRules(r, day),
       ...(trip ? tripRules(r, day, trip) : dailyRules(r, day, schedule)),
+      ...tom(day, { lockdown: inLockdown(day), away: trip !== undefined }),
     ];
     for (const event of events) post(day, event);
     for (const event of balancingRules(day, byRole(day))) post(day, event);

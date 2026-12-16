@@ -18,6 +18,12 @@ export const KNOWN_COUNTERPARTIES: readonly (string | RegExp)[] = [
   "Bedrijfsrestaurant Noordkade",
   "Kantine Erfgoedhuis",
 
+  // Tom's clients
+  "Lindegracht Digitaal B.V.",
+  "Vaartsche Werkplaats B.V.",
+  "Kromme Rijn Uitgevers B.V.",
+  "Oudegracht Mobiliteit B.V.",
+
   // Housing, insurance and care
   "Thuishaven Hypotheken B.V.",
   "Zilveren Kruis Zorgverzekeringen N.V.",
@@ -29,6 +35,7 @@ export const KNOWN_COUNTERPARTIES: readonly (string | RegExp)[] = [
   "Vitens N.V.",
   "Odido Netherlands B.V.",
   "Simyo",
+  "Vodafone Libertel B.V.",
   "DPG Media B.V.",
 
   // The tax office and other public bodies
@@ -40,6 +47,9 @@ export const KNOWN_COUNTERPARTIES: readonly (string | RegExp)[] = [
   "ANWB B.V.",
   "Vereniging Natuurmonumenten",
   "Stichting Artsen zonder Grenzen",
+
+  // Software
+  "Adobe Systems Software Ireland Ltd",
 
   // Transport, fuel, parking and the car
   "NS Groep iz NS Reizigers",
@@ -99,12 +109,14 @@ export const KNOWN_COUNTERPARTIES: readonly (string | RegExp)[] = [
   "Koffiebar De Ontmoeting",
   "Broodje Ben",
   "SumUp *Soepkar",
+  "Lunchroom Het Werkhuis",
 
   // Bars and going out
   "Cafe De Zaak",
   "Kafe Belgie",
   "Stadsbrouwerij Oproer",
   "Bioscoop Springhaver",
+  "Cafe Het Pakhuis",
 
   // Clothing and the hairdresser
   "H&M 0412",

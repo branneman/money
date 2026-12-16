@@ -16,7 +16,8 @@ import {
   renderArchive,
   renderConfig,
 } from "./generate.ts";
-import { BARS, END, LOCKDOWNS, RESTAURANTS } from "./household.ts";
+import { CLIENTS, TOM_BARS, TOM_BUFFER } from "./freelance.ts";
+import { BARS, EMPLOYERS, END, LOCKDOWNS, RESTAURANTS } from "./household.ts";
 import { parseHash, verifyPassword } from "../server/src/auth/password.ts";
 import { serverConfigProblems } from "../server/src/people.ts";
 import { ACCOUNTS, CONFIG, importedAt, PEOPLE, SWITCH } from "./world.ts";
@@ -361,7 +362,7 @@ test("2020 has no card payment abroad", () => {
 });
 
 test("restaurants and bars take nothing during the lockdowns", () => {
-  const goingOut = new Set<string>([...RESTAURANTS, ...BARS]);
+  const goingOut = new Set<string>([...RESTAURANTS, ...BARS, ...TOM_BARS]);
   const inLockdown = (date: string): boolean =>
     LOCKDOWNS.some(([from, to]) => date >= iso(from) && date <= iso(to));
   const out = shown.filter(
@@ -373,6 +374,119 @@ test("restaurants and bars take nothing during the lockdowns", () => {
       .filter((item) => inLockdown(item.date))
       .map((item) => `${item.date} ${item.counterparty_name}`),
     [],
+  );
+});
+
+// Mirrors the steady rule of client/src/income/income.ts: steady when at least three quarters
+// of the months are within 5% of their median.
+const steady = (cents: readonly number[]): boolean => {
+  const sorted = cents.toSorted((a, b) => a - b);
+  const middle = sorted.length >> 1;
+  const median =
+    sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  const inside = cents.filter((c) => 20 * Math.abs(c - median) <= Math.abs(median)).length;
+  return inside * 4 >= cents.length * 3;
+};
+
+// Each month from `first` to `last`, as "YYYY-MM".
+const monthsFrom = (first: string, last: string): string[] => {
+  const [y, m] = first.split("-").map(Number);
+  const months: string[] = [];
+  for (let month = iso(utcDay(y, m, 1)).slice(0, 7); month <= last;) {
+    months.push(month);
+    month = iso(utcDay(y, m + months.length, 1)).slice(0, 7);
+  }
+  return months;
+};
+
+// The twelve complete months before the morning the screens treat as now.
+const TWELVE_MONTHS = monthsFrom("2025-10", "2026-09");
+
+const perMonth = (items: readonly (typeof shown)[number][], months: readonly string[]) =>
+  months.map((month) =>
+    items.filter((item) => item.date.startsWith(month)).reduce((sum, item) => sum + item.amount, 0),
+  );
+
+const fromAny = (names: readonly string[]) => (item: (typeof shown)[number]) =>
+  item.amount > 0 && item.counterparty_name !== null && names.includes(item.counterparty_name);
+
+test("Mila's salary is steady", () => {
+  const salary = shown.filter(
+    (item) => item.account === "bnka-personal" && fromAny(EMPLOYERS)(item),
+  );
+  const months = perMonth(salary, TWELVE_MONTHS);
+  assert.ok(
+    months.every((cents) => cents > 0),
+    "a month without salary",
+  );
+  assert.ok(steady(months), months.join(", "));
+});
+
+test("Tom's client payments are flexible", () => {
+  const clients = shown.filter((item) => item.account === "bnka-tom" && fromAny(CLIENTS)(item));
+  const months = perMonth(clients, TWELVE_MONTHS);
+  assert.ok(
+    months.some((cents) => cents > 0),
+    "no client paid in the twelve months",
+  );
+  assert.equal(steady(months), false, months.join(", "));
+});
+
+test("Tom's money in and out cross", () => {
+  const tom = shown.filter((item) => item.account === "bnka-tom");
+  assert.ok(tom.length > 0, "Tom's account has no transactions");
+  const months = monthsFrom(tom[0].date.slice(0, 7), TWELVE_MONTHS.at(-1) ?? "");
+  const inflow = perMonth(
+    tom.filter((item) => item.amount > 0),
+    months,
+  );
+  const outflow = perMonth(
+    tom.filter((item) => item.amount < 0),
+    months,
+  ).map((cents) => -cents);
+  // Two 12-month averages compare as their sums do.
+  const window = (cents: readonly number[], end: number): number =>
+    cents.slice(end - 11, end + 1).reduce((sum, c) => sum + c, 0);
+  const higher = new Set<number>();
+  for (let end = 11; end < months.length; end++) {
+    higher.add(Math.sign(window(inflow, end) - window(outflow, end)));
+  }
+  assert.ok(higher.has(1), "money in is never higher");
+  assert.ok(higher.has(-1), "money out is never higher");
+});
+
+test("Tom never spends money he does not have", () => {
+  let balance = TOM_BUFFER;
+  for (const item of shown
+    .filter((candidate) => candidate.account === "bnka-tom")
+    .toSorted((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))) {
+    balance += item.amount;
+    assert.ok(balance >= 0, `overdrawn on ${item.date}`);
+  }
+});
+
+test("Tom's contribution comes from his own account", () => {
+  const joint = new Set<string>(["bnka-joint", "bnkb-joint"]);
+  assert.deepEqual(
+    shown
+      .filter(
+        (item) => joint.has(item.account) && item.counterparty_account === "NL00BNKC0000000004",
+      )
+      .map((item) => `${item.account}/${item.id}`),
+    [],
+  );
+  const jointIbans = new Set([ACCOUNTS["bnka-joint"].iban, ACCOUNTS["bnkb-joint"].iban]);
+  const contributions = shown.filter(
+    (item) =>
+      item.account === "bnka-tom" &&
+      item.amount < 0 &&
+      item.counterparty_account !== null &&
+      jointIbans.has(item.counterparty_account) &&
+      item.description === "Bijdrage huishouden",
+  );
+  assert.deepEqual(
+    contributions.map((item) => item.date.slice(0, 7)),
+    monthsFrom("2019-02", iso(END).slice(0, 7)),
   );
 });
 

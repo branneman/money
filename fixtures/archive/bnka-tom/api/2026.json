@@ -1,0 +1,6534 @@
+[
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260101-16808481",
+    "date": "2026-01-01",
+    "first_seen": "2026-01-02T03:00:45Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260101-16808481",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2007.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-01",
+      "value_date": "2026-01-01",
+      "transaction_date": "2026-01-01",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bijdrage huishouden"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260101-16808573",
+    "date": "2026-01-01",
+    "first_seen": "2026-01-02T03:00:45Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260101-16808573",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.57"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-01",
+      "value_date": "2026-01-01",
+      "transaction_date": "2026-01-01",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 01-01-2026 14:21"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260102-80030783",
+    "date": "2026-01-02",
+    "first_seen": "2026-01-03T03:00:52Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260102-80030783",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "6.39"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-02",
+      "value_date": "2026-01-02",
+      "transaction_date": "2026-01-02",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 02-01-2026 13:31"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260105-55477534",
+    "date": "2026-01-05",
+    "first_seen": "2026-01-06T03:00:23Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260105-55477534",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "8.46"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-05",
+      "value_date": "2026-01-05",
+      "transaction_date": "2026-01-05",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 05-01-2026 13:18"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260106-38699962",
+    "date": "2026-01-06",
+    "first_seen": "2026-01-07T03:00:35Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260106-38699962",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "72.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-06",
+      "value_date": "2026-01-06",
+      "transaction_date": "2026-01-06",
+      "creditor": {
+        "name": "Adobe Systems Software Ireland Ltd"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC2465926716"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Creative Cloud januari 2026",
+        "Machtiging M472971518",
+        "Incassant NL08ZZZ659267160000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260112-12746333",
+    "date": "2026-01-12",
+    "first_seen": "2026-01-13T03:00:47Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260112-12746333",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "12.17"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-12",
+      "value_date": "2026-01-12",
+      "transaction_date": "2026-01-12",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 12-01-2026 11:38"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260113-42412936",
+    "date": "2026-01-13",
+    "first_seen": "2026-01-14T03:00:16Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260113-42412936",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "7.23"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-13",
+      "value_date": "2026-01-13",
+      "transaction_date": "2026-01-13",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 13-01-2026 13:57"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260113-42413132",
+    "date": "2026-01-13",
+    "first_seen": "2026-01-14T03:00:16Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260113-42413132",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "11.51"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-13",
+      "value_date": "2026-01-13",
+      "transaction_date": "2026-01-13",
+      "creditor": {
+        "name": "Kafe Belgie"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Kafe Belgie UTRECHT NLD",
+        "Pasvolgnr 005 13-01-2026 23:41"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260114-59191338",
+    "date": "2026-01-14",
+    "first_seen": "2026-01-15T03:00:33Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260114-59191338",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "1245.68"
+      },
+      "credit_debit_indicator": "CRDT",
+      "status": "BOOK",
+      "booking_date": "2026-01-14",
+      "value_date": "2026-01-14",
+      "transaction_date": "2026-01-14",
+      "creditor": {
+        "name": "T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "Lindegracht Digitaal B.V."
+      },
+      "debtor_account": {
+        "iban": "NL00BNKF1954525869"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur 2025-015",
+        "Werkzaamheden december 2025"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260114-59192070",
+    "date": "2026-01-14",
+    "first_seen": "2026-01-15T03:00:33Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260114-59192070",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "61.77"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-14",
+      "value_date": "2026-01-14",
+      "transaction_date": "2026-01-13",
+      "creditor": {
+        "name": "Kafe Belgie"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Kafe Belgie UTRECHT NLD",
+        "Pasvolgnr 005 13-01-2026 18:15"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260115-88857970",
+    "date": "2026-01-15",
+    "first_seen": "2026-01-16T03:00:52Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260115-88857970",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "7.80"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-15",
+      "value_date": "2026-01-15",
+      "transaction_date": "2026-01-15",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 15-01-2026 11:37"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260116-25635581",
+    "date": "2026-01-16",
+    "first_seen": "2026-01-17T03:00:44Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260116-25635581",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "13.10"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-16",
+      "value_date": "2026-01-16",
+      "transaction_date": "2026-01-16",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 16-01-2026 14:56"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260119-60563275",
+    "date": "2026-01-19",
+    "first_seen": "2026-01-21T03:00:18Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260119-60563275",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "31.88"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-19",
+      "value_date": "2026-01-19",
+      "transaction_date": "2026-01-19",
+      "creditor": {
+        "name": "Vodafone Libertel B.V."
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC3966132312"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur mobiel januari 2026",
+        "Machtiging M098398274",
+        "Incassant NL24ZZZ661323120000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260119-60563489",
+    "date": "2026-01-19",
+    "first_seen": "2026-01-20T03:00:37Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260119-60563489",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "7.85"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-19",
+      "value_date": "2026-01-19",
+      "transaction_date": "2026-01-18",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 18-01-2026 12:08"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260120-43785809",
+    "date": "2026-01-20",
+    "first_seen": "2026-01-21T03:00:18Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260120-43785809",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.75"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-20",
+      "value_date": "2026-01-20",
+      "transaction_date": "2026-01-19",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 19-01-2026 11:06"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260123-47673768",
+    "date": "2026-01-23",
+    "first_seen": "2026-01-24T03:00:11Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260123-47673768",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.15"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-23",
+      "value_date": "2026-01-23",
+      "transaction_date": "2026-01-23",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 23-01-2026 14:08"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260128-11760371",
+    "date": "2026-01-28",
+    "first_seen": "2026-01-29T03:00:11Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260128-11760371",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "1380.82"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-28",
+      "value_date": "2026-01-28",
+      "transaction_date": "2026-01-28",
+      "creditor": {
+        "name": "Belastingdienst"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKD3935698303"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Omzetbelasting 4e kwartaal 2025",
+        "Betalingskenmerk 0000004283185567"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260128-11761238",
+    "date": "2026-01-28",
+    "first_seen": "2026-01-29T03:00:11Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260128-11761238",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "10.74"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-01-28",
+      "value_date": "2026-01-28",
+      "transaction_date": "2026-01-27",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 27-01-2026 14:10"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260202-41428019",
+    "date": "2026-02-02",
+    "first_seen": "2026-02-04T03:00:47Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260202-41428019",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2007.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-02",
+      "value_date": "2026-02-02",
+      "transaction_date": "2026-02-02",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bijdrage huishouden"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260203-58205212",
+    "date": "2026-02-03",
+    "first_seen": "2026-02-04T03:00:47Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260203-58205212",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-03",
+      "value_date": "2026-02-03",
+      "transaction_date": "2026-02-03",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 03-02-2026 14:56"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260205-37539105",
+    "date": "2026-02-05",
+    "first_seen": "2026-02-06T03:00:50Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260205-37539105",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.87"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-05",
+      "value_date": "2026-02-05",
+      "transaction_date": "2026-02-05",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 05-02-2026 14:04"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260206-15795494",
+    "date": "2026-02-06",
+    "first_seen": "2026-02-07T03:00:31Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260206-15795494",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "72.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-06",
+      "value_date": "2026-02-06",
+      "transaction_date": "2026-02-06",
+      "creditor": {
+        "name": "Adobe Systems Software Ireland Ltd"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC2465926716"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Creative Cloud februari 2026",
+        "Machtiging M472971518",
+        "Incassant NL08ZZZ659267160000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260206-15796314",
+    "date": "2026-02-06",
+    "first_seen": "2026-02-07T03:00:31Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260206-15796314",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "7.97"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-06",
+      "value_date": "2026-02-06",
+      "transaction_date": "2026-02-06",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 06-02-2026 13:59"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260211-11907774",
+    "date": "2026-02-11",
+    "first_seen": "2026-02-13T03:00:45Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260211-11907774",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.04"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-11",
+      "value_date": "2026-02-11",
+      "transaction_date": "2026-02-11",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 11-02-2026 12:11"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260213-58352605",
+    "date": "2026-02-13",
+    "first_seen": "2026-02-14T03:00:52Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260213-58352605",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "36.39"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-13",
+      "value_date": "2026-02-13",
+      "transaction_date": "2026-02-13",
+      "creditor": {
+        "name": "Kafe Belgie"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Kafe Belgie UTRECHT NLD",
+        "Pasvolgnr 005 13-02-2026 18:01"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260217-74894312",
+    "date": "2026-02-17",
+    "first_seen": "2026-02-19T03:00:21Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260217-74894312",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "10.01"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-17",
+      "value_date": "2026-02-17",
+      "transaction_date": "2026-02-17",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 17-02-2026 12:46"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260218-45227595",
+    "date": "2026-02-18",
+    "first_seen": "2026-02-19T03:00:21Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260218-45227595",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "31.88"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-18",
+      "value_date": "2026-02-18",
+      "transaction_date": "2026-02-18",
+      "creditor": {
+        "name": "Vodafone Libertel B.V."
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC3966132312"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur mobiel februari 2026",
+        "Machtiging M098398274",
+        "Incassant NL24ZZZ661323120000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260218-45227767",
+    "date": "2026-02-18",
+    "first_seen": "2026-02-20T03:00:52Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260218-45227767",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.71"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-18",
+      "value_date": "2026-02-18",
+      "transaction_date": "2026-02-18",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 18-02-2026 11:04"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260219-28450164",
+    "date": "2026-02-19",
+    "first_seen": "2026-02-20T03:00:52Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260219-28450164",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.43"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-19",
+      "value_date": "2026-02-19",
+      "transaction_date": "2026-02-19",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 19-02-2026 11:51"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260220-24561240",
+    "date": "2026-02-20",
+    "first_seen": "2026-02-22T03:00:14Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260220-24561240",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.76"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-20",
+      "value_date": "2026-02-20",
+      "transaction_date": "2026-02-20",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 20-02-2026 12:09"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260225-20673265",
+    "date": "2026-02-25",
+    "first_seen": "2026-02-26T03:00:33Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260225-20673265",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "27.28"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-25",
+      "value_date": "2026-02-25",
+      "transaction_date": "2026-02-25",
+      "creditor": {
+        "name": "Kafe Belgie"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Kafe Belgie UTRECHT NLD",
+        "Pasvolgnr 005 25-02-2026 19:01"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260227-87636484",
+    "date": "2026-02-27",
+    "first_seen": "2026-02-28T03:00:21Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260227-87636484",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.11"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-02-27",
+      "value_date": "2026-02-27",
+      "transaction_date": "2026-02-27",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 27-02-2026 12:20"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260302-57969491",
+    "date": "2026-03-02",
+    "first_seen": "2026-03-04T03:00:45Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260302-57969491",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2007.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-02",
+      "value_date": "2026-03-02",
+      "transaction_date": "2026-03-02",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bijdrage huishouden"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260303-74747139",
+    "date": "2026-03-03",
+    "first_seen": "2026-03-04T03:00:45Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260303-74747139",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.56"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-03",
+      "value_date": "2026-03-03",
+      "transaction_date": "2026-03-03",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 03-03-2026 14:38"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260304-24414579",
+    "date": "2026-03-04",
+    "first_seen": "2026-03-05T03:00:14Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260304-24414579",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.61"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-04",
+      "value_date": "2026-03-04",
+      "transaction_date": "2026-03-04",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 04-03-2026 11:05"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260305-41192663",
+    "date": "2026-03-05",
+    "first_seen": "2026-03-06T03:00:31Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260305-41192663",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.46"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-05",
+      "value_date": "2026-03-05",
+      "transaction_date": "2026-03-05",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 05-03-2026 14:45"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260306-16638299",
+    "date": "2026-03-06",
+    "first_seen": "2026-03-08T03:00:38Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260306-16638299",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "72.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-06",
+      "value_date": "2026-03-06",
+      "transaction_date": "2026-03-06",
+      "creditor": {
+        "name": "Adobe Systems Software Ireland Ltd"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC2465926716"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Creative Cloud maart 2026",
+        "Machtiging M472971518",
+        "Incassant NL08ZZZ659267160000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260310-16491707",
+    "date": "2026-03-10",
+    "first_seen": "2026-03-11T03:00:07Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260310-16491707",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "11.44"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-10",
+      "value_date": "2026-03-10",
+      "transaction_date": "2026-03-10",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 10-03-2026 13:07"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260311-79713289",
+    "date": "2026-03-11",
+    "first_seen": "2026-03-12T03:00:12Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260311-79713289",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.49"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-11",
+      "value_date": "2026-03-11",
+      "transaction_date": "2026-03-11",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 11-03-2026 12:47"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260312-62936520",
+    "date": "2026-03-12",
+    "first_seen": "2026-03-13T03:00:43Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260312-62936520",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "5.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-12",
+      "value_date": "2026-03-12",
+      "transaction_date": "2026-03-12",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 12-03-2026 12:17"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260318-29233776",
+    "date": "2026-03-18",
+    "first_seen": "2026-03-19T03:00:48Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260318-29233776",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "31.88"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-18",
+      "value_date": "2026-03-18",
+      "transaction_date": "2026-03-18",
+      "creditor": {
+        "name": "Vodafone Libertel B.V."
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC3966132312"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur mobiel maart 2026",
+        "Machtiging M098398274",
+        "Incassant NL24ZZZ661323120000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260324-75678700",
+    "date": "2026-03-24",
+    "first_seen": "2026-03-25T03:00:36Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260324-75678700",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "8.70"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-24",
+      "value_date": "2026-03-24",
+      "transaction_date": "2026-03-24",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 24-03-2026 14:02"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260325-12455900",
+    "date": "2026-03-25",
+    "first_seen": "2026-03-27T03:00:50Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260325-12455900",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "6.24"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-25",
+      "value_date": "2026-03-25",
+      "transaction_date": "2026-03-25",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 25-03-2026 11:35"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260326-83454628",
+    "date": "2026-03-26",
+    "first_seen": "2026-03-27T03:00:50Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260326-83454628",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2002.08"
+      },
+      "credit_debit_indicator": "CRDT",
+      "status": "BOOK",
+      "booking_date": "2026-03-26",
+      "value_date": "2026-03-26",
+      "transaction_date": "2026-03-26",
+      "creditor": {
+        "name": "T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "Oudegracht Mobiliteit B.V."
+      },
+      "debtor_account": {
+        "iban": "NL00BNKD1476549679"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur 2026-001",
+        "Werkzaamheden januari 2026"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260326-83454766",
+    "date": "2026-03-26",
+    "first_seen": "2026-03-28T03:00:06Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260326-83454766",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "6.53"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-26",
+      "value_date": "2026-03-26",
+      "transaction_date": "2026-03-26",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 26-03-2026 14:10"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260330-54441272",
+    "date": "2026-03-30",
+    "first_seen": "2026-03-31T03:00:49Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260330-54441272",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4710.77"
+      },
+      "credit_debit_indicator": "CRDT",
+      "status": "BOOK",
+      "booking_date": "2026-03-30",
+      "value_date": "2026-03-30",
+      "transaction_date": "2026-03-30",
+      "creditor": {
+        "name": "T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "Vaartsche Werkplaats B.V."
+      },
+      "debtor_account": {
+        "iban": "NL00BNKC2750170896"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur 2026-002",
+        "Werkzaamheden februari 2026"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260330-54441802",
+    "date": "2026-03-30",
+    "first_seen": "2026-03-31T03:00:49Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260330-54441802",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "61.98"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-30",
+      "value_date": "2026-03-30",
+      "transaction_date": "2026-03-30",
+      "creditor": {
+        "name": "Stadsbrouwerij Oproer"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Stadsbrouwerij Oproer UTRECHT NLD",
+        "Pasvolgnr 005 30-03-2026 23:34"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260331-37663800",
+    "date": "2026-03-31",
+    "first_seen": "2026-04-01T03:00:32Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260331-37663800",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "11.66"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-03-31",
+      "value_date": "2026-03-31",
+      "transaction_date": "2026-03-31",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 31-03-2026 12:56"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260401-87995997",
+    "date": "2026-04-01",
+    "first_seen": "2026-04-03T03:00:44Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260401-87995997",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2007.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-01",
+      "value_date": "2026-04-01",
+      "transaction_date": "2026-04-01",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKB0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bijdrage huishouden"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260401-87996904",
+    "date": "2026-04-01",
+    "first_seen": "2026-04-02T03:00:13Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260401-87996904",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "15.60"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-01",
+      "value_date": "2026-04-01",
+      "transaction_date": "2026-04-01",
+      "creditor": {
+        "name": "Kafe Belgie"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Kafe Belgie UTRECHT NLD",
+        "Pasvolgnr 005 01-04-2026 17:49"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260404-24773611",
+    "date": "2026-04-04",
+    "first_seen": "2026-04-05T03:00:08Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260404-24773611",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "7.14"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-04",
+      "value_date": "2026-04-04",
+      "transaction_date": "2026-04-04",
+      "creditor": {
+        "name": "Cafe Het Pakhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Cafe Het Pakhuis UTRECHT NLD",
+        "Pasvolgnr 005 04-04-2026 21:05"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260406-58329201",
+    "date": "2026-04-06",
+    "first_seen": "2026-04-08T03:00:34Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260406-58329201",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "72.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-06",
+      "value_date": "2026-04-06",
+      "transaction_date": "2026-04-06",
+      "creditor": {
+        "name": "Adobe Systems Software Ireland Ltd"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC2465926716"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Creative Cloud april 2026",
+        "Machtiging M472971518",
+        "Incassant NL08ZZZ659267160000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260407-56956739",
+    "date": "2026-04-07",
+    "first_seen": "2026-04-08T03:00:34Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260407-56956739",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "9.50"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-07",
+      "value_date": "2026-04-07",
+      "transaction_date": "2026-04-07",
+      "creditor": {
+        "name": "Kafe Belgie"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Kafe Belgie UTRECHT NLD",
+        "Pasvolgnr 005 07-04-2026 23:54"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260408-73734493",
+    "date": "2026-04-08",
+    "first_seen": "2026-04-09T03:00:03Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260408-73734493",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "12.20"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-08",
+      "value_date": "2026-04-08",
+      "transaction_date": "2026-04-08",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 08-04-2026 12:21"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260409-23401442",
+    "date": "2026-04-09",
+    "first_seen": "2026-04-10T03:00:22Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260409-23401442",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "5417.39"
+      },
+      "credit_debit_indicator": "CRDT",
+      "status": "BOOK",
+      "booking_date": "2026-04-09",
+      "value_date": "2026-04-09",
+      "transaction_date": "2026-04-09",
+      "creditor": {
+        "name": "T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "Kromme Rijn Uitgevers B.V."
+      },
+      "debtor_account": {
+        "iban": "NL00BNKF1605457809"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur 2026-003",
+        "Werkzaamheden februari 2026"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260410-40178629",
+    "date": "2026-04-10",
+    "first_seen": "2026-04-11T03:00:41Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260410-40178629",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "15.90"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-10",
+      "value_date": "2026-04-10",
+      "transaction_date": "2026-04-09",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 09-04-2026 14:33"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260410-40179113",
+    "date": "2026-04-10",
+    "first_seen": "2026-04-11T03:00:41Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260410-40179113",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "93.74"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-10",
+      "value_date": "2026-04-10",
+      "transaction_date": "2026-04-10",
+      "creditor": {
+        "name": "WE Fashion 71"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "WE Fashion 71 UTRECHT NLD",
+        "Pasvolgnr 005 10-04-2026 19:52"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260414-53068657",
+    "date": "2026-04-14",
+    "first_seen": "2026-04-15T03:00:17Z",
+    "revisions": [
+      {
+        "replaced_at": "2026-04-16T03:00:36Z",
+        "raw": {
+          "entry_reference": "20260414-53068657",
+          "transaction_amount": {
+            "currency": "EUR",
+            "amount": "45.35"
+          },
+          "credit_debit_indicator": "DBIT",
+          "status": "BOOK",
+          "booking_date": "2026-04-14",
+          "value_date": "2026-04-14",
+          "transaction_date": "2026-04-14",
+          "creditor": {
+            "name": "Cafe Het Pakhuis"
+          },
+          "creditor_account": null,
+          "creditor_agent": null,
+          "debtor": {
+            "name": "T. Bakker"
+          },
+          "debtor_account": {
+            "iban": "NL00BNKA0000000005"
+          },
+          "debtor_agent": null,
+          "bank_transaction_code": {
+            "description": "Betaalautomaat",
+            "code": "BEA",
+            "sub_code": null
+          },
+          "merchant_category_code": null,
+          "remittance_information": [
+            "Cafe Het Pakhuis UTRECHT NLD"
+          ],
+          "exchange_rate": null,
+          "balance_after_transaction": null,
+          "reference_number": null,
+          "reference_number_schema": null,
+          "debtor_account_additional_identification": null,
+          "creditor_account_additional_identification": null,
+          "note": null,
+          "transaction_id": null
+        }
+      }
+    ],
+    "raw": {
+      "entry_reference": "20260414-53068657",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "45.35"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-14",
+      "value_date": "2026-04-14",
+      "transaction_date": "2026-04-14",
+      "creditor": {
+        "name": "Cafe Het Pakhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Cafe Het Pakhuis UTRECHT NLD",
+        "Pasvolgnr 005 14-04-2026 20:18"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260417-36144113",
+    "date": "2026-04-17",
+    "first_seen": "2026-04-18T03:00:05Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260417-36144113",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "44.10"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-17",
+      "value_date": "2026-04-17",
+      "transaction_date": "2026-04-17",
+      "creditor": {
+        "name": "Stadsbrouwerij Oproer"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Stadsbrouwerij Oproer UTRECHT NLD",
+        "Pasvolgnr 005 17-04-2026 22:13"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260420-65810652",
+    "date": "2026-04-20",
+    "first_seen": "2026-04-22T03:00:31Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260420-65810652",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "31.88"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-20",
+      "value_date": "2026-04-20",
+      "transaction_date": "2026-04-20",
+      "creditor": {
+        "name": "Vodafone Libertel B.V."
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC3966132312"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur mobiel april 2026",
+        "Machtiging M098398274",
+        "Incassant NL24ZZZ661323120000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260427-82762789",
+    "date": "2026-04-27",
+    "first_seen": "2026-04-28T03:00:34Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260427-82762789",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "5.10"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-27",
+      "value_date": "2026-04-27",
+      "transaction_date": "2026-04-27",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 27-04-2026 12:24"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260428-19540942",
+    "date": "2026-04-28",
+    "first_seen": "2026-04-29T03:00:27Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260428-19540942",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2050.86"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-28",
+      "value_date": "2026-04-28",
+      "transaction_date": "2026-04-28",
+      "creditor": {
+        "name": "Belastingdienst"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKD3935698303"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Omzetbelasting 1e kwartaal 2026",
+        "Betalingskenmerk 0000001064373141"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260501-69873509",
+    "date": "2026-05-01",
+    "first_seen": "2026-05-02T03:00:08Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260501-69873509",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2007.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-01",
+      "value_date": "2026-05-01",
+      "transaction_date": "2026-05-01",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKB0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bijdrage huishouden"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260504-40206963",
+    "date": "2026-05-04",
+    "first_seen": "2026-05-05T03:00:17Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260504-40206963",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "7.23"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-04",
+      "value_date": "2026-05-04",
+      "transaction_date": "2026-05-04",
+      "creditor": {
+        "name": "Kafe Belgie"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Kafe Belgie UTRECHT NLD",
+        "Pasvolgnr 005 04-05-2026 17:30"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260506-45319671",
+    "date": "2026-05-06",
+    "first_seen": "2026-05-07T03:00:52Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260506-45319671",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "72.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-06",
+      "value_date": "2026-05-06",
+      "transaction_date": "2026-05-06",
+      "creditor": {
+        "name": "Adobe Systems Software Ireland Ltd"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC2465926716"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Creative Cloud mei 2026",
+        "Machtiging M472971518",
+        "Incassant NL08ZZZ659267160000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260508-45172826",
+    "date": "2026-05-08",
+    "first_seen": "2026-05-09T03:00:14Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260508-45172826",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "13.30"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-08",
+      "value_date": "2026-05-08",
+      "transaction_date": "2026-05-08",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 08-05-2026 13:49"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260509-15505422",
+    "date": "2026-05-09",
+    "first_seen": "2026-05-11T03:00:26Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260509-15505422",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "10.93"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-09",
+      "value_date": "2026-05-09",
+      "transaction_date": "2026-05-09",
+      "creditor": {
+        "name": "Stadsbrouwerij Oproer"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Stadsbrouwerij Oproer UTRECHT NLD",
+        "Pasvolgnr 005 09-05-2026 17:53"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260512-58062542",
+    "date": "2026-05-12",
+    "first_seen": "2026-05-13T03:00:38Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260512-58062542",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "12.30"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-12",
+      "value_date": "2026-05-12",
+      "transaction_date": "2026-05-12",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 12-05-2026 12:20"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260513-28394914",
+    "date": "2026-05-13",
+    "first_seen": "2026-05-14T03:00:19Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260513-28394914",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "88.70"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-13",
+      "value_date": "2026-05-13",
+      "transaction_date": "2026-05-13",
+      "creditor": {
+        "name": "Decathlon Utrecht"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Decathlon Utrecht UTRECHT NLD",
+        "Pasvolgnr 005 13-05-2026 10:46"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260514-11617653",
+    "date": "2026-05-14",
+    "first_seen": "2026-05-15T03:00:04Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260514-11617653",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "12.23"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-14",
+      "value_date": "2026-05-14",
+      "transaction_date": "2026-05-14",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 14-05-2026 14:02"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260515-36171786",
+    "date": "2026-05-15",
+    "first_seen": "2026-05-17T03:00:43Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260515-36171786",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "35.42"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-15",
+      "value_date": "2026-05-15",
+      "transaction_date": "2026-05-15",
+      "creditor": {
+        "name": "Kafe Belgie"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Kafe Belgie UTRECHT NLD",
+        "Pasvolgnr 005 15-05-2026 23:18"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260518-57915577",
+    "date": "2026-05-18",
+    "first_seen": "2026-05-19T03:00:31Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260518-57915577",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "31.88"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-18",
+      "value_date": "2026-05-18",
+      "transaction_date": "2026-05-18",
+      "creditor": {
+        "name": "Vodafone Libertel B.V."
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC3966132312"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur mobiel mei 2026",
+        "Machtiging M098398274",
+        "Incassant NL24ZZZ661323120000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260519-87582118",
+    "date": "2026-05-19",
+    "first_seen": "2026-05-21T03:00:17Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260519-87582118",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.89"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-19",
+      "value_date": "2026-05-19",
+      "transaction_date": "2026-05-19",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 19-05-2026 12:56"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260521-28248074",
+    "date": "2026-05-21",
+    "first_seen": "2026-05-22T03:00:36Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260521-28248074",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "10.04"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-21",
+      "value_date": "2026-05-21",
+      "transaction_date": "2026-05-21",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 21-05-2026 13:26"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260521-28248313",
+    "date": "2026-05-21",
+    "first_seen": "2026-05-23T03:00:05Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260521-28248313",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "66.67"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-21",
+      "value_date": "2026-05-21",
+      "transaction_date": "2026-05-21",
+      "creditor": {
+        "name": "Decathlon Utrecht"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Decathlon Utrecht UTRECHT NLD",
+        "Pasvolgnr 005 21-05-2026 11:57"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260526-32135941",
+    "date": "2026-05-26",
+    "first_seen": "2026-05-27T03:00:03Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260526-32135941",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-26",
+      "value_date": "2026-05-26",
+      "transaction_date": "2026-05-26",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 26-05-2026 12:55"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260527-85984828",
+    "date": "2026-05-27",
+    "first_seen": "2026-05-28T03:00:22Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260527-85984828",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "12.87"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-27",
+      "value_date": "2026-05-27",
+      "transaction_date": "2026-05-27",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 27-05-2026 12:37"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260530-69207506",
+    "date": "2026-05-30",
+    "first_seen": "2026-05-31T03:00:27Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260530-69207506",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "17.49"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-05-30",
+      "value_date": "2026-05-30",
+      "transaction_date": "2026-05-30",
+      "creditor": {
+        "name": "Stadsbrouwerij Oproer"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Stadsbrouwerij Oproer UTRECHT NLD",
+        "Pasvolgnr 005 30-05-2026 18:18"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260601-35652049",
+    "date": "2026-06-01",
+    "first_seen": "2026-06-02T03:00:15Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260601-35652049",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2007.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-01",
+      "value_date": "2026-06-01",
+      "transaction_date": "2026-06-01",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKB0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bijdrage huishouden"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260603-82096487",
+    "date": "2026-06-03",
+    "first_seen": "2026-06-04T03:00:05Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260603-82096487",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.21"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-03",
+      "value_date": "2026-06-03",
+      "transaction_date": "2026-06-02",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 02-06-2026 13:08"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260605-76983298",
+    "date": "2026-06-05",
+    "first_seen": "2026-06-06T03:00:12Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260605-76983298",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.63"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-05",
+      "value_date": "2026-06-05",
+      "transaction_date": "2026-06-05",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 05-06-2026 12:53"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260608-60352658",
+    "date": "2026-06-08",
+    "first_seen": "2026-06-09T03:00:05Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260608-60352658",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "72.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-08",
+      "value_date": "2026-06-08",
+      "transaction_date": "2026-06-08",
+      "creditor": {
+        "name": "Adobe Systems Software Ireland Ltd"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC2465926716"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Creative Cloud juni 2026",
+        "Machtiging M472971518",
+        "Incassant NL08ZZZ659267160000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260609-43574893",
+    "date": "2026-06-09",
+    "first_seen": "2026-06-10T03:00:36Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260609-43574893",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "14.67"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-09",
+      "value_date": "2026-06-09",
+      "transaction_date": "2026-06-09",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 09-06-2026 14:09"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260610-13908156",
+    "date": "2026-06-10",
+    "first_seen": "2026-06-11T03:00:17Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260610-13908156",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "13.85"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-10",
+      "value_date": "2026-06-10",
+      "transaction_date": "2026-06-10",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 10-06-2026 12:40"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260611-77130571",
+    "date": "2026-06-11",
+    "first_seen": "2026-06-12T03:00:48Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260611-77130571",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.60"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-11",
+      "value_date": "2026-06-11",
+      "transaction_date": "2026-06-10",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 10-06-2026 12:19"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260612-47463677",
+    "date": "2026-06-12",
+    "first_seen": "2026-06-13T03:00:29Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260612-47463677",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.23"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-12",
+      "value_date": "2026-06-12",
+      "transaction_date": "2026-06-12",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 12-06-2026 12:16"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260617-61136656",
+    "date": "2026-06-17",
+    "first_seen": "2026-06-18T03:00:33Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260617-61136656",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "16.11"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-17",
+      "value_date": "2026-06-17",
+      "transaction_date": "2026-06-17",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 17-06-2026 13:06"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260618-77914790",
+    "date": "2026-06-18",
+    "first_seen": "2026-06-19T03:00:52Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260618-77914790",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "31.88"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-18",
+      "value_date": "2026-06-18",
+      "transaction_date": "2026-06-18",
+      "creditor": {
+        "name": "Vodafone Libertel B.V."
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC3966132312"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur mobiel juni 2026",
+        "Machtiging M098398274",
+        "Incassant NL24ZZZ661323120000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260619-14692183",
+    "date": "2026-06-19",
+    "first_seen": "2026-06-21T03:00:16Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260619-14692183",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "11.92"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-19",
+      "value_date": "2026-06-19",
+      "transaction_date": "2026-06-19",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 19-06-2026 13:54"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260619-14692946",
+    "date": "2026-06-19",
+    "first_seen": "2026-06-20T03:00:47Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260619-14692946",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "24.16"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-19",
+      "value_date": "2026-06-19",
+      "transaction_date": "2026-06-19",
+      "creditor": {
+        "name": "Kafe Belgie"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Kafe Belgie UTRECHT NLD",
+        "Pasvolgnr 005 19-06-2026 17:24"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260622-65025100",
+    "date": "2026-06-22",
+    "first_seen": "2026-06-23T03:00:28Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260622-65025100",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4475.23"
+      },
+      "credit_debit_indicator": "CRDT",
+      "status": "BOOK",
+      "booking_date": "2026-06-22",
+      "value_date": "2026-06-22",
+      "transaction_date": "2026-06-22",
+      "creditor": {
+        "name": "T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "Lindegracht Digitaal B.V."
+      },
+      "debtor_account": {
+        "iban": "NL00BNKF1954525869"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur 2026-004",
+        "Werkzaamheden mei 2026"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260623-81802151",
+    "date": "2026-06-23",
+    "first_seen": "2026-06-24T03:00:19Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260623-81802151",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "6.19"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-23",
+      "value_date": "2026-06-23",
+      "transaction_date": "2026-06-23",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 23-06-2026 11:45"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260624-18580268",
+    "date": "2026-06-24",
+    "first_seen": "2026-06-25T03:00:38Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260624-18580268",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.91"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-06-24",
+      "value_date": "2026-06-24",
+      "transaction_date": "2026-06-23",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 23-06-2026 14:00"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260701-35504468",
+    "date": "2026-07-01",
+    "first_seen": "2026-07-02T03:00:24Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260701-35504468",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2007.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-07-01",
+      "value_date": "2026-07-01",
+      "transaction_date": "2026-07-01",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKB0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bijdrage huishouden"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260702-18727037",
+    "date": "2026-07-02",
+    "first_seen": "2026-07-03T03:00:05Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260702-18727037",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "11.49"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-07-02",
+      "value_date": "2026-07-02",
+      "transaction_date": "2026-07-02",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 02-07-2026 14:35"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260703-81949044",
+    "date": "2026-07-03",
+    "first_seen": "2026-07-04T03:00:10Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260703-81949044",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "8.35"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-07-03",
+      "value_date": "2026-07-03",
+      "transaction_date": "2026-07-03",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 03-07-2026 13:17"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260705-22615508",
+    "date": "2026-07-05",
+    "first_seen": "2026-07-06T03:00:39Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260705-22615508",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "26.60"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-07-05",
+      "value_date": "2026-07-05",
+      "transaction_date": "2026-07-05",
+      "creditor": {
+        "name": "Cafe Het Pakhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Cafe Het Pakhuis UTRECHT NLD",
+        "Pasvolgnr 005 05-07-2026 19:16"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260706-44920053",
+    "date": "2026-07-06",
+    "first_seen": "2026-07-07T03:00:08Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260706-44920053",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "72.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-07-06",
+      "value_date": "2026-07-06",
+      "transaction_date": "2026-07-06",
+      "creditor": {
+        "name": "Adobe Systems Software Ireland Ltd"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC2465926716"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Creative Cloud juli 2026",
+        "Machtiging M472971518",
+        "Incassant NL08ZZZ659267160000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260713-15253232",
+    "date": "2026-07-13",
+    "first_seen": "2026-07-14T03:00:37Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260713-15253232",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "5.30"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-07-13",
+      "value_date": "2026-07-13",
+      "transaction_date": "2026-07-13",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 13-07-2026 12:56"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260720-66158011",
+    "date": "2026-07-20",
+    "first_seen": "2026-07-21T03:00:05Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260720-66158011",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3062.00"
+      },
+      "credit_debit_indicator": "CRDT",
+      "status": "BOOK",
+      "booking_date": "2026-07-20",
+      "value_date": "2026-07-20",
+      "transaction_date": "2026-07-20",
+      "creditor": {
+        "name": "T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "Lindegracht Digitaal B.V."
+      },
+      "debtor_account": {
+        "iban": "NL00BNKF1954525869"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur 2026-005",
+        "Werkzaamheden juni 2026"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260720-66158461",
+    "date": "2026-07-20",
+    "first_seen": "2026-07-21T03:00:05Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260720-66158461",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "31.88"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-07-20",
+      "value_date": "2026-07-20",
+      "transaction_date": "2026-07-20",
+      "creditor": {
+        "name": "Vodafone Libertel B.V."
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC3966132312"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur mobiel juli 2026",
+        "Machtiging M098398274",
+        "Incassant NL24ZZZ661323120000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260728-13733492",
+    "date": "2026-07-28",
+    "first_seen": "2026-07-29T03:00:38Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260728-13733492",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "1253.72"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-07-28",
+      "value_date": "2026-07-28",
+      "transaction_date": "2026-07-28",
+      "creditor": {
+        "name": "Belastingdienst"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKD3935698303"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Omzetbelasting 2e kwartaal 2026",
+        "Betalingskenmerk 0000001014040284"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260803-85956867",
+    "date": "2026-08-03",
+    "first_seen": "2026-08-04T03:00:24Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260803-85956867",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2007.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-03",
+      "value_date": "2026-08-03",
+      "transaction_date": "2026-08-03",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKB0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bijdrage huishouden"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260805-80991001",
+    "date": "2026-08-05",
+    "first_seen": "2026-08-06T03:00:25Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260805-80991001",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "10.79"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-05",
+      "value_date": "2026-08-05",
+      "transaction_date": "2026-08-05",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 05-08-2026 13:13"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260806-64213575",
+    "date": "2026-08-06",
+    "first_seen": "2026-08-08T03:00:13Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260806-64213575",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "72.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-06",
+      "value_date": "2026-08-06",
+      "transaction_date": "2026-08-06",
+      "creditor": {
+        "name": "Adobe Systems Software Ireland Ltd"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC2465926716"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Creative Cloud augustus 2026",
+        "Machtiging M472971518",
+        "Incassant NL08ZZZ659267160000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260806-64213692",
+    "date": "2026-08-06",
+    "first_seen": "2026-08-07T03:00:32Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260806-64213692",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "11.73"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-06",
+      "value_date": "2026-08-06",
+      "transaction_date": "2026-08-06",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 06-08-2026 13:04"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260807-47436220",
+    "date": "2026-08-07",
+    "first_seen": "2026-08-08T03:00:13Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260807-47436220",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.79"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-07",
+      "value_date": "2026-08-07",
+      "transaction_date": "2026-08-07",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 07-08-2026 14:23"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260814-89992873",
+    "date": "2026-08-14",
+    "first_seen": "2026-08-15T03:00:43Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260814-89992873",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "7.56"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-14",
+      "value_date": "2026-08-14",
+      "transaction_date": "2026-08-14",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 14-08-2026 11:30"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260815-35706288",
+    "date": "2026-08-15",
+    "first_seen": "2026-08-16T03:00:12Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260815-35706288",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "161.81"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-15",
+      "value_date": "2026-08-15",
+      "transaction_date": "2026-08-15",
+      "creditor": {
+        "name": "WE Fashion 71"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "WE Fashion 71 UTRECHT NLD",
+        "Pasvolgnr 005 15-08-2026 19:23"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260818-18928519",
+    "date": "2026-08-18",
+    "first_seen": "2026-08-19T03:00:17Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260818-18928519",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "31.88"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-18",
+      "value_date": "2026-08-18",
+      "transaction_date": "2026-08-18",
+      "creditor": {
+        "name": "Vodafone Libertel B.V."
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC3966132312"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur mobiel augustus 2026",
+        "Machtiging M098398274",
+        "Incassant NL24ZZZ661323120000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260818-18928624",
+    "date": "2026-08-18",
+    "first_seen": "2026-08-19T03:00:17Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260818-18928624",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "26.98"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-18",
+      "value_date": "2026-08-18",
+      "transaction_date": "2026-08-17",
+      "creditor": {
+        "name": "Decathlon Utrecht"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Decathlon Utrecht UTRECHT NLD",
+        "Pasvolgnr 005 17-08-2026 12:39"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260819-48596419",
+    "date": "2026-08-19",
+    "first_seen": "2026-08-20T03:00:36Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260819-48596419",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "4.28"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-19",
+      "value_date": "2026-08-19",
+      "transaction_date": "2026-08-19",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 19-08-2026 12:32"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260827-45758957",
+    "date": "2026-08-27",
+    "first_seen": "2026-08-28T03:00:31Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260827-45758957",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "12.16"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-08-27",
+      "value_date": "2026-08-27",
+      "transaction_date": "2026-08-27",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 27-08-2026 11:09"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260901-16091379",
+    "date": "2026-09-01",
+    "first_seen": "2026-09-02T03:00:36Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260901-16091379",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2007.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-01",
+      "value_date": "2026-09-01",
+      "transaction_date": "2026-09-01",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKB0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bijdrage huishouden"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260907-45324648",
+    "date": "2026-09-07",
+    "first_seen": "2026-09-08T03:00:34Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260907-45324648",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "72.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-07",
+      "value_date": "2026-09-07",
+      "transaction_date": "2026-09-07",
+      "creditor": {
+        "name": "Adobe Systems Software Ireland Ltd"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC2465926716"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Creative Cloud september 2026",
+        "Machtiging M472971518",
+        "Incassant NL08ZZZ659267160000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260909-11768708",
+    "date": "2026-09-09",
+    "first_seen": "2026-09-10T03:00:22Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260909-11768708",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "5.16"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-09",
+      "value_date": "2026-09-09",
+      "transaction_date": "2026-09-09",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 09-09-2026 13:29"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260910-74991038",
+    "date": "2026-09-10",
+    "first_seen": "2026-09-11T03:00:03Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260910-74991038",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "10.98"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-10",
+      "value_date": "2026-09-10",
+      "transaction_date": "2026-09-10",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 10-09-2026 13:05"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260910-74992018",
+    "date": "2026-09-10",
+    "first_seen": "2026-09-12T03:00:08Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260910-74992018",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "32.13"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-10",
+      "value_date": "2026-09-10",
+      "transaction_date": "2026-09-10",
+      "creditor": {
+        "name": "Kafe Belgie"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Kafe Belgie UTRECHT NLD",
+        "Pasvolgnr 005 10-09-2026 23:36"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260916-28399209",
+    "date": "2026-09-16",
+    "first_seen": "2026-09-17T03:00:32Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260916-28399209",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.75"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-16",
+      "value_date": "2026-09-16",
+      "transaction_date": "2026-09-15",
+      "creditor": {
+        "name": "Koffiebar De Ontmoeting"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Koffiebar De Ontmoeting UTRECHT NLD",
+        "Pasvolgnr 005 15-09-2026 13:11"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260918-87734181",
+    "date": "2026-09-18",
+    "first_seen": "2026-09-19T03:00:46Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260918-87734181",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "31.88"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-18",
+      "value_date": "2026-09-18",
+      "transaction_date": "2026-09-18",
+      "creditor": {
+        "name": "Vodafone Libertel B.V."
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC3966132312"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur mobiel september 2026",
+        "Machtiging M098398274",
+        "Incassant NL24ZZZ661323120000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260921-58066162",
+    "date": "2026-09-21",
+    "first_seen": "2026-09-22T03:00:49Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260921-58066162",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "3.57"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-21",
+      "value_date": "2026-09-21",
+      "transaction_date": "2026-09-21",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 21-09-2026 13:02"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260922-20623756",
+    "date": "2026-09-22",
+    "first_seen": "2026-09-23T03:00:18Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260922-20623756",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "6.86"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-22",
+      "value_date": "2026-09-22",
+      "transaction_date": "2026-09-22",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 22-09-2026 14:02"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260924-67934361",
+    "date": "2026-09-24",
+    "first_seen": "2026-09-25T03:00:41Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260924-67934361",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "10.78"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-24",
+      "value_date": "2026-09-24",
+      "transaction_date": "2026-09-24",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 24-09-2026 12:09"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260928-80823887",
+    "date": "2026-09-28",
+    "first_seen": "2026-09-29T03:00:15Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260928-80823887",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2119.85"
+      },
+      "credit_debit_indicator": "CRDT",
+      "status": "BOOK",
+      "booking_date": "2026-09-28",
+      "value_date": "2026-09-28",
+      "transaction_date": "2026-09-28",
+      "creditor": {
+        "name": "T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "Vaartsche Werkplaats B.V."
+      },
+      "debtor_account": {
+        "iban": "NL00BNKC2750170896"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Factuur 2026-007",
+        "Werkzaamheden augustus 2026"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20260930-34379085",
+    "date": "2026-09-30",
+    "first_seen": "2026-10-01T03:00:27Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260930-34379085",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "7.37"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-09-30",
+      "value_date": "2026-09-30",
+      "transaction_date": "2026-09-29",
+      "creditor": {
+        "name": "Broodje Ben"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Broodje Ben UTRECHT NLD",
+        "Pasvolgnr 005 29-09-2026 12:53"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20261001-17601308",
+    "date": "2026-10-01",
+    "first_seen": "2026-10-02T03:00:12Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20261001-17601308",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "2007.48"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-10-01",
+      "value_date": "2026-10-01",
+      "transaction_date": "2026-10-01",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKB0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Periodieke overboeking",
+        "code": "STO",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Bijdrage huishouden"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20261005-63899010",
+    "date": "2026-10-05",
+    "first_seen": "2026-10-06T03:00:39Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20261005-63899010",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "7.56"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-10-05",
+      "value_date": "2026-10-05",
+      "transaction_date": "2026-10-05",
+      "creditor": {
+        "name": "Lunchroom Het Werkhuis"
+      },
+      "creditor_account": null,
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Betaalautomaat",
+        "code": "BEA",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Lunchroom Het Werkhuis UTRECHT NLD",
+        "Pasvolgnr 005 05-10-2026 11:29"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-tom",
+    "source": "api",
+    "id": "20261006-13565755",
+    "date": "2026-10-06",
+    "first_seen": "2026-10-07T03:00:08Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20261006-13565755",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "72.59"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-10-06",
+      "value_date": "2026-10-06",
+      "transaction_date": "2026-10-06",
+      "creditor": {
+        "name": "Adobe Systems Software Ireland Ltd"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKC2465926716"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000005"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Incasso",
+        "code": "INC",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Creative Cloud oktober 2026",
+        "Machtiging M472971518",
+        "Incassant NL08ZZZ659267160000"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  }
+]

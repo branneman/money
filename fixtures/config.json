@@ -6,7 +6,8 @@
         "country": "NL"
       },
       "consents": [
-        "mila"
+        "mila",
+        "tom"
       ]
     },
     "bnkb": {
@@ -73,6 +74,14 @@
         "tom"
       ],
       "closed": true
+    },
+    "bnka-tom": {
+      "bank": "bnka",
+      "iban": "NL00BNKA0000000005",
+      "owners": [
+        "tom"
+      ],
+      "consent": "tom"
     },
     "bnkb-personal": {
       "bank": "bnkb",

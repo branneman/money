@@ -8,7 +8,7 @@ import { hashPassword } from "../server/src/auth/password.ts";
 import { iso, parts, utcDay } from "./dates.ts";
 
 // A second bank is added on this day. The joint account, its savings and the card move to
-// bnkb and their bnka accounts are closed; the personal account stays at bnka.
+// bnkb and their bnka accounts are closed; the personal accounts stay at bnka.
 export const SWITCH = utcDay(2026, 4, 1);
 
 export const ROLES = [
@@ -19,6 +19,7 @@ export const ROLES = [
   "card",
   "second-personal",
   "second-savings",
+  "tom",
 ] as const;
 export type Role = (typeof ROLES)[number];
 
@@ -28,6 +29,7 @@ export type AccountKey =
   | "bnka-personal-savings"
   | "bnka-joint-savings"
   | "bnka-card"
+  | "bnka-tom"
   | "bnkb-personal"
   | "bnkb-joint"
   | "bnkb-personal-savings"
@@ -55,6 +57,7 @@ export type AccountInfo = {
 };
 
 const SOLO = "M. Visser";
+const TOM = "T. Bakker";
 const JOINT = "M. Visser en/of T. Bakker";
 const BNKA_API = { from: utcDay(2025, 1, 1), firstSync: utcDay(2025, 4, 1) };
 const BNKB_API = { from: SWITCH, firstSync: SWITCH };
@@ -98,6 +101,13 @@ export const ACCOUNTS: Record<AccountKey, AccountInfo> = {
     closed: true,
     format: "card-export",
     reach: { import: "ongoing" },
+  },
+  "bnka-tom": {
+    bank: "bnka",
+    holder: TOM,
+    iban: "NL00BNKA0000000005",
+    format: ACCOUNT,
+    reach: { api: BNKA_API, import: "history" },
   },
   "bnkb-personal": {
     bank: "bnkb",
@@ -153,6 +163,8 @@ export const accountFor = (role: Role, day: number): AccountKey => {
       return "bnkb-personal";
     case "second-savings":
       return "bnkb-personal-savings";
+    case "tom":
+      return "bnka-tom";
   }
 };
 
@@ -212,16 +224,17 @@ const hashedPeople: Record<string, PersonEntry> = Object.fromEntries(
   ),
 );
 
-// Everything the API fetches is fetched through the consent of the one person who holds
-// every account.
-const CONSENT = "mila";
+// Each person's own consent fetches their own account. The joint accounts, which both hold,
+// are fetched through Mila's.
+const consentOf = (holder: string): string => (holder === TOM ? "tom" : "mila");
 
-const ownersOf = (holder: string): string[] => (holder === SOLO ? ["mila"] : ["mila", "tom"]);
+const ownersOf = (holder: string): string[] =>
+  holder === SOLO ? ["mila"] : holder === TOM ? ["tom"] : ["mila", "tom"];
 
 export const CONFIG: Config = {
   banks: {
-    bnka: { aspsp: { name: "Example Bank A", country: "NL" }, consents: [CONSENT] },
-    bnkb: { aspsp: { name: "Example Bank B", country: "NL" }, consents: [CONSENT] },
+    bnka: { aspsp: { name: "Example Bank A", country: "NL" }, consents: ["mila", "tom"] },
+    bnkb: { aspsp: { name: "Example Bank B", country: "NL" }, consents: ["mila"] },
   },
   people: hashedPeople,
   accounts: Object.fromEntries(
@@ -238,7 +251,7 @@ export const CONFIG: Config = {
         ...(account.iban !== undefined &&
         account.closed === undefined &&
         account.reach.api !== undefined
-          ? { consent: CONSENT }
+          ? { consent: consentOf(account.holder) }
           : {}),
       },
     ]),
