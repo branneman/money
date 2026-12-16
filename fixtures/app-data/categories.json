@@ -106,7 +106,7 @@
     {
       "id": "c-freelance",
       "name": "Freelance income",
-      "description": "What clients pay for work invoiced.",
+      "description": "What clients pay for invoiced work.",
       "group": "income"
     },
     {

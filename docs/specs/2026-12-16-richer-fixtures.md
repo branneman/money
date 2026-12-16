@@ -128,3 +128,22 @@ Each is pinned by a test over the generated archive or the generator. The tests 
 - Invented names (clients, the parent, the garage, the kitchen company), amounts and exact months.
 - These must keep to the shapes above: the lean stretch, the cross, the steady and flexible split, and funding from the savings.
 - How the generator is split, if household.ts grows past reading: for example, Tom's life in its own module.
+
+## What moved while building
+
+What this slice settled is now in the durable docs: the archive and the household's story in [testing.md](../testing.md), `npm run dev`'s pinned date, `--fresh` and the fixture logins in [app.md](../app.md), and the film's counts and pinned date in [demo.md](../demo.md).
+
+Built differently from the spec, or settled where the spec left it open:
+
+- **The pin is an option of the watch build only.** `MORNING_AFTER` is exported from `fixtures/household.ts` beside `END`. `client/build.ts` takes it as `pinnedNow`, which only `watchClient` passes, so the production build's options carry no banner. The hint that `--fresh` brings in the new fixtures compares only the copied `categories.json` with the fixtures'.
+- **The history starts on Saturday 12 January 2019**, the first day a card purchase books. The 2019 trip is a fortnight in L'Estartit, Spain, and 2020's week at home is in Valkenburg, each with its own merchants. The values for working from home now hold from the first lockdown to the end of 2021, and the March energy settlement starts in 2020. With two more years, the joint savings pass their threshold earlier and hold money from 2021.
+- **The event builders moved to `fixtures/events.ts`**, beside `hash` and `makeRng`, because `household.ts` calls Tom's life in `fixtures/freelance.ts`, and both need the builders. Tom draws from his own random stream, as do the one-offs, so neither moves the household's amounts.
+- **Tom has four clients**, invoices with 21% VAT, and quarterly VAT returns that subtract the VAT on his phone and software. His story leaves out provisional income tax on purpose: his balance is never shown, and a realistic monthly payment would silently change his wall chart's finding. So his balance only grows.
+- **Savings interest is credited on the year's last business day**, for that year, in place of on 2 January for the year before. January's interest put one of Mila's months outside the steady rule's 5%. December is already off the median through the year-end payment, so Mila's income is steady with ten of twelve months, a margin of one.
+- **The one-offs are funded by saving toward them.** From February 2019 to May 2025, Mila and Tom each send €250 a month by standing order to the joint savings ("Sparen auto", then "Sparen keuken"), and each joint one-off is preceded by a transfer from the joint savings the day before. Raising the contributions to the joint account would have kept rising through 2026 and taken Tom's last margin close to zero. Without this, Ours' averages already crossed in 2020 and 2024 with no one-off.
+- **Mila is never overdrawn.** Her starting balance and her monthly balancing moved, and a test holds it, as one holds it for Tom.
+- **No "Subscriptions" category.** Tom's software stays in "Memberships and giving", and his VAT in "Taxes and levies". The car is in Transport and the laptop in Home and garden, whose descriptions widened, to keep categories few. The holiday booking and the lawnmower are no longer marked.
+- **Tom's rules leave two bars to his inbox**, so his wall chart touches once more, in the window ending June 2024, before the lines part. The finding at the end is unchanged.
+- **The tests that hold the story come in two kinds.** `fixtures/archive.test.ts` holds it over the generator's events and the archive's records. `fixtures/app-data.test.ts` holds the same split and crossings over the categorised rows, as the screens count them.
+- **The film's counts are 570 and 473**: "Most from one counterparty" in Ours is still Kruidvat, and one choice of Groceries takes 97. The rest of the story finds what it looks for unchanged.
+- **CLAUDE.md's layout** does not yet name `fixtures/events.ts` and `fixtures/freelance.ts`; `docs/testing.md` does.

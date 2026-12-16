@@ -9,7 +9,7 @@ A short, silent film of the app at the top of the README: a person catching up o
 People the household tells about Money, who may want it too: friends first, shown it without anyone's real login or real numbers. So the film:
 
 - **Shows what a person would do, at a person's pace.** A pointer moves, clicks and types. Within a scene nothing is sped up; only the login happens off camera.
-- **Leads with what Money does that a bank's app does not.** One choice makes a rule that categorises 81 transactions, and the count drops from 493 to 412.
+- **Leads with what Money does that a bank's app does not.** One choice makes a rule that categorises 97 transactions, and the count drops from 570 to 473.
 - **Carries its own words.** It has no sound, and a README plays it muted. A caption at the foot of the page, in Money's voice ([visual-design.md](visual-design.md)), says what each scene shows. `story.test.ts` holds the captions to the same voice rules as `copy.ts`.
 - **Shows invented data only.** It runs over `fixtures/archive/` and `fixtures/app-data/`, never a real archive.
 
@@ -24,7 +24,7 @@ About 45 seconds, at 1024 by 640 CSS pixels, in the light theme:
 5. One transaction opened: where the money went, and why it has its category.
 6. The rules, on Common, sorted by category, in plain words and with how many each takes: the pointer goes to the new one, among its category's rules.
 7. The categories, with this year's totals.
-8. A closing card: "No notifications. No red and no green." and what comes next.
+8. A closing card: "No notifications. No red and no green." and what comes next: pots and a plan for the year.
 
 The storyboard is `scripts/demo/story.ts`: each scene is a caption and what the hand does under it, found by what a person sees (a button's words, a field's label), so a change of layout does not break it, and a change of words fails loudly, naming what it could not find.
 
@@ -34,7 +34,7 @@ The storyboard is `scripts/demo/story.ts`: each scene is a caption and what the 
 
 - **The real app, as `npm run dev` runs it, but fresh.** The client's production build and the real server, over the fixtures, with a new copy of `fixtures/app-data/` under `tmp/demo/` on every run, so the film starts from the same inbox every time. The server gets only its own variables, as in development.
 - **Chrome, driven over the DevTools protocol, without a library.** `scripts/demo/cdp.ts` is a client of a few dozen lines over the `WebSocket` that Node ships. A browser-automation library would be a development dependency for one script, so there is none.
-- **The clock is pinned** to the morning of 7 Oct 2026, the day after the fixtures' last night, so dates and "this year" read the same on every run. The time zone is `Europe/Amsterdam`, the locale `en-GB`, and reduced motion is on.
+- **The clock is pinned** to `MORNING_AFTER` from `fixtures/household.ts`, the morning after the fixtures' last night (7 Oct 2026), the same instant `npm run dev` pins its client to, so dates and "this year" read the same on every run. The time zone is `Europe/Amsterdam`, the locale `en-GB`, and reduced motion is on.
 - **Logged in before the camera rolls**, as Mila: the film opens on the first screen, not on a form.
 - **Drawn on the page itself.** Chrome's headless screenshots have no pointer, so `scripts/demo/page.js` draws one, with a ring for a press, and the caption and the title cards, in a layer over the page. The layer is a popover, so it stays above a sheet's `<dialog>`. It is inline-styled DOM, which the app's Content Security Policy refuses, so the recording turns that policy off for its own tab, and only there.
 - **A native select is chosen through the page.** Its list is drawn by the system, outside the screenshot, so the hand presses the select and the option is set as a person's choice would set it, with the change event React listens for.
