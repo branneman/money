@@ -7,7 +7,7 @@ import type { ArchiveRecord } from "@money/shared";
 import { readArchive } from "@money/shared/node";
 
 import { KNOWN_CARD_TEXTS, KNOWN_COUNTERPARTIES } from "./counterparties.ts";
-import { iso, parts, utcDay } from "./dates.ts";
+import { iso, monthsFrom, parts, twelveMonthsBefore, utcDay } from "./dates.ts";
 import {
   ARCHIVE_DIR,
   buildArchive,
@@ -23,6 +23,7 @@ import {
   END,
   LOCKDOWNS,
   MILA_BUFFER,
+  MORNING_AFTER,
   RESTAURANTS,
   simulate,
 } from "./household.ts";
@@ -397,19 +398,8 @@ const nearMedian = (cents: readonly number[]): number => {
 };
 const steady = (cents: readonly number[]): boolean => nearMedian(cents) * 4 >= cents.length * 3;
 
-// Each month from `first` to `last`, as "YYYY-MM".
-const monthsFrom = (first: string, last: string): string[] => {
-  const [y, m] = first.split("-").map(Number);
-  const months: string[] = [];
-  for (let month = iso(utcDay(y, m, 1)).slice(0, 7); month <= last;) {
-    months.push(month);
-    month = iso(utcDay(y, m + months.length, 1)).slice(0, 7);
-  }
-  return months;
-};
-
 // The twelve complete months before the morning the screens treat as now.
-const TWELVE_MONTHS = monthsFrom("2025-10", "2026-09");
+const TWELVE_MONTHS = twelveMonthsBefore(MORNING_AFTER);
 
 // Money in less money out over each twelve months, from the twelfth month on: the gap
 // between the wall chart's two 12-month averages, twelve times over. They compare as their
@@ -475,7 +465,7 @@ test("Tom's client payments are flexible", () => {
 test("Tom's money in and out cross", () => {
   const tom = shown.filter((item) => item.account === "bnka-tom");
   assert.ok(tom.length > 0, "Tom's account has no transactions");
-  const months = monthsFrom(tom[0].date.slice(0, 7), TWELVE_MONTHS.at(-1) ?? "");
+  const months = monthsFrom(tom[0].date.slice(0, 7), TWELVE_MONTHS[11]);
   const inflow = perMonth(
     tom.filter((item) => item.amount > 0),
     months,
@@ -606,7 +596,7 @@ const oursMargins = (keep: (posting: Posting) => boolean) => {
       posting.event.remittance[0] !== "Afrekening creditcard" &&
       keep(posting),
   );
-  const months = monthsFrom(iso(postings[0].day).slice(0, 7), TWELVE_MONTHS.at(-1) ?? "");
+  const months = monthsFrom(iso(postings[0].day).slice(0, 7), TWELVE_MONTHS[11]);
   const sums = (sign: 1 | -1): number[] => {
     const byMonth = Map.groupBy(
       outside.filter((posting) => Math.sign(posting.event.cents) === sign),

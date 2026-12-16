@@ -67,7 +67,7 @@ This repository holds no real bank data, and the working directory never does ei
 npm run dev
 ```
 
-The client, rebuilt whenever its source changes, and the real server over the synthetic archive and configuration, on `http://localhost:8080`, with its own data under `tmp/dev/`. The first run makes a session secret, and every run copies in whichever of the synthetic categories, rules, one-offs and preferences are missing, for the inbox to work through; `npm run dev -- --fresh` replaces the copies with the fixtures' own. The client believes it is the morning after the archive's last night, 7 October 2026. There is no hot reload: after a change, reload the page. The two invented people log in with:
+The client, rebuilt whenever its source changes, and the real server over the synthetic archive and configuration, on `http://localhost:8080`, with its own data under `tmp/dev/`. The first run makes a session secret, and every run copies in whichever of the synthetic categories, rules, one-offs and preferences are missing, for the inbox to work through; `npm run dev -- --fresh` replaces the copies with the fixtures' own, keeping the session secret and anything else made while developing (overrides, one-off marks), which may point at transactions that no longer exist. The client believes it is the morning after the archive's last night, 7 October 2026. There is no hot reload: after a change, reload the page. The two invented people log in with:
 
 | Person | Username           | Password                |
 | ------ | ------------------ | ----------------------- |

@@ -23,7 +23,7 @@ import {
 import type { CategoriesDocument, Group, Transaction } from "@money/shared";
 import { readArchive } from "@money/shared/node";
 
-import { iso, MS_PER_DAY, utcDay } from "./dates.ts";
+import { iso, monthsFrom, MS_PER_DAY, twelveMonthsBefore } from "./dates.ts";
 import { ARCHIVE_DIR, CONFIG_PATH } from "./generate.ts";
 import { MORNING_AFTER, simulate } from "./household.ts";
 import type { Posting } from "./household.ts";
@@ -193,11 +193,14 @@ test("the marks are the household's one-offs", () => {
         `${set.key}: ${transaction.id} on ${transaction.date} is not one of the one-offs`,
       );
     }
-    // Every one-off of the set is marked, unless its account's view does not show it.
+    // Every one-off of the set is in its view and marked.
     for (const posting of generated.filter((candidate) =>
       set.accounts.includes(candidate.account),
     )) {
-      if (!transactions.some((item) => sameMoney(posting, item))) continue;
+      assert.ok(
+        transactions.some((item) => sameMoney(posting, item)),
+        `${set.key}: the one-off of ${iso(posting.day)} on ${posting.account} is not in its view`,
+      );
       assert.ok(
         marked.some((item) => sameMoney(posting, item)),
         `${set.key}: the one-off of ${iso(posting.day)} on ${posting.account} is not marked`,
@@ -234,23 +237,9 @@ for (const person of Object.keys(config.people ?? {})) {
   });
 }
 
-// The month `n` months after `month`, both as "YYYY-MM".
-const addMonths = (month: string, n: number): string => {
-  const [y, m] = month.split("-").map(Number);
-  return iso(utcDay(y, m + n, 1)).slice(0, 7);
-};
-
-// Each month from `first` to `last`.
-const monthsFrom = (first: string, last: string): string[] => {
-  const months: string[] = [];
-  for (let month = first; month <= last; month = addMonths(month, 1)) months.push(month);
-  return months;
-};
-
-// The last complete month on the morning the screens treat as now, and the twelve up to and
-// including it, which decide whether income is steady.
-const LAST_COMPLETE = addMonths(new Date(MORNING_AFTER).toISOString().slice(0, 7), -1);
-const TWELVE_MONTHS = monthsFrom(addMonths(LAST_COMPLETE, -11), LAST_COMPLETE);
+// The twelve complete months before the morning the screens treat as now, which decide
+// whether income is steady.
+const TWELVE_MONTHS = twelveMonthsBefore(MORNING_AFTER);
 
 // What the screens count, approximating client/src/totals/counting.ts's monthlySums, which
 // Totals, the wall chart and income share: over the set's categorised transactions, with
@@ -270,13 +259,13 @@ const monthlySums = (key: string, leaveOutOneOffs: boolean) => {
     .map((item) => item.date)
     .toSorted()[0]
     .slice(0, 7);
-  const months = monthsFrom(first, LAST_COMPLETE);
+  const months = monthsFrom(first, TWELVE_MONTHS[11]);
   const sums = new Map<string, MonthSums>(
     months.map((month) => [month, { income: 0, spending: 0, moneyIn: 0, moneyOut: 0 }]),
   );
   for (const transaction of transactions) {
     const month = transaction.date.slice(0, 7);
-    if (month > LAST_COMPLETE) continue;
+    if (month > TWELVE_MONTHS[11]) continue;
     const result = categorised.get(identityOf(transaction));
     if (result === undefined) throw new Error("a transaction was not categorised");
     if (result.own || result.category === null) continue;

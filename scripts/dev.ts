@@ -42,16 +42,24 @@ if (!existsSync(join(appDataDir, SECRET_FILE))) {
 // A synthetic starting point for the categories and rules: files that are missing are
 // copied, never over files that exist, so what is edited while developing is kept. With
 // --fresh the fixtures' files replace the copies. The session secret is not among them.
+// When the copied categories differ from the fixtures', nothing is copied, not even a
+// missing document: a new ruleset beside old categories names categories that are not in
+// use, and the looking-back screens fail on it.
 const fixtureAppData = join(root, "fixtures", "app-data");
 const fresh = process.argv.includes("--fresh");
-if (fresh) console.log("replacing the copied app data with the synthetic files");
-cpSync(fixtureAppData, appDataDir, { recursive: true, force: fresh });
-if (
+const copiedCategories = join(appDataDir, "categories.json");
+const stale =
   !fresh &&
-  readFileSync(join(appDataDir, "categories.json"), "utf8") !==
-    readFileSync(join(fixtureAppData, "categories.json"), "utf8")
-) {
-  console.log("the copied app data differs from the fixtures; npm run dev -- --fresh replaces it");
+  existsSync(copiedCategories) &&
+  readFileSync(copiedCategories, "utf8") !==
+    readFileSync(join(fixtureAppData, "categories.json"), "utf8");
+if (stale) {
+  console.log(
+    "the copied app data differs from the fixtures, so nothing is copied; npm run dev -- --fresh brings in the new fixtures",
+  );
+} else {
+  if (fresh) console.log("replacing the copied app data with the synthetic files");
+  cpSync(fixtureAppData, appDataDir, { recursive: true, force: fresh });
 }
 
 console.log(`client pinned to ${iso(Math.floor(MORNING_AFTER / MS_PER_DAY))}`);

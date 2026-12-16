@@ -59,3 +59,22 @@ export const MONTHS = [
   "november",
   "december",
 ];
+
+// The month `n` months after `month`, both as "YYYY-MM".
+export const addMonths = (month: string, n: number): string => {
+  const [y, m] = month.split("-").map(Number);
+  return iso(utcDay(y, m + n, 1)).slice(0, 7);
+};
+
+// Each month from `first` to `last`, as "YYYY-MM".
+export const monthsFrom = (first: string, last: string): string[] => {
+  const months: string[] = [];
+  for (let month = first; month <= last; month = addMonths(month, 1)) months.push(month);
+  return months;
+};
+
+// The twelve complete months before the instant `now`, as "YYYY-MM".
+export const twelveMonthsBefore = (now: number): string[] => {
+  const last = addMonths(new Date(now).toISOString().slice(0, 7), -1);
+  return monthsFrom(addMonths(last, -11), last);
+};

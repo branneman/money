@@ -2,7 +2,7 @@
 
 A short, silent film of the app at the top of the README: a person catching up on a year of history, over the synthetic fixtures. It is recorded by a script, so a change to the interface is in the film after the next recording, with no screen recorder and no hand on a mouse.
 
-> **Status.** First version, 2026-12-14: categorising, the part of the app that is built. Looking back, pots and the plan join it as they ship ([architecture.md](architecture.md)).
+> **Status.** First version, 2026-12-14: the film shows categorising. Looking back is built but not in the film, and pots and the plan are not built yet ([architecture.md](architecture.md)).
 
 ## Who it is for
 
