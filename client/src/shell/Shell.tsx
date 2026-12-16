@@ -4,11 +4,10 @@ import { useCallback, useEffect, useReducer, useRef } from "react";
 
 import type { Api, SessionResult } from "../api.ts";
 import { App } from "../app/App.tsx";
-import { copy, labels } from "../copy.ts";
 import { Login } from "../login/Login.tsx";
-import controls from "../ui/controls.module.css";
 import styles from "./Shell.module.css";
 import { focusesHeading, shellReducer } from "./state.ts";
+import { Unavailable } from "./Unavailable.tsx";
 
 export function Shell({ api }: { api: Api }) {
   const [state, dispatch] = useReducer(shellReducer, { kind: "loading" });
@@ -58,24 +57,13 @@ export function Shell({ api }: { api: Api }) {
       return <main className={styles.centred} aria-busy="true" />;
     case "unavailable":
       return (
-        <main className={styles.centred}>
-          <div className={styles.stack}>
-            {/* The line is the heading, so focus on it reads the whole of it. A live region
-                mounted with its text already in it is not announced by most screen readers. */}
-            <h1 ref={heading} tabIndex={-1} className={styles.line}>
-              {copy.unavailable}
-            </h1>
-            <button
-              type="button"
-              className={controls.button}
-              onClick={() => {
-                dispatch({ kind: "retry" });
-              }}
-            >
-              {labels.retry}
-            </button>
-          </div>
-        </main>
+        <Unavailable
+          api={api}
+          headingRef={heading}
+          onRetry={() => {
+            dispatch({ kind: "retry" });
+          }}
+        />
       );
     case "signed-out":
       return <Login api={api} onSignedIn={signedIn} headingRef={heading} />;

@@ -8,7 +8,7 @@ import type { JSX, RefObject } from "react";
 
 import type { Api, Data, LogoutResult, Session } from "../api.ts";
 import { Categories } from "../categories/Categories.tsx";
-import { copy, labels } from "../copy.ts";
+import { copy } from "../copy.ts";
 import { rowsOf } from "../data/rows.ts";
 import { assetsIn, isNewRelease, loadsInFull, reloadsOnReturn } from "../fresh.ts";
 import { storeOf } from "../data/store.ts";
@@ -25,10 +25,10 @@ import { LensSwitch } from "../shell/LensSwitch.tsx";
 import shell from "../shell/Shell.module.css";
 import { Settings } from "../settings/Settings.tsx";
 import { TopBar } from "../shell/TopBar.tsx";
+import { Unavailable } from "../shell/Unavailable.tsx";
 import { Totals } from "../totals/Totals.tsx";
 import { Transactions } from "../transactions/Transactions.tsx";
 import { enterScreen, layerOpen, loadScreen, replaceAddress, watchPops } from "../ui/backCloses.ts";
-import controls from "../ui/controls.module.css";
 import styles from "./App.module.css";
 import type { ScreenProps } from "./screen.ts";
 
@@ -256,22 +256,13 @@ export function App({
   if (phase.kind === "loading") return <main className={shell.centred} aria-busy="true" />;
   if (phase.kind === "unavailable") {
     return (
-      <main className={shell.centred}>
-        <div className={shell.stack}>
-          <h1 ref={headingRef} tabIndex={-1} className={shell.line}>
-            {copy.unavailable}
-          </h1>
-          <button
-            type="button"
-            className={controls.button}
-            onClick={() => {
-              dispatch({ kind: "loading" });
-            }}
-          >
-            {labels.retry}
-          </button>
-        </div>
-      </main>
+      <Unavailable
+        api={api}
+        headingRef={headingRef}
+        onRetry={() => {
+          dispatch({ kind: "loading" });
+        }}
+      />
     );
   }
 
