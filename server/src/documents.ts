@@ -1,7 +1,8 @@
 // The five writes: PUT /api/categories, PUT /api/rules/:set, POST /api/overrides/:set,
-// POST /api/one-offs/:set and PUT /api/preferences. Rules, overrides and one-offs belong to
-// an owner set, and a person may write only the sets they are a member of: any other key is answered exactly as a set that does not
-// exist. Preferences are the person's own, so their route names nobody.
+// POST /api/one-offs/:set and PUT /api/preferences. Rules, overrides and one-offs belong to an
+// owner set, and a person may write only the sets they are a member of: any other key is answered
+// exactly as a set that does not exist. Preferences are the person's own, so their route names
+// nobody.
 import {
   categoriesChangeProblems,
   identityOf,
