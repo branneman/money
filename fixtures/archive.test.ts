@@ -379,14 +379,14 @@ test("restaurants and bars take nothing during the lockdowns", () => {
 
 // Mirrors the steady rule of client/src/income/income.ts: steady when at least three quarters
 // of the months are within 5% of their median.
-const steady = (cents: readonly number[]): boolean => {
+const nearMedian = (cents: readonly number[]): number => {
   const sorted = cents.toSorted((a, b) => a - b);
   const middle = sorted.length >> 1;
   const median =
     sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-  const inside = cents.filter((c) => 20 * Math.abs(c - median) <= Math.abs(median)).length;
-  return inside * 4 >= cents.length * 3;
+  return cents.filter((c) => 20 * Math.abs(c - median) <= Math.abs(median)).length;
 };
+const steady = (cents: readonly number[]): boolean => nearMedian(cents) * 4 >= cents.length * 3;
 
 // Each month from `first` to `last`, as "YYYY-MM".
 const monthsFrom = (first: string, last: string): string[] => {
@@ -410,16 +410,31 @@ const perMonth = (items: readonly (typeof shown)[number][], months: readonly str
 const fromAny = (names: readonly string[]) => (item: (typeof shown)[number]) =>
   item.amount > 0 && item.counterparty_name !== null && names.includes(item.counterparty_name);
 
-test("Mila's salary is steady", () => {
-  const salary = shown.filter(
-    (item) => item.account === "bnka-personal" && fromAny(EMPLOYERS)(item),
+// What the income chart counts for Mila's own lens: her salary, and the interest on her
+// savings, on the accounts she owns alone.
+test("Mila's income is steady", () => {
+  const hers = new Set(
+    Object.entries(CONFIG.accounts)
+      .filter(([, account]) => account.owners?.length === 1 && account.owners[0] === "mila")
+      .map(([key]) => key),
   );
-  const months = perMonth(salary, TWELVE_MONTHS);
+  const income = shown.filter(
+    (item) =>
+      hers.has(item.account) &&
+      (fromAny(EMPLOYERS)(item) || (item.amount > 0 && item.description.startsWith("Rente "))),
+  );
+  assert.ok(
+    income.some((item) => item.description.startsWith("Rente ")),
+    "no interest in the archive",
+  );
+  const months = perMonth(income, TWELVE_MONTHS);
   assert.ok(
     months.every((cents) => cents > 0),
     "a month without salary",
   );
   assert.ok(steady(months), months.join(", "));
+  // With a margin: one more month off the median would not tip it.
+  assert.ok(nearMedian(months) >= 10, `no margin: ${months.join(", ")}`);
 });
 
 test("Tom's client payments are flexible", () => {

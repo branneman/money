@@ -3,6 +3,7 @@
 // and how a posting reached the archive is generate.ts's. Everything here is invented.
 import {
   businessDayOnOrAfter,
+  businessDayOnOrBefore,
   due,
   dutchDate,
   isWeekend,
@@ -788,9 +789,9 @@ const tripRules = (r: Rng, day: number, trip: Trip): Event[] => {
 // of the month. Balances never reach the archive; they only steer these transfers.
 const balancingRules = (day: number, balances: Record<Role, number>): Event[] => {
   const events: Event[] = [];
-  const { y, m } = parts(day);
-  // Interest for the previous year, on whatever the savings hold.
-  if (m === 1 && due(day, 2)) {
+  const { y } = parts(day);
+  // The year's interest, on whatever the savings hold, credited on its last business day.
+  if (day === businessDayOnOrBefore(utcDay(y, 12, 31))) {
     for (const role of ["personal-savings", "joint-savings", "second-savings"] as const) {
       const cents = balances[role] > 0 ? Math.round(balances[role] * 0.012) : 0;
       if (cents > 0) {
@@ -800,7 +801,7 @@ const balancingRules = (day: number, balances: Record<Role, number>): Event[] =>
           cents,
           party: null,
           iban: null,
-          remittance: [`Rente ${y - 1}`],
+          remittance: [`Rente ${y}`],
         });
       }
     }

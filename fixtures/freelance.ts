@@ -7,7 +7,8 @@ import { card, credit, debit, fakeIban, hash, indexed, makeRng } from "./events.
 import type { Event, Rng } from "./events.ts";
 
 // What the account holds when the history starts, so that no stretch of the story needs
-// money Tom does not have. Balances never reach the archive.
+// money Tom does not have. Balances never reach the archive. Income tax is left out of his
+// story on purpose, so his balance only grows.
 export const TOM_BUFFER = 1_200_000;
 
 // Each client, and how many days it takes to pay an invoice: two to eight weeks in all.
