@@ -17,7 +17,15 @@ import {
   renderConfig,
 } from "./generate.ts";
 import { CLIENTS, TOM_BARS, TOM_BUFFER } from "./freelance.ts";
-import { BARS, EMPLOYERS, END, LOCKDOWNS, RESTAURANTS, simulate } from "./household.ts";
+import {
+  BARS,
+  EMPLOYERS,
+  END,
+  LOCKDOWNS,
+  MILA_BUFFER,
+  RESTAURANTS,
+  simulate,
+} from "./household.ts";
 import type { Posting } from "./household.ts";
 import { parseHash, verifyPassword } from "../server/src/auth/password.ts";
 import { serverConfigProblems } from "../server/src/people.ts";
@@ -488,14 +496,25 @@ test("Tom's money in and out cross", () => {
   );
 });
 
-test("Tom never spends money he does not have", () => {
-  let balance = TOM_BUFFER;
+// Whether a current account, from what it held when the history started, is ever overdrawn.
+const overdrawnOn = (account: AccountKey, start: number): string[] => {
+  let balance = start;
+  const overdrawn: string[] = [];
   for (const item of shown
-    .filter((candidate) => candidate.account === "bnka-tom")
+    .filter((candidate) => candidate.account === account)
     .toSorted((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))) {
     balance += item.amount;
-    assert.ok(balance >= 0, `overdrawn on ${item.date}`);
+    if (balance < 0) overdrawn.push(item.date);
   }
+  return [...new Set(overdrawn)];
+};
+
+test("Tom never spends money he does not have", () => {
+  assert.deepEqual(overdrawnOn("bnka-tom", TOM_BUFFER), []);
+});
+
+test("Mila never spends money she does not have", () => {
+  assert.deepEqual(overdrawnOn("bnka-personal", MILA_BUFFER), []);
 });
 
 test("Tom's contribution comes from his own account", () => {

@@ -54,6 +54,10 @@ export const MORNING_AFTER = (END + 1) * MS_PER_DAY + 7.5 * 3_600_000;
 // Fixed costs and income
 // ---------------------------------------------------------------------------
 
+// What Mila's current account holds when the history starts. Balances never reach the
+// archive.
+export const MILA_BUFFER = 185_000;
+
 const SALARY: Record<number, number> = {
   2019: 296_380,
   2020: 304_615,
@@ -92,6 +96,12 @@ const GYM_START = utcDay(2021, 6, 7);
 // fewer train journeys.
 const HOME_WORKING = [utcDay(2020, 3, 15), utcDay(2021, 12, 31)] as const;
 const worksFromHome = (day: number): boolean => day >= HOME_WORKING[0] && day <= HOME_WORKING[1];
+
+// What each of Mila and Tom puts into the joint savings a month, toward the car and then
+// the kitchen, until the kitchen is paid for. The car and the kitchen are one-offs, below.
+const SAVING_TOWARD = 25_000;
+const CAR = utcDay(2023, 3, 10);
+const SAVING_UNTIL = utcDay(2025, 5, 1);
 
 type Trip = {
   start: number;
@@ -488,13 +498,8 @@ const fixedRules = (r: Rng, day: number): Event[] => {
 // One-offs
 // ---------------------------------------------------------------------------
 
-// What each of Mila and Tom puts into the joint savings a month, toward the car and then
-// the kitchen, until the kitchen is paid for.
-const SAVING_TOWARD = 25_000;
-const CAR = utcDay(2023, 3, 10);
 const KITCHEN = "Keukenhuis Lunetten B.V.";
 const FITTER = "Keukenmontage De Bilt V.O.F.";
-const SAVING_UNTIL = utcDay(2025, 5, 1);
 const PARENT = "H.J. Visser";
 const BIKE_SHOP = "Rijwielhandel Twijnstraat";
 
@@ -905,14 +910,15 @@ const balancingRules = (day: number, balances: Record<Role, number>): Event[] =>
   } else if (balances.joint > 400_000) {
     events.push(...internal(day, "joint", "joint-savings", "transfer", 150_000, ["Buffer"]));
   }
-  // The contribution to the joint account leaves on the 1st, so this has to cover it.
-  if (personal > 330_000) {
-    const extra = Math.floor((personal - 280_000) / 5_000) * 5_000;
+  // The contribution to the joint account leaves on the 1st, so this has to cover it and
+  // the rest of the month until payday.
+  if (personal > 380_000) {
+    const extra = Math.floor((personal - 330_000) / 5_000) * 5_000;
     events.push(
       ...internal(day, "personal", "personal-savings", "transfer", extra, ["Extra sparen"]),
     );
-  } else if (personal < 200_000) {
-    const back = Math.ceil((250_000 - personal) / 25_000) * 25_000;
+  } else if (personal < 250_000) {
+    const back = Math.ceil((300_000 - personal) / 25_000) * 25_000;
     events.push(
       ...internal(day, "personal-savings", "personal", "transfer", back, ["Van spaarrekening"]),
     );
@@ -986,11 +992,11 @@ export const simulate = (): Posting[] => {
     AccountKey,
     number
   >;
-  balances["bnka-personal"] = 185_000;
+  balances["bnka-personal"] = MILA_BUFFER;
   balances["bnka-joint"] = 124_000;
   balances["bnka-tom"] = TOM_BUFFER;
   const tom = freelanceLife(20190301);
-  const once = oneOffs();
+  const oneOffsByDay = oneOffs();
   const scheduled = new Map<number, Event[]>();
   const postings: Posting[] = [];
 
@@ -1018,7 +1024,7 @@ export const simulate = (): Posting[] => {
       ...fixedRules(r, day),
       ...(trip ? tripRules(r, day, trip) : dailyRules(r, day, schedule)),
       ...tom(day, { lockdown: inLockdown(day), away: trip !== undefined }),
-      ...(once.get(day) ?? []),
+      ...(oneOffsByDay.get(day) ?? []),
     ];
     for (const event of events) post(day, event);
     for (const event of balancingRules(day, byRole(day))) post(day, event);
