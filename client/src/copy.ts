@@ -59,6 +59,7 @@ export const labels = {
   rules: "Rules",
   categories: "Categories",
   totals: "Totals",
+  wallChart: "Wall chart",
   settings: "Settings",
   screens: "Screens",
   menu: "Menu",
@@ -802,6 +803,39 @@ export const chartCopy = {
   eachMonth: "Each month",
   nothingYet: (month: string) => `Nothing to chart yet: the first full month is ${month}.`,
   currentLeftOut: (month: string) => `${month} so far is in neither the chart nor the table.`,
+} as const;
+
+// The wall chart: what came in and what went out, averaged over twelve months.
+export const wallCopy = {
+  title: "Wall chart",
+  cameIn: "Came in",
+  wentOut: "Went out",
+  kept: "Kept",
+  twelveMonths: "12 months, a month",
+  thisMonth: "This month",
+  // `since` is a long month, or null when it has held for every month shown.
+  finding: (averaged: boolean, more: "in" | "out", since: string | null) => {
+    const sentence =
+      more === "in" ? "more has come in than gone out" : "more has gone out than come in";
+    const when = since === null ? "in every month shown" : `since ${since}`;
+    return averaged
+      ? `Averaged over 12 months, ${sentence} ${when}.`
+      : `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)} ${when}.`;
+  },
+  explain: (lens: string, from: string, to: string) =>
+    `${lens}, ${from} to ${to}, in euros. The lines are the average of the 12 months up to each month; each month on its own is the faint line behind. Came in is income and money in from our other lenses; went out is spending and money out to them.`,
+  explainShort: (lens: string, from: string, to: string, months: number) =>
+    `${lens}, ${from} to ${to}, in euros. Twelve months are needed for the average; this lens has ${formatCount(months)}. Came in is income and money in from our other lenses; went out is spending and money out to them.`,
+  oneOff: (name: string | null, amount: string) =>
+    name === null ? `One-off: ${amount}` : `One-off: ${name}, ${amount}`,
+  more: (n: number) => `and ${formatCount(n)} more`,
+  year: "Year",
+  months: "Months",
+  keptPerMonth: "Kept per month",
+  all: "All",
+  wholeYear: "12",
+  // Hidden after a year's visible words, which open Totals on it: "2025, in Totals".
+  inTotals: ", in Totals",
 } as const;
 
 // The settings screen: what each person chooses for themselves.

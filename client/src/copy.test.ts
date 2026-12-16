@@ -10,7 +10,9 @@ import {
   rulesCopy,
   tableCopy,
   totalsCopy,
+  wallCopy,
 } from "./copy.ts";
+import { formatMonthLong } from "./format.ts";
 
 // Every string and template literal in a TypeScript source, comments left out. A template
 // gives its text with each ${…} as "…", and the strings inside the ${…} on their own.
@@ -342,4 +344,39 @@ test("the one-offs' lines under Totals count them", () => {
   assert.equal(oneOffCopy.holds(3), "These months hold 3 one-offs.");
   assert.equal(oneOffCopy.leavingOut(1), "Leaving out 1 one-off.");
   assert.equal(oneOffCopy.leavingOut(3), "Leaving out 3 one-offs.");
+});
+
+test("the wall chart's sentences", () => {
+  assert.equal(labels.wallChart, "Wall chart");
+  const march = formatMonthLong("2025-03");
+  assert.equal(
+    wallCopy.finding(true, "in", march),
+    "Averaged over 12 months, more has come in than gone out since March 2025.",
+  );
+  assert.equal(
+    wallCopy.finding(true, "out", march),
+    "Averaged over 12 months, more has gone out than come in since March 2025.",
+  );
+  assert.equal(
+    wallCopy.finding(true, "in", null),
+    "Averaged over 12 months, more has come in than gone out in every month shown.",
+  );
+  assert.equal(
+    wallCopy.finding(false, "in", march),
+    "More has come in than gone out since March 2025.",
+  );
+  assert.equal(
+    wallCopy.explain("Ours", "Aug 2023", "Nov 2026"),
+    "Ours, Aug 2023 to Nov 2026, in euros. The lines are the average of the 12 months up to each month; each month on its own is the faint line behind. Came in is income and money in from our other lenses; went out is spending and money out to them.",
+  );
+  assert.equal(
+    wallCopy.explainShort("Ours", "Aug 2023", "Feb 2024", 7),
+    "Ours, Aug 2023 to Feb 2024, in euros. Twelve months are needed for the average; this lens has 7. Came in is income and money in from our other lenses; went out is spending and money out to them.",
+  );
+  assert.equal(
+    wallCopy.oneOff("New washing machine", "€890"),
+    "One-off: New washing machine, €890",
+  );
+  assert.equal(wallCopy.oneOff(null, "€890"), "One-off: €890");
+  assert.equal(wallCopy.more(2), "and 2 more");
 });
