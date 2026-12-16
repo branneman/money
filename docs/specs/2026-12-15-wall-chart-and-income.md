@@ -97,6 +97,8 @@ Built differently from the spec:
 - **`OneOffSwitch`** is one component in `client/src/ui/`, shared with Totals.
 - **The chart is laid out in its labels' em**: `.frame` has `font-size: var(--text-xs)`, and `Scales` carries `em`.
 - **`linePath` draws a zero-length segment** for a lone point, since a path of one `M` paints nothing.
+- **Direct labels moved into a gutter** at the final review: drawn above the line's end, right-aligned to the plot, they sat over the lines and the one-off rings. The plot now leaves a gutter at its right as wide as the widest label (`plotOf`'s `gutterEm`), the labels start just past the last point, and `dodgeWithin` keeps them off the month axis, which changes decision 12.
+- **Income counts payments with one query** over every month shown, its filters but the dates, counted per month by booking date (`paymentsPerMonth`), in place of a query per month.
 - **`References` replaces `Reference`**: it draws every dashed line and moves the labels apart with `dodgeUp`, so Average and Lowest never overlap.
 - **On a phone, Lowest is a key only when its month has payments** (decision 7).
 - **The chosen month is kept as a Month, not an index**, so it stays right if the months change.

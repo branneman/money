@@ -50,7 +50,7 @@ import {
   incomeOneOffs,
   incomeYears,
   lowestMonth,
-  paymentsIn,
+  paymentsPerMonth,
   paymentsView,
 } from "./income.ts";
 import type { IncomeMonth } from "./income.ts";
@@ -123,18 +123,32 @@ export function Income(props: ScreenProps) {
   const months = useMemo(() => incomeMonths(monthly), [monthly]);
   const cents = useMemo(() => months.map((m) => m.cents), [months]);
 
+  // What the chart draws besides the bars: whether the income is steady, its average, its
+  // lowest month, the dashed lines, and every value a mark draws, so the scale holds them all.
+  // Worked out when the months change, not at each hover. Null with no month to chart.
+  const drawn = useMemo(() => {
+    if (months.length === 0) return null;
+    const kind = incomeKind(cents);
+    const flexible = kind === "flexible";
+    const average = averageOf(months);
+    const lowest = lowestMonth(months);
+    const references = [
+      { value: average, label: incomeCopy.average(euros(average)) },
+      ...(flexible ? [{ value: lowest.cents, label: incomeCopy.lowest(euros(lowest.cents)) }] : []),
+    ];
+    const values = [...cents, ...references.map((r) => r.value)];
+    return { kind, flexible, average, lowest, references, values };
+  }, [months, cents]);
+
   // What a month's payments open in Transactions, and how many the filters there will show,
   // per month, so the readout and the table never disagree with it.
   const incomeIds = useMemo(() => incomeCategories(categories), [categories]);
   const viewOf = (month: Month) => paymentsView(incomeIds, month, inForce);
   const payments = useMemo(
     () =>
-      new Map(
-        shown.map((month) => [
-          month,
-          paymentsIn(rows, paymentsView(incomeIds, month, inForce), household),
-        ]),
-      ),
+      shown.length === 0
+        ? new Map<Month, number>()
+        : paymentsPerMonth(rows, incomeIds, shown, inForce, household),
     [shown, rows, incomeIds, inForce, household],
   );
   const paymentsOf = (month: Month): number => {
@@ -197,12 +211,15 @@ export function Income(props: ScreenProps) {
   const readout = (): ReactNode => {
     const month = months[chosen];
     const n = paymentsOf(month.month);
+    // Only the month and its figures are read out as they change; the key is after them.
     return (
-      <div className={styles.readout} aria-live="polite">
-        <p className={styles.readoutMonth}>{formatMonthLong(month.month)}</p>
-        <p className={styles.payments}>
-          {n === 0 ? incomeCopy.noPayments : incomeCopy.payments(euros(month.cents), n)}
-        </p>
+      <div className={styles.readout}>
+        <div className={styles.figures} aria-live="polite">
+          <p className={styles.readoutMonth}>{formatMonthLong(month.month)}</p>
+          <p className={styles.payments}>
+            {n === 0 ? incomeCopy.noPayments : incomeCopy.payments(euros(month.cents), n)}
+          </p>
+        </div>
         {n > 0 ? (
           <button
             type="button"
@@ -326,10 +343,8 @@ export function Income(props: ScreenProps) {
     if (shown.length === 0) {
       return <p className={styles.line}>{chartCopy.nothingYet(formatMonthName(current))}</p>;
     }
-    const kind = incomeKind(cents);
-    const flexible = kind === "flexible";
-    const average = averageOf(months);
-    const lowest = lowestMonth(months);
+    if (drawn === null) throw new Error("months shown have nothing drawn");
+    const { kind, flexible, average, lowest, references, values } = drawn;
     const title = incomeCopy.lead(euros(average), months.length);
     const explain = incomeCopy.explain(
       chartCopy.lensName(lens.members),
@@ -348,12 +363,6 @@ export function Income(props: ScreenProps) {
       ...(flexible ? [{ mark: "dashed" as const, label: incomeCopy.lowestMark }] : []),
       ...(rings.length > 0 ? [{ mark: "ring" as const, label: chartCopy.oneOff }] : []),
     ];
-    const references = [
-      { value: average, label: incomeCopy.average(euros(average)) },
-      ...(flexible ? [{ value: lowest.cents, label: incomeCopy.lowest(euros(lowest.cents)) }] : []),
-    ];
-    // Every value a mark draws, so the scale holds them all.
-    const values = [...cents, ...references.map((r) => r.value)];
     const oneOffs = incomeOneOffs(monthly);
 
     return (

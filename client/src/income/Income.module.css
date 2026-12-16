@@ -29,6 +29,13 @@
     composes: readout from "../wall-chart/WallChart.module.css";
   }
 
+  /* The month and its figures, the part read out as it changes, spaced as the readout. */
+  .figures {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
   .readoutMonth {
     composes: readoutMonth from "../wall-chart/WallChart.module.css";
   }

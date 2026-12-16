@@ -4,7 +4,7 @@ import type { Category, Group } from "@money/shared";
 import { groupsOf } from "../categories/totals.ts";
 import type { Household } from "../household.ts";
 import type { Monthly } from "../totals/counting.ts";
-import { monthBounds } from "../totals/months.ts";
+import { calendarMonth, monthBounds } from "../totals/months.ts";
 import type { Month } from "../totals/months.ts";
 import { viewForCell } from "../totals/opening.ts";
 import { SORTS } from "../transactions/filters.ts";
@@ -80,19 +80,49 @@ export const highestMonth = (months: readonly IncomeMonth[]): IncomeMonth =>
 export const incomeCategories = (categories: readonly Category[]): string[] =>
   (groupsOf(categories).find((g) => g.group === INCOME)?.categories ?? []).map((c) => c.id);
 
+// The income group's payments from the first day of `first` to the last of `last`, as
+// Transactions filters them.
+const paymentsBetween = (
+  categories: readonly string[],
+  first: Month,
+  last: Month,
+  leaveOut: boolean,
+): View =>
+  viewForCell(
+    { categories: [...categories], direction: null },
+    monthBounds(first).from,
+    monthBounds(last).to,
+    leaveOut,
+  );
+
 // What the month's payments open in Transactions.
 export const paymentsView = (
   categories: readonly string[],
   month: Month,
   leaveOut: boolean,
-): View => {
-  const { from, to } = monthBounds(month);
-  return viewForCell({ categories: [...categories], direction: null }, from, to, leaveOut);
-};
+): View => paymentsBetween(categories, month, month, leaveOut);
 
-// The payments Transactions will show, so the readout never disagrees with it.
-export const paymentsIn = (rows: readonly Row[], view: View, household: Household): number =>
-  query(rows, view.filters, SORTS["date-desc"], household).length;
+// How many payments Transactions will show for each month, so the readout and the table never
+// disagree with it: the months' own filters but the dates, run once over every month shown,
+// and counted by booking date.
+export const paymentsPerMonth = (
+  rows: readonly Row[],
+  categories: readonly string[],
+  months: readonly Month[],
+  leaveOut: boolean,
+  household: Household,
+): Map<Month, number> => {
+  if (months.length === 0) throw new Error("payments are counted over months");
+  const view = paymentsBetween(categories, months[0], months[months.length - 1], leaveOut);
+  const counts = new Map(months.map((month) => [month, 0]));
+  for (const { transaction } of query(rows, view.filters, SORTS["date-desc"], household)) {
+    const month = calendarMonth(transaction.date);
+    const count = counts.get(month);
+    if (count === undefined) throw new Error("a payment is outside the months shown");
+    counts.set(month, count + 1);
+  }
+  return counts;
+};
 
 export type IncomeYear = {
   year: string;

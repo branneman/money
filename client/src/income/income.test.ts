@@ -4,6 +4,8 @@ import type { Category, Transaction } from "@money/shared";
 import { householdOf } from "../household.ts";
 import type { CountedRow } from "../totals/counting.ts";
 import { monthsBetween } from "../totals/months.ts";
+import { SORTS } from "../transactions/filters.ts";
+import { query } from "../transactions/query.ts";
 import type { Row } from "../transactions/query.ts";
 import {
   averageOf,
@@ -16,7 +18,7 @@ import {
   incomeOneOffs,
   incomeYears,
   lowestMonth,
-  paymentsIn,
+  paymentsPerMonth,
   paymentsView,
 } from "./income.ts";
 import type { IncomeMonth } from "./income.ts";
@@ -58,6 +60,18 @@ test("three quarters is enough, and 5% is within", () => {
   assert.equal(kind([...new Array<number>(6).fill(300000), 100000, 100000]), "steady");
   assert.equal(kind([300000, 300000, 315000]), "steady");
   assert.equal(kind([300000, 300000, 315001, 100000]), "flexible");
+});
+
+test("the same nine months out of twelve is steady, and eight is flexible", () => {
+  const salary = (bonuses: number[]) => {
+    const cents = new Array<number>(12).fill(300000);
+    bonuses.forEach((bonus, i) => {
+      cents[3 * i + 2] = bonus;
+    });
+    return cents;
+  };
+  assert.equal(kind(salary([450000, 600000, 380000])), "steady");
+  assert.equal(kind(salary([450000, 600000, 380000, 520000])), "flexible");
 });
 
 test("with fewer than three months it is neither, and no income at all is steady", () => {
@@ -107,12 +121,36 @@ test("a month's payments are what Transactions would show", () => {
     row(tx("c", "2025-07-25"), "salary"),
     row(tx("d", "2025-08-02", { amount: -90000 }), "rent"),
     row(tx("e", "2025-08-12"), "salary", true),
+    row(tx("f", "2025-06-30"), "salary"),
+    row(tx("g", "2025-10-01"), "salary"),
   ];
   const household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
+  const shown = ["2025-07", "2025-08", "2025-09"];
+  // 3 in August with the switch off, the GBP one among them; 2 with it on.
+  assert.deepEqual(
+    [...paymentsPerMonth(rows, ["salary"], shown, false, household)],
+    [
+      ["2025-07", 1],
+      ["2025-08", 3],
+      ["2025-09", 0],
+    ],
+  );
+  assert.equal(paymentsPerMonth(rows, ["salary"], shown, true, household).get("2025-08"), 2);
+  // Each month's count is what its own view in Transactions shows.
+  for (const leaveOut of [false, true]) {
+    const per = paymentsPerMonth(rows, ["salary"], shown, leaveOut, household);
+    for (const month of shown) {
+      const view = paymentsView(["salary"], month, leaveOut);
+      assert.equal(
+        per.get(month),
+        query(rows, view.filters, SORTS["date-desc"], household).length,
+        `${month}, leaving out: ${leaveOut}`,
+      );
+    }
+  }
+  assert.throws(() => paymentsPerMonth(rows, ["salary"], [], false, household));
   const view = paymentsView(["salary"], "2025-08", false);
-  assert.equal(paymentsIn(rows, view, household), 3);
   const without = paymentsView(["salary"], "2025-08", true);
-  assert.equal(paymentsIn(rows, without, household), 2);
   assert.deepEqual(without.filters.categories, ["salary"]);
   assert.equal(without.filters.from, "2025-08-01");
   assert.equal(without.filters.to, "2025-08-31");
