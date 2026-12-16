@@ -55,6 +55,9 @@ const WIDE_EM = 52;
 // The chart's height in px, on a laptop and on a phone.
 const HEIGHT = { wide: 320, narrow: 240 } as const;
 
+// The lines' names at their right ends, which the chart leaves room for.
+const DIRECT_LABELS = [wallCopy.cameIn, wallCopy.wentOut] as const;
+
 // An amount in the tables and the readout: whole euros, `–` for none.
 const euros = (cents: number | null): string => (cents === null ? "–" : formatWholeEuros(cents));
 
@@ -344,6 +347,7 @@ export function WallChart(props: ScreenProps) {
             onChoose={(index) => {
               setChosenMonth(months[index]);
             }}
+            directLabels={DIRECT_LABELS}
           >
             {(scales) => (
               <>
@@ -365,8 +369,8 @@ export function WallChart(props: ScreenProps) {
                 <DirectLabels
                   scales={scales}
                   labels={[
-                    { text: wallCopy.cameIn, value: lastIn, tone: "in" },
-                    { text: wallCopy.wentOut, value: lastOut, tone: "out" },
+                    { text: DIRECT_LABELS[0], value: lastIn, tone: "in" },
+                    { text: DIRECT_LABELS[1], value: lastOut, tone: "out" },
                   ]}
                 />
               </>

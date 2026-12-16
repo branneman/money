@@ -162,7 +162,7 @@ What the wall chart and income over time settled ([their spec](specs/2026-12-15-
 - **A one-off** is a ring in the line's or bar's colour on the panel, drawn only while the Leave out one-offs switch is off.
 - **A reference line** (an average, a lowest month) is a dashed ink hairline, labelled at its right end; labels that would overlap are moved apart, the lowest staying by its line.
 - **The axis** has round ticks of 1, 2 or 5 × 10ⁿ, four to six of them with 0, in whole euros, over hairline gridlines. The month axis marks the first month and each January: the short month with the year under it, or the year alone on a narrow chart.
-- **Direct labels** sit just above the right end of their line, right-aligned to the plot's edge.
+- **Direct labels** sit beside the right end of their line, left-aligned just past its last point, in a gutter the plot leaves at its right, as wide as the widest label and a small gap, so no label is drawn over a line or a ring. Labels that would overlap are moved apart, the lower one down, and never below the plot onto the month axis: there they are moved up instead.
 - **Size.** 320 px high on a laptop and 240 px on a phone, the width measured. The chart is laid out in its labels' size (`--text-xs`).
 - **Under the Content Security Policy**, positions are SVG attributes and every colour comes from a class.
 

@@ -3,7 +3,8 @@
 // measured, and draws nothing until measured. The chart is one focusable element, an image
 // to assistive technology named by its title: hovering or tapping a month chooses it, and
 // with focus ← and → move a month, Home and End go to the ends. The readout and the table,
-// outside it, carry the numbers.
+// outside it, carry the numbers. When the lines have direct labels, the plot leaves a gutter
+// at its right for them.
 import { useMemo, useRef } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode } from "react";
 
@@ -33,6 +34,9 @@ export type Scales = {
 // A 1 px line through the middle of a pixel, so it is drawn sharp.
 export const crisp = (at: number): number => Math.round(at - 0.5) + 0.5;
 
+// One empty list, so a chart without direct labels keeps the same one between renders.
+const NO_LABELS: readonly string[] = [];
+
 const tickLabel = (cents: number): string => formatWholeEuros(cents, { symbol: true });
 
 export function Chart(props: {
@@ -43,9 +47,12 @@ export function Chart(props: {
   narrow: boolean;
   chosen: number;
   onChoose: (index: number) => void;
+  // The texts of the direct labels the marks draw, which the gutter is made wide enough for.
+  directLabels?: readonly string[];
   children: (scales: Scales) => ReactNode;
 }): ReactNode {
   const { title, months, values, height, narrow, chosen, onChoose, children } = props;
+  const directLabels = props.directLabels ?? NO_LABELS;
   if (months.length === 0) throw new Error("a chart needs a month");
   const count = months.length;
   const ref = useRef<HTMLDivElement>(null);
@@ -58,11 +65,15 @@ export function Chart(props: {
     () => Math.max(...ticks.map((tick) => textWidth(tickLabel(tick)))),
     [ticks, faces],
   );
+  const gutterEm = useMemo(
+    () => Math.max(0, ...directLabels.map((label) => textWidth(label))),
+    [directLabels, faces],
+  );
 
   const scales = useMemo((): Scales | null => {
     if (measured === null) return null;
     const { width, em } = measured;
-    const plot = plotOf({ width, height, em, yLabelEm });
+    const plot = plotOf({ width, height, em, yLabelEm, gutterEm });
     return {
       plot,
       count,
@@ -71,7 +82,7 @@ export function Chart(props: {
       y: scaleLinear([ticks[0], ticks[ticks.length - 1]], [plot.bottom, plot.top]),
       em,
     };
-  }, [measured, height, yLabelEm, count, ticks]);
+  }, [measured, height, yLabelEm, gutterEm, count, ticks]);
 
   const choose = (event: PointerEvent<HTMLDivElement>): void => {
     if (scales === null) return;

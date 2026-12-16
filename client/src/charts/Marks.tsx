@@ -1,12 +1,12 @@
 // The marks a chart draws in its plot, each from the chart's scales: lines, bars, rings round
-// a point, a dashed reference line, and the labels at the lines' right ends. Money in and
+// a point, a dashed reference line, and the labels beside the lines' right ends. Money in and
 // money out in their two colours, through the classes; positions as SVG attributes.
 import type { ReactNode } from "react";
 
 import type { Scales } from "./Chart.tsx";
 import { crisp } from "./Chart.tsx";
 import styles from "./Charts.module.css";
-import { barWidth, dodge, dodgeUp } from "./layout.ts";
+import { barWidth, directLabelX, dodgeUp, dodgeWithin } from "./layout.ts";
 import { linePath } from "./series.ts";
 
 type Tone = "in" | "out";
@@ -115,27 +115,31 @@ export function References(props: {
   );
 }
 
-// Each line's name above its right end, in its colour, right-aligned to the plot. Labels too
-// close are moved apart, a line of their text apart.
+// Each line's name beside its last point, in its colour, left-aligned in the gutter the
+// chart leaves for it (the chart's `directLabels`). Labels too close are moved apart, a line
+// of their text apart, and none goes below the plot onto the month axis: there they move up.
 export function DirectLabels(props: {
   scales: Scales;
   labels: readonly { text: string; value: number; tone: Tone | "ink" }[];
 }): ReactNode {
   const { scales, labels } = props;
-  const { em } = scales;
-  const baselines = dodge(
-    labels.map((label) => scales.y(label.value) - 0.4 * em),
+  const { plot, count, em } = scales;
+  const middles = dodgeWithin(
+    labels.map((label) => scales.y(label.value)),
     1.1 * em,
+    plot.bottom - 0.5 * em,
   );
+  const x = directLabelX(plot, count, em);
   return (
     <>
       {labels.map((label, i) => (
         <text
           key={label.text}
           className={`${styles.label} ${styles.named} ${styles[label.tone]} ${styles.halo}`}
-          x={scales.plot.right}
-          y={baselines[i]}
-          textAnchor="end"
+          x={x}
+          y={middles[i]}
+          textAnchor="start"
+          dominantBaseline="central"
         >
           {label.text}
         </text>
