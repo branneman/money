@@ -754,6 +754,9 @@ export const totalsCopy = {
   averageOf: (from: string, to: string) => `Per month is the average of ${from} to ${to}.`,
   tapHint: "Tap an amount to see its transactions.",
   oneMonthHint: "Every amount opens its transactions in Transactions.",
+  // Under the table when a category shown has a description: its name is dotted.
+  describedHint: "Point at or choose a dotted name to read its category's description.",
+  describedTapHint: "Tap a dotted name to read its category's description.",
 } as const;
 
 // The settings screen: what each person chooses for themselves.

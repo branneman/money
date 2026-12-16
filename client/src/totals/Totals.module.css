@@ -290,4 +290,42 @@
   .open:focus-visible {
     outline-offset: calc(-1 * var(--focus-width));
   }
+
+  /* A category's name that has a description: the name as it was, dotted under. */
+  .described {
+    display: inline-block;
+    min-block-size: var(--hit-min);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--color-ink-muted);
+    text-underline-offset: 0.2em;
+    white-space: inherit;
+    overflow-wrap: inherit;
+    cursor: help;
+  }
+
+  /* The description, on the bar's colours, so it stands off the panel it lies over. Placed
+     by its name (./note.ts), which sets its top and left. */
+  .note {
+    position: fixed;
+    inset: 0 auto auto 0;
+    max-inline-size: min(20rem, calc(100vw - 1rem));
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-radius: var(--radius-panel);
+    background-color: var(--color-bar);
+    color: var(--color-on-bar);
+    font-size: var(--text-sm);
+    line-height: var(--leading-sm);
+    font-weight: 400;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
 }

@@ -9,7 +9,7 @@
 // Transactions screen, through the view kept for the lens. The span and the month are kept
 // for the next visit while the page lasts (./kept.ts).
 import { defaultAccountOf } from "@money/shared";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import type { ScreenProps } from "../app/screen.ts";
@@ -27,6 +27,8 @@ import { openingAccounts } from "../transactions/filters.ts";
 import { viewKey } from "../transactions/remembered.ts";
 import controls from "../ui/controls.module.css";
 import { useWide } from "../ui/wide.ts";
+import { CategoryName } from "./CategoryName.tsx";
+import type { NoteShown } from "./CategoryName.tsx";
 import {
   averagedFor,
   monthOpens,
@@ -120,6 +122,12 @@ export function Totals(props: ScreenProps) {
       }),
     [wide, rows, categories, columns, averaged, earliest],
   );
+
+  // The one category whose description shows, and how.
+  const [note, setNote] = useState<{ key: string; shown: NoteShown } | null>(null);
+  const hideNote = useCallback(() => {
+    setNote(null);
+  }, []);
 
   // Focus to move once a change is drawn: a key disabled by its own press would take focus
   // with it, and a view that replaces another leaves focus nowhere.
@@ -276,10 +284,28 @@ export function Totals(props: ScreenProps) {
   const shownWhere: Where =
     shown === current ? soFar : { when: formatMonthLong(shown), ...monthBounds(shown) };
 
+  // A category's name says its description when asked; every other line is its name.
+  const nameCell = (line: Line): ReactNode => {
+    if (line.kind !== "category") return nameOf(line);
+    const category = categories.find((c) => c.id === line.key);
+    if (category === undefined) throw new Error("a category line names no category");
+    return (
+      <CategoryName
+        name={category.name}
+        description={category.description}
+        shown={note?.key === line.key ? note.shown : null}
+        onShow={(shown) => {
+          setNote({ key: line.key, shown });
+        }}
+        onHide={hideNote}
+      />
+    );
+  };
+
   const lineRow = (line: Line): ReactNode => {
     const head = (
       <th scope="row" className={INDENTED.has(line.kind) ? styles.indented : styles.name}>
-        {nameOf(line)}
+        {nameCell(line)}
       </th>
     );
     // The Between us heading has no amounts of its own.
@@ -407,9 +433,15 @@ export function Totals(props: ScreenProps) {
     );
   };
 
-  const notes = (hint: string): ReactNode => (
+  // Whether a category the table shows has a description, which its name then shows.
+  const described = body.some(
+    (l) => l.kind === "category" && categories.some((c) => c.id === l.key && c.description !== ""),
+  );
+
+  const notes = (hint: string, describedHint: string): ReactNode => (
     <>
       <p className={styles.hint}>{hint}</p>
+      {described ? <p className={styles.hint}>{describedHint}</p> : null}
       {table.hasUncategorised ? (
         <p className={styles.hint}>{totalsCopy.uncategorisedNote}</p>
       ) : null}
@@ -456,7 +488,7 @@ export function Totals(props: ScreenProps) {
         </table>
       </div>
 
-      {notes(totalsCopy.hint)}
+      {notes(totalsCopy.hint, totalsCopy.describedHint)}
     </>
   );
 
@@ -533,7 +565,9 @@ export function Totals(props: ScreenProps) {
         </table>
       </div>
 
-      {notes(wide === true ? totalsCopy.oneMonthHint : totalsCopy.tapHint)}
+      {wide === true
+        ? notes(totalsCopy.oneMonthHint, totalsCopy.describedHint)
+        : notes(totalsCopy.tapHint, totalsCopy.describedTapHint)}
     </div>
   );
 
