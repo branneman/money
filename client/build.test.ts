@@ -3,10 +3,12 @@ import { mkdir, mkdtemp, readFile, readdir, rm, stat, utimes, writeFile } from "
 import { tmpdir } from "node:os";
 import { join, parse } from "node:path";
 import { describe, test } from "node:test";
+import { runInNewContext } from "node:vm";
 
 import {
   buildClient,
   outdirRefusal,
+  pinnedClock,
   renderIndexHtml,
   staleAssets,
   unexpectedEntries,
@@ -236,6 +238,49 @@ describe("writeOutputs", () => {
       );
     } finally {
       await rm(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("pinnedClock", () => {
+  const INSTANT = Date.UTC(2026, 9, 7, 7, 30);
+  const pinned = (): { Date: DateConstructor } => {
+    const window = { Date };
+    runInNewContext(pinnedClock(INSTANT), { window });
+    return window;
+  };
+
+  test("a new Date() and Date.now() read the pinned instant", () => {
+    const window = pinned();
+    assert.ok(Math.abs(new window.Date().getTime() - INSTANT) < 1000);
+    assert.ok(Math.abs(window.Date.now() - INSTANT) < 1000);
+  });
+
+  test("a Date with arguments is what it says", () => {
+    const window = pinned();
+    assert.equal(new window.Date(2020, 0, 1).getFullYear(), 2020);
+    assert.equal(new window.Date(2020, 0, 1).getMonth(), 0);
+    assert.equal(new window.Date(2020, 0, 1).getDate(), 1);
+  });
+
+  test("time still runs", async () => {
+    const window = pinned();
+    const first = window.Date.now();
+    await new Promise((done) => setTimeout(done, 5));
+    assert.ok(window.Date.now() > first);
+  });
+
+  test("a production build holds no pinned clock", async () => {
+    const outdir = await mkdtemp(join(tmpdir(), "money-client-pin-"));
+    try {
+      await buildClient({ outdir, mode: "production" });
+      for (const name of await readdir(join(outdir, "assets"))) {
+        if (!name.endsWith(".js")) continue;
+        const script = await readFile(join(outdir, "assets", name), "utf8");
+        assert.ok(!script.includes("pinned clock"), `${name} holds the pin`);
+      }
+    } finally {
+      await rm(outdir, { recursive: true, force: true });
     }
   });
 });

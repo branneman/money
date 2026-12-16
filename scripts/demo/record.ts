@@ -12,6 +12,7 @@ import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
 import { buildClient } from "../../client/build.ts";
+import { MORNING_AFTER } from "../../fixtures/household.ts";
 import { connectCdp } from "./cdp.ts";
 import { findChrome, launchChrome } from "./chrome.ts";
 import { concatList, gifArguments, mp4Arguments, totalMs } from "./film.ts";
@@ -28,7 +29,7 @@ const SCALE = 2;
 
 // The morning after the fixtures' last night: their history ends on 6 Oct 2026, and the
 // screens date what they show from today, such as this year's totals.
-const DEMO_NOW = Date.UTC(2026, 9, 7, 7, 30);
+const DEMO_NOW = MORNING_AFTER;
 
 const PERSON = { username: "fx-mila-Qp2w9Lz7", password: "fixture password mila" };
 

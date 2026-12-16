@@ -3,10 +3,12 @@
 // An edge script with no test of its own: the by-hand check is `npm run dev`, then
 // `curl -si http://localhost:8080/`.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 import { watchClient } from "../client/build.ts";
+import { iso, MS_PER_DAY } from "../fixtures/dates.ts";
+import { MORNING_AFTER } from "../fixtures/household.ts";
 import { SECRET_FILE } from "../server/src/secret.ts";
 
 const root = resolve(import.meta.dirname, "..");
@@ -37,15 +39,25 @@ if (!existsSync(join(appDataDir, SECRET_FILE))) {
   if (made.status !== 0) process.exit(made.status ?? 1);
 }
 
-// A synthetic starting point for the categories and rules, copied once: never over files
-// that exist, so what is edited while developing is kept.
-if (!existsSync(join(appDataDir, "categories.json"))) {
-  console.log("no categories yet, copying the synthetic ones");
-  cpSync(join(root, "fixtures", "app-data"), appDataDir, { recursive: true, force: false });
+// A synthetic starting point for the categories and rules: files that are missing are
+// copied, never over files that exist, so what is edited while developing is kept. With
+// --fresh the fixtures' files replace the copies. The session secret is not among them.
+const fixtureAppData = join(root, "fixtures", "app-data");
+const fresh = process.argv.includes("--fresh");
+if (fresh) console.log("replacing the copied app data with the synthetic files");
+cpSync(fixtureAppData, appDataDir, { recursive: true, force: fresh });
+if (
+  !fresh &&
+  readFileSync(join(appDataDir, "categories.json"), "utf8") !==
+    readFileSync(join(fixtureAppData, "categories.json"), "utf8")
+) {
+  console.log("the copied app data differs from the fixtures; npm run dev -- --fresh replaces it");
 }
 
+console.log(`client pinned to ${iso(Math.floor(MORNING_AFTER / MS_PER_DAY))}`);
+
 let firstBuild = true;
-const watcher = await watchClient({ outdir: clientDir }, (files) => {
+const watcher = await watchClient({ outdir: clientDir, pinnedNow: MORNING_AFTER }, (files) => {
   console.log(
     firstBuild
       ? `client built files=${files.length}`

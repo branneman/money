@@ -7,6 +7,7 @@ import {
   dutchDate,
   isWeekend,
   MONTHS,
+  MS_PER_DAY,
   pad,
   parts,
   utcDay,
@@ -28,6 +29,10 @@ export type ExchangeRate = {
 
 export const START = utcDay(2021, 1, 12);
 export const END = utcDay(2026, 10, 6);
+
+// The morning after the fixtures' last night, 07:30 UTC, in ms: the instant the screens
+// treat as now, which dates what they show from today, such as this year's totals.
+export const MORNING_AFTER = (END + 1) * MS_PER_DAY + 7.5 * 3_600_000;
 
 const PARTNER = { name: "T. Bakker", iban: "NL00BNKC0000000004" };
 const CITY = "UTRECHT";

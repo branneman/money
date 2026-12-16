@@ -197,7 +197,33 @@ const writeIndex = async (root: string, html: string): Promise<void> => {
 
 type Built = { outputFiles: OutputFile[]; metafile: Metafile };
 
-const optionsOf = (root: string, mode: Mode): { main: BuildOptions; boot: BuildOptions } => {
+// For the development build only: JavaScript that shifts the page's clock to nowMs and lets
+// it run on from there, the same shift the demo recorder makes (scripts/demo/page.js). A
+// `new Date()` with no arguments and Date.now() read the shifted clock; every other use of
+// Date is the real one.
+export const pinnedClock = (nowMs: number): string =>
+  `/* pinned clock */
+(() => {
+  const RealDate = Date;
+  const offset = ${JSON.stringify(nowMs)} - RealDate.now();
+  class PinnedDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) super(RealDate.now() + offset);
+      else super(...args);
+    }
+    static now() {
+      return RealDate.now() + offset;
+    }
+  }
+  window.Date = PinnedDate;
+})();
+`;
+
+const optionsOf = (
+  root: string,
+  mode: Mode,
+  pinnedNow: number | undefined,
+): { main: BuildOptions; boot: BuildOptions } => {
   const common: BuildOptions = {
     absWorkingDir: CLIENT,
     outdir: root,
@@ -215,7 +241,12 @@ const optionsOf = (root: string, mode: Mode): { main: BuildOptions; boot: BuildO
   };
   return {
     // The icon is an entry of its own, copied under a hashed name like everything else.
-    main: { ...common, entryPoints: [MAIN_ENTRY, ICON_ENTRY], format: "esm" },
+    main: {
+      ...common,
+      entryPoints: [MAIN_ENTRY, ICON_ENTRY],
+      format: "esm",
+      ...(pinnedNow === undefined ? {} : { banner: { js: pinnedClock(pinnedNow) } }),
+    },
     boot: { ...common, entryPoints: [BOOT_ENTRY], format: "iife" },
   };
 };
@@ -294,7 +325,7 @@ export const buildClient = async (options: {
   mode: Mode;
 }): Promise<{ files: string[] }> => {
   const root = await prepare(options.outdir);
-  const { main, boot } = optionsOf(root, options.mode);
+  const { main, boot } = optionsOf(root, options.mode, undefined);
   const [app, theme] = await Promise.all([buildOnce(main), buildOnce(boot)]);
   await writeOutputs(root, [...app.outputFiles, ...theme.outputFiles]);
   await copyFile(LICENCE, join(root, LICENCE_NAME));
@@ -307,9 +338,9 @@ export const buildClient = async (options: {
 // After a rebuild the new files are written first, then index.html, and only then are the
 // files under assets/ that no current output names removed, so a page loaded at any moment
 // finds what it names. A later build's errors and warnings are printed, and the last good
-// build stays in place.
+// build stays in place. With pinnedNow, the page's clock reads that instant, in ms.
 export const watchClient = async (
-  options: { outdir: string },
+  options: { outdir: string; pinnedNow?: number },
   onBuilt: (files: string[]) => void,
 ): Promise<{ stop(): Promise<void> }> => {
   const root = await prepare(options.outdir);
@@ -363,7 +394,7 @@ export const watchClient = async (
     },
   });
 
-  const { main, boot } = optionsOf(root, "development");
+  const { main, boot } = optionsOf(root, "development", options.pinnedNow);
   const contexts = await Promise.all([
     context({ ...main, plugins: [publishing("main")] }),
     context({ ...boot, plugins: [publishing("boot")] }),
