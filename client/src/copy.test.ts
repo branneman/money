@@ -5,6 +5,7 @@ import {
   chartCopy,
   datedCopy,
   inboxCopy,
+  incomeCopy,
   labels,
   oneOffCopy,
   rulesCopy,
@@ -12,7 +13,7 @@ import {
   totalsCopy,
   wallCopy,
 } from "./copy.ts";
-import { formatMonthLong } from "./format.ts";
+import { formatMonthLong, formatWholeEuros } from "./format.ts";
 
 // Every string and template literal in a TypeScript source, comments left out. A template
 // gives its text with each ${…} as "…", and the strings inside the ${…} on their own.
@@ -379,4 +380,43 @@ test("the wall chart's sentences", () => {
   );
   assert.equal(wallCopy.oneOff(null, "€890"), "One-off: €890");
   assert.equal(wallCopy.more(2), "and 2 more");
+});
+
+test("the income chart's sentences", () => {
+  const euros = (cents: number) => formatWholeEuros(cents, { symbol: true });
+  assert.equal(labels.income, "Income");
+  assert.equal(incomeCopy.title, "Income");
+  assert.equal(
+    incomeCopy.lead(euros(341000), 40),
+    "Income averaged €3,410 a month over 40 months.",
+  );
+  assert.equal(incomeCopy.lead("€3,410", 1), "Income averaged €3,410 a month over 1 month.");
+  assert.equal(
+    incomeCopy.lowestLine(euros(215000), formatMonthLong("2025-08")),
+    "Lowest: €2,150 in August 2025.",
+  );
+  assert.equal(
+    incomeCopy.explain("Mila", "Aug 2023", "Nov 2026"),
+    "Mila, Aug 2023 to Nov 2026: the Income group, per calendar month, in euros.",
+  );
+  assert.equal(incomeCopy.steady, "The same most months, so no lowest month is drawn.");
+  assert.equal(incomeCopy.average(euros(341000)), "Average €3,410");
+  assert.equal(incomeCopy.lowest(euros(215000)), "Lowest €2,150");
+  assert.equal(incomeCopy.income, "Income");
+  assert.equal(incomeCopy.averageMark, "Average");
+  assert.equal(incomeCopy.lowestMark, "Lowest");
+  assert.equal(incomeCopy.payments(euros(215000), 3), "€2,150 in 3 payments.");
+  assert.equal(incomeCopy.payments(euros(215000), 1), "€2,150 in 1 payment.");
+  assert.equal(incomeCopy.noPayments, "No payments.");
+  assert.equal(incomeCopy.show(3), "Show its 3 payments");
+  assert.equal(incomeCopy.show(1), "Show its payment");
+  assert.equal(
+    incomeCopy.cell(formatMonthLong("2025-08"), euros(215000)),
+    "August 2025: €2,150. Show its payments.",
+  );
+  assert.equal(incomeCopy.oneOffIncluded, "one-off included");
+  assert.deepEqual(
+    [incomeCopy.year, incomeCopy.averageHead, incomeCopy.lowestHead, incomeCopy.highestHead],
+    ["Year", "Average", "Lowest", "Highest"],
+  );
 });

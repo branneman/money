@@ -60,6 +60,7 @@ export const labels = {
   categories: "Categories",
   totals: "Totals",
   wallChart: "Wall chart",
+  income: "Income",
   settings: "Settings",
   screens: "Screens",
   menu: "Menu",
@@ -836,6 +837,32 @@ export const wallCopy = {
   wholeYear: "12",
   // Hidden after a year's visible words, which open Totals on it: "2025, in Totals".
   inTotals: ", in Totals",
+} as const;
+
+// Income: the lens's income group per month, its average and, when it varies, its lowest month.
+export const incomeCopy = {
+  title: "Income",
+  lead: (amount: string, months: number) =>
+    `Income averaged ${amount} a month over ${formatCount(months)} ${months === 1 ? "month" : "months"}.`,
+  lowestLine: (amount: string, month: string) => `Lowest: ${amount} in ${month}.`,
+  explain: (lens: string, from: string, to: string) =>
+    `${lens}, ${from} to ${to}: the Income group, per calendar month, in euros.`,
+  steady: "The same most months, so no lowest month is drawn.",
+  average: (amount: string) => `Average ${amount}`,
+  lowest: (amount: string) => `Lowest ${amount}`,
+  income: "Income",
+  averageMark: "Average",
+  lowestMark: "Lowest",
+  payments: (amount: string, n: number) =>
+    `${amount} in ${formatCount(n)} ${n === 1 ? "payment" : "payments"}.`,
+  noPayments: "No payments.",
+  show: (n: number) => (n === 1 ? "Show its payment" : `Show its ${formatCount(n)} payments`),
+  cell: (month: string, amount: string) => `${month}: ${amount}. Show its payments.`,
+  oneOffIncluded: "one-off included",
+  year: "Year",
+  averageHead: "Average",
+  lowestHead: "Lowest",
+  highestHead: "Highest",
 } as const;
 
 // The settings screen: what each person chooses for themselves.
