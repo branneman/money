@@ -26,6 +26,8 @@ export const data = (context: Context): Promise<Reply> =>
         return iban === undefined ? [] : [[key, plainIban(iban)]];
       }),
     );
+    // The keys of those accounts that are savings accounts.
+    const savingsAccounts = accounts.filter((key) => config.accounts[key]?.savings === true);
     const categories = await deps.appData.categories();
     const rules = await Promise.all(lenses.map((lens) => deps.appData.rules(lens.key)));
     const overrides = await Promise.all(lenses.map((lens) => deps.appData.overrides(lens.key)));
@@ -65,6 +67,7 @@ export const data = (context: Context): Promise<Reply> =>
         oneOffs: keyed(oneOffDocs),
         trips: keyed(tripDocs),
         accountNumbers,
+        savingsAccounts,
         // The key, owners and number of each account of a person they share a set with, outside
         // their own sets, whose number they have already seen, so a payment to or from it can be
         // named. Nothing of its transactions.

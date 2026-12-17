@@ -14,7 +14,7 @@ import {
   query,
   shownCount,
 } from "./query.ts";
-import type { Row } from "./query.ts";
+import type { Filters, Row } from "./query.ts";
 
 const none: Categorised = { own: false, category: null, why: { kind: "none" } };
 const row = (
@@ -41,7 +41,12 @@ const row = (
 const ids = (rows: readonly Row[]) => rows.map((r) => r.transaction.id);
 const sort = { by: "date", descending: false } as const;
 // A household of no accounts, where a test is not about them.
-const noOwn: Household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
+const noOwn: Household = householdOf({
+  lenses: [],
+  accountNumbers: {},
+  savingsAccounts: [],
+  otherAccounts: {},
+});
 
 test("search finds a word in the description, ignoring case", () => {
   const rows = [
@@ -74,6 +79,7 @@ test("search finds another of the person's own accounts by its key, as the table
       { key: "mila+tom", members: ["mila", "tom"], accounts: ["bnka-joint"] },
     ],
     accountNumbers: { "bnka-joint": "NL00BNKA0000000001", "bnka-mila": "NL00BNKA0000000002" },
+    savingsAccounts: [],
     otherAccounts: {},
   });
   const transfer = (id: string, date: string, account: string, theirs: string): Row =>
@@ -106,6 +112,7 @@ test("search finds the other person's account by its key", () => {
   const household = householdOf({
     lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-mila"] }],
     accountNumbers: { "bnka-mila": "NL00BNKA0000000002" },
+    savingsAccounts: [],
     otherAccounts: { "bnka-tom": { owners: ["tom"], number: "NL00BNKA0000000003" } },
   });
   const rows = [
@@ -425,4 +432,34 @@ test("the way it was set can be a trip", () => {
   assert.deepEqual(q(["trip"]), ["a"]);
   assert.deepEqual(q(["trip", "none"]), ["a", "b"]);
   assert.deepEqual(q(["none"]), ["b"]);
+});
+
+test("a savings filter keeps the transfers moved into, out of, or either way", () => {
+  const household = householdOf({
+    lenses: [{ key: "mila", members: ["mila"], accounts: ["joint", "savings"] }],
+    accountNumbers: { joint: "NL00BNKA0000000001", savings: "NL00BNKA0000000009" },
+    savingsAccounts: ["savings"],
+    otherAccounts: {},
+  });
+  const own: Categorised = { own: true };
+  const toSavings = { counterparty_account: "NL00BNKA0000000009" };
+  const rows = [
+    row("into", "2025-07-01", -500, { account: "joint", ...toSavings }, own),
+    row("out", "2025-07-02", 300, { account: "joint", ...toSavings }, own),
+    // The savings account's own side of the first transfer, and interest.
+    row(
+      "side",
+      "2025-07-01",
+      500,
+      { account: "savings", counterparty_account: "NL00BNKA0000000001" },
+      own,
+    ),
+    row("interest", "2025-07-03", 5, { account: "joint", ...toSavings }),
+  ];
+  const q = (savings: Filters["savings"]) =>
+    ids(query(rows, { ...EMPTY_FILTERS, savings }, sort, household));
+  assert.deepEqual(q("into"), ["into"]);
+  assert.deepEqual(q("out"), ["out"]);
+  assert.deepEqual(q("both"), ["into", "out"]);
+  assert.deepEqual(q(null), ["into", "side", "out", "interest"]);
 });

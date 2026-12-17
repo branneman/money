@@ -46,6 +46,7 @@ const data: Data = {
   oneOffs: {},
   trips: {},
   accountNumbers: {},
+  savingsAccounts: [],
   otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },
 };

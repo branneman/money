@@ -25,6 +25,7 @@ import { emptyForm, ruleOf } from "./form.ts";
 const HOUSEHOLD = householdOf({
   lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-mila"] }],
   accountNumbers: { "bnka-mila": "NL00BNKA0000000011" },
+  savingsAccounts: [],
   otherAccounts: { "bnka-tom": { owners: ["tom"], number: "NL00BNKA0000000013" } },
 });
 const OURS = { counterparty_accounts: ["NL00BNKA0000000011"] };

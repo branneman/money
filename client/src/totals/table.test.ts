@@ -362,3 +362,74 @@ test("with the switch on, uncategorised one-offs leave no uncategorised note", (
     true,
   );
 });
+
+const SAVINGS = { numbers: new Set(["NL00BNKA0000000009"]), accounts: new Set(["savings"]) };
+const toSavings = (date: string, amount: number): Row => ({
+  ...row(date, amount, { own: true }),
+  transaction: {
+    ...row(date, amount, { own: true }).transaction,
+    counterparty_account: "NL00BNKA0000000009",
+  },
+});
+
+test("a lens without a savings account has no Savings lines", () => {
+  const t = build([toSavings("2026-10-05", -20000)]);
+  assert.equal(
+    t.lines.some((l) => l.kind === "savings-heading"),
+    false,
+  );
+  assert.equal(t.hasSavings, false);
+  assert.equal(build([toSavings("2026-10-05", -20000)], { savings: null }).hasSavings, false);
+});
+
+test("Savings holds into, out and the difference, after Between us and before Uncategorised", () => {
+  const t = build(
+    [
+      toSavings("2026-10-05", -20000),
+      toSavings("2026-11-05", 5000),
+      toSavings("2026-11-06", -1000),
+    ],
+    { savings: SAVINGS },
+  );
+  assert.equal(t.hasSavings, true);
+  assert.deepEqual(t.lines.map((l) => l.kind).slice(-7), [
+    "out",
+    "savings-heading",
+    "into-savings",
+    "out-of-savings",
+    "moved-to-savings",
+    "uncategorised",
+    "kept",
+  ]);
+  assert.deepEqual(line(t, "into-savings").cells, [20000, 1000, 0]);
+  assert.deepEqual(line(t, "out-of-savings").cells, [0, 5000, 0]);
+  assert.deepEqual(line(t, "moved-to-savings").cells, [20000, -4000, 0]);
+  assert.equal(line(t, "moved-to-savings").total, 16000);
+  assert.equal(line(t, "into-savings").total, 21000);
+  assert.equal(line(t, "into-savings").perMonth, 7000);
+  assert.equal(line(t, "savings-heading").opens, null);
+});
+
+test("each Savings cell opens its own direction, and Moved to savings both", () => {
+  const t = build([toSavings("2026-10-05", -20000)], { savings: SAVINGS });
+  assert.deepEqual(line(t, "into-savings").opens, {
+    categories: [],
+    direction: null,
+    savings: "into",
+  });
+  assert.equal(line(t, "out-of-savings").opens?.savings, "out");
+  assert.equal(line(t, "moved-to-savings").opens?.savings, "both");
+});
+
+test("savings is in neither Spending nor Kept", () => {
+  const rows = [row("2026-10-25", 300000, "salary"), toSavings("2026-10-05", -20000)];
+  const t = build(rows, { savings: SAVINGS });
+  assert.deepEqual(line(t, "kept").cells, line(build(rows), "kept").cells);
+  assert.deepEqual(line(t, "spending").cells, [0, 0, 0]);
+});
+
+test("a transfer to savings is not in the one-offs count or the other currencies", () => {
+  const t = build([toSavings("2026-10-05", -20000)], { savings: SAVINGS });
+  assert.equal(t.oneOffs, 0);
+  assert.equal(t.otherCurrencies, 0);
+});

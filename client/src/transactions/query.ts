@@ -3,6 +3,7 @@ import type { Categorised, OneOff, Transaction } from "@money/shared";
 import { LOCALE } from "../format.ts";
 import type { Household } from "../household.ts";
 import { OWN_RULE_ID } from "../rules/built-in.ts";
+import { savingsDirection } from "../totals/savings.ts";
 import { counterpartyAccountOf } from "./flow.ts";
 
 // oneOff is the mark in force in the lens: null when there is none, or the row is between own
@@ -30,6 +31,9 @@ export type Filters = {
   // The trip the rows are in, by its id: those whose why names it, added or on its days. It
   // arrives by a link, as the rule does.
   trip: string | null;
+  // The transfers moved to savings, into them, out of them or either. It arrives by a link
+  // from Totals, as the rule does.
+  savings: "into" | "out" | "both" | null;
   amountMin: number | null;
   amountMax: number | null;
   // The one-offs: only the marked rows, all but them, or null for either.
@@ -46,6 +50,7 @@ export const EMPTY_FILTERS: Filters = {
   to: null,
   rule: null,
   trip: null,
+  savings: null,
   amountMin: null,
   amountMax: null,
   oneOffs: null,
@@ -103,6 +108,10 @@ const keeps =
       !(!c.own && c.why.kind === "trip" && c.why.tripId === filters.trip)
     )
       return false;
+    if (filters.savings !== null) {
+      const moved = savingsDirection(row, household.savings.numbers, household.savings.accounts);
+      if (moved === null || (filters.savings !== "both" && filters.savings !== moved)) return false;
+    }
     const size = Math.abs(t.amount);
     if (filters.amountMin !== null && size < filters.amountMin) return false;
     if (filters.amountMax !== null && size > filters.amountMax) return false;

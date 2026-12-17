@@ -23,6 +23,7 @@ export type SortKey = keyof typeof SORTS;
 export type FilterKey =
   | "rule"
   | "trip"
+  | "savings"
   | "accounts"
   | "categories"
   | "how"
@@ -45,6 +46,7 @@ export const activeFilters = (filters: Filters, opening: readonly string[]): Fil
   const on: FilterKey[] = [];
   if (filters.rule !== null) on.push("rule");
   if (filters.trip !== null) on.push("trip");
+  if (filters.savings !== null) on.push("savings");
   if (!sameAccounts(filters.accounts, opening)) on.push("accounts");
   if (filters.categories.length > 0) on.push("categories");
   if (filters.how.length > 0) on.push("how");
@@ -66,6 +68,8 @@ export const withoutFilter = (
       return { ...filters, rule: null };
     case "trip":
       return { ...filters, trip: null };
+    case "savings":
+      return { ...filters, savings: null };
     case "accounts":
       return { ...filters, accounts: [...opening] };
     case "categories":

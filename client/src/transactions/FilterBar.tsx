@@ -77,6 +77,12 @@ export function FilterBar({
         return tableCopy.chipRule(ruleTitle ?? rulesCopy.untitled);
       case "trip":
         return tableCopy.chipTrip(tripName ?? tripsCopy.untitled);
+      case "savings":
+        return filters.savings === "into"
+          ? tableCopy.chipIntoSavings
+          : filters.savings === "out"
+            ? tableCopy.chipOutOfSavings
+            : tableCopy.chipSavings;
       case "accounts":
         return filters.accounts.length === 0
           ? tableCopy.anyAccount

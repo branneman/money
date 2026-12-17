@@ -37,6 +37,7 @@ type Data = {
   oneOffs: Record<string, unknown>;
   trips: Record<string, unknown>;
   accountNumbers: Record<string, string>;
+  savingsAccounts: string[];
   otherAccounts: Record<string, { owners: string[]; number: string }>;
 };
 
@@ -115,6 +116,25 @@ describe("lenses", { concurrency: true }, () => {
       const data = await dataOf(world, await loggedIn(world, "ben"));
       assert.deepEqual(data.otherAccounts, {});
       assert.equal(JSON.stringify(data).includes("NL00BNKA0000000001"), false);
+    });
+  });
+
+  test("the savings accounts listed are the person's own lenses' only", async () => {
+    await withWorld(async (world) => {
+      const config = structuredClone(await worldConfig());
+      config.accounts["bnka-solo"].savings = true;
+      await world.writeConfig(config);
+      const ana = await dataOf(world, await loggedIn(world, "ana"));
+      assert.deepEqual(ana.savingsAccounts, ["bnka-solo"]);
+      const ben = await dataOf(world, await loggedIn(world, "ben"));
+      assert.deepEqual(ben.savingsAccounts, []);
+    });
+  });
+
+  test("with no savings account the list is empty", async () => {
+    await withWorld(async (world) => {
+      const data = await dataOf(world, await loggedIn(world, "ana"));
+      assert.deepEqual(data.savingsAccounts, []);
     });
   });
 

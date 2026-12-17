@@ -53,6 +53,7 @@ const storeWith = (rules: Rule[], transactions: Transaction[] = [tx("1")]) => {
     oneOffs: {},
     trips: {},
     accountNumbers: { "bnka-personal": "NL00BNKA0000000001", "bnka-savings": SAVINGS },
+    savingsAccounts: [],
     otherAccounts: {},
     preferences: { version: 0, defaultAccounts: {} },
   };
@@ -112,6 +113,7 @@ test("a rule that would match what another Common rule takes is warned of, with 
   const household = householdOf({
     lenses: [lens],
     accountNumbers: { "bnka-personal": "NL00BNKA0000000001", "bnka-savings": SAVINGS },
+    savingsAccounts: [],
     otherAccounts: {},
   });
   const groceries = rule("r-1", shop);
@@ -161,6 +163,7 @@ test("a rule an edit would make shares no transfer between own accounts", () => 
   const household = householdOf({
     lenses: [lens],
     accountNumbers: { "bnka-personal": "NL00BNKA0000000001", "bnka-savings": SAVINGS },
+    savingsAccounts: [],
     otherAccounts: {},
   });
   const after = [rule("r-1", shop), rule("r-2", shop)];

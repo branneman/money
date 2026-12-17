@@ -32,6 +32,7 @@ const HOUSEHOLD = householdOf({
     "bnka-joint": "NL00BNKA0000000011",
     "bnka-joint-savings": "NL00BNKA0000000019",
   },
+  savingsAccounts: [],
   otherAccounts: { "bnka-tom": { owners: ["tom"], number: "NL00BNKA0000000013" } },
 });
 const ID = "r-aaaaaaaa";
@@ -284,8 +285,10 @@ test("formOf shows one of the person's own accounts by its key, and keeps its nu
   assert.deepEqual(unchanged.rule.match.counterparty_accounts, base.match.counterparty_accounts);
   // Without the person's accounts, the numbers are shown as they are.
   assert.equal(
-    formOf(base, householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} }))
-      ?.counterpartyOthers,
+    formOf(
+      base,
+      householdOf({ lenses: [], accountNumbers: {}, savingsAccounts: [], otherAccounts: {} }),
+    )?.counterpartyOthers,
     "nl00 bnka 0000 0000 19, NL00BNKB0000000002",
   );
 });

@@ -18,6 +18,7 @@ const HOUSEHOLD = householdOf({
     "bnka-mila": "NL00BNKA0000000011",
     "bnka-joint": "NL00BNKA0000000019",
   },
+  savingsAccounts: [],
   otherAccounts: {},
 });
 

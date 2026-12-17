@@ -11,6 +11,7 @@ const lenses: OwnerSet[] = [
 const household = householdOf({
   lenses,
   accountNumbers: { "bnka-personal": "NL00BNKA0000000001", "bnka-joint": "NL00BNKA0000000002" },
+  savingsAccounts: [],
   otherAccounts: { "bnka-tom": { owners: ["tom"], number: "NL00BNKA0000000003" } },
 });
 const tx = (extra: Partial<Transaction>): Transaction =>

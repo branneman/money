@@ -243,3 +243,13 @@ test("clearing the chip of a rule or a trip a link brought clears it from the ad
   assert.equal(placeAfterClear("dates", { screen: "transactions", rule: "r-1" }), null);
   assert.equal(placeAfterClear("trip", { screen: "trips" }), null);
 });
+
+test("the savings filter is on when set, and cleared in one tap", () => {
+  const filters = { ...EMPTY_FILTERS, savings: "into" as const };
+  assert.deepEqual(activeFilters(filters, []), ["savings"]);
+  assert.equal(withoutFilter(filters, "savings", []).savings, null);
+});
+
+test("clearing the savings chip leaves the address as it is", () => {
+  assert.equal(placeAfterClear("savings", { screen: "transactions", rule: null }), null);
+});

@@ -11,6 +11,7 @@ import type { RuleStats } from "./stats.ts";
 const HOUSEHOLD = householdOf({
   lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-mila"] }],
   accountNumbers: { "bnka-mila": "NL00BNKA0000000011" },
+  savingsAccounts: [],
   otherAccounts: {},
 });
 const OURS = { counterparty_accounts: ["NL00BNKA0000000011"] };

@@ -8,6 +8,8 @@ export type HouseholdAccount = { key: string; owners: string[]; number: string }
 export type Household = {
   byNumber: ReadonlyMap<string, HouseholdAccount>;
   byKey: ReadonlyMap<string, HouseholdAccount>;
+  // The person's savings accounts: their keys, and their compact numbers.
+  savings: { accounts: ReadonlySet<string>; numbers: ReadonlySet<string> };
 };
 
 const lensAccountOf = (key: string, number: string, lenses: Data["lenses"]): HouseholdAccount => {
@@ -18,7 +20,7 @@ const lensAccountOf = (key: string, number: string, lenses: Data["lenses"]): Hou
 };
 
 export const householdOf = (
-  data: Pick<Data, "lenses" | "accountNumbers" | "otherAccounts">,
+  data: Pick<Data, "lenses" | "accountNumbers" | "savingsAccounts" | "otherAccounts">,
 ): Household => {
   const own = Object.entries(data.accountNumbers).map(([key, number]) =>
     lensAccountOf(key, number, data.lenses),
@@ -30,6 +32,12 @@ export const householdOf = (
   }));
   const accounts = [...own, ...others];
   return {
+    savings: {
+      accounts: new Set(data.savingsAccounts),
+      numbers: new Set(
+        own.filter((a) => data.savingsAccounts.includes(a.key)).map((a) => a.number),
+      ),
+    },
     byNumber: new Map(accounts.map((a) => [a.number, a])),
     byKey: new Map(accounts.map((a) => [a.key.toLowerCase(), a])),
   };

@@ -45,6 +45,7 @@ import {
 import { addMonths, earliestMonth, lastComplete, monthBounds, todayOf } from "./months.ts";
 import type { Month } from "./months.ts";
 import { keptForCell, viewForCell } from "./opening.ts";
+import { lensSavings } from "./savings.ts";
 import { totalsTable } from "./table.ts";
 import type { Line, Opens } from "./table.ts";
 import styles from "./Totals.module.css";
@@ -60,12 +61,23 @@ const ROW_CLASS: Record<Line["kind"], string | undefined> = {
   "between-heading": styles.group,
   in: undefined,
   out: undefined,
+  "savings-heading": styles.group,
+  "into-savings": undefined,
+  "out-of-savings": undefined,
+  "moved-to-savings": undefined,
   uncategorised: styles.muted,
   kept: undefined,
 };
 
 // The lines whose names stand in under a heading.
-const INDENTED: ReadonlySet<Line["kind"]> = new Set(["category", "in", "out"]);
+const INDENTED: ReadonlySet<Line["kind"]> = new Set([
+  "category",
+  "in",
+  "out",
+  "into-savings",
+  "out-of-savings",
+  "moved-to-savings",
+]);
 
 // The width, in the screen's em, from which twelve months are shown, as Rules and
 // Transactions switch.
@@ -117,6 +129,11 @@ export function Totals(props: ScreenProps) {
     () => (oneMonth ? [shown] : showsCurrent ? [...averaged, current] : averaged),
     [oneMonth, shown, showsCurrent, averaged, current],
   );
+  // The lens's savings accounts; none, and no Savings lines, when it has no such account.
+  const savings = useMemo(
+    () => lensSavings(lens.accounts, store.data.savingsAccounts, store.data.accountNumbers),
+    [lens, store.data.savingsAccounts, store.data.accountNumbers],
+  );
   // Nothing is built before the width is known, so a phone does not build twelve months first.
   const table = useMemo(
     () =>
@@ -127,8 +144,9 @@ export function Totals(props: ScreenProps) {
         averaged,
         earliest,
         leaveOutOneOffs: leavingOut,
+        savings,
       }),
-    [wide, rows, categories, columns, averaged, earliest, leavingOut],
+    [wide, rows, categories, columns, averaged, earliest, leavingOut, savings],
   );
 
   // The one category whose description shows, and how.
@@ -207,6 +225,14 @@ export function Totals(props: ScreenProps) {
         return totalsCopy.inFrom;
       case "out":
         return totalsCopy.outTo;
+      case "savings-heading":
+        return totalsCopy.savings;
+      case "into-savings":
+        return totalsCopy.intoSavings;
+      case "out-of-savings":
+        return totalsCopy.outOfSavings;
+      case "moved-to-savings":
+        return totalsCopy.movedToSavings;
       case "uncategorised":
         return totalsCopy.uncategorised;
       case "kept":
@@ -316,8 +342,8 @@ export function Totals(props: ScreenProps) {
         {nameCell(line)}
       </th>
     );
-    // The Between us heading has no amounts of its own.
-    if (line.kind === "between-heading") {
+    // The Between us and Savings headings have no amounts of its own.
+    if (line.kind === "between-heading" || line.kind === "savings-heading") {
       return (
         <tr key={line.key} className={ROW_CLASS[line.kind]}>
           {head}
@@ -450,6 +476,7 @@ export function Totals(props: ScreenProps) {
     <>
       <p className={styles.hint}>{hint}</p>
       {described ? <p className={styles.hint}>{describedHint}</p> : null}
+      {table.hasSavings ? <p className={styles.hint}>{totalsCopy.savingsNote}</p> : null}
       {table.hasUncategorised ? (
         <p className={styles.hint}>{totalsCopy.uncategorisedNote}</p>
       ) : null}

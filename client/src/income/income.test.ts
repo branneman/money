@@ -124,7 +124,12 @@ test("a month's payments are what Transactions would show", () => {
     row(tx("f", "2025-06-30"), "salary"),
     row(tx("g", "2025-10-01"), "salary"),
   ];
-  const household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
+  const household = householdOf({
+    lenses: [],
+    accountNumbers: {},
+    savingsAccounts: [],
+    otherAccounts: {},
+  });
   const shown = ["2025-07", "2025-08", "2025-09"];
   // 3 in August with the switch off, the GBP one among them; 2 with it on.
   assert.deepEqual(

@@ -16,6 +16,7 @@ export const viewForCell = (
     ...EMPTY_FILTERS,
     categories: opens.categories,
     direction: opens.direction,
+    savings: opens.savings ?? null,
     from,
     to,
     oneOffs: leaveOutOneOffs ? "without" : null,

@@ -47,7 +47,8 @@ const sameAccounts = (a: readonly string[], b: readonly string[]): boolean =>
 
 const filtersOf = (value: unknown, lensAccounts: readonly string[]): Filters | null => {
   if (!isRecord(value)) return null;
-  const { search, accounts, categories, how, direction, from, to, rule, trip, oneOffs } = value;
+  const { search, accounts, categories, how, direction, from, to, rule, trip, savings, oneOffs } =
+    value;
   const accountList = strings(accounts);
   const fromDate = date(from);
   const toDate = date(to);
@@ -64,6 +65,7 @@ const filtersOf = (value: unknown, lensAccounts: readonly string[]): Filters | n
     toDate === undefined ||
     (rule !== null && typeof rule !== "string") ||
     (trip !== null && typeof trip !== "string") ||
+    (savings !== null && savings !== "into" && savings !== "out" && savings !== "both") ||
     (oneOffs !== null && oneOffs !== "only" && oneOffs !== "without")
   )
     return null;
@@ -78,6 +80,7 @@ const filtersOf = (value: unknown, lensAccounts: readonly string[]): Filters | n
     to: toDate,
     rule,
     trip,
+    savings,
     oneOffs,
   };
 };

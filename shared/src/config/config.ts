@@ -54,6 +54,8 @@ export type Account = {
   import_id?: string;
   closed?: boolean;
   fetch?: boolean;
+  // A savings account: what moves to it from the other accounts is counted as moved to savings.
+  savings?: boolean;
   // The consent of its bank that the account is fetched through.
   consent?: string;
   owners?: string[];
@@ -423,6 +425,7 @@ export const validateConfig = (value: unknown): ConfigResult => {
         "import_id",
         "closed",
         "fetch",
+        "savings",
         "consent",
         "owners",
       ]).map((problem) => `${at}: ${problem}`),
@@ -444,7 +447,7 @@ export const validateConfig = (value: unknown): ConfigResult => {
     if (!isText(account.iban) && !isText(account.import_id)) {
       problems.push(`${at}: needs an iban or an import_id`);
     }
-    for (const flag of ["closed", "fetch"] as const) {
+    for (const flag of ["closed", "fetch", "savings"] as const) {
       if (account[flag] !== undefined && typeof account[flag] !== "boolean") {
         problems.push(`${at}: ${flag} must be true or false`);
       }

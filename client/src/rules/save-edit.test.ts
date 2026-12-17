@@ -8,7 +8,12 @@ import { householdOf } from "../household.ts";
 import { rulePreview } from "./change.ts";
 import { saveRuleEdit } from "./save-edit.ts";
 
-const household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
+const household = householdOf({
+  lenses: [],
+  accountNumbers: {},
+  savingsAccounts: [],
+  otherAccounts: {},
+});
 const rule = (id: string): Rule => ({ id, category: "c-food0001", match: {} });
 const a = rule("r-aaaaaaaa");
 const b = rule("r-bbbbbbbb");

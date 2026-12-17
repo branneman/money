@@ -60,7 +60,12 @@ const lens = (overrides: Override[] = []) => ({
   rules,
   overrides,
   categories,
-  household: householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} }),
+  household: householdOf({
+    lenses: [],
+    accountNumbers: {},
+    savingsAccounts: [],
+    otherAccounts: {},
+  }),
   own: noOwn,
   trips: [],
   before: categoriseAll(transactions, rules, overrides, categories, noOwn, []),
@@ -238,7 +243,12 @@ test("putting in order on its own, or a list already in order, says nothing of o
 });
 
 test("whether a save also puts the list in order follows the stored list alone", () => {
-  const household = householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} });
+  const household = householdOf({
+    lenses: [],
+    accountNumbers: {},
+    savingsAccounts: [],
+    otherAccounts: {},
+  });
   assert.equal(alsoPutsInOrder([shop, summer], household), true);
   assert.equal(alsoPutsInOrder([shop, summer], household, { kind: "order" }), false);
   assert.equal(alsoPutsInOrder([summer, shop], household), false);
@@ -254,6 +264,7 @@ test("Put in order lists what moves as the tabs say it, one rule a line", () => 
   const household = householdOf({
     lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-mila"] }],
     accountNumbers: { "bnka-mila": "NL00BNKA0000000011" },
+    savingsAccounts: [],
     otherAccounts: {},
   });
   const may: Rule = { ...summer, id: "r-may00001", name: "A week away, May 2025" };

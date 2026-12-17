@@ -182,6 +182,15 @@ const wrong: [string, unknown, RegExp][] = [
     /accounts\.a: closed/,
   ],
   [
+    "a savings flag that is not a boolean",
+    aConfig({
+      accounts: {
+        a: { bank: "bnka", iban: "NL00BNKA0000000001", savings: "yes" as unknown as boolean },
+      },
+    }),
+    /accounts\.a: savings/,
+  ],
+  [
     "a fetch flag that is not a boolean",
     aConfig({
       accounts: {

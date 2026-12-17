@@ -27,6 +27,7 @@ const view: View = {
     to: "2025-12-31",
     rule: null,
     trip: null,
+    savings: null,
     amountMin: null,
     amountMax: null,
     oneOffs: null,
@@ -166,4 +167,12 @@ test("arriving with a trip replaces the view: every account, no other filter, th
   assert.deepEqual(arrived.amountText, { min: "", max: "" });
   assert.equal(arrived.sort, "date-desc");
   assert.equal(arrived.groupBy, "none");
+});
+
+test("a kept view keeps its savings filter, and one that is not a direction is not read back", () => {
+  const withSavings: View = { ...view, filters: { ...view.filters, savings: "both" } };
+  assert.deepEqual(viewOf(stored(keptView(withSavings, [])), lensAccounts, []), withSavings);
+  const kept = stored(keptView(view, [])) as Record<string, unknown>;
+  const filters = kept.filters as Record<string, unknown>;
+  assert.equal(viewOf({ ...kept, filters: { ...filters, savings: "up" } }, lensAccounts, []), null);
 });

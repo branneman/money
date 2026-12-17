@@ -21,6 +21,7 @@ import {
 const household = householdOf({
   lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-personal"] }],
   accountNumbers: { "bnka-personal": "NL00BNKA0000000001" },
+  savingsAccounts: [],
   otherAccounts: {},
 });
 const own = { counterparty_accounts: ["NL00BNKA0000000001"] };

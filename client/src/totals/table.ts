@@ -4,14 +4,31 @@ import { groupsOf } from "../categories/totals.ts";
 import type { Row } from "../transactions/query.ts";
 import { countedRows } from "./counting.ts";
 import { calendarMonth } from "./months.ts";
+import { savingsByMonth } from "./savings.ts";
 import type { Month, PeriodOf } from "./months.ts";
 
 export type LineKind =
-  "group" | "category" | "spending" | "between-heading" | "in" | "out" | "uncategorised" | "kept";
+  | "group"
+  | "category"
+  | "spending"
+  | "between-heading"
+  | "in"
+  | "out"
+  | "savings-heading"
+  | "into-savings"
+  | "out-of-savings"
+  | "moved-to-savings"
+  | "uncategorised"
+  | "kept";
 
 // What a line's amounts open in Transactions; null when it opens nothing (the Between us
-// heading, Kept).
-export type Opens = { categories: (string | null)[]; direction: "in" | "out" | null } | null;
+// heading, the Savings heading, Kept). A savings cell opens the transfers moved to savings, set
+// by `savings`, and no category.
+export type Opens = {
+  categories: (string | null)[];
+  direction: "in" | "out" | null;
+  savings?: "into" | "out" | "both";
+} | null;
 
 export type Line = {
   kind: LineKind;
@@ -43,6 +60,8 @@ export type TotalsTable = {
   hasUncategorised: boolean;
   // How many of the rows the table counts are one-offs, whether or not they were left out.
   oneOffs: number;
+  // Whether the Savings lines are in the table.
+  hasSavings: boolean;
 };
 
 const SPENDING_GROUPS: readonly Group[] = ["fixed-costs", "day-to-day", "irregular"];
@@ -82,8 +101,12 @@ export const totalsTable = (input: {
   earliest: Month | null;
   periodOf?: PeriodOf;
   leaveOutOneOffs: boolean;
+  // The lens's savings accounts, by number and by key; null when it has none, and no Savings
+  // lines show.
+  savings?: { numbers: ReadonlySet<string>; accounts: ReadonlySet<string> } | null;
 }): TotalsTable => {
   const { rows, categories, columns, averaged, earliest, leaveOutOneOffs } = input;
+  const savings = input.savings ?? null;
   const periodOf = input.periodOf ?? calendarMonth;
   const shown = new Set<Month>([...columns, ...averaged]);
 
@@ -178,6 +201,40 @@ export const totalsTable = (input: {
   lines.push(line("between-heading", "between-heading", null, false, () => 0, null));
   lines.push(line("in", "in", null, true, moneyIn, opensBetween("in")));
   lines.push(line("out", "out", null, false, moneyOut, opensBetween("out")));
+  if (savings !== null) {
+    const moved = savingsByMonth(
+      rows,
+      savings.numbers,
+      savings.accounts,
+      [...shown],
+      leaveOutOneOffs,
+      periodOf,
+    );
+    const into: ByMonth = (month) => moved.get(month)?.into ?? 0;
+    const out: ByMonth = (month) => moved.get(month)?.out ?? 0;
+    lines.push(line("savings-heading", "savings-heading", null, false, () => 0, null));
+    lines.push(
+      line("into-savings", "into-savings", null, false, into, {
+        categories: [],
+        direction: null,
+        savings: "into",
+      }),
+    );
+    lines.push(
+      line("out-of-savings", "out-of-savings", null, false, out, {
+        categories: [],
+        direction: null,
+        savings: "out",
+      }),
+    );
+    lines.push(
+      line("moved-to-savings", "moved-to-savings", null, false, (m) => into(m) - out(m), {
+        categories: [],
+        direction: null,
+        savings: "both",
+      }),
+    );
+  }
   lines.push(
     line("uncategorised", "uncategorised", null, false, at(sums.get("uncategorised"), -1), {
       categories: [null],
@@ -202,5 +259,6 @@ export const totalsTable = (input: {
     otherCurrencies: counted.otherCurrencies,
     hasUncategorised: counted.hasUncategorised,
     oneOffs: counted.oneOffs.length,
+    hasSavings: savings !== null,
   };
 };

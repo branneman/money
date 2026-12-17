@@ -165,6 +165,7 @@ const emptyData = {
   oneOffs: { ana: { version: 0, one_offs: [] } },
   trips: { ana: { version: 0, trips: [] } },
   accountNumbers: { a: "NL00BNKA0000000001" },
+  savingsAccounts: [],
   otherAccounts: { b: { owners: ["ben"], number: "NL00BNKA0000000002" } },
   preferences: { version: 2, defaultAccounts: { ana: "a" } },
 };
@@ -192,6 +193,16 @@ test("data with otherAccounts of the wrong shape is unavailable", async () => {
     const body = { ...emptyData, otherAccounts };
     assert.deepEqual(await makeApi(replying(200, body).fetch).data(), { kind: "unavailable" });
   }
+});
+
+test("data with savingsAccounts that is not a list of keys, or missing, is unavailable", async () => {
+  for (const savingsAccounts of [{}, [3], "a"]) {
+    const body = { ...emptyData, savingsAccounts };
+    assert.deepEqual(await makeApi(replying(200, body).fetch).data(), { kind: "unavailable" });
+  }
+  const missing: Record<string, unknown> = { ...emptyData };
+  delete missing["savingsAccounts"];
+  assert.deepEqual(await makeApi(replying(200, missing).fetch).data(), { kind: "unavailable" });
 });
 
 test("data without otherAccounts is unavailable", async () => {

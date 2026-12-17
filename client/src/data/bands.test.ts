@@ -8,6 +8,7 @@ import { inBandOrder, inBands, rulesMovedUp, tabOf, tabsShown } from "./bands.ts
 const household = householdOf({
   lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-personal"] }],
   accountNumbers: { "bnka-personal": "NL00BNKA0000000001" },
+  savingsAccounts: [],
   otherAccounts: {},
 });
 

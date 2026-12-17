@@ -47,3 +47,28 @@ test("a cell opens leaving the one-offs out when the switch is in force", () => 
   const view = viewForCell(opens, "2026-11-01", "2026-11-30", true);
   assert.deepEqual(viewOf(keptForCell(view, ["acct"]), ["acct"], ["acct"]), view);
 });
+
+test("a savings cell sets the savings filter and no category", () => {
+  const view = viewForCell(
+    { categories: [], direction: null, savings: "into" },
+    "2026-11-01",
+    "2026-11-30",
+    false,
+  );
+  assert.deepEqual(view.filters, {
+    ...EMPTY_FILTERS,
+    savings: "into",
+    from: "2026-11-01",
+    to: "2026-11-30",
+  });
+});
+
+test("a cell that is not a savings cell leaves the savings filter off", () => {
+  const view = viewForCell(
+    { categories: ["c-1"], direction: null },
+    "2026-11-01",
+    "2026-11-30",
+    false,
+  );
+  assert.equal(view.filters.savings, null);
+});
