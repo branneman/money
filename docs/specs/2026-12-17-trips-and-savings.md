@@ -185,3 +185,14 @@ The documents stay JSON, one per kind and owner set, as [app.md](../app.md) desc
 ## Docs to change when it ships
 
 [app.md](../app.md) (the documents, the formula, a rule's `name`, the trip, Rules, Transactions, Totals, the Trips screen, the routes), [sync.md](../sync.md) (`savings`), [architecture.md](../architecture.md) (status, build order, the measure for a database), [user-stories.md](../user-stories.md) (E5's proposal answered), [testing.md](../testing.md) and the README if the fixtures' story changes.
+
+## What moved while building
+
+The slice shipped as specified, apart from the following. Each is now written into [app.md](../app.md), [architecture.md](../architecture.md), [sync.md](../sync.md) or [user-stories.md](../user-stories.md).
+
+- **Trips are a step inside categorising, not rules made from trips.** The spec has one pure function turn each trip into rules placed before the ruleset. The build put the step inside `assign` in `shared/src/categories/categorise.ts`, which reads the trips after the override and before the rules. The order is the same and one place decides it, but nothing is turned into a rule.
+- **The server refuses a new or changed-to-dated rule from the start**, in the first task, while the client's bar still offered one until the Trips screen replaced it. The branch shipped whole, so no state between them was released. The Date ranges tab stays only while a set holds a stored dated rule, as specified.
+- **The How filter in Transactions gained "By a trip"**, so a trip's rows can be found by how their category was set.
+- **The inbox's suggestion counts a row set by a trip as set by a rule**, since a trip is the household's rule-like choice and not a hand-set category.
+- **The client's function is `saveTrips`** (`POST /api/trips/:set`), not `postTrips`.
+- **The fixtures' inbox counts changed** (570 to 311, and 473 to 214), with the trips and savings in the fixtures; the demo's counts follow ([demo.md](../demo.md)).
