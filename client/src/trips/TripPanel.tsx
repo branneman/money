@@ -1,9 +1,10 @@
 // A trip read, in the panel beside the list on a laptop and in the sheet on a phone, the parts
 // Rules reads a rule in: its dates, its category and what it takes over, its total and the
 // total per category it came from, and its added payments, those whose category is set by hand
-// said apart. Edit, Delete and Remove from trip come with the editor.
+// said apart. Edit and Delete lead to the editor (TripEditor.tsx); Remove from trip saves at once.
 import { identityOf, UNCATEGORISED } from "@money/shared";
 import type { Category, Transaction } from "@money/shared";
+import type { Ref } from "react";
 
 import { rulesCopy, sheetCopy, tableCopy, tripsCopy } from "../copy.ts";
 import { formatDate, formatWholeEuros } from "../format.ts";
@@ -11,6 +12,7 @@ import type { Household } from "../household.ts";
 import { categoryLabel } from "../rules/category-label.ts";
 import { categoryState } from "../rules/change.ts";
 import type { Side } from "../rules/RulePanel.tsx";
+import controls from "../ui/controls.module.css";
 import { MovedList } from "../ui/MovedList.tsx";
 import sheet from "../ui/Sheet.module.css";
 import { ADDED } from "./summary.ts";
@@ -22,17 +24,62 @@ const SHOWN = 50;
 
 const euros = (cents: number): string => formatWholeEuros(cents, { symbol: true });
 
+// Added payments, each with the key that takes it out of the trip. More than a page is cut.
+function Payments({
+  payments,
+  household,
+  saving,
+  onRemove,
+}: {
+  payments: readonly Transaction[];
+  household: Household;
+  saving: boolean;
+  onRemove: (payment: Transaction) => void;
+}) {
+  return (
+    <ul className={styles.payments}>
+      {payments.slice(0, SHOWN).map((payment) => (
+        <li key={identityOf(payment)} className={styles.payment}>
+          <MovedList
+            transactions={[payment]}
+            shown={1}
+            andMore={rulesCopy.andMore}
+            household={household}
+          />
+          <button
+            type="button"
+            className={controls.button}
+            disabled={saving}
+            onClick={() => onRemove(payment)}
+          >
+            {tripsCopy.removeFromTrip}
+          </button>
+        </li>
+      ))}
+      {payments.length > SHOWN ? (
+        <li className={styles.hint}>{rulesCopy.andMore(payments.length - SHOWN)}</li>
+      ) : null}
+    </ul>
+  );
+}
+
 function TripBody({
   total,
   categories,
   payments,
   household,
+  onRemove,
+  onDelete,
+  saving,
 }: {
   total: TripTotal;
   categories: readonly Category[];
   // The trip's added payments the lens holds; those set by hand are listed apart, said so.
   payments: readonly Transaction[];
   household: Household;
+  onRemove: (payment: Transaction) => void;
+  onDelete: () => void;
+  saving: boolean;
 }) {
   const { trip } = total;
   const nameOf = (id: string): string =>
@@ -79,24 +126,19 @@ function TripBody({
         {payments.length === 0 ? (
           <p className={styles.hint}>{tripsCopy.noAddedPayments}</p>
         ) : counted.length === 0 ? null : (
-          <MovedList
-            transactions={counted}
-            shown={SHOWN}
-            andMore={rulesCopy.andMore}
-            household={household}
-          />
+          <Payments payments={counted} household={household} saving={saving} onRemove={onRemove} />
         )}
         {set.length === 0 ? null : (
           <>
             <p className={styles.line}>{sheetCopy.handInTrip(trip.name)}</p>
-            <MovedList
-              transactions={set}
-              shown={SHOWN}
-              andMore={rulesCopy.andMore}
-              household={household}
-            />
+            <Payments payments={set} household={household} saving={saving} onRemove={onRemove} />
           </>
         )}
+      </div>
+      <div className={styles.actions}>
+        <button type="button" className={controls.button} disabled={saving} onClick={onDelete}>
+          {tripsCopy.delete}
+        </button>
       </div>
     </>
   );
@@ -108,11 +150,32 @@ export const tripSide = (props: {
   categories: readonly Category[];
   payments: readonly Transaction[];
   household: Household;
+  // The Edit key, for focus to come back to when an edit is cancelled.
+  editRef: Ref<HTMLButtonElement>;
+  onEdit: () => void;
+  onDelete: () => void;
+  onRemove: (payment: Transaction) => void;
+  saving: boolean;
 }): Side => ({
   place: tripsCopy.place,
   title: props.total.trip.name,
-  actions: null,
-  body: <TripBody key={props.total.trip.id} {...props} />,
+  actions: (
+    <button ref={props.editRef} type="button" className={controls.button} onClick={props.onEdit}>
+      {tripsCopy.edit}
+    </button>
+  ),
+  body: (
+    <TripBody
+      key={props.total.trip.id}
+      total={props.total}
+      categories={props.categories}
+      payments={props.payments}
+      household={props.household}
+      onRemove={props.onRemove}
+      onDelete={props.onDelete}
+      saving={props.saving}
+    />
+  ),
   shows: props.total.trip.id,
   cancel: null,
 });

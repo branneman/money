@@ -913,6 +913,55 @@ export const tripsCopy = {
   addedPayments: "Added payments",
   noAddedPayments: "No payments are added to it.",
   notThere: "This trip is not in the lens shown.",
+  // The editor.
+  add: "Add a trip",
+  newTitle: "A new trip",
+  edit: "Edit",
+  save: "Save",
+  applyAgain: "Apply again",
+  cancel: "Cancel",
+  delete: "Delete this trip",
+  deleteConfirm: "Delete",
+  keep: "Keep it",
+  deleteHelp: "Deleting it changes these, which go to the rules or to uncategorised.",
+  removeFromTrip: "Remove from trip",
+  name: "Name",
+  nameHint: "Like Spain, summer 2026",
+  from: "From",
+  to: "To",
+  takesOverLegend: "It takes over",
+  takesOverHint:
+    "On its days, transactions of the ticked categories move to its category. Payments added to it always do.",
+  choosePlease: "Choose its category",
+  preview: "What changes",
+  previewIncomplete: "Complete the trip to see what changes.",
+  previewNone: "No transaction changes category.",
+  summary: (n: number) =>
+    n === 1 ? "1 transaction changes category." : `${formatCount(n)} transactions change category.`,
+  fix: "Not saved: some fields need a look.",
+  addedTrip: "Trip added.",
+  savedTrip: "Saved.",
+  deletedTrip: "Trip deleted.",
+  removedPayment: "Removed from the trip.",
+  unchanged: "Nothing to save: the trips are already like this.",
+  // Problems said at the fields.
+  nameNeeded: "The trip needs a name.",
+  nameTooLong: "A name can be 100 characters at most.",
+  fromNeeded: "Choose the first day.",
+  toNeeded: "Choose the last day.",
+  backwards: "The last day is before the first.",
+  overlaps: (name: string, dates: string) => `The days overlap ${name}, ${dates}.`,
+  // The other person saved first.
+  changedMeanwhile: (name: string, dates: string, category: string, payments: number) =>
+    `The other person changed this trip since you opened it. Now it is ${name}, ${dates}, in ${category}, with ${payments === 1 ? "1 added payment" : `${formatCount(payments)} added payments`}. Apply again puts your change over it.`,
+  deletedMeanwhile: "The other person deleted this trip since you opened it.",
+  theirsShown: "Not saved: the other person changed this trip first.",
+  noLonger: "Not saved: after the other person's change, this one no longer applies.",
+  // A refused save, in words, with the trips named.
+  problemOverlap: (name: string, other: string) => `${name} would overlap ${other}.`,
+  problemPaymentElsewhere: (other: string) => `A payment is already in ${other}.`,
+  problemPaymentTwice: (name: string) => `A payment is in ${name} twice.`,
+  problemOther: "Not saved: the trips would not be valid.",
 } as const;
 
 // The settings screen: what each person chooses for themselves.

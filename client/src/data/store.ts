@@ -110,7 +110,7 @@ const ID_LENGTH = 12;
 const LIMIT = 252;
 
 export const newId = (
-  prefix: "c" | "r",
+  prefix: "c" | "r" | "t",
   random: (bytes: Uint8Array<ArrayBuffer>) => void,
 ): string => {
   let text = "";

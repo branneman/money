@@ -46,6 +46,13 @@
     gap: var(--space-6);
   }
 
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-inline-size: 0;
+  }
+
   .years {
     display: flex;
     flex-direction: column;
@@ -202,5 +209,64 @@
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-3);
+  }
+
+  /* The head: the title, and the key that adds a trip. */
+  .head {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  /* While a trip is edited, the rest of the screen rests: dimmed, and out of reach. */
+  .resting {
+    opacity: 0.45;
+  }
+
+  .actions {
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--space-2);
+  }
+
+  /* The editor, where the trip was read. */
+  .edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .dateFields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+    gap: var(--space-3);
+  }
+
+  .refused {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* An added payment and its key. */
+  .payments {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .payment {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
   }
 }
