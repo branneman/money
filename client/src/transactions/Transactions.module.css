@@ -420,4 +420,10 @@
     flex-direction: column;
     gap: var(--space-1);
   }
+
+  /* A trip's name as the link to it: the ink of the text around it, underlined. */
+  .tripLink {
+    color: inherit;
+    text-decoration: underline;
+  }
 }

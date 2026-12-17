@@ -11,6 +11,7 @@ import {
   formProblems,
   newEditing,
   newTripForm,
+  problemsShown,
   tripOf,
   withoutPayment,
 } from "./editing.ts";
@@ -135,6 +136,29 @@ test("an overlap is not said while the dates are missing or backwards", () => {
     formProblems({ ...good, from: "2026-07-11", to: "2026-07-02" }, [other]).from,
     undefined,
   );
+});
+
+test("the dates' own problems are said as soon as both are filled, the rest only once Save is tried", () => {
+  const other = trip("t-other", "2026-07-05", "2026-07-20", { name: "Sweden" });
+  const overlapping = formProblems({ ...good, name: "", category: "" }, [other]);
+  // Not tried: the overlap at the dates, but not the missing name or category.
+  assert.deepEqual(
+    Object.keys(problemsShown({ ...good, name: "", category: "" }, overlapping, false)),
+    ["from"],
+  );
+  // Tried: all.
+  assert.deepEqual(
+    problemsShown({ ...good, name: "", category: "" }, overlapping, true),
+    overlapping,
+  );
+  // From after to, said at the last day.
+  const backwards = { ...good, from: "2026-07-11" };
+  assert.deepEqual(Object.keys(problemsShown(backwards, formProblems(backwards, []), false)), [
+    "to",
+  ]);
+  // A date still missing is not a problem until Save: "Choose the first day" waits.
+  const unfinished = { ...good, from: "" };
+  assert.deepEqual(problemsShown(unfinished, formProblems(unfinished, []), false), {});
 });
 
 test("an edit sends its trip with the payments added to it; a deletion sends a remove", () => {

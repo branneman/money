@@ -255,6 +255,8 @@ export function Trips(props: ScreenProps) {
           onEdit: () => startEditing(editingOf),
           onDelete: () => startEditing(deletingOf),
           onRemove: (payment) => void removePayment(payment),
+          onShowAll: () =>
+            props.navigate({ screen: "transactions", rule: null, trip: total.trip.id }),
           saving: tripSave.saving,
         }));
   // While a trip is edited, the rest of the screen rests: dimmed, and out of reach.

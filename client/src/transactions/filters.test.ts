@@ -222,3 +222,9 @@ test("the one-offs filter is a chip, cleared to Any", () => {
     "oneOffs",
   ]);
 });
+
+test("a trip filter is active, and clearing it clears only it", () => {
+  const filters = { ...EMPTY_FILTERS, trip: "t-spain2019", categories: ["c-a"] };
+  assert.deepEqual(activeFilters(filters, []), ["trip", "categories"]);
+  assert.deepEqual(withoutFilter(filters, "trip", []), { ...filters, trip: null });
+});

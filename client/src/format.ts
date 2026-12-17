@@ -105,6 +105,17 @@ export const formatDateRange = (from: string, to: string): string => {
   return `${first[0]} – ${last[0]} ${last[1]}`;
 };
 
+// A trip's days in a sentence, with the year once when both days share it: "from 20 Jul to 2 Aug
+// 2019", "from 28 Dec 2025 to 3 Jan 2026", and one day alone as "on 20 Jul 2019".
+export const formatTripDays = (from: string, to: string): string => {
+  if (from === to) return `on ${formatDate(from)}`;
+  const first = formatDate(from);
+  const last = formatDate(to);
+  return from.slice(0, 4) === to.slice(0, 4)
+    ? `from ${first.slice(0, -5)} to ${last}`
+    : `from ${first} to ${last}`;
+};
+
 // "24 Nov" in this year, "24 Nov 2025" in another.
 export const formatShortDate = (iso: string, thisYear: number): string =>
   iso.startsWith(`${thisYear}-`) ? formatDate(iso).slice(0, -5) : formatDate(iso);

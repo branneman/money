@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Rule } from "@money/shared";
+import type { Rule, Trip } from "@money/shared";
 import { OWN_RULE_ID } from "../rules/built-in.ts";
-import { arrivalOf } from "./arrival.ts";
+import { arrivalOf, tripArrivalOf } from "./arrival.ts";
 
 const rule = (id: string): Rule => ({ id }) as Rule;
 const lenses = [
@@ -28,4 +28,19 @@ test("the built-in rule is in every lens, and in none that is not the person's",
     kind: "here",
   });
   assert.deepEqual(arrivalOf(OWN_RULE_ID, "tom", lenses), { kind: "none" });
+});
+
+const trip = (id: string): Trip => ({ id }) as Trip;
+const tripLenses = [
+  { key: "mila", trips: [trip("t-one00000")] },
+  { key: "mila+tom", trips: [trip("t-two00000")] },
+];
+
+test("a trip of the lens shown is here, of another lens shows that lens, and of none is dropped", () => {
+  assert.deepEqual(tripArrivalOf("t-one00000", "mila", tripLenses), { kind: "here" });
+  assert.deepEqual(tripArrivalOf("t-two00000", "mila", tripLenses), {
+    kind: "lens",
+    key: "mila+tom",
+  });
+  assert.deepEqual(tripArrivalOf("t-none0000", "mila", tripLenses), { kind: "none" });
 });

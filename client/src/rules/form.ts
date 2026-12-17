@@ -14,7 +14,7 @@ import { tabOf } from "../data/bands.ts";
 import type { Tab } from "../data/bands.ts";
 import { householdAccountByKey, householdAccountOf } from "../household.ts";
 import type { Household, HouseholdAccount } from "../household.ts";
-import { defaultTakesFrom } from "../transactions/dated-rule.ts";
+import { defaultTakesFrom } from "./takes-from.ts";
 import { CONDITION_ORDER } from "./conditions.ts";
 import type { Condition } from "./conditions.ts";
 

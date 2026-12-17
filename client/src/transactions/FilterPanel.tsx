@@ -24,6 +24,7 @@ const SORT_KEYS = Object.keys(SORTS) as SortKey[];
 export const HOWS = {
   hand: tableCopy.howHand,
   rule: tableCopy.howRule,
+  trip: tableCopy.howTrip,
   none: tableCopy.howNone,
 } as const;
 
@@ -151,7 +152,7 @@ export function FilterPanel({
           value={filters.how[0] ?? ""}
           onChange={(event) => {
             const value = event.target.value;
-            set({ how: value === "hand" || value === "rule" || value === "none" ? [value] : [] });
+            set({ how: Object.hasOwn(HOWS, value) ? [value as keyof typeof HOWS] : [] });
           }}
         >
           <option value="">{tableCopy.anyHow}</option>

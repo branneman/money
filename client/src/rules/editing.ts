@@ -10,7 +10,7 @@ import { tabOf } from "../data/bands.ts";
 import type { Tab } from "../data/bands.ts";
 import type { RuleEdit } from "../data/edits.ts";
 import type { Household } from "../household.ts";
-import { defaultTakesFrom } from "../transactions/dated-rule.ts";
+import { defaultTakesFrom } from "./takes-from.ts";
 import type { Notice } from "../transactions/use-change-save.ts";
 import { CONDITION_ORDER } from "./conditions.ts";
 import type { Condition } from "./conditions.ts";

@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EMPTY_FILTERS } from "./query.ts";
 import { OWN_RULE_ID } from "../rules/built-in.ts";
-import { freshView, keptView, ruleKept, viewForRule, viewKey, viewOf } from "./remembered.ts";
+import {
+  freshView,
+  keptView,
+  ruleKept,
+  tripKept,
+  viewForRule,
+  viewForTrip,
+  viewKey,
+  viewOf,
+} from "./remembered.ts";
 import type { View } from "./remembered.ts";
 
 const lensAccounts = ["joint", "mine", "card"];
@@ -17,6 +26,7 @@ const view: View = {
     from: "2025-01-01",
     to: "2025-12-31",
     rule: null,
+    trip: null,
     amountMin: null,
     amountMax: null,
     oneOffs: null,
@@ -127,4 +137,33 @@ test("a kept view keeps its one-offs filter", () => {
     viewOf({ ...kept, filters: { ...filters, oneOffs: undefined } }, lensAccounts, []),
     null,
   );
+});
+
+test("a view with a trip is kept and read back", () => {
+  const withTrip: View = { ...view, filters: { ...view.filters, trip: "t-spain2019" } };
+  assert.deepEqual(viewOf(stored(keptView(withTrip, [])), lensAccounts, []), withTrip);
+});
+
+test("a trip that is not a name is not read back", () => {
+  const kept = stored(keptView(view, [])) as { filters: object };
+  assert.equal(viewOf({ ...kept, filters: { ...kept.filters, trip: 3 } }, lensAccounts, []), null);
+  assert.equal(
+    viewOf({ ...kept, filters: { ...kept.filters, trip: undefined } }, lensAccounts, []),
+    null,
+  );
+});
+
+test("a remembered trip now gone is dropped, and the rest of the view stays", () => {
+  const withTrip: View = { ...view, filters: { ...view.filters, trip: "t-spain2019" } };
+  assert.deepEqual(tripKept(withTrip, ["t-spain2019", "t-italy2021"]), withTrip);
+  assert.deepEqual(tripKept(withTrip, ["t-italy2021"]), view);
+  assert.equal(tripKept(view, []), view);
+});
+
+test("arriving with a trip replaces the view: every account, no other filter, the chip", () => {
+  const arrived = viewForTrip("t-spain2019");
+  assert.deepEqual(arrived.filters, { ...EMPTY_FILTERS, trip: "t-spain2019" });
+  assert.deepEqual(arrived.amountText, { min: "", max: "" });
+  assert.equal(arrived.sort, "date-desc");
+  assert.equal(arrived.groupBy, "none");
 });

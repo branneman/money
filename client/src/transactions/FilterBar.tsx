@@ -31,6 +31,7 @@ export function FilterBar({
   years,
   nameOf,
   ruleTitle,
+  tripName,
   onFilters,
   onAmountText,
   onClear,
@@ -54,6 +55,8 @@ export function FilterBar({
   nameOf: (category: string | null) => string;
   // The title of the rule the rows are filtered on, when they are.
   ruleTitle: string | null;
+  // The name of the trip the rows are filtered on, when they are.
+  tripName: string | null;
   onFilters: (filters: Filters) => void;
   onAmountText: (text: AmountText) => void;
   onClear: (key: FilterKey) => void;
@@ -72,6 +75,8 @@ export function FilterBar({
     switch (key) {
       case "rule":
         return tableCopy.chipRule(ruleTitle ?? rulesCopy.untitled);
+      case "trip":
+        return tableCopy.chipTrip(tripName ?? rulesCopy.untitled);
       case "accounts":
         return filters.accounts.length === 0
           ? tableCopy.anyAccount

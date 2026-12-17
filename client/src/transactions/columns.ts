@@ -37,9 +37,10 @@ const SLACK_EM = 0.05;
 // accounts carries no mark, as an uncategorised one does not, and no dot. A one-off carries its
 // own mark after that one.
 type Kind = Why["kind"];
-const KINDS: readonly Kind[] = ["none", "rule", "hand"];
+const KINDS: readonly Kind[] = ["none", "rule", "hand", "trip"];
 type Marks = { kind: Kind; oneOff: boolean };
 
+// A trip's mark is the trip's name, so a trip's row is measured on its own, not by kind.
 const markOf = (kind: Kind): string =>
   kind === "hand" ? tableCopy.markHand : kind === "rule" ? tableCopy.markRule : "";
 
@@ -51,6 +52,7 @@ export const samplesOf = (
   accounts: readonly string[],
   thisYear: number,
   nameOf: (category: string | null) => string,
+  tripNameOf: (tripId: string) => string,
 ): Samples => {
   // One pass that makes nothing per row, as it runs over the whole result each time the
   // result changes: a date's shape and an amount's sign are indexes, not keys.
@@ -61,6 +63,9 @@ export const samplesOf = (
   const largest = new Map<string, (Transaction | undefined)[]>();
   // By category, then by how it was given, then by whether it is a one-off.
   const categories = new Map<string | null, (Marks | undefined)[]>();
+  // A row in a trip, by its category, the trip and whether it is a one-off: the trip's name
+  // is what follows the category, and differs from trip to trip.
+  const inTrips = new Map<string, CategoryText>();
   for (const { transaction: t, categorised: c, oneOff } of rows) {
     const d = t.date;
     const month = (d.charCodeAt(5) - 48) * 10 + d.charCodeAt(6) - 49;
@@ -77,6 +82,20 @@ export const samplesOf = (
     if (before === undefined || Math.abs(t.amount) > Math.abs(before.amount)) sides[side] = t;
 
     const key = categoryKeyOf(c);
+    if (!c.own && c.why.kind === "trip") {
+      const id = `${key}\u0000${c.why.tripId}\u0000${oneOff === null ? 0 : 1}`;
+      if (!inTrips.has(id)) {
+        inTrips.set(id, {
+          text:
+            nameOf(key) +
+            tableCopy.dot +
+            tripNameOf(c.why.tripId) +
+            (oneOff === null ? "" : tableCopy.dot + oneOffCopy.rowMark),
+          dot: false,
+        });
+      }
+      continue;
+    }
     let marks = categories.get(key);
     if (marks === undefined) {
       marks = Array.from({ length: KINDS.length * 2 });
@@ -112,6 +131,7 @@ export const samplesOf = (
           };
         }),
       ),
+      ...inTrips.values(),
     ],
   };
 };

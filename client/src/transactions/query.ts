@@ -20,13 +20,16 @@ export type Filters = {
   search: string;
   accounts: string[];
   categories: (string | null)[];
-  how: ("hand" | "rule" | "none")[];
+  how: ("hand" | "rule" | "trip" | "none")[];
   direction: "in" | "out" | null;
   from: string | null;
   to: string | null;
   // The rule that categorised the rows. It arrives by a link, and is not offered in the filter
   // panel.
   rule: string | null;
+  // The trip the rows are in, by its id: those whose why names it, added or on its days. It
+  // arrives by a link, as the rule does.
+  trip: string | null;
   amountMin: number | null;
   amountMax: number | null;
   // The one-offs: only the marked rows, all but them, or null for either.
@@ -42,6 +45,7 @@ export const EMPTY_FILTERS: Filters = {
   from: null,
   to: null,
   rule: null,
+  trip: null,
   amountMin: null,
   amountMax: null,
   oneOffs: null,
@@ -92,6 +96,11 @@ const keeps =
     } else if (
       filters.rule !== null &&
       !(!c.own && c.why.kind === "rule" && c.why.ruleId === filters.rule)
+    )
+      return false;
+    if (
+      filters.trip !== null &&
+      !(!c.own && c.why.kind === "trip" && c.why.tripId === filters.trip)
     )
       return false;
     const size = Math.abs(t.amount);

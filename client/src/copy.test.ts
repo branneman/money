@@ -3,7 +3,6 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   chartCopy,
-  datedCopy,
   inboxCopy,
   incomeCopy,
   labels,
@@ -207,14 +206,6 @@ test("putting in order says what moved as the tabs say it", () => {
     rulesCopy.putInOrderDone(1, 0),
     "Rules put in order: 1 moved. No transaction changed category.",
   );
-});
-
-test("a dated rule's help says the tab it goes in, as the tabs do", () => {
-  assert.equal(
-    datedCopy.help,
-    "It goes in Date ranges: on its days it takes over the categories ticked below. Only the dates and those categories go into it.",
-  );
-  assert.ok(datedCopy.help.includes(rulesCopy.tabs["date-ranges"]));
 });
 
 test("a chart names its lens, and says when there is nothing to chart", () => {

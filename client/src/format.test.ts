@@ -7,6 +7,7 @@ import {
   formatDate,
   formatDateRange,
   formatDateTime,
+  formatTripDays,
   formatMonth,
   formatMonthLong,
   formatMonthName,
@@ -88,4 +89,11 @@ test("a trip's days are short within a month and a year, and in full across a Ne
   assert.equal(formatDateRange("2026-07-18", "2026-08-01"), "18 Jul – 1 Aug");
   assert.equal(formatDateRange("2025-12-28", "2026-01-03"), "28 Dec 2025 – 3 Jan 2026");
   assert.equal(formatDateRange("2025-10-11", "2025-10-11"), "11 Oct");
+});
+
+test("a trip's days in a sentence: the year once when both days share it", () => {
+  assert.equal(formatTripDays("2019-07-20", "2019-08-02"), "from 20 Jul to 2 Aug 2019");
+  assert.equal(formatTripDays("2025-12-28", "2026-01-03"), "from 28 Dec 2025 to 3 Jan 2026");
+  assert.equal(formatTripDays("2025-10-11", "2025-10-18"), "from 11 Oct to 18 Oct 2025");
+  assert.equal(formatTripDays("2025-10-11", "2025-10-11"), "on 11 Oct 2025");
 });

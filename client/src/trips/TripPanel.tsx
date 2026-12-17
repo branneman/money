@@ -7,7 +7,7 @@ import type { Category, Transaction } from "@money/shared";
 import type { Ref } from "react";
 
 import { rulesCopy, sheetCopy, tableCopy, tripsCopy } from "../copy.ts";
-import { formatDate, formatWholeEuros } from "../format.ts";
+import { formatTripDays, formatWholeEuros } from "../format.ts";
 import type { Household } from "../household.ts";
 import { categoryLabel } from "../rules/category-label.ts";
 import { categoryState } from "../rules/change.ts";
@@ -70,6 +70,7 @@ function TripBody({
   household,
   onRemove,
   onDelete,
+  onShowAll,
   saving,
 }: {
   total: TripTotal;
@@ -79,6 +80,7 @@ function TripBody({
   household: Household;
   onRemove: (payment: Transaction) => void;
   onDelete: () => void;
+  onShowAll: () => void;
   saving: boolean;
 }) {
   const { trip } = total;
@@ -93,7 +95,7 @@ function TripBody({
   const counted = payments.filter((t) => !hand.has(identityOf(t)));
   return (
     <>
-      <p className={styles.line}>{tripsCopy.dates(formatDate(trip.from), formatDate(trip.to))}</p>
+      <p className={styles.line}>{tripsCopy.dates(formatTripDays(trip.from, trip.to))}</p>
       <dl className={sheet.fields}>
         <div className={sheet.field}>
           <dt>{tripsCopy.category}</dt>
@@ -107,6 +109,13 @@ function TripBody({
       <div className={styles.part}>
         <h3 className={styles.subheading}>{tripsCopy.total}</h3>
         <p className={styles.line}>{tripsCopy.totalOf(euros(total.cents), total.count)}</p>
+        {total.count + total.leftOut === 0 ? null : (
+          <div className={styles.actions}>
+            <button type="button" className={controls.button} onClick={onShowAll}>
+              {tripsCopy.showAll(total.count + total.leftOut)}
+            </button>
+          </div>
+        )}
         {total.leftOut === 0 ? null : (
           <p className={styles.hint}>{tripsCopy.leftOutOf(total.leftOut)}</p>
         )}
@@ -155,6 +164,8 @@ export const tripSide = (props: {
   onEdit: () => void;
   onDelete: () => void;
   onRemove: (payment: Transaction) => void;
+  // Opens the trip's transactions: those whose category it sets, on its days or added.
+  onShowAll: () => void;
   saving: boolean;
 }): Side => ({
   place: tripsCopy.place,
@@ -173,6 +184,7 @@ export const tripSide = (props: {
       household={props.household}
       onRemove={props.onRemove}
       onDelete={props.onDelete}
+      onShowAll={props.onShowAll}
       saving={props.saving}
     />
   ),

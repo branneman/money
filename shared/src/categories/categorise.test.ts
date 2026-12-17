@@ -567,3 +567,39 @@ test("a transfer between own accounts is never in a trip, added or on its days",
   assert.deepEqual(all.get(identityOf(onItsDays)), { own: true });
   assert.deepEqual(all.get(identityOf(added)), { own: true });
 });
+
+// Two trips side by side: Spain, and Italy over the days after it.
+const italy = (extra: Partial<Trip> = {}): Trip =>
+  spain({
+    id: "t-italy2026",
+    name: "Italy",
+    from: "2026-03-11",
+    to: "2026-03-20",
+    category: "fun",
+    takes_from: ["groceries", "uncategorised"],
+    ...extra,
+  });
+
+test("a payment added to one trip wins over another trip's days it falls on", () => {
+  const onItalysDays = aTransaction({ id: "booking", date: "2026-03-15" });
+  const trips = [spain({ payments: [refOf(onItalysDays)] }), italy()];
+  assert.deepEqual(categoriseOne(onItalysDays, [shopRule], noOverrides, withHolidays, trips), {
+    own: false,
+    category: "holidays",
+    why: { kind: "trip", tripId: "t-spain2026", added: true, below: null },
+  });
+});
+
+test("a payment added to a trip whose category is deleted falls through to the days it falls on", () => {
+  const cs = [
+    ...withHolidays.filter((c) => c.id !== "holidays"),
+    cat("holidays", { deleted: true }),
+  ];
+  const onItalysDays = aTransaction({ id: "booking", date: "2026-03-15" });
+  const trips = [spain({ payments: [refOf(onItalysDays)] }), italy()];
+  assert.deepEqual(categoriseOne(onItalysDays, [shopRule], noOverrides, cs, trips), {
+    own: false,
+    category: "fun",
+    why: { kind: "trip", tripId: "t-italy2026", added: false, below: "groceries" },
+  });
+});

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { UNCATEGORISED } from "@money/shared";
 import type { Categorised, Category, Rule, Transaction, Trip } from "@money/shared";
 import { sheetCopy } from "../copy.ts";
 import type { Row } from "./query.ts";
-import { actionsOf, explain } from "./why.ts";
+import { actionsOf, explain, takenOver } from "./why.ts";
 
 const category = (id: string, name: string): Category => ({
   id,
@@ -215,17 +216,17 @@ test("a trip that is not there is a bug", () => {
 test("the sheet's words name the trip", () => {
   assert.equal(sheetCopy.byTripAdded("Spain, summer 2019"), "Added to trip Spain, summer 2019.");
   assert.equal(
-    sheetCopy.byTripDays("Spain, summer 2019", "20 Jul 2019", "2 Aug 2019", [
+    sheetCopy.byTripDays("Spain, summer 2019", "from 20 Jul to 2 Aug 2019", [
       "Groceries",
       "Eating out",
       "Transport",
       "uncategorised",
     ]),
-    "By trip Spain, summer 2019: from 20 Jul 2019 to 2 Aug 2019, taking over Groceries, Eating out, Transport and uncategorised.",
+    "By trip Spain, summer 2019: from 20 Jul to 2 Aug 2019, taking over Groceries, Eating out, Transport and uncategorised.",
   );
   assert.equal(
-    sheetCopy.byTripDays("Spain", "20 Jul 2019", "2 Aug 2019", ["Groceries"]),
-    "By trip Spain: from 20 Jul 2019 to 2 Aug 2019, taking over Groceries.",
+    sheetCopy.byTripDays("Spain", "from 20 Jul to 2 Aug 2019", ["Groceries"]),
+    "By trip Spain: from 20 Jul to 2 Aug 2019, taking over Groceries.",
   );
   assert.equal(
     sheetCopy.without("Holidays", sheetCopy.withoutTrip("Spain, summer 2019")),
@@ -255,5 +256,24 @@ test("by hand on a payment added to a trip: the trip would take it, and does not
   assert.equal(
     sheetCopy.handInTrip("Spain, summer 2019"),
     "Added to Spain, summer 2019, but its category is set by hand, so the trip does not count it.",
+  );
+});
+
+test("a trip's days name uncategorised in lower case, in the middle of the sentence", () => {
+  const names = new Map([
+    ["c-groceries", "Groceries"],
+    [UNCATEGORISED, "Uncategorised"],
+  ]);
+  assert.deepEqual(takenOver(["c-groceries", UNCATEGORISED], names), [
+    "Groceries",
+    "uncategorised",
+  ]);
+  assert.equal(
+    sheetCopy.byTripDays(
+      "Spain",
+      "from 20 Jul to 2 Aug 2019",
+      takenOver(["c-groceries", UNCATEGORISED], names),
+    ),
+    "By trip Spain: from 20 Jul to 2 Aug 2019, taking over Groceries and uncategorised.",
   );
 });

@@ -1,9 +1,9 @@
-// Saving a change to one of the lens's lists (its overrides, its one-offs) from the screen (its
-// selection bar) or from a sheet, and the words for how it went. One save at a time, whichever
+// Saving a change to one of the lens's lists (its overrides, its one-offs, its trips) from the
+// screen (its selection bar) or from a sheet, and the words for how it went. One save at a time, whichever
 // list it writes. The change is built against the version the store holds when it is sent.
 // Each save belongs to the place it came from, and its words are shown only there: a save from
 // the screen that ends after a sheet was opened does not speak inside the sheet.
-import { EMPTY_ONE_OFFS, EMPTY_OVERRIDES } from "@money/shared";
+import { EMPTY_ONE_OFFS, EMPTY_OVERRIDES, EMPTY_TRIPS, applyTripChange } from "@money/shared";
 import type {
   OneOffChange,
   OneOffsDocument,
@@ -11,16 +11,19 @@ import type {
   OverridesDocument,
   OwnerSet,
   TransactionRef,
+  TripChange,
+  TripsDocument,
 } from "@money/shared";
 import { useState } from "react";
 
 import type { Api, SaveResult } from "../api.ts";
 import { failedNotice } from "../app/save-outcome.ts";
-import { tableCopy } from "../copy.ts";
+import { tableCopy, tripsCopy } from "../copy.ts";
 import { rebaseOneOffChange, rebaseOverrideChange } from "../data/edits.ts";
 import type { ListChange, Rebased } from "../data/edits.ts";
-import { withOneOffs, withOverrides } from "../data/store.ts";
+import { withOneOffs, withOverrides, withTrips } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
+import { problemWords, saveTripChange } from "../trips/save.ts";
 import { sendChange } from "./send-change.ts";
 
 // Words for how a save went. A problem is one that needs the person's hand: a save that
@@ -135,5 +138,53 @@ export const useChangeSave = ({
     }
   };
 
-  return { saving: saving !== null, statusAt, say, send };
+  // Saves a change to the lens's trips, built from the trips as the store holds them: the
+  // other person's newer save is taken in, and ours applied over it unless it touched the same
+  // trips (../trips/save.ts). True when the change was saved.
+  const sendTrips = async (
+    place: Place,
+    build: (doc: TripsDocument) => TripChange,
+    done: string,
+  ): Promise<boolean> => {
+    const base = store.data.trips[lens.key] ?? EMPTY_TRIPS;
+    const change = build(base);
+    if (change.put.length === 0 && change.remove.length === 0) {
+      throw new Error("a change to the trips with nothing in it was sent");
+    }
+    setSaving(place);
+    say(place, null);
+    try {
+      const saved = await saveTripChange((c) => api.saveTrips(csrf, lens.key, c), change, base);
+      if (saved.kind !== "failed" && saved.document !== null) {
+        const taken = saved.document;
+        onStore((s) => withTrips(s, lens, taken));
+      }
+      switch (saved.kind) {
+        case "saved":
+          say(place, told(done));
+          return true;
+        case "theirs":
+          say(place, told(tripsCopy.theirsShown));
+          return false;
+        case "invalid": {
+          // The positions the server names are in the trips after the change.
+          const after = applyTripChange(saved.document?.trips ?? base.trips, {
+            ...change,
+            version: 0,
+          });
+          const words = [...new Set(problemWords(saved.problems, after))];
+          say(place, refused(words.join(" ")));
+          return false;
+        }
+        case "stale":
+        case "failed":
+          say(place, saved.notice);
+          return false;
+      }
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  return { saving: saving !== null, statusAt, say, send, sendTrips };
 };

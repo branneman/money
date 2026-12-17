@@ -191,3 +191,21 @@ test("trips has its own address, and a trip's id after it", () => {
   assert.deepEqual(at("/trips/%"), { screen: "trips" });
   assert.deepEqual(withoutRule({ screen: "trips", trip: "t-abcdefgh" }), { screen: "trips" });
 });
+
+test("/transactions?trip=<id> names the trip, and a rule named beside it wins", () => {
+  assert.deepEqual(at("/transactions?trip=t-spain2019"), {
+    screen: "transactions",
+    rule: null,
+    trip: "t-spain2019",
+  });
+  assert.deepEqual(at("/transactions?trip="), { screen: "transactions", rule: null });
+  assert.deepEqual(at("/transactions?rule=r-1&trip=t-spain2019"), {
+    screen: "transactions",
+    rule: "r-1",
+  });
+  const place: Place = { screen: "transactions", rule: null, trip: "t-a&b" };
+  assert.equal(urlOf(place), "/transactions?trip=t-a%26b");
+  assert.deepEqual(at(urlOf(place)), place);
+  // On another screen the parameter means nothing.
+  assert.deepEqual(at("/inbox?trip=t-spain2019"), { screen: "inbox" });
+});

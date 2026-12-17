@@ -1,13 +1,13 @@
 // One transaction: where its money went, then every other field of the normalised view, its
-// category and why, its mark as one-off, and what can be done about it: change it by hand, send
-// it back to its rule, or open the rule that set it. A transfer between own accounts has no
-// category and is never a one-off, and none of these is offered for it. The amount, the
-// account and the counterparty are in the flow, so the list does not repeat them.
+// category and why, its mark as one-off, its trip, and what can be done about it: change it by
+// hand, send it back to its rule, or open the rule that set it. A transfer between own accounts
+// has no category, is never a one-off and is in no trip, and none of these is offered for it.
+// The amount, the account and the counterparty are in the flow, so the list does not repeat them.
 import type { Category, OwnerSet, Rule, Trip } from "@money/shared";
 
 import { SaveStatus } from "../app/SaveStatus.tsx";
 import { sheetCopy, tableCopy } from "../copy.ts";
-import { formatAmount, formatDate, formatDateTime } from "../format.ts";
+import { formatAmount, formatDate, formatDateTime, formatTripDays } from "../format.ts";
 import type { Household } from "../household.ts";
 import { describeMatch } from "../rules/describe.ts";
 import controls from "../ui/controls.module.css";
@@ -17,9 +17,11 @@ import { CategoryPicker } from "./CategoryPicker.tsx";
 import { MoneyFlow } from "./MoneyFlow.tsx";
 import { OneOffSection } from "./OneOffSection.tsx";
 import { categoryKeyOf } from "./query.ts";
+import type { Place } from "../router.ts";
+import { TripSection } from "./TripSection.tsx";
 import type { Row } from "./query.ts";
 import type { Notice } from "./use-change-save.ts";
-import { actionsOf, explain } from "./why.ts";
+import { actionsOf, explain, takenOver } from "./why.ts";
 
 const orNothing = (value: string | null): string => value ?? sheetCopy.nothing;
 
@@ -40,6 +42,9 @@ export function TransactionSheet({
   onMark,
   onChangeNote,
   onUnmark,
+  onAddToTrip,
+  onRemoveFromTrip,
+  onOpenTrip,
   onClose,
   returnFocus,
 }: {
@@ -67,6 +72,10 @@ export function TransactionSheet({
   onMark: (note: string | null) => Promise<boolean>;
   onChangeNote: (note: string | null) => Promise<boolean>;
   onUnmark: () => Promise<boolean>;
+  onAddToTrip: (tripId: string) => void;
+  onRemoveFromTrip: () => void;
+  // Opens a trip on Trips, with the sheet left behind.
+  onOpenTrip: (place: Place) => void;
   onClose: () => void;
   returnFocus: () => void;
 }) {
@@ -114,9 +123,8 @@ export function TransactionSheet({
             ? sheetCopy.byTripAdded(why.trip.name)
             : sheetCopy.byTripDays(
                 why.trip.name,
-                formatDate(why.trip.from),
-                formatDate(why.trip.to),
-                why.trip.takes_from.map((id) => names.get(id) ?? id),
+                formatTripDays(why.trip.from, why.trip.to),
+                takenOver(why.trip.takes_from, names),
               ),
         ];
       case "rule":
@@ -162,6 +170,17 @@ export function TransactionSheet({
           onMark={onMark}
           onChangeNote={onChangeNote}
           onUnmark={onUnmark}
+        />
+      )}
+
+      {categorised.own ? null : (
+        <TripSection
+          row={row}
+          trips={trips}
+          saving={saving}
+          onAdd={onAddToTrip}
+          onRemove={onRemoveFromTrip}
+          onOpenTrip={onOpenTrip}
         />
       )}
 

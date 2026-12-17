@@ -33,6 +33,7 @@ const TransactionRow = memo(function TransactionRow({
   thisYear,
   household,
   nameOf,
+  tripNameOf,
   onToggle,
   onOpen,
 }: {
@@ -43,6 +44,7 @@ const TransactionRow = memo(function TransactionRow({
   thisYear: number;
   household: Household;
   nameOf: (category: string | null) => string;
+  tripNameOf: (tripId: string) => string;
   onToggle: (identity: string, shift: boolean) => void;
   onOpen: (identity: string, opener: HTMLElement) => void;
 }) {
@@ -56,12 +58,15 @@ const TransactionRow = memo(function TransactionRow({
   // for another currency, and the money in in its colour.
   const amount = formatColumnAmount(t.amount, t.currency);
   const amountClass = moneyIn ? `${styles.amount} ${styles.in}` : styles.amount;
+  // What follows the category: how it was set, or for a trip's row the trip's name.
   const mark =
     c.own || c.why.kind === "none"
       ? null
       : c.why.kind === "hand"
         ? tableCopy.markHand
-        : tableCopy.markRule;
+        : c.why.kind === "trip"
+          ? tripNameOf(c.why.tripId)
+          : tableCopy.markRule;
   return (
     <li className={chosen ? `${styles.row} ${styles.chosen}` : styles.row}>
       {/* Shift held keeps the browser from selecting the text between two ticks. */}
@@ -142,6 +147,7 @@ export function RowList({
   household,
   widths,
   nameOf,
+  tripNameOf,
   onToggle,
   onOpen,
   onMore,
@@ -155,6 +161,8 @@ export function RowList({
   // The columns that never cut their words short, in em.
   widths: ColumnWidths;
   nameOf: (category: string | null) => string;
+  // A trip's name by its id, for the rows in a trip.
+  tripNameOf: (tripId: string) => string;
   onToggle: (identity: string, shift: boolean) => void;
   onOpen: (identity: string, opener: HTMLElement) => void;
   onMore: () => void;
@@ -208,6 +216,7 @@ export function RowList({
             thisYear={thisYear}
             household={household}
             nameOf={nameOf}
+            tripNameOf={tripNameOf}
             onToggle={onToggle}
             onOpen={onOpen}
           />

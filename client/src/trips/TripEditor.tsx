@@ -39,7 +39,7 @@ import { toggled } from "../transactions/selection.ts";
 import { told } from "../transactions/use-change-save.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
-import { changeOf, changedMeanwhile, formProblems } from "./editing.ts";
+import { changeOf, changedMeanwhile, formProblems, problemsShown } from "./editing.ts";
 import type { TripEditState } from "./editing.ts";
 import { problemWords, saveTripChange } from "./save.ts";
 import type { TripSaved } from "./save.ts";
@@ -152,7 +152,7 @@ export function useTripEdit({
 
   const others = doc.trips.filter((trip) => trip.id !== editId);
   const found = formProblems(form, others);
-  const problems = editing.tried || mode === "delete" ? found : {};
+  const problems = mode === "delete" ? found : problemsShown(form, found, editing.tried);
   const fix = editing.tried && Object.keys(found).length > 0 && mode === "edit";
   // The other person's version of the trip, when they changed it since the edit began, or
   // whether they deleted it.
@@ -255,6 +255,8 @@ export function useTripEdit({
         className={controls.field}
         value={form[key]}
         placeholder={extra.hint}
+        // Twice the limit, so a longer name pasted in is told it is too long, at the field, and
+        // not cut short without a word. The limit itself (100) is held by the form's check.
         maxLength={key === "name" ? 200 : undefined}
         aria-invalid={problems[key] !== undefined}
         aria-describedby={problems[key] === undefined ? undefined : `${id}-${key}-problem`}

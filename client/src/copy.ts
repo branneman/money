@@ -173,6 +173,7 @@ export const tableCopy = {
   anyHow: "Any way",
   howHand: "By hand",
   howRule: "By a rule",
+  howTrip: "By a trip",
   howNone: "Not set",
   direction: "Money in or out",
   both: "In and out",
@@ -212,6 +213,7 @@ export const tableCopy = {
   dot: " · ",
   list: ", ",
   chipRule: (title: string) => `Rule: ${title}`,
+  chipTrip: (name: string) => `Trip: ${name}`,
   chipAccount: (name: string) => `Account: ${name}`,
   chipCategory: (name: string) => `Category: ${name}`,
   chipHow: (how: string) => `Set: ${how}`,
@@ -266,7 +268,17 @@ export const tableCopy = {
     n === 1
       ? "1 between own accounts is left as it is."
       : `${formatCount(n)} between own accounts are left as they are.`,
-  datedRule: "A rule for these dates",
+  makeTrip: "Make a trip of these dates",
+  // The bar's trips: the select, and the keys, each resting when its n is 0.
+  tripToAddTo: "Trip",
+  chooseTrip: "Choose a trip",
+  addToTrip: (n: number) => `Add to trip… (${formatCount(n)})`,
+  removeFromTrip: (n: number) => `Remove from trip (${formatCount(n)})`,
+  noTripsYet: "No trips yet. Make one under Trips.",
+  addedToTrip: (n: number, name: string) =>
+    n === 1 ? `Added to ${name}.` : `${formatCount(n)} added to ${name}.`,
+  removedFromTrip: (n: number) =>
+    n === 1 ? "Removed from its trip." : `${formatCount(n)} removed from their trips.`,
   saving: "Saving",
   setTo: (n: number, category: string) =>
     n === 1 ? `Set to ${category}.` : `${formatCount(n)} set to ${category}.`,
@@ -325,11 +337,15 @@ export const sheetCopy = {
   withoutTrip: (name: string) => `by trip ${name}`,
   byTripAdded: (name: string) => `Added to trip ${name}.`,
   // The categories a trip takes over on its days, as "Groceries, Transport and uncategorised".
-  byTripDays: (name: string, from: string, to: string, takesOver: readonly string[]) =>
-    `By trip ${name}: from ${from} to ${to}, taking over ${andList(takesOver)}.`,
+  // `days` as format.ts's formatTripDays gives them: "from 20 Jul to 2 Aug 2019".
+  byTripDays: (name: string, days: string, takesOver: readonly string[]) =>
+    `By trip ${name}: ${days}, taking over ${andList(takesOver)}.`,
   // A payment added to a trip, whose category is set by hand: the hand wins.
   handInTrip: (name: string) =>
     `Added to ${name}, but its category is set by hand, so the trip does not count it.`,
+  // The sheet's Trip section.
+  trip: "Trip",
+  addToTrip: "Add to trip…",
   changeByHand: "Change it by hand",
   openRule: "Open the rule that set it",
 } as const;
@@ -365,33 +381,6 @@ export const oneOffCopy = {
     n === 1 ? "These months hold 1 one-off." : `These months hold ${formatCount(n)} one-offs.`,
   leavingOut: (n: number) =>
     n === 1 ? "Leaving out 1 one-off." : `Leaving out ${formatCount(n)} one-offs.`,
-} as const;
-
-// A dated rule, made from the table's date range.
-export const datedCopy = {
-  title: "A rule for these dates",
-  dates: (from: string, to: string) => `From ${from} to ${to}.`,
-  help: "It goes in Date ranges: on its days it takes over the categories ticked below. Only the dates and those categories go into it.",
-  name: "Name",
-  nameHint: "Like Summer 2025",
-  nameNeeded: "The rule needs a name.",
-  category: "Category",
-  takesOver: "It takes over",
-  takesOverHint: "On these days, transactions of the ticked categories move to its category.",
-  tickOne: "Tick at least one.",
-  chooseCategory: "Choose its category to see what moves.",
-  preview: "What moves",
-  previewNone: "Nothing would move.",
-  summary: (n: number) =>
-    n === 1 ? "1 transaction moves." : `${formatCount(n)} transactions move.`,
-  move: (from: string, to: string, n: number) => `${from} → ${to}: ${formatCount(n)}`,
-  show: "Show them",
-  hide: "Hide them",
-  andMore: (n: number) => `And ${formatCount(n)} more.`,
-  save: "Make the rule",
-  made: (name: string, n: number) =>
-    n === 1 ? `${name} made. 1 moved.` : `${name} made. ${formatCount(n)} moved.`,
-  exists: "That rule is already there.",
 } as const;
 
 // A place in an order, up to nine in words, as British style writes numbers, and in figures
@@ -899,7 +888,8 @@ export const tripsCopy = {
   leftOutOf: (n: number) => `${formatCount(n)} in another currency left out`,
   // The panel or sheet.
   place: "Trip",
-  dates: (from: string, to: string) => `${from} – ${to}`,
+  // `days` as format.ts's formatTripDays gives them: "From 20 Jul to 2 Aug 2019."
+  dates: (days: string) => `${days.charAt(0).toUpperCase()}${days.slice(1)}.`,
   category: "Category",
   takesOver: "Takes over",
   takesOverNothing: "Nothing: only the payments added to it",
@@ -925,6 +915,9 @@ export const tripsCopy = {
   keep: "Keep it",
   deleteHelp: "Deleting it changes these, which go to the rules or to uncategorised.",
   removeFromTrip: "Remove from trip",
+  // The link from a trip to its transactions, over their count.
+  showAll: (n: number) =>
+    n === 1 ? "Show it in Transactions" : `Show all ${formatCount(n)} in Transactions`,
   name: "Name",
   nameHint: "Like Spain, summer 2026",
   from: "From",
@@ -956,7 +949,6 @@ export const tripsCopy = {
     `The other person changed this trip since you opened it. Now it is ${name}, ${dates}, in ${category}, with ${payments === 1 ? "1 added payment" : `${formatCount(payments)} added payments`}. Apply again puts your change over it.`,
   deletedMeanwhile: "The other person deleted this trip since you opened it.",
   theirsShown: "Not saved: the other person changed this trip first.",
-  noLonger: "Not saved: after the other person's change, this one no longer applies.",
   // A refused save, in words, with the trips named.
   problemOverlap: (name: string, other: string) => `${name} would overlap ${other}.`,
   problemPaymentElsewhere: (other: string) => `A payment is already in ${other}.`,

@@ -47,6 +47,13 @@ const names: Record<string, string> = {
 const nameOf = (category: string | null): string =>
   category === null ? tableCopy.uncategorised : (names[category] ?? category);
 
+const tripNameOf = (id: string): string => (id === "t-spain2019" ? "Spain, summer 2019" : id);
+const byTrip = (category: string, tripId = "t-spain2019", added = false): Categorised => ({
+  own: false,
+  category,
+  why: { kind: "trip", tripId, added, below: null },
+});
+
 // A face like Hanken Grotesk: every digit as wide as any other, other characters not.
 const advance = (char: string): number =>
   /\d/.test(char) ? 0.6 : 0.3 + ((char.codePointAt(0) ?? 0) % 7) / 10;
@@ -64,6 +71,7 @@ test("one date stands for every other of its shape", () => {
     [],
     2026,
     nameOf,
+    tripNameOf,
   );
   assert.deepEqual(samples.date, [
     tableCopy.columns.date,
@@ -85,6 +93,7 @@ test("the largest amount stands for its sign and currency", () => {
     [],
     2026,
     nameOf,
+    tripNameOf,
   );
   assert.deepEqual(samples.amount, [
     tableCopy.columns.amount,
@@ -106,6 +115,7 @@ test("each category comes once with each mark it carries, and what is uncategori
     [],
     2026,
     nameOf,
+    tripNameOf,
   );
   assert.deepEqual(samples.category, [
     { text: tableCopy.columns.category, dot: false },
@@ -130,6 +140,7 @@ test("a one-off's mark is measured after the category's own", () => {
     [],
     2026,
     nameOf,
+    tripNameOf,
   );
   assert.deepEqual(samples.category, [
     { text: tableCopy.columns.category, dot: false },
@@ -143,7 +154,13 @@ test("a one-off's mark is measured after the category's own", () => {
 });
 
 test("the accounts are those shown, after the column's head", () => {
-  const samples = samplesOf([row("2026-01-01", -1)], ["joint", "joint-savings"], 2026, nameOf);
+  const samples = samplesOf(
+    [row("2026-01-01", -1)],
+    ["joint", "joint-savings"],
+    2026,
+    nameOf,
+    tripNameOf,
+  );
   assert.deepEqual(samples.account, [tableCopy.columns.account, "joint", "joint-savings"]);
 });
 
@@ -167,7 +184,16 @@ test("the samples are as wide as every row measured one by one", () => {
   // A year of days, amounts of every size and sign, and every way of being categorised.
   const rows: Row[] = [];
   const own: Categorised = { own: true };
-  const whys = [none, byRule("food"), byHand("food"), byRule("home"), byHand("home"), own];
+  const whys = [
+    none,
+    byRule("food"),
+    byHand("food"),
+    byRule("home"),
+    byHand("home"),
+    byTrip("food"),
+    byTrip("home", "t-other000", true),
+    own,
+  ];
   for (let i = 0; i < 800; i++) {
     const day = new Date(Date.UTC(2025, 6, 1) + i * 86_400_000).toISOString().slice(0, 10);
     const amount = ((i * 7919) % 2_000_003) * (i % 3 === 0 ? 1 : -1);
@@ -180,7 +206,7 @@ test("the samples are as wide as every row measured one by one", () => {
     rows.push({ ...plain, oneOff });
   }
   const accounts = ["joint", "personal-savings"];
-  const got = widthsOf(samplesOf(rows, accounts, 2026, nameOf), measure);
+  const got = widthsOf(samplesOf(rows, accounts, 2026, nameOf, tripNameOf), measure);
 
   const slack = 0.05;
   const widest = (texts: string[]): number => Math.max(...texts.map(measure)) + slack;
@@ -191,7 +217,9 @@ test("the samples are as wide as every row measured one by one", () => {
         ? tableCopy.markHand
         : c.why.kind === "rule"
           ? tableCopy.markRule
-          : null;
+          : c.why.kind === "trip"
+            ? tripNameOf(c.why.tripId)
+            : null;
     return (
       nameOf(c.category) +
       (mark === null ? "" : tableCopy.dot + mark) +
@@ -218,9 +246,30 @@ test("the samples are as wide as every row measured one by one", () => {
 });
 
 test("a transfer between own accounts reads Own accounts, without the dot or a mark", () => {
-  const samples = samplesOf([row("2026-03-12", -1, { own: true })], [], 2026, nameOf);
+  const samples = samplesOf([row("2026-03-12", -1, { own: true })], [], 2026, nameOf, tripNameOf);
   assert.deepEqual(samples.category, [
     { text: tableCopy.columns.category, dot: false },
     { text: "Own accounts", dot: false },
+  ]);
+});
+
+test("a trip's row is measured as its category and the trip's name, once for each trip", () => {
+  const samples = samplesOf(
+    [
+      row("2026-01-01", -1, byTrip("food")),
+      row("2026-01-02", -1, byTrip("food", "t-spain2019", true)),
+      row("2026-01-03", -1, byTrip("food", "t-other000")),
+      row("2026-01-04", -1, byRule("food")),
+    ],
+    [],
+    2026,
+    nameOf,
+    tripNameOf,
+  );
+  assert.deepEqual(samples.category, [
+    { text: tableCopy.columns.category, dot: false },
+    { text: `Food${tableCopy.dot}${tableCopy.markRule}`, dot: false },
+    { text: `Food${tableCopy.dot}Spain, summer 2019`, dot: false },
+    { text: `Food${tableCopy.dot}t-other000`, dot: false },
   ]);
 });

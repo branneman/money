@@ -1,5 +1,5 @@
 // The address names the place: the screen, and on Rules the tab and the rule, on Transactions
-// the rule it is filtered on. Places and rule ids only: nothing typed, no amount, date,
+// the rule or trip it is filtered on. Places and rule and trip ids only: nothing typed, no amount, date,
 // account or category, ever reaches the address.
 import { TABS } from "./data/bands.ts";
 import type { Tab } from "./data/bands.ts";
@@ -7,7 +7,8 @@ import type { Tab } from "./data/bands.ts";
 export type Place =
   // tab null: the rule's own tab, or Common.
   | { screen: "rules"; tab: Tab | null; rule: string | null }
-  | { screen: "transactions"; rule: string | null }
+  // rule: the rule the rows are filtered on; trip: the trip they are, when no rule is named.
+  | { screen: "transactions"; rule: string | null; trip?: string }
   // trip: the trip read, by id.
   | { screen: "trips"; trip?: string }
   | { screen: "inbox" | "categories" | "totals" | "wall-chart" | "income" | "settings" };
@@ -26,13 +27,13 @@ export const placeOfScreen = (screen: Screen): Place => {
   }
 };
 
-// The same place with no rule named, as a change of lens leaves it.
+// The same place with no rule or trip named, as a change of lens leaves it.
 export const withoutRule = (place: Place): Place => {
   switch (place.screen) {
     case "rules":
       return { ...place, rule: null };
     case "transactions":
-      return { ...place, rule: null };
+      return { screen: "transactions", rule: null };
     case "trips":
       return { screen: "trips" };
     default:
@@ -69,8 +70,11 @@ export const placeOf = (pathname: string, search: string, hash: string): Place =
       return { screen, tab: named, rule: rest.length === 0 ? idOf(rule) : null };
     }
     case "transactions": {
-      const rule = new URLSearchParams(search).get("rule");
-      return { screen, rule: rule === "" ? null : rule };
+      const params = new URLSearchParams(search);
+      const rule = params.get("rule");
+      const trip = params.get("trip");
+      if (rule !== null && rule !== "") return { screen, rule };
+      return trip === null || trip === "" ? { screen, rule: null } : { screen, rule: null, trip };
     }
     case "trips": {
       const trip = idOf(tab);
@@ -93,9 +97,10 @@ export const urlOf = (place: Place): string => {
       if (place.rule === null) return place.tab === null ? "/rules" : `/rules/${place.tab}`;
       return `/rules/${place.tab ?? "common"}/${encodeURIComponent(place.rule)}`;
     case "transactions":
-      return place.rule === null
+      if (place.rule !== null) return `/transactions?rule=${encodeURIComponent(place.rule)}`;
+      return place.trip === undefined
         ? "/transactions"
-        : `/transactions?rule=${encodeURIComponent(place.rule)}`;
+        : `/transactions?trip=${encodeURIComponent(place.trip)}`;
     case "trips":
       return place.trip === undefined ? "/trips" : `/trips/${encodeURIComponent(place.trip)}`;
     default:

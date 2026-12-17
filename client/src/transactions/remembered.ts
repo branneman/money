@@ -27,7 +27,7 @@ export const keptView = (view: View, opening: readonly string[]): Kept => ({
   opening: [...opening],
 });
 
-const HOWS = ["hand", "rule", "none"] as const;
+const HOWS = ["hand", "rule", "trip", "none"] as const;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -47,7 +47,7 @@ const sameAccounts = (a: readonly string[], b: readonly string[]): boolean =>
 
 const filtersOf = (value: unknown, lensAccounts: readonly string[]): Filters | null => {
   if (!isRecord(value)) return null;
-  const { search, accounts, categories, how, direction, from, to, rule, oneOffs } = value;
+  const { search, accounts, categories, how, direction, from, to, rule, trip, oneOffs } = value;
   const accountList = strings(accounts);
   const fromDate = date(from);
   const toDate = date(to);
@@ -63,6 +63,7 @@ const filtersOf = (value: unknown, lensAccounts: readonly string[]): Filters | n
     fromDate === undefined ||
     toDate === undefined ||
     (rule !== null && typeof rule !== "string") ||
+    (trip !== null && typeof trip !== "string") ||
     (oneOffs !== null && oneOffs !== "only" && oneOffs !== "without")
   )
     return null;
@@ -76,6 +77,7 @@ const filtersOf = (value: unknown, lensAccounts: readonly string[]): Filters | n
     from: fromDate,
     to: toDate,
     rule,
+    trip,
     oneOffs,
   };
 };
@@ -118,11 +120,25 @@ export const ruleKept = (view: View, ruleIds: readonly string[]): View =>
     ? view
     : { ...view, filters: { ...view.filters, rule: null } };
 
+// The view with its trip filter dropped when that trip is not among the lens's trips any more,
+// deleted or moved out of the lens. Dropped quietly: the rest of the view stays.
+export const tripKept = (view: View, tripIds: readonly string[]): View =>
+  view.filters.trip === null || tripIds.includes(view.filters.trip)
+    ? view
+    : { ...view, filters: { ...view.filters, trip: null } };
+
 // What arriving from a rule opens on, in place of whatever was kept: every account of the lens,
 // no other filter, and the rule's own, so the count is the one the rule's panel gave.
 export const viewForRule = (rule: string): View => ({
   ...freshView([]),
   filters: { ...EMPTY_FILTERS, rule },
+});
+
+// What arriving from a trip opens on: every account of the lens, no other filter, and the
+// trip's own, so the count is the one the trip's panel gave.
+export const viewForTrip = (trip: string): View => ({
+  ...freshView([]),
+  filters: { ...EMPTY_FILTERS, trip },
 });
 
 export const freshView = (opening: readonly string[]): View => ({

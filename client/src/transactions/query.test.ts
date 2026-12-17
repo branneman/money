@@ -387,3 +387,42 @@ test("Only one-offs keeps the marked rows, and Leave out one-offs the rest", () 
   assert.deepEqual(q("without"), ["plain", "own"]);
   assert.deepEqual(q(null), ["marked", "plain", "own"]);
 });
+
+test("a trip filter keeps exactly the rows whose why names the trip, added or on its days", () => {
+  const inTrip = (tripId: string, added: boolean): Categorised => ({
+    own: false,
+    category: "c-holidays",
+    why: { kind: "trip", tripId, added, below: null },
+  });
+  const hand: Categorised = {
+    own: false,
+    category: "c-holidays",
+    why: { kind: "hand", by: "x", at: "t" },
+  };
+  const rows = [
+    row("a", "2025-07-01", -500, {}, inTrip("t-spain2019", true)),
+    row("b", "2025-07-02", -500, {}, inTrip("t-italy2021", false)),
+    row("c", "2025-07-03", -500, {}, inTrip("t-spain2019", false)),
+    row("d", "2025-07-04", -500, {}, hand),
+    row("e", "2025-07-05", -500, { account: "mine" }, { own: true }),
+  ];
+  const q = (f: Partial<typeof EMPTY_FILTERS>) =>
+    ids(query(rows, { ...EMPTY_FILTERS, ...f }, sort, noOwn));
+  assert.equal(EMPTY_FILTERS.trip, null);
+  assert.deepEqual(q({ trip: "t-spain2019" }), ["a", "c"]);
+  assert.deepEqual(q({ trip: "t-gone0000" }), []);
+});
+
+test("the way it was set can be a trip", () => {
+  const byTrip: Categorised = {
+    own: false,
+    category: "c-holidays",
+    why: { kind: "trip", tripId: "t-spain2019", added: false, below: null },
+  };
+  const rows = [row("a", "2025-07-01", -500, {}, byTrip), row("b", "2025-07-02", -500)];
+  const q = (how: ("hand" | "rule" | "trip" | "none")[]) =>
+    ids(query(rows, { ...EMPTY_FILTERS, how }, sort, noOwn));
+  assert.deepEqual(q(["trip"]), ["a"]);
+  assert.deepEqual(q(["trip", "none"]), ["a", "b"]);
+  assert.deepEqual(q(["none"]), ["b"]);
+});

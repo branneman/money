@@ -4,8 +4,9 @@
 // own accounts, whatever override is stored on it. A rule is named by its title, as the Rules
 // screen names it, and never by its place in the stored list: the screen numbers only Between
 // us, and putting an older list in order moves every place.
-import { categoriseOne, identityOf } from "@money/shared";
+import { UNCATEGORISED, categoriseOne, identityOf } from "@money/shared";
 import type { Category, Rule, Trip } from "@money/shared";
+import { tripsCopy } from "../copy.ts";
 import { titleOf } from "../rules/reading.ts";
 import type { Row } from "./query.ts";
 
@@ -91,3 +92,11 @@ export const actionsOf = (why: Explanation): Actions => ({
   backToRule: why.kind === "hand",
   openRule: why.kind === "rule" ? why.rule : null,
 });
+
+// The categories a trip takes over on its days, named for the middle of a sentence: uncategorised
+// is not a name, so it is in lower case.
+export const takenOver = (
+  takesFrom: readonly string[],
+  names: ReadonlyMap<string, string>,
+): string[] =>
+  takesFrom.map((id) => (id === UNCATEGORISED ? tripsCopy.uncategorised : (names.get(id) ?? id)));

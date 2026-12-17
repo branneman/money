@@ -5,7 +5,7 @@ import type { Category, TransactionRef, Trip, TripChange } from "@money/shared";
 
 import { tripsCopy } from "../copy.ts";
 import { formatDateRange } from "../format.ts";
-import { defaultTakesFrom } from "../transactions/dated-rule.ts";
+import { defaultTakesFrom } from "../rules/takes-from.ts";
 import type { Notice } from "../transactions/use-change-save.ts";
 
 export type TripForm = {
@@ -80,6 +80,22 @@ export const formProblems = (
     }
   }
   return problems;
+};
+
+// The problems to say now. Once Save has been tried, all of them. Before, only those of the dates
+// themselves, an overlap and a first day after the last, which can be said as soon as both days
+// are filled; a field still empty waits for Save, so nothing is said of what has not been typed.
+export const problemsShown = (
+  form: TripForm,
+  found: Partial<Record<keyof TripForm, string>>,
+  tried: boolean,
+): Partial<Record<keyof TripForm, string>> => {
+  if (tried) return found;
+  if (!DATE.test(form.from) || !DATE.test(form.to)) return {};
+  return {
+    ...(found.from === undefined ? {} : { from: found.from }),
+    ...(found.to === undefined ? {} : { to: found.to }),
+  };
 };
 
 // One edit, begun when Edit, Delete or "Add a trip" is pressed and dropped when it ends, so

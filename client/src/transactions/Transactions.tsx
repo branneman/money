@@ -2,10 +2,10 @@
 // preferences, or on every account without one: search, filters, sort and grouping, kept for
 // the next visit while the page lasts (./remembered.ts); rows drawn a page at a time; a
 // selection of rows, one at a time, a range with shift, or all that match, to set by hand,
-// send back to the rules, mark as one-off or unmark, or to make a rule for the filtered dates
-// from; and a sheet for one transaction. A change of the search, a filter, the sort or the
+// send back to the rules, mark as one-off or unmark, add to a trip or take out of one, or to
+// make a trip of the filtered dates from; and a sheet for one transaction. A change of the search, a filter, the sort or the
 // grouping starts the drawing again from the top and clears the selection.
-import { UNCATEGORISED, defaultAccountOf, identityOf } from "@money/shared";
+import { EMPTY_TRIPS, UNCATEGORISED, defaultAccountOf, identityOf } from "@money/shared";
 import type { Category, Rule } from "@money/shared";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
@@ -14,16 +14,21 @@ import { SaveStatus } from "../app/SaveStatus.tsx";
 import { labels, oneOffCopy, tableCopy } from "../copy.ts";
 import type { Store } from "../data/store.ts";
 import { rowsOf } from "../data/rows.ts";
+import { newId } from "../data/store.ts";
 import { formatAmount } from "../format.ts";
 import { householdOf } from "../household.ts";
 import { inUse } from "../inbox/queue.ts";
 import { placeOfRule } from "../rules/place.ts";
 import { titleOf } from "../rules/reading.ts";
+import { RuleSheet } from "../rules/RulePanel.tsx";
+import { newEditing } from "../trips/editing.ts";
+import type { TripEditState } from "../trips/editing.ts";
+import { useTripEdit } from "../trips/TripEditor.tsx";
+import { useBackCloses } from "../ui/backCloses.ts";
 import controls from "../ui/controls.module.css";
 import { textWidth, useFaces } from "../ui/text-width.ts";
-import { arrivalOf } from "./arrival.ts";
+import { arrivalOf, tripArrivalOf } from "./arrival.ts";
 import { samplesOf, widthsOf } from "./columns.ts";
-import { DatedRuleSheet } from "./DatedRuleSheet.tsx";
 import { FilterBar } from "./FilterBar.tsx";
 import type { AmountText } from "./FilterPanel.tsx";
 import {
@@ -42,7 +47,16 @@ import type { Keyed } from "./keyed.ts";
 import { builtInTitleOf, isBuiltIn } from "../rules/built-in.ts";
 import { OWN_ACCOUNTS, PAGE, groupRows, query, shownCount } from "./query.ts";
 import type { Filters, GroupBy } from "./query.ts";
-import { freshView, keptView, ruleKept, viewForRule, viewKey, viewOf } from "./remembered.ts";
+import {
+  freshView,
+  keptView,
+  ruleKept,
+  tripKept,
+  viewForRule,
+  viewForTrip,
+  viewKey,
+  viewOf,
+} from "./remembered.ts";
 import { RowList } from "./RowList.tsx";
 import { SelectionBar } from "./SelectionBar.tsx";
 import {
@@ -51,6 +65,7 @@ import {
   handCount,
   ownCount,
   rangeToggled,
+  refOf,
   selectedRows,
   setByHand,
   toggled,
@@ -58,17 +73,24 @@ import {
 } from "./selection.ts";
 import styles from "./Transactions.module.css";
 import { TransactionSheet } from "./TransactionSheet.tsx";
+import { addableCount, addToTrip, removableCount, removeFromTrips, tripChoices } from "./trips.ts";
 import { ONE_OFFS, OVERRIDES, told, useChangeSave } from "./use-change-save.ts";
 import { drawnGroups } from "./window.ts";
 
-type Open = { kind: "transaction"; identity: string } | { kind: "dated" } | null;
+type Open = { kind: "transaction"; identity: string } | null;
 
 const NOTHING: ReadonlySet<string> = new Set();
 const NO_RULES: readonly Rule[] = [];
 
-// Each of the person's lenses with its rules, to say where an arriving rule is.
+// Each of the person's lenses with its rules, to say where an arriving rule is, and with its
+// trips, to say where an arriving trip is.
 const lensRulesOf = (store: Store) =>
   store.data.lenses.map((l) => ({ key: l.key, rules: store.data.rules[l.key]?.rules ?? NO_RULES }));
+const lensTripsOf = (store: Store) =>
+  store.data.lenses.map((l) => ({
+    key: l.key,
+    trips: (store.data.trips[l.key] ?? EMPTY_TRIPS).trips,
+  }));
 
 export function Transactions(props: ScreenProps) {
   const {
@@ -86,9 +108,12 @@ export function Transactions(props: ScreenProps) {
   } = props;
   const lensRules = store.data.rules[lens.key]?.rules ?? NO_RULES;
   const ruleIds = useMemo(() => lensRules.map((r) => r.id), [lensRules]);
+  const trips = (store.data.trips[lens.key] ?? EMPTY_TRIPS).trips;
+  const tripIds = useMemo(() => trips.map((t) => t.id), [trips]);
   // Read once, as the screen opens: a visit, and a change of lens, opens on the view kept
-  // for the lens, or afresh. A rule the address names, and the lens has, replaces it with that
-  // rule's transactions; a remembered rule the lens no longer has is dropped.
+  // for the lens, or afresh. A rule or a trip the address names, and the lens has, replaces it
+  // with that rule's or trip's transactions; a remembered rule or trip the lens no longer has
+  // is dropped.
   const [start] = useState(() => {
     const opening = openingAccounts(defaultAccountOf(store.data.preferences, lens));
     const kept = viewOf(memory.recall(viewKey(lens.key)), lens.accounts, opening);
@@ -98,11 +123,22 @@ export function Transactions(props: ScreenProps) {
       arrivalOf(place.rule, lens.key, lensRulesOf(store)).kind === "here"
         ? place.rule
         : null;
+    const arrivingTrip =
+      place.screen === "transactions" &&
+      place.trip !== undefined &&
+      tripArrivalOf(place.trip, lens.key, lensTripsOf(store)).kind === "here"
+        ? place.trip
+        : null;
     return {
       opening,
       arriving,
+      arrivingTrip,
       view:
-        arriving !== null ? viewForRule(arriving) : ruleKept(kept ?? freshView(opening), ruleIds),
+        arriving !== null
+          ? viewForRule(arriving)
+          : arrivingTrip !== null
+            ? viewForTrip(arrivingTrip)
+            : tripKept(ruleKept(kept ?? freshView(opening), ruleIds), tripIds),
     };
   });
   const { opening } = start;
@@ -145,6 +181,37 @@ export function Transactions(props: ScreenProps) {
     setGroupBy(arrived.groupBy);
     // The place is read when it changes, not followed as the store does.
   }, [place.screen === "transactions" ? place.rule : null]);
+  // The same for a trip the address names: another lens's is shown, one in none is dropped.
+  const handledTrip = useRef<string | null>(start.arrivingTrip);
+  useEffect(() => {
+    const trip = place.screen === "transactions" ? (place.trip ?? null) : null;
+    if (trip === null) {
+      handledTrip.current = null;
+      return;
+    }
+    if (handledTrip.current === trip) return;
+    const where = tripArrivalOf(trip, lens.key, lensTripsOf(store));
+    if (where.kind === "lens") {
+      showLens(where.key);
+      return;
+    }
+    if (where.kind === "none") {
+      replace({ screen: "transactions", rule: null });
+      return;
+    }
+    handledTrip.current = trip;
+    const arrived = viewForTrip(trip);
+    setFilters(arrived.filters);
+    setAmountText(arrived.amountText);
+    setSortKey(arrived.sort);
+    setGroupBy(arrived.groupBy);
+    // The place is read when it changes, not followed as the store does.
+  }, [place.screen === "transactions" ? place.trip : null]);
+  // A trip the other person deleted while it is the filter goes quietly.
+  useEffect(() => {
+    if (filters.trip !== null && !tripIds.includes(filters.trip))
+      setFilters((current) => ({ ...current, trip: null }));
+  }, [filters.trip, tripIds]);
   // A rule the other person deleted while it is the filter goes quietly.
   useEffect(() => {
     if (filters.rule !== null && !isBuiltIn(filters.rule) && !ruleIds.includes(filters.rule))
@@ -153,9 +220,18 @@ export function Transactions(props: ScreenProps) {
   const ruleOnShow = lensRules.find((r) => r.id === filters.rule);
   // The built-in rule's title, when it is the rule shown.
   const builtInOnShow = filters.rule === null ? null : builtInTitleOf(filters.rule);
+  const tripOnShow = trips.find((t) => t.id === filters.trip);
+  const tripNameOf = useCallback(
+    (id: string): string => {
+      const trip = trips.find((t) => t.id === id);
+      if (trip === undefined) throw new Error("a row is in a trip the lens does not have");
+      return trip.name;
+    },
+    [trips],
+  );
   const [open, setOpen] = useState<Open>(null);
   const opener = useRef<HTMLElement | null>(null);
-  const { saving, statusAt, say, send } = useChangeSave(props);
+  const { saving, statusAt, say, send, sendTrips } = useChangeSave(props);
 
   const categories = store.data.categories.categories;
   const live = useMemo(() => categories.filter(inUse), [categories]);
@@ -208,8 +284,12 @@ export function Transactions(props: ScreenProps) {
   const faces = useFaces();
   const shownAccounts = filters.accounts.length > 0 ? filters.accounts : lens.accounts;
   const widths = useMemo(
-    () => widthsOf(samplesOf(result, shownAccounts, new Date().getFullYear(), nameOf), textWidth),
-    [result, shownAccounts, nameOf, faces],
+    () =>
+      widthsOf(
+        samplesOf(result, shownAccounts, new Date().getFullYear(), nameOf, tripNameOf),
+        textWidth,
+      ),
+    [result, shownAccounts, nameOf, tripNameOf, faces],
   );
   const months = useMemo(() => monthsOf(rows), [rows]);
   const years = useMemo(() => yearsOf(rows), [rows]);
@@ -242,7 +322,11 @@ export function Transactions(props: ScreenProps) {
       : formatAmount(totalOf(selected), selectedCurrency);
 
   const { from, to } = filters;
-  const datedRuleOffered = from !== null && to !== null && from <= to;
+  const makeTripOffered = from !== null && to !== null && from <= to;
+  // The trips in the order the selects offer them, for the bar, which knows no date.
+  const barTrips = useMemo(() => tripChoices(trips, null), [trips]);
+  // The selected rows' payments, which a trip can hold: not those between own accounts.
+  const selectedRefs = selected.filter((r) => !r.categorised.own).map((r) => refOf(r.transaction));
 
   // The rows in the order they are shown, and the query they belong to, for a tick with
   // shift; read when a row is ticked, so the tick itself can stay the same function.
@@ -294,6 +378,64 @@ export function Transactions(props: ScreenProps) {
           );
     if (ok) letGo(madeFrom);
   };
+
+  // Adds the selected to a trip, out of any other they were in; the bar rests the key when
+  // there is nothing to add.
+  const addSelectedToTrip = async (tripId: string): Promise<void> => {
+    const madeFrom = chosen;
+    const name = tripNameOf(tripId);
+    const n = addableCount(selected, trips, tripId);
+    const ok = await sendTrips(
+      "screen",
+      (doc) => addToTrip(doc.trips, tripId, selectedRefs, doc.version),
+      tableCopy.addedToTrip(n, name),
+    );
+    if (ok) letGo(madeFrom);
+  };
+
+  const removeSelectedFromTrips = async (): Promise<void> => {
+    const madeFrom = chosen;
+    const n = removableCount(selected, trips);
+    const ok = await sendTrips(
+      "screen",
+      (doc) => removeFromTrips(doc.trips, selectedRefs, doc.version),
+      tableCopy.removedFromTrip(n),
+    );
+    if (ok) letGo(madeFrom);
+  };
+
+  // The trip made of the filtered dates, in the editor of Trips over this screen.
+  const [tripEditing, setTripEditing] = useState<TripEditState | null>(null);
+  const makeTripFrom = (element: HTMLElement, dates: { from: string; to: string }): void => {
+    opener.current = element;
+    setTripEditing(
+      newEditing(
+        trips,
+        categories,
+        newId("t", (bytes) => crypto.getRandomValues(bytes)),
+        dates,
+      ),
+    );
+  };
+  const cancelTrip = (): void => {
+    setTripEditing(null);
+    returnFocus();
+  };
+  useBackCloses(tripEditing !== null, cancelTrip);
+  const tripEdit = useTripEdit({
+    editing: tripEditing,
+    onEditing: (update) => setTripEditing((current) => (current === null ? null : update(current))),
+    store,
+    lens,
+    api,
+    csrf,
+    onStore,
+    onCancel: cancelTrip,
+    onDone: (done) => {
+      setTripEditing(null);
+      say("screen", told(done.text));
+    },
+  });
 
   // Marks the selected as one-off, or takes their marks away. The bar offers neither when
   // there is nothing for it to change, so an empty change is never sent.
@@ -364,6 +506,7 @@ export function Transactions(props: ScreenProps) {
         ruleTitle={
           builtInOnShow ?? (ruleOnShow === undefined ? null : titleOf(ruleOnShow, categories))
         }
+        tripName={tripOnShow?.name ?? null}
         onFilters={(next) => setFilters({ ...next, amountMin: null, amountMax: null })}
         onAmountText={setAmountText}
         onClear={(key) => {
@@ -401,6 +544,7 @@ export function Transactions(props: ScreenProps) {
           household={household}
           widths={widths}
           nameOf={nameOf}
+          tripNameOf={tripNameOf}
           onToggle={toggle}
           onOpen={openTransaction}
           onMore={() => setDrawn({ key: queryKey, value: shownCount(drawn, result.length) })}
@@ -414,14 +558,21 @@ export function Transactions(props: ScreenProps) {
         ownCount={ownCount(selected)}
         markableCount={markable(selected).length}
         markedCount={marked(selected).length}
-        datedRule={datedRuleOffered}
+        makeTrip={makeTripOffered}
+        trips={barTrips}
+        addableCount={(tripId) => addableCount(selected, trips, tripId)}
+        removableCount={removableCount(selected, trips)}
         categories={categories}
         saving={saving}
         onSetByHand={(category) => void sendSelected(category)}
         onBackToRules={() => void sendSelected(null)}
         onMark={() => void markSelected(true)}
         onUnmark={() => void markSelected(false)}
-        onDatedRule={(element) => openSheet({ kind: "dated" }, element)}
+        onAddToTrip={(tripId) => void addSelectedToTrip(tripId)}
+        onRemoveFromTrip={() => void removeSelectedFromTrips()}
+        onMakeTrip={(element) => {
+          if (from !== null && to !== null) makeTripFrom(element, { from, to });
+        }}
         onClear={() => choose(NOTHING)}
       />
 
@@ -439,7 +590,7 @@ export function Transactions(props: ScreenProps) {
           lenses={store.data.lenses}
           household={household}
           rules={store.data.rules[lens.key]?.rules ?? []}
-          trips={store.data.trips[lens.key]?.trips ?? []}
+          trips={trips}
           categories={categories}
           names={names}
           nameOf={nameOf}
@@ -486,28 +637,28 @@ export function Transactions(props: ScreenProps) {
               oneOffCopy.unmarked,
             )
           }
+          onAddToTrip={(tripId) =>
+            void sendTrips(
+              "sheet",
+              (doc) => addToTrip(doc.trips, tripId, [refOf(openRow.transaction)], doc.version),
+              tableCopy.addedToTrip(1, tripNameOf(tripId)),
+            )
+          }
+          onRemoveFromTrip={() =>
+            void sendTrips(
+              "sheet",
+              (doc) => removeFromTrips(doc.trips, [refOf(openRow.transaction)], doc.version),
+              tableCopy.removedFromTrip(1),
+            )
+          }
+          onOpenTrip={navigate}
           onClose={closeSheet}
           returnFocus={returnFocus}
         />
       )}
-      {open?.kind === "dated" && datedRuleOffered ? (
-        <DatedRuleSheet
-          from={from}
-          to={to}
-          store={store}
-          lens={lens}
-          api={api}
-          csrf={csrf}
-          nameOf={nameOf}
-          onStore={onStore}
-          onMade={(text) => {
-            setOpen(null);
-            say("screen", told(text));
-          }}
-          onClose={closeSheet}
-          returnFocus={returnFocus}
-        />
-      ) : null}
+      {tripEdit === null ? null : (
+        <RuleSheet side={tripEdit} onClose={cancelTrip} returnFocus={returnFocus} />
+      )}
     </div>
   );
 }

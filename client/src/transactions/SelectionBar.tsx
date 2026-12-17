@@ -2,13 +2,17 @@
 // how many are selected and their total, and what can be done with them. A category set by
 // hand leaves out the transfers between own accounts, and the bar says how many; with only
 // those selected there is none to set. Marking as one-off leaves out those transfers and the
-// rows already marked, whose notes stay; taking the marks away touches only the marked.
-import type { Category } from "@money/shared";
+// rows already marked, whose notes stay; taking the marks away touches only the marked. Adding to
+// a trip leaves out those transfers and the payments already in the trip chosen; taking out of
+// a trip touches only the payments added to one. When dates are filtered, a trip can be made
+// of them.
+import type { Category, Trip } from "@money/shared";
 
 import { oneOffCopy, tableCopy } from "../copy.ts";
 import controls from "../ui/controls.module.css";
 import { CategoryPicker } from "./CategoryPicker.tsx";
 import styles from "./Transactions.module.css";
+import { TripPicker } from "./TripSection.tsx";
 
 export function SelectionBar({
   count,
@@ -17,14 +21,19 @@ export function SelectionBar({
   ownCount,
   markableCount,
   markedCount,
-  datedRule,
+  makeTrip,
+  trips,
+  addableCount,
+  removableCount,
   categories,
   saving,
   onSetByHand,
   onBackToRules,
   onMark,
   onUnmark,
-  onDatedRule,
+  onAddToTrip,
+  onRemoveFromTrip,
+  onMakeTrip,
   onClear,
 }: {
   count: number;
@@ -37,18 +46,25 @@ export function SelectionBar({
   // How many of the selected can be marked as one-off, and how many are marked.
   markableCount: number;
   markedCount: number;
-  // Whether the filtered dates allow a dated rule.
-  datedRule: boolean;
+  // Whether the filtered dates allow a trip to be made of them.
+  makeTrip: boolean;
+  // The lens's trips, the choices in order, and how many of the selected adding to the one
+  // chosen would change (any trip when none is chosen), and how many can be taken out of one.
+  trips: readonly Trip[];
+  addableCount: (tripId: string | null) => number;
+  removableCount: number;
   categories: readonly Category[];
   saving: boolean;
   onSetByHand: (category: Category) => void;
   onBackToRules: () => void;
   onMark: () => void;
   onUnmark: () => void;
-  onDatedRule: (opener: HTMLElement) => void;
+  onAddToTrip: (tripId: string) => void;
+  onRemoveFromTrip: () => void;
+  onMakeTrip: (opener: HTMLElement) => void;
   onClear: () => void;
 }) {
-  if (count === 0 && !datedRule) return null;
+  if (count === 0 && !makeTrip) return null;
   return (
     <section className={styles.selection} aria-label={tableCopy.selection}>
       {count === 0 ? null : (
@@ -97,17 +113,38 @@ export function SelectionBar({
               {oneOffCopy.unmarkSelected(markedCount)}
             </button>
           </div>
+          {count === ownCount ? null : (
+            <TripPicker
+              trips={trips}
+              adding={(tripId) => {
+                const n = addableCount(tripId);
+                return { words: tableCopy.addToTrip(n), rests: n === 0 };
+              }}
+              saving={saving}
+              onPick={onAddToTrip}
+            />
+          )}
+          <div className={styles.inline}>
+            <button
+              type="button"
+              className={controls.button}
+              disabled={saving || removableCount === 0}
+              onClick={onRemoveFromTrip}
+            >
+              {tableCopy.removeFromTrip(removableCount)}
+            </button>
+          </div>
         </>
       )}
-      {datedRule ? (
+      {makeTrip ? (
         <div className={styles.inline}>
           <button
             type="button"
             className={controls.button}
             disabled={saving}
-            onClick={(event) => onDatedRule(event.currentTarget)}
+            onClick={(event) => onMakeTrip(event.currentTarget)}
           >
-            {tableCopy.datedRule}
+            {tableCopy.makeTrip}
           </button>
         </div>
       ) : null}
