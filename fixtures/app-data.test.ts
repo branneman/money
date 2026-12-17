@@ -482,9 +482,9 @@ test("each summer trip costs more than its booking, which it holds", () => {
     const booking = transactions
       .filter((item) => held.has(identityOf(item)))
       .reduce((sum, item) => sum - item.amount, 0);
-    assert.ok(trip.payments.length <= 1);
     assert.ok(total > booking, `${trip.name}: ${total} is not more than ${booking}`);
   }
+  assert.ok(summerTrips.every((trip) => trip.payments.length <= 1));
   // One summer's booking is left out, on purpose, for the line outside any trip.
   assert.equal(summerTrips.filter((trip) => trip.payments.length === 0).length, 1);
 });
@@ -512,12 +512,19 @@ test("the line outside any trip is not empty in the year of the booking left out
 
 // What moved to savings counts, as client/src/totals/savings.ts's savingsByMonth does, since
 // fixtures do not import the client: a transfer between the lens's own accounts, counted from
-// the side that is not a savings account, into or out of one of the lens's savings accounts.
-const savingsMonths = (key: string) => {
+// the side that is not a savings account, into or out of a savings account, as
+// savingsDirection does. `numberedFrom` says whose savings numbers are looked for: the lens's
+// own, as Totals does, or every savings account of the household.
+const allSavingsAccounts = Object.entries(config.accounts)
+  .filter(([, info]) => info.savings === true)
+  .map(([account]) => account);
+const savingsMonths = (key: string, numberedFrom: readonly string[] | null = null) => {
   const savingsAccounts = Object.entries(config.accounts)
     .filter(([account, info]) => info.savings === true && setOf(key).accounts.includes(account))
     .map(([account]) => account);
-  const numbers = new Set(savingsAccounts.map((account) => accountNumbers[account]));
+  const numbers = new Set(
+    (numberedFrom ?? savingsAccounts).map((account) => accountNumbers[account]),
+  );
   const categorised = categoriseAll(
     transactionsOf(key),
     rulesOf(key),
@@ -564,7 +571,31 @@ test("what Mila pays into the joint savings is between lenses, not moved to her 
       jointSavingsNumbers.has(item.counterparty_account),
   );
   assert.ok(toJoint.length > 0, "Mila pays nothing into the joint savings");
-  const { counted } = savingsMonths("mila");
-  assert.ok(counted.size > 0);
+  const categorised = categoriseAll(
+    mila,
+    rulesOf("mila"),
+    [],
+    categories.categories,
+    ownNumbers(setOf("mila").accounts, accountNumbers),
+    tripsOf("mila"),
+  );
+  // The joint savings are not an account of her lens, so categorising leaves them not own,
+  // and the rule's first test excludes them even when every savings account is looked for.
+  for (const item of toJoint) {
+    assert.equal(categorised.get(identityOf(item))?.own, false, "a joint payment is own");
+  }
+  const { counted, into } = savingsMonths("mila", allSavingsAccounts);
   for (const item of toJoint) assert.equal(counted.has(identityOf(item)), false);
+  // Her sweeps into her own savings are own, and still counted.
+  const sweeps = mila.filter(
+    (item) =>
+      item.amount < 0 &&
+      categorised.get(identityOf(item))?.own === true &&
+      ["bnka-personal-savings", "bnkb-personal-savings"].some(
+        (account) => item.counterparty_account === accountNumbers[account],
+      ),
+  );
+  assert.ok(sweeps.length > 0, "no sweep into her savings");
+  for (const item of sweeps) assert.ok(counted.has(identityOf(item)));
+  assert.ok(into.size > 0);
 });
