@@ -96,6 +96,8 @@ export type Reading = {
   shared: SharedWith[];
   // It takes none, and everything it matches is between own accounts: it can be deleted.
   ownOnly: boolean;
+  // It takes none, and a trip took everything it matches.
+  tripOnly: boolean;
   // The title of the earlier rule that catches everything this one matches, unless an overlap
   // already says so.
   shadowedBy: string | null;
@@ -143,6 +145,7 @@ export const readingOf = (rule: Rule, lens: ReadingLens): Reading => {
     byHand: counts.byHand,
     shared,
     ownOnly: counts.ownOnly,
+    tripOnly: counts.tripOnly,
     shadowedBy:
       shadowedBy === null || shared.some((s) => s.other === shadowedBy)
         ? null

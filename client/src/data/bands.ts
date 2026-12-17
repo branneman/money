@@ -10,6 +10,11 @@ export type Tab = "between-us" | "common" | "date-ranges";
 // As shown, which is the order the rules are checked in.
 export const TABS: readonly Tab[] = ["between-us", "common", "date-ranges"];
 
+// The tabs the screen offers: Date ranges only while the set still has a dated rule. A new rule
+// cannot be dated (trips took that over), so the tab goes once the last one is moved or deleted.
+export const tabsShown = (counts: Readonly<Record<Tab, number>>): Tab[] =>
+  TABS.filter((tab) => tab !== "date-ranges" || counts["date-ranges"] > 0);
+
 // The order the list is stored in: a Date range acts on top of the rest, so it comes first.
 const STORED: readonly Tab[] = ["date-ranges", "between-us", "common"];
 

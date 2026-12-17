@@ -439,9 +439,41 @@ export const rulesCopy = {
       "Money between our lenses: contributions, loans, and between the two of us. Checked first: what is built in, then these, in this order.",
     common: "Checked after Between us. Each should take transactions no other rule here matches.",
     "date-ranges":
-      "Checked last. On their days, each takes over the categories it names, or everything when it names none.",
+      "Left from before trips, which are checked first. On their days, each takes over the categories it names, or everything when it names none.",
   },
   tabsBetween: "›",
+  // Under the tabs, while the set has no date range left: where they went.
+  tripsFirst: "Trips are checked before these:",
+  seeTrips: "see Trips",
+  // Date ranges are now trips; the line on Rules while the set still has some, and its sheet.
+  moveLine: (n: string) => `${n} date ranges are not trips yet`,
+  moveLineOne: "1 date range is not a trip yet",
+  moveKey: "Move them to Trips",
+  moveTitle: "Move date ranges to Trips",
+  moveHelp:
+    "Each date range becomes a trip with the same days, category and what it takes over, and the rule is removed. The trips are saved first, then the rules.",
+  moveWillBecome: "These become trips:",
+  moveTakesEverything: "takes everything on its days",
+  moveRefused: "These stay as they are:",
+  moveRefusal: {
+    overlaps: "its days overlap another date range or a trip",
+    "no-end": "it has no end date",
+    "no-start": "it has no start date",
+  },
+  moveNotKept: (conditions: string) => `A trip cannot keep: ${conditions}`,
+  moveSave: "Move to Trips",
+  moveAgain: "Move again",
+  moveNothing: "Nothing here can be moved.",
+  moveOnlyRules: "The trips are already there. Only these rules are removed:",
+  moveDone: (trips: number, transactions: number) =>
+    `Moved ${formatCount(trips)} ${trips === 1 ? "trip" : "trips"}. ${
+      transactions === 0
+        ? "No transaction changed category."
+        : transactions === 1
+          ? "1 transaction changed category."
+          : `${formatCount(transactions)} transactions changed category.`
+    }`,
+  moveRulesLeft: "The trips are saved, but their rules are still here. Move them again to finish.",
   emptyTab: "No rules here yet.",
   // Common's search and sort.
   search: "Search names, conditions and categories",
@@ -468,6 +500,7 @@ export const rulesCopy = {
   shadowed: (other: string) =>
     `Takes none: ${other} comes first and catches everything this one matches.`,
   ownOnly: "Takes none: everything it matches is between own accounts.",
+  tripOnly: "Takes none: a trip takes everything it matches.",
   uncategorised: (n: number) =>
     n === 1
       ? "1 transaction is uncategorised."
@@ -509,9 +542,8 @@ export const rulesCopy = {
   editingIn: (tab: string) => `${tab} · editing`,
   movesTo: (tab: string) => `Moves to ${tab}`,
   goesIn: (tab: string) => `Goes in ${tab}`,
-  // A new rule added from Between us or Date ranges, before it has what puts it there.
+  // A new rule added from Between us, before it has what puts it there.
   goesInUntilTicked: (tab: string) => `Goes in ${tab} until a household account is ticked`,
-  goesInUntilDated: (tab: string) => `Goes in ${tab} until it has a date`,
   newTitle: "A new rule",
   addCondition: "Add a condition",
   // What "Add a condition" offers, each by name.

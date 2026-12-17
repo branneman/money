@@ -55,31 +55,31 @@ test("a rule the fields cannot hold opens with no form, to be read and deleted",
 });
 
 test("a new rule is shaped for the open tab", () => {
-  const trip = newEditing("date-ranges", categories, "r-new");
-  assert.equal(trip.id, "r-new");
-  assert.equal(trip.base, null);
-  assert.deepEqual(trip.shown, ["dates", "takesFrom"]);
-  assert.deepEqual(trip.form?.takesFrom, ["c-food", "uncategorised"]);
-  assert.deepEqual(newEditing("common", categories, "r-new").shown, ["counterparty"]);
+  const common = newEditing("common", "r-new");
+  assert.equal(common.id, "r-new");
+  assert.equal(common.base, null);
+  assert.deepEqual(common.shown, ["counterparty"]);
+  assert.deepEqual(newEditing("between-us", "r-new").shown, ["counterpartyAccounts"]);
 });
 
 test("Add a condition offers the rest, and what it takes over only once dated", () => {
-  const editing = newEditing("common", categories, "r-new");
+  const editing = newEditing("common", "r-new");
   assert.deepEqual(addable(editing), [
     "description",
     "direction",
     "counterpartyAccounts",
     "accounts",
     "amount",
-    "dates",
   ]);
+  // A date is never offered, so no new rule is dated; a stored dated rule keeps its own.
   const dated = { ...editing, form: { ...emptyForm(), dateFrom: "2025-07-12" } };
   assert.ok(addable(dated).includes("takesFrom"));
+  assert.ok(!addable(dated).includes("dates"));
   assert.deepEqual(addable({ ...editing, form: null }), []);
 });
 
 test("an added condition takes its place in the editor's order", () => {
-  const editing = newEditing("common", categories, "r-new");
+  const editing = newEditing("common", "r-new");
   const added = withCondition(
     withCondition(editing, "amount", categories),
     "direction",
@@ -92,7 +92,7 @@ test("an added condition takes its place in the editor's order", () => {
 test("what it takes over starts with the day-to-day categories and uncategorised ticked", () => {
   const editing = withCondition(
     {
-      ...newEditing("common", categories, "r-new"),
+      ...newEditing("common", "r-new"),
       form: { ...emptyForm(), dateTo: "2025-07-20" },
     },
     "takesFrom",
@@ -138,7 +138,7 @@ test("the edit made is an add or a replace, with a place only when one was chose
     checked: 0,
   });
   const shop = rule("r-new", { counterparty_contains: ["shop"] });
-  const adding = { ...newEditing("common", categories, "r-new"), checked: 0 };
+  const adding = { ...newEditing("common", "r-new"), checked: 0 };
   assert.deepEqual(ruleEditOf(adding, shop, rules, HOUSEHOLD), { kind: "add", rule: shop });
 });
 
@@ -160,10 +160,7 @@ test("the edit's place says the tab, and follows the fields to another", () => {
 });
 
 test("a new rule says the tab it goes in, and why it is Common until it has what it needs", () => {
-  const trip = newEditing("date-ranges", categories, "r-new");
-  assert.equal(placeLine(trip, "common", HOUSEHOLD), "Goes in Common until it has a date");
-  assert.equal(placeLine(trip, "date-ranges", HOUSEHOLD), "Goes in Date ranges");
-  const ours = newEditing("between-us", categories, "r-new");
+  const ours = newEditing("between-us", "r-new");
   assert.equal(
     placeLine(ours, "common", HOUSEHOLD),
     "Goes in Common until a household account is ticked",
@@ -171,9 +168,8 @@ test("a new rule says the tab it goes in, and why it is Common until it has what
   assert.equal(placeLine(ours, "between-us", HOUSEHOLD), "Goes in Between us");
   // Fields that put it in another tab still say that tab plainly.
   assert.equal(placeLine(ours, "date-ranges", HOUSEHOLD), "Goes in Date ranges");
-  assert.equal(placeLine(trip, "between-us", HOUSEHOLD), "Goes in Between us");
   // A rule added from Common is simply there.
-  const shop = newEditing("common", categories, "r-new");
+  const shop = newEditing("common", "r-new");
   assert.equal(placeLine(shop, "common", HOUSEHOLD), "Goes in Common");
 });
 
@@ -184,7 +180,7 @@ test("a deletion begins as the edit does, but at the preview of the deletion", (
 
 test("one of the lens's own accounts typed among the others is a problem once the field is left", () => {
   const own = ownNumbers(["bnka-mila"], { "bnka-mila": "NL00BNKA0000000011" });
-  const begun = newEditing("between-us", categories, "r-new");
+  const begun = newEditing("between-us", "r-new");
   if (begun.form === null) throw new Error("no form");
   const typed = { ...begun, form: { ...begun.form, counterpartyOthers: "bnka-mila, bnka-tom" } };
   const madeOf = (editing: EditState) =>
@@ -207,4 +203,15 @@ test("one of the lens's own accounts typed among the others is a problem once th
   const all = shownProblems(tried, madeOf(tried));
   assert.equal(all.counterpartyAccounts, rulesCopy.problems.ownAccounts);
   assert.equal(all.category, rulesCopy.problems.category);
+});
+
+test("a stored dated rule opens with its dates editable", () => {
+  const stored = rule("r-1", {
+    date_from: "2025-07-12",
+    date_to: "2025-07-20",
+    takes_from: ["c-food"],
+  });
+  const editing = editingOf(stored, HOUSEHOLD);
+  assert.deepEqual(editing.shown, ["dates", "takesFrom"]);
+  assert.equal(editing.form?.dateFrom, "2025-07-12");
 });

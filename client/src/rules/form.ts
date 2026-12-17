@@ -6,7 +6,7 @@
 // shared validation refuses comes back as plain words per field, so an invalid rule is never
 // sent.
 import { parseRules, plainIban } from "@money/shared";
-import type { Category, Match, OwnNumbers, Rule } from "@money/shared";
+import type { Match, OwnNumbers, Rule } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
 import { formatAmount } from "../format.ts";
 import { parseAmountText } from "../transactions/filters.ts";
@@ -14,7 +14,6 @@ import { tabOf } from "../data/bands.ts";
 import type { Tab } from "../data/bands.ts";
 import { householdAccountByKey, householdAccountOf } from "../household.ts";
 import type { Household, HouseholdAccount } from "../household.ts";
-import { defaultTakesFrom } from "./takes-from.ts";
 import { CONDITION_ORDER } from "./conditions.ts";
 import type { Condition } from "./conditions.ts";
 
@@ -386,22 +385,16 @@ export const conditionsShown = (form: RuleForm): Condition[] => {
   return CONDITION_ORDER.filter((condition) => holds[condition]);
 };
 
-// A new rule on a tab starts with the one condition that tab is about, and a Date range with
-// the categories it takes from by default.
-export const shapedFor = (
-  tab: Tab,
-  categories: readonly Category[],
-): { form: RuleForm; shown: Condition[] } => {
+// The tabs a new rule can be added from: a new rule is never dated, so never a Date range.
+export type NewRuleTab = Exclude<Tab, "date-ranges">;
+
+// A new rule on a tab starts with the one condition that tab is about.
+export const shapedFor = (tab: NewRuleTab): { form: RuleForm; shown: Condition[] } => {
   switch (tab) {
     case "between-us":
       return { form: emptyForm(), shown: ["counterpartyAccounts"] };
     case "common":
       return { form: emptyForm(), shown: ["counterparty"] };
-    case "date-ranges":
-      return {
-        form: { ...emptyForm(), takesFrom: defaultTakesFrom(categories) },
-        shown: ["dates", "takesFrom"],
-      };
   }
 };
 

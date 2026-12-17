@@ -15,7 +15,7 @@ import type { Notice } from "../transactions/use-change-save.ts";
 import { CONDITION_ORDER } from "./conditions.ts";
 import type { Condition } from "./conditions.ts";
 import { conditionsShown, formOf, formTab, othersTicked, shapedFor } from "./form.ts";
-import type { Made, Problems, RuleForm } from "./form.ts";
+import type { Made, NewRuleTab, Problems, RuleForm } from "./form.ts";
 import { rulesOfTab } from "./lists.ts";
 
 export type EditState = {
@@ -43,7 +43,7 @@ export type EditState = {
   again: boolean;
   // For a new rule, the tab it was shaped for, the one open when "Add a rule" was pressed;
   // null for a rule that was there.
-  shapedFor: Tab | null;
+  shapedFor: NewRuleTab | null;
 };
 
 const begun = {
@@ -74,8 +74,8 @@ export const deletingOf = (rule: Rule, household: Household): EditState => ({
 });
 
 // A new rule, shaped for the tab that was open when "Add a rule" was pressed.
-export const newEditing = (tab: Tab, categories: readonly Category[], id: string): EditState => {
-  const { form, shown } = shapedFor(tab, categories);
+export const newEditing = (tab: NewRuleTab, id: string): EditState => {
+  const { form, shown } = shapedFor(tab);
   return { ...begun, id, base: null, form, shown, shapedFor: tab };
 };
 
@@ -101,13 +101,17 @@ export const shownProblems = (editing: EditState, made: Made | null): Problems =
 
 const dated = (form: RuleForm): boolean => form.dateFrom !== "" || form.dateTo !== "";
 
-// What "Add a condition" offers: every condition without a field, and the categories it takes
-// over only once the rule is dated, since only a dated rule takes over.
+// What "Add a condition" offers: every condition without a field, except dates, which a rule
+// can no longer be given (trips hold them), and the categories it takes over only once the rule
+// is dated, since only a dated rule takes over.
 export const addable = (editing: EditState): Condition[] => {
   const { form, shown } = editing;
   if (form === null) return [];
   return CONDITION_ORDER.filter(
-    (condition) => !shown.includes(condition) && (condition !== "takesFrom" || dated(form)),
+    (condition) =>
+      !shown.includes(condition) &&
+      condition !== "dates" &&
+      (condition !== "takesFrom" || dated(form)),
   );
 };
 
@@ -186,8 +190,7 @@ export const editTab = (editing: EditState, household: Household): Tab => {
 
 // The line above the edit's title: the rule's tab while the fields keep it there, the tab it
 // moves to once they do not, and for a new rule the tab it goes in. A new rule shaped for
-// Between us or Date ranges goes in Common until it has a household account ticked or a date,
-// and says why, so the header is true from the first moment and the tab it was added from
+// Between us goes in Common until it has a household account ticked, and says why, so the header is true from the first moment and the tab it was added from
 // does not seem to have been ignored. Named apart from the router's `placeOf`, which reads an
 // address.
 export const placeLine = (editing: EditState, tab: Tab, household: Household): string => {
@@ -195,7 +198,6 @@ export const placeLine = (editing: EditState, tab: Tab, household: Household): s
   const words = rulesCopy.tabs[tab];
   if (base === null) {
     if (tab === "common" && shapedFor === "between-us") return rulesCopy.goesInUntilTicked(words);
-    if (tab === "common" && shapedFor === "date-ranges") return rulesCopy.goesInUntilDated(words);
     return rulesCopy.goesIn(words);
   }
   return tabOf(base, household) === tab ? rulesCopy.editingIn(words) : rulesCopy.movesTo(words);

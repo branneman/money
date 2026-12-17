@@ -41,9 +41,9 @@ test("takes, byHand and shadowedBy", () => {
     row("d", "other", { own: false, category: null, why: { kind: "none" } }),
   ];
   assert.deepEqual(ruleStats(rules, rows, cats, []), [
-    { id: "r-1", takes: 1, byHand: 1, ownOnly: false, shadowedBy: null },
-    { id: "r-2", takes: 0, byHand: 0, ownOnly: false, shadowedBy: "r-1" },
-    { id: "r-3", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
+    { id: "r-1", takes: 1, byHand: 1, ownOnly: false, tripOnly: false, shadowedBy: null },
+    { id: "r-2", takes: 0, byHand: 0, ownOnly: false, tripOnly: false, shadowedBy: "r-1" },
+    { id: "r-3", takes: 1, byHand: 0, ownOnly: false, tripOnly: false, shadowedBy: null },
   ]);
 });
 
@@ -86,8 +86,8 @@ test("a dated takes_from rule above an ordinary rule", () => {
     row("b", "bar", { own: false, category: null, why: { kind: "none" } }),
   ];
   assert.deepEqual(ruleStats(rules, rows, cats, []), [
-    { id: "r-d", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
-    { id: "r-1", takes: 0, byHand: 0, ownOnly: false, shadowedBy: "r-d" },
+    { id: "r-d", takes: 1, byHand: 0, ownOnly: false, tripOnly: false, shadowedBy: null },
+    { id: "r-1", takes: 0, byHand: 0, ownOnly: false, tripOnly: false, shadowedBy: "r-d" },
   ]);
 });
 
@@ -111,15 +111,15 @@ const toSavings = (id: string, category = "c-1"): Rule => ({
 test("a rule that matches only transfers between own accounts takes none, and says so", () => {
   const rows = [transfer("a", SAVINGS), transfer("b", SAVINGS)];
   assert.deepEqual(ruleStats([toSavings("r-1")], rows, cats, []), [
-    { id: "r-1", takes: 0, byHand: 0, ownOnly: true, shadowedBy: null },
+    { id: "r-1", takes: 0, byHand: 0, ownOnly: true, tripOnly: false, shadowedBy: null },
   ]);
 });
 
 test("below a rule that matches the same transfers, it is still only own, not shadowed", () => {
   const rows = [transfer("a", SAVINGS), transfer("b", SAVINGS)];
   assert.deepEqual(ruleStats([toSavings("r-1"), toSavings("r-2", "c-2")], rows, cats, []), [
-    { id: "r-1", takes: 0, byHand: 0, ownOnly: true, shadowedBy: null },
-    { id: "r-2", takes: 0, byHand: 0, ownOnly: true, shadowedBy: null },
+    { id: "r-1", takes: 0, byHand: 0, ownOnly: true, tripOnly: false, shadowedBy: null },
+    { id: "r-2", takes: 0, byHand: 0, ownOnly: true, tripOnly: false, shadowedBy: null },
   ]);
 });
 
@@ -127,7 +127,7 @@ test("a rule that matches a transfer between own accounts and another is not onl
   // The word matches the transfer to savings and a payment to someone else.
   const rows = [transfer("a", SAVINGS), row("b", "transfer", byRule("r-1", "c-1", 0))];
   assert.deepEqual(ruleStats([rule("r-1", "c-1", "transfer")], rows, cats, []), [
-    { id: "r-1", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
+    { id: "r-1", takes: 1, byHand: 0, ownOnly: false, tripOnly: false, shadowedBy: null },
   ]);
 });
 
@@ -140,7 +140,45 @@ test("a transfer between own accounts does not keep a rule from being shadowed",
   };
   const rows = [row("a", "shop", byRule("r-1", "c-1", 0)), transfer("b", SAVINGS)];
   assert.deepEqual(ruleStats([rule("r-1", "c-1", "shop"), shopOrSavings], rows, cats, []), [
-    { id: "r-1", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
-    { id: "r-2", takes: 0, byHand: 0, ownOnly: false, shadowedBy: "r-1" },
+    { id: "r-1", takes: 1, byHand: 0, ownOnly: false, tripOnly: false, shadowedBy: null },
+    { id: "r-2", takes: 0, byHand: 0, ownOnly: false, tripOnly: false, shadowedBy: "r-1" },
   ]);
+});
+
+const byTrip: Categorised = {
+  own: false,
+  category: "c-2",
+  why: { kind: "trip", tripId: "t-away0001", added: false, below: null },
+};
+const away = {
+  id: "t-away0001",
+  name: "Away",
+  from: "2025-07-01",
+  to: "2025-07-10",
+  category: "c-2",
+  takes_from: ["c-1"],
+  payments: [],
+};
+
+test("a rule whose matches a trip took says so, and is not shadowed by an earlier rule", () => {
+  const rules = [rule("r-1", "c-1", "shop"), rule("r-2", "c-2", "shop")];
+  const rows = [row("a", "shop", byTrip)];
+  assert.deepEqual(ruleStats(rules, rows, cats, [away]), [
+    { id: "r-1", takes: 0, byHand: 0, ownOnly: false, tripOnly: true, shadowedBy: null },
+    { id: "r-2", takes: 0, byHand: 0, ownOnly: false, tripOnly: true, shadowedBy: null },
+  ]);
+});
+
+test("rows a trip took are left out when an earlier rule is looked for", () => {
+  // r-1 takes the shop row; the bar row went to the trip, which r-1 does not match.
+  const two: Rule = {
+    id: "r-2",
+    category: "c-2",
+    match: { description_contains: ["shop", "bar"] },
+  };
+  const rules = [rule("r-1", "c-1", "shop"), two];
+  const rows = [row("a", "shop", byRule("r-1", "c-1", 0)), row("b", "bar", byTrip)];
+  const stats = ruleStats(rules, rows, cats, [away]);
+  assert.equal(stats[1]?.shadowedBy, "r-1");
+  assert.equal(stats[1]?.tripOnly, false);
 });

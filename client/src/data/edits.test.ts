@@ -94,6 +94,12 @@ test("rules: an edit of an unsorted list returns it in bands", () => {
 test("rules: an unknown id is null", () => {
   assert.equal(apply(banded, { kind: "replace", rule: rule("r-9") }), null);
   assert.equal(apply(banded, { kind: "remove", id: "r-9" }), null);
+  assert.equal(apply(banded, { kind: "remove-many", ids: ["d1", "r-9"] }), null);
+  assert.deepEqual(ids(apply(banded, { kind: "remove-many", ids: ["d1", "c1"] })), [
+    "b1",
+    "b2",
+    "c2",
+  ]);
 });
 
 test("rules: adding an id already there is null", () => {

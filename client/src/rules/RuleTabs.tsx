@@ -1,8 +1,8 @@
-// The three tabs, in the order the rules are checked, each with how many rules it holds, and
+// The tabs, Date ranges only while there is a dated rule, in the order the rules are checked, each with how many rules it holds, and
 // under them a line saying where the open tab's rules come in that order. When any Common rules
 // overlap, the Common key carries the signal: they need a hand.
 import { rulesCopy } from "../copy.ts";
-import { TABS } from "../data/bands.ts";
+import { tabsShown } from "../data/bands.ts";
 import type { Tab } from "../data/bands.ts";
 import { formatCount } from "../format.ts";
 import controls from "../ui/controls.module.css";
@@ -23,7 +23,7 @@ export function RuleTabs({
   return (
     <div className={styles.tabs}>
       <div role="group" aria-label={rulesCopy.tabsLabel} className={styles.tabKeys}>
-        {TABS.map((key, index) => {
+        {tabsShown(counts).map((key, index) => {
           const signal = key === "common" && overlapping > 0;
           // Each › goes with the key after it, so a row that wraps never ends on one.
           return (

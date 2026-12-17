@@ -462,19 +462,11 @@ test("the conditions shown are those with a value, in the editor's order", () =>
 });
 
 test("each tab shapes a new rule", () => {
-  const categories = [
-    { id: "c-groceries1", name: "Groceries", group: "day-to-day" },
-    { id: "c-rent00001", name: "Rent", group: "fixed" },
-  ] as unknown as Parameters<typeof shapedFor>[1];
-  assert.deepEqual(shapedFor("between-us", categories), {
+  assert.deepEqual(shapedFor("between-us"), {
     form: emptyForm(),
     shown: ["counterpartyAccounts"],
   });
-  assert.deepEqual(shapedFor("common", categories), { form: emptyForm(), shown: ["counterparty"] });
-  assert.deepEqual(shapedFor("date-ranges", categories), {
-    form: { ...emptyForm(), takesFrom: ["c-groceries1", "uncategorised"] },
-    shown: ["dates", "takesFrom"],
-  });
+  assert.deepEqual(shapedFor("common"), { form: emptyForm(), shown: ["counterparty"] });
 });
 
 test("owner groups put one owner before several", () => {

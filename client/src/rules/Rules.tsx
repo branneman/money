@@ -42,6 +42,8 @@ import type { EditState } from "./editing.ts";
 import { commonView, newestFirst, ruleRead, rulesOfTab } from "./lists.ts";
 import type { CommonLook, CommonSort } from "./lists.ts";
 import { commonOverlaps, overlapsOfRule } from "./overlaps.ts";
+import { MoveToTrips } from "./MoveToTrips.tsx";
+import { moveLine } from "./move-trips.ts";
 import { PutInOrder } from "./PutInOrder.tsx";
 import {
   afterSheet,
@@ -145,6 +147,9 @@ export function Rules(props: ScreenProps) {
   // Whether the sheet that puts an older list in order is open.
   const [ordering, setOrdering] = useState(false);
   const orderKey = useRef<HTMLButtonElement>(null);
+  // Whether the sheet that moves date ranges to trips is open.
+  const [moving, setMoving] = useState(false);
+  const moveKey = useRef<HTMLButtonElement>(null);
   // What opened the sheet, or the editor for a new rule, for focus to go back to.
   const opener = useRef<HTMLElement | null>(null);
   const panelHeading = useRef<HTMLHeadingElement>(null);
@@ -357,8 +362,8 @@ export function Rules(props: ScreenProps) {
     setNotice(null);
     setEditing(
       newEditing(
-        tab,
-        categories,
+        // A new rule is never dated, so one added from Date ranges is a Common rule.
+        tab === "date-ranges" ? "common" : tab,
         newId("r", (bytes) => crypto.getRandomValues(bytes)),
       ),
     );
@@ -478,6 +483,33 @@ export function Rules(props: ScreenProps) {
         <RuleTabs tab={tab} counts={counts} overlapping={overlaps.length} onTab={chooseTab} />
       </div>
 
+      {/* Date ranges are trips now: while the set has some, the line to move them, and when it
+          has none, where they went. While a rule is edited both are out of reach. */}
+      {resting ? null : counts["date-ranges"] > 0 ? (
+        <div className={styles.older}>
+          <p className={styles.line}>{moveLine(counts["date-ranges"])}</p>
+          <button
+            ref={moveKey}
+            type="button"
+            className={controls.button}
+            onClick={() => setMoving(true)}
+          >
+            {rulesCopy.moveKey}
+          </button>
+        </div>
+      ) : (
+        <p className={styles.hint}>
+          {rulesCopy.tripsFirst}{" "}
+          <button
+            type="button"
+            className={controls.button}
+            onClick={() => props.navigate({ screen: "trips" })}
+          >
+            {rulesCopy.seeTrips}
+          </button>
+        </p>
+      )}
+
       {/* Always on the page, so its words are heard when they arrive. */}
       <SaveStatus
         message={notice?.text ?? null}
@@ -543,6 +575,26 @@ export function Rules(props: ScreenProps) {
             setNotice(told(text));
           }}
           returnFocus={() => focusBack(orderKey.current)}
+        />
+      ) : null}
+
+      {moving ? (
+        <MoveToTrips
+          store={store}
+          lens={lens}
+          api={props.api}
+          csrf={props.csrf}
+          onStore={props.onStore}
+          household={household}
+          nameOf={nameOf}
+          wordsOf={wordsOf}
+          onClose={() => setMoving(false)}
+          onDone={(text) => {
+            setMoving(false);
+            setNotice(told(text));
+            if (tab === "date-ranges") replace({ screen: "rules", tab: "common", rule: null });
+          }}
+          returnFocus={() => focusBack(moveKey.current)}
         />
       ) : null}
 

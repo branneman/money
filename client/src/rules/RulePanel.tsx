@@ -196,6 +196,7 @@ function RuleBody({
           />
         ))}
         {reading.ownOnly ? <p className={styles.problem}>{rulesCopy.ownOnly}</p> : null}
+        {reading.tripOnly ? <p className={styles.problem}>{rulesCopy.tripOnly}</p> : null}
         {onDelete === null ? null : (
           <p className={styles.line}>
             <button type="button" className={controls.button} onClick={onDelete}>

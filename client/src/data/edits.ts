@@ -19,6 +19,8 @@ export type RuleEdit =
   | { kind: "add"; rule: Rule; checked?: number }
   | { kind: "replace"; rule: Rule; checked?: number }
   | { kind: "remove"; id: string }
+  // Rules taken out together, as when date ranges move to trips.
+  | { kind: "remove-many"; ids: string[] }
   // The list as it is, in bands: the one step that puts an older order right.
   | { kind: "order" };
 
@@ -70,6 +72,13 @@ export const applyRuleEdit = (
     }
     case "order":
       return inBands(rules, household);
+    case "remove-many":
+      return edit.ids.every((id) => rules.some((r) => r.id === id))
+        ? inBands(
+            rules.filter((r) => !edit.ids.includes(r.id)),
+            household,
+          )
+        : null;
     case "remove":
       return rules.some((r) => r.id === edit.id)
         ? inBands(

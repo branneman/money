@@ -45,6 +45,7 @@ const counts = (id: string, takes: number, shadowedBy: string | null = null): Ru
   takes,
   byHand: 0,
   ownOnly: false,
+  tripOnly: false,
   shadowedBy,
 });
 

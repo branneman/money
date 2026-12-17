@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Rule } from "@money/shared";
 
 import { householdOf } from "../household.ts";
-import { inBandOrder, inBands, rulesMovedUp, tabOf } from "./bands.ts";
+import { inBandOrder, inBands, rulesMovedUp, tabOf, tabsShown } from "./bands.ts";
 
 const household = householdOf({
   lenses: [{ key: "mila", members: ["mila"], accounts: ["bnka-personal"] }],
@@ -89,4 +89,14 @@ test("a Common rule never appears, and a list in bands gives nothing", () => {
     false,
   );
   assert.deepEqual(movedIds([]), []);
+});
+
+test("the Date ranges tab shows only while the set has a dated rule", () => {
+  const counts = { "between-us": 0, common: 2, "date-ranges": 0 };
+  assert.deepEqual(tabsShown(counts), ["between-us", "common"]);
+  assert.deepEqual(tabsShown({ ...counts, "date-ranges": 1 }), [
+    "between-us",
+    "common",
+    "date-ranges",
+  ]);
 });
