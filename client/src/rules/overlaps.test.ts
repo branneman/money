@@ -51,6 +51,7 @@ const storeWith = (rules: Rule[], transactions: Transaction[] = [tx("1")]) => {
     rules: { mila: { version: 1, rules } },
     overrides: {},
     oneOffs: {},
+    trips: {},
     accountNumbers: { "bnka-personal": "NL00BNKA0000000001", "bnka-savings": SAVINGS },
     otherAccounts: {},
     preferences: { version: 0, defaultAccounts: {} },

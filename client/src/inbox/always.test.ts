@@ -56,6 +56,7 @@ const dataWith = (rules: Rule[]): Data => ({
   rules: { ana: { version: 3, rules } },
   overrides: {},
   oneOffs: {},
+  trips: {},
   accountNumbers: {},
   otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },

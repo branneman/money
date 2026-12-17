@@ -35,6 +35,7 @@ type Data = {
   rules: Record<string, unknown>;
   overrides: Record<string, unknown>;
   oneOffs: Record<string, unknown>;
+  trips: Record<string, unknown>;
   accountNumbers: Record<string, string>;
   otherAccounts: Record<string, { owners: string[]; number: string }>;
 };
@@ -179,6 +180,15 @@ describe("lenses", { concurrency: true }, () => {
     });
   });
 
+  test("an unreadable trips document makes that person's data 503 and no one else's", async () => {
+    await withWorld(async (world) => {
+      await mkdir(join(world.appDataDir, "trips"));
+      await writeFile(join(world.appDataDir, "trips", "ana.json"), "{ not json");
+      assert.equal((await get(world, await loggedIn(world, "ana"), "/api/data")).status, 503);
+      assert.equal((await get(world, await loggedIn(world, "ben"), "/api/data")).status, 200);
+    });
+  });
+
   test("what ana wrote in her own set is nowhere in ben's data, and bad categories are 503", async () => {
     await withWorld(async (world) => {
       const ana = await loggedIn(world, "ana");
@@ -229,13 +239,28 @@ describe("lenses", { concurrency: true }, () => {
         ],
         clear: [],
       });
+      await write("POST", "/api/trips/ana", {
+        version: 0,
+        put: [
+          {
+            id: "t-zqleak01",
+            name: "Zqleaktrip",
+            from: "2026-01-01",
+            to: "2026-01-05",
+            category: "c-aaaaaaaa",
+            takes_from: [],
+            payments: [],
+          },
+        ],
+        remove: [],
+      });
       const own = (await get(world, ana, "/api/data")).body;
       assert.ok(own.includes("r-zqleak01") && own.includes("zqleakphrase"));
-      assert.ok(own.includes("zqleaknote"));
+      assert.ok(own.includes("zqleaknote") && own.includes("Zqleaktrip"));
       const ben = await loggedIn(world, "ben");
       const body = (await get(world, ben, "/api/data")).body;
       // The account's own key is not planted: ben may name it, as `otherAccounts` shows.
-      for (const planted of ["r-zqleak01", "zqleakphrase", "solo-1", "zqleaknote"]) {
+      for (const planted of ["r-zqleak01", "zqleakphrase", "solo-1", "zqleaknote", "Zqleaktrip"]) {
         assert.equal(body.includes(planted), false, planted);
       }
       await writeFile(join(world.appDataDir, "categories.json"), "{ not json");

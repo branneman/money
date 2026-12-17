@@ -54,6 +54,7 @@ const dataWith = (transactions: Transaction[], accounts: Record<string, string>)
   rules: { mila: { version: 1, rules: [shop] } },
   overrides: {},
   oneOffs: {},
+  trips: {},
   accountNumbers: accounts,
   otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },

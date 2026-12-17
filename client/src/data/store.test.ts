@@ -65,6 +65,7 @@ const data: Data = {
   },
   overrides: {},
   oneOffs: {},
+  trips: {},
   accountNumbers: {},
   otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },

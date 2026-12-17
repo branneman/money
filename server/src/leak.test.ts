@@ -35,6 +35,7 @@ const BURST = "zq-burst-";
 const NO_SECRET = "the session secret is missing or invalid. Run: money rotate-session-secret";
 const USAGE = "usage: serve | hash-password | rotate-session-secret";
 const NOTE = "Zqnote lawnmower 6613";
+const TRIP_NAME = "Zqtrip glamping 2904";
 const WRONG_CSRF = "zq-csrf-wrong-6620";
 const SOLO = "bnka-zqsolo";
 const SHARED = "bnka-zqshared";
@@ -308,6 +309,45 @@ test("nothing a person typed, no session and nothing the archive holds is printe
     });
     assert.equal(marked.status, 200);
 
+    // Saving a trip in that set, with a name and a payment: the name is typed text.
+    const category = await world.request("PUT", "/api/categories", {
+      headers: {
+        Origin: world.url,
+        "Content-Type": "application/json",
+        Cookie: ben,
+        "X-CSRF-Token": benToken,
+      },
+      body: JSON.stringify({
+        version: 0,
+        categories: [{ id: "c-zqleak01", name: "Zqcat", description: "", group: "day-to-day" }],
+      }),
+    });
+    assert.equal(category.status, 200);
+    const trip = await world.request("POST", `/api/trips/${ANA.key}+${BEN.key}`, {
+      headers: {
+        Origin: world.url,
+        "Content-Type": "application/json",
+        Cookie: ben,
+        "X-CSRF-Token": benToken,
+      },
+      body: JSON.stringify({
+        version: 0,
+        put: [
+          {
+            id: "t-zqleak01",
+            name: TRIP_NAME,
+            from: "2026-02-01",
+            to: "2026-02-08",
+            category: "c-zqleak01",
+            takes_from: [],
+            payments: [{ account: SHARED, source: "api", id: "zq-ref-2" }],
+          },
+        ],
+        remove: [],
+      }),
+    });
+    assert.equal(trip.status, 200);
+
     // A cookie that was tampered with, and one that is nothing like a cookie.
     const [name, value] = ana.split("=");
     const tampered = `${name}=${value.slice(0, -2)}${value.endsWith("AA") ? "BB" : "AA"}`;
@@ -373,6 +413,7 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       "request method=GET route=/api/data status=500",
       "request method=PUT route=/api/rules/:set status=404",
       "request method=POST route=/api/one-offs/:set status=200",
+      "request method=POST route=/api/trips/:set status=200",
       "request method=POST route=/api/logout status=403",
       "request method=POST route=/api/logout status=204",
       "request method=GET route=/health status=503",
@@ -387,6 +428,7 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       ["the path of a malformed request", "zq-leaked-path"],
       ["the header of a malformed request", "Zq Bad Header"],
       ["the note of a one-off", NOTE],
+      ["the name of a trip", TRIP_NAME],
     ]);
   } finally {
     await world.close();

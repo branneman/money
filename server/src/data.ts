@@ -30,6 +30,7 @@ export const data = (context: Context): Promise<Reply> =>
     const rules = await Promise.all(lenses.map((lens) => deps.appData.rules(lens.key)));
     const overrides = await Promise.all(lenses.map((lens) => deps.appData.overrides(lens.key)));
     const oneOffs = await Promise.all(lenses.map((lens) => deps.appData.oneOffs(lens.key)));
+    const trips = await Promise.all(lenses.map((lens) => deps.appData.trips(lens.key)));
     const documents = <T>(reads: Read<T>[]): T[] | null => {
       const found = reads.flatMap((read) => (read.state === "ok" ? [read.document] : []));
       return found.length === reads.length ? found : null;
@@ -37,12 +38,14 @@ export const data = (context: Context): Promise<Reply> =>
     const ruleDocs = documents(rules);
     const overrideDocs = documents(overrides);
     const oneOffDocs = documents(oneOffs);
+    const tripDocs = documents(trips);
     const preferences = await deps.appData.preferences(person.key);
     if (
       categories.state !== "ok" ||
       ruleDocs === null ||
       overrideDocs === null ||
       oneOffDocs === null ||
+      tripDocs === null ||
       preferences.state !== "ok"
     ) {
       return UNAVAILABLE;
@@ -60,6 +63,7 @@ export const data = (context: Context): Promise<Reply> =>
         rules: keyed(ruleDocs),
         overrides: keyed(overrideDocs),
         oneOffs: keyed(oneOffDocs),
+        trips: keyed(tripDocs),
         accountNumbers,
         // The key, owners and number of each account of a person they share a set with, outside
         // their own sets, whose number they have already seen, so a payment to or from it can be

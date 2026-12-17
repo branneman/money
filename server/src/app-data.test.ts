@@ -117,6 +117,21 @@ test("one-offs/ is created on the first save, private, and a missing file is emp
   });
 });
 
+test("trips/ is created on the first save, private, and a missing file is empty", async () => {
+  await world(async (dir, lines, store) => {
+    assert.deepEqual(await store.trips("ana"), {
+      state: "ok",
+      document: { version: 0, trips: [] },
+    });
+    const saved = await store.save("trips", "ana", 0, (c) => c);
+    assert.equal(saved.outcome, "saved");
+    assert.equal(saved.outcome === "saved" && saved.document.version, 1);
+    assert.equal((await stat(join(dir, "trips"))).mode & 0o777, 0o700);
+    assert.equal((await stat(join(dir, "trips", "ana.json"))).mode & 0o777, 0o600);
+    assert.ok(lines.includes("document kind=trips outcome=saved version=1"));
+  });
+});
+
 test("an invalid next writes nothing and logs invalid", async () => {
   await world(async (dir, lines, store) => {
     const result = await store.save("categories", null, 0, () => ({ problems: ["bad"] }));

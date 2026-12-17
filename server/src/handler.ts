@@ -12,6 +12,7 @@ import type { AppData } from "./app-data.ts";
 import { data } from "./data.ts";
 import {
   postOneOffs,
+  postTrips,
   postOverrides,
   putCategories,
   putPreferences,
@@ -155,6 +156,14 @@ const routeOf = (url: string): Route => {
       pattern: "/api/one-offs/:set",
       method: "POST",
       run: (context) => postOneOffs(context, oneOffsOf),
+    };
+  }
+  const tripsOf = setRoute("/api/trips/");
+  if (tripsOf !== null) {
+    return {
+      pattern: "/api/trips/:set",
+      method: "POST",
+      run: (context) => postTrips(context, tripsOf),
     };
   }
   // Never the client's index.html: an API path that does not exist says so.

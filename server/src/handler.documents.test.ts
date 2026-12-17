@@ -80,6 +80,7 @@ const dataOf = async (who: Who) => {
         one_offs: { by: string; at: string; note?: string; transaction: { id: string } }[];
       }
     >;
+    trips: Record<string, { version: number; trips: { id: string; from: string }[] }>;
   };
 };
 
@@ -311,6 +312,152 @@ describe("saving documents", { concurrency: true }, () => {
         version: 0,
         set: [],
         clear: [ref("bnka-solo", "solo-1")],
+      });
+      assert.equal(response.status, 503);
+      assert.equal(await readFile(path, "utf8"), "{ not json");
+    });
+  });
+
+  const trip = (id: string, from: string, to: string, payments: object[] = []) => ({
+    id,
+    name: "Zqtripname",
+    from,
+    to,
+    category: "c-aaaaaaaa",
+    takes_from: [],
+    payments,
+  });
+
+  test("a trip is saved sorted newest first, and the data carries it for its set only", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const ben = await signIn(world, "ben");
+      const saved = await send(ben, "POST", "/api/trips/ana+ben", {
+        version: 0,
+        put: [
+          trip("t-aaaaaaaa", "2026-01-01", "2026-01-10"),
+          trip("t-bbbbbbbb", "2026-06-01", "2026-06-10", [ref("bnka-shared", "shared-1")]),
+        ],
+        remove: [],
+      });
+      assert.equal(saved.status, 200);
+      const document = JSON.parse(saved.body) as { version: number; trips: { id: string }[] };
+      assert.equal(document.version, 1);
+      assert.deepEqual(
+        document.trips.map((t) => t.id),
+        ["t-bbbbbbbb", "t-aaaaaaaa"],
+      );
+      assert.equal((await dataOf(ana)).trips["ana+ben"].version, 1);
+      assert.equal((await dataOf(ana)).trips.ana.version, 0);
+      const removed = await send(ana, "POST", "/api/trips/ana+ben", {
+        version: 1,
+        put: [],
+        remove: ["t-aaaaaaaa"],
+      });
+      assert.equal(removed.status, 200);
+      assert.equal((await dataOf(ben)).trips["ana+ben"].trips.length, 1);
+    });
+  });
+
+  test("a trip change that is empty, overlaps, names a foreign account or is stale is refused", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const first = await send(ana, "POST", "/api/trips/ana+ben", {
+        version: 0,
+        put: [trip("t-aaaaaaaa", "2026-01-01", "2026-01-10")],
+        remove: [],
+      });
+      assert.equal(first.status, 200);
+      const overlap = await send(ana, "POST", "/api/trips/ana+ben", {
+        version: 1,
+        put: [trip("t-bbbbbbbb", "2026-01-10", "2026-01-12")],
+        remove: [],
+      });
+      assert.equal(overlap.status, 400);
+      const empty = await send(ana, "POST", "/api/trips/ana+ben", {
+        version: 1,
+        put: [],
+        remove: [],
+      });
+      assert.equal(empty.status, 400);
+      const foreign = await send(ana, "POST", "/api/trips/ana+ben", {
+        version: 1,
+        put: [trip("t-cccccccc", "2026-03-01", "2026-03-02", [ref("bnka-solo", "solo-1")])],
+        remove: [],
+      });
+      assert.equal(foreign.status, 400);
+      const unknown = await send(ana, "POST", "/api/trips/ana+ben", {
+        version: 1,
+        put: [],
+        remove: ["t-dddddddd"],
+      });
+      assert.equal(unknown.status, 400);
+      const stale = await send(ana, "POST", "/api/trips/ana+ben", {
+        version: 0,
+        put: [trip("t-eeeeeeee", "2026-05-01", "2026-05-02")],
+        remove: [],
+      });
+      assert.equal(stale.status, 409);
+      const current = (JSON.parse(stale.body) as { current: { version: number } }).current;
+      assert.equal(current.version, 1);
+      assert.equal((await send(ana, "POST", "/api/trips/ana+ben", "{", {})).status, 400);
+      assert.equal((await send(ana, "POST", "/api/trips/zed", empty)).status, 404);
+      assert.deepEqual(
+        world.output.filter((line) => line.includes("document kind=trips")),
+        [
+          "document kind=trips outcome=saved version=1",
+          "document kind=trips outcome=invalid version=1",
+          "document kind=trips outcome=invalid version=1",
+          "document kind=trips outcome=invalid version=1",
+          "document kind=trips outcome=invalid version=1",
+          "document kind=trips outcome=stale version=1",
+        ],
+      );
+      assert.ok(!world.output.join("\n").includes("Zqtripname"));
+    });
+  });
+
+  test("a trip save is logged once, with its kind and no name, and ben cannot write ana's set", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      await send(ana, "POST", "/api/trips/ana", {
+        version: 0,
+        put: [trip("t-aaaaaaaa", "2026-01-01", "2026-01-10")],
+        remove: [],
+      });
+      assert.deepEqual(
+        world.output.filter((line) => line.includes("document kind=trips")),
+        ["document kind=trips outcome=saved version=1"],
+      );
+      const ben = await signIn(world, "ben");
+      const change = { version: 0, put: [], remove: ["t-aaaaaaaa"] };
+      assert.equal((await send(ben, "POST", "/api/trips/ana", change)).status, 404);
+      const crossSite = await send(ana, "POST", "/api/trips/ana", change, {
+        Origin: "https://elsewhere.example",
+      });
+      assert.equal(crossSite.status, 403);
+      const signedOut = await world.request("POST", "/api/trips/ana", {
+        headers: { Origin: world.url, "Content-Type": "application/json" },
+        body: JSON.stringify(change),
+      });
+      assert.equal(signedOut.status, 401);
+    });
+  });
+
+  test("an unreadable trips document is 503 and the file is left as it was", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      await mkdir(join(world.appDataDir, "trips"));
+      const path = join(world.appDataDir, "trips", "ana.json");
+      await writeFile(path, "{ not json");
+      const response = await send(ana, "POST", "/api/trips/ana", {
+        version: 0,
+        put: [trip("t-aaaaaaaa", "2026-01-01", "2026-01-10")],
+        remove: [],
       });
       assert.equal(response.status, 503);
       assert.equal(await readFile(path, "utf8"), "{ not json");

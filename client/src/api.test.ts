@@ -163,6 +163,7 @@ const emptyData = {
   rules: { ana: { version: 0, rules: [] } },
   overrides: { ana: { version: 0, overrides: [] } },
   oneOffs: { ana: { version: 0, one_offs: [] } },
+  trips: { ana: { version: 0, trips: [] } },
   accountNumbers: { a: "NL00BNKA0000000001" },
   otherAccounts: { b: { owners: ["ben"], number: "NL00BNKA0000000002" } },
   preferences: { version: 2, defaultAccounts: { ana: "a" } },
@@ -307,6 +308,24 @@ test("saveRules and saveOverrides encode the set in the path", async () => {
 test("data whose one-offs do not parse is unavailable", async () => {
   const body = { ...emptyData, oneOffs: { ana: { version: 0, one_offs: "no" } } };
   assert.deepEqual(await makeApi(replying(200, body).fetch).data(), { kind: "unavailable" });
+});
+
+test("data whose trips do not parse is unavailable", async () => {
+  const body = { ...emptyData, trips: { ana: { version: 0, trips: "no" } } };
+  assert.deepEqual(await makeApi(replying(200, body).fetch).data(), { kind: "unavailable" });
+  const without = { ...emptyData, trips: undefined };
+  assert.deepEqual(await makeApi(replying(200, without).fetch).data(), { kind: "unavailable" });
+});
+
+test("saveTrips posts the change to the set's trips", async () => {
+  const document = { version: 1, trips: [] };
+  const world = replying(200, document);
+  const change = { version: 0, put: [], remove: ["t-aaaaaaaa"] };
+  const result = await makeApi(world.fetch).saveTrips("tok", "ana+bo", change);
+  assert.deepEqual(result, { kind: "ok", document });
+  assert.equal(world.calls[0]?.input, "/api/trips/ana%2Bbo");
+  assert.equal(world.calls[0]?.init?.method, "POST");
+  assert.deepEqual(JSON.parse(world.calls[0]?.init?.body as string), change);
 });
 
 test("saveOneOffs posts the change to the set's one-offs", async () => {

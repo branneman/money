@@ -1,9 +1,11 @@
-// The five writes: PUT /api/categories, PUT /api/rules/:set, POST /api/overrides/:set,
-// POST /api/one-offs/:set and PUT /api/preferences. Rules, overrides and one-offs belong to an
+// The six writes: PUT /api/categories, PUT /api/rules/:set, POST /api/overrides/:set,
+// POST /api/one-offs/:set, POST /api/trips/:set and PUT /api/preferences. Rules, overrides,
+// one-offs and trips belong to an
 // owner set, and a person may write only the sets they are a member of: any other key is answered
 // exactly as a set that does not exist. Preferences are the person's own, so their route names
 // nobody.
 import {
+  applyTripChange,
   categoriesChangeProblems,
   identityOf,
   OWNER_SET_KEY,
@@ -14,9 +16,11 @@ import {
   parseOverrideChange,
   parsePreferences,
   parseRules,
+  parseTripChange,
   preferencesChangeProblems,
   rulesChangeProblems,
   setsOfPerson,
+  tripChangeProblems,
 } from "@money/shared";
 import type { CategoriesDocument, OwnerSet, Parsed } from "@money/shared";
 
@@ -218,6 +222,26 @@ export const postOneOffs = (context: Context, set: string): Promise<Reply> =>
           ),
         );
       },
+    );
+  });
+
+export const postTrips = (context: Context, set: string): Promise<Reply> =>
+  guarded(context, set, ({ set: own, body, categories }, { deps }) => {
+    const { key, accounts } = own as OwnerSet;
+    return checked(
+      deps,
+      "trips",
+      async () => versionOf(await deps.appData.trips(key)),
+      parseTripChange(body),
+      async (change) =>
+        replyOf(
+          await deps.appData.save("trips", key, change.version, (current) =>
+            orProblems(tripChangeProblems(change, current, categories, accounts), {
+              version: current.version,
+              trips: applyTripChange(current.trips, change),
+            }),
+          ),
+        ),
     );
   });
 

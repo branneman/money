@@ -4,6 +4,7 @@ import {
   parseOverrides,
   parsePreferences,
   parseRules,
+  parseTrips,
   type CategoriesDocument,
   type Category,
   type OneOffChange,
@@ -17,6 +18,8 @@ import {
   type Rule,
   type RulesDocument,
   type Transaction,
+  type TripChange,
+  type TripsDocument,
 } from "@money/shared";
 
 import { assetsIn } from "./fresh.ts";
@@ -42,6 +45,7 @@ export type Data = {
   rules: Record<string, RulesDocument>;
   overrides: Record<string, OverridesDocument>;
   oneOffs: Record<string, OneOffsDocument>;
+  trips: Record<string, TripsDocument>;
   // The IBAN of each of the person's accounts that has one, by account key, compact.
   accountNumbers: Record<string, string>;
   // The accounts of other people who share a set with the person, by account key.
@@ -159,8 +163,16 @@ const parseData = (body: unknown): Data | null => {
   const rules = parseAll(body["rules"], parseRules);
   const overrides = parseAll(body["overrides"], parseOverrides);
   const oneOffs = parseAll(body["oneOffs"], parseOneOffs);
+  const trips = parseAll(body["trips"], parseTrips);
   const preferences = parsePreferences(body["preferences"]);
-  if (!categories.ok || rules === null || overrides === null || oneOffs === null || !preferences.ok)
+  if (
+    !categories.ok ||
+    rules === null ||
+    overrides === null ||
+    oneOffs === null ||
+    trips === null ||
+    !preferences.ok
+  )
     return null;
   // The server built the transactions; only their being objects is checked here.
   return {
@@ -171,6 +183,7 @@ const parseData = (body: unknown): Data | null => {
     rules,
     overrides,
     oneOffs,
+    trips,
     accountNumbers: accountNumbers as Record<string, string>,
     otherAccounts: otherAccounts as Record<string, OtherAccount>,
     preferences: preferences.value,
@@ -241,6 +254,7 @@ export const makeApi = (
     set: string,
     change: OneOffChange,
   ): Promise<SaveResult<OneOffsDocument>>;
+  saveTrips(csrf: string, set: string, change: TripChange): Promise<SaveResult<TripsDocument>>;
   savePreferences(
     csrf: string,
     preferences: PreferencesDocument,
@@ -349,6 +363,17 @@ export const makeApi = (
           saveJson("POST", csrf, change),
         );
         return saved(response, parseOneOffs);
+      });
+    },
+
+    saveTrips(csrf, set, change) {
+      return counted(async () => {
+        const response = await send(
+          fetch,
+          `/api/trips/${encodeURIComponent(set)}`,
+          saveJson("POST", csrf, change),
+        );
+        return saved(response, parseTrips);
       });
     },
 
