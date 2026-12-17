@@ -137,3 +137,11 @@ export const moveMoves = (
   const after = categoriseAll(transactions, rules, overrides, categories, own, trips);
   return { moves: preview(transactions, before, after), after };
 };
+
+// The words once the move is saved. The transactions are the sheet's own count, worked out when
+// Save was pressed: the stored categorising is right, but a count taken after the trips are in
+// would be over a set that did not have them yet. A repeat, which puts no trip, says what it did.
+export const moveDoneWords = (plan: MovePlan, transactions: number): string =>
+  plan.change.put.length > 0
+    ? rulesCopy.moveDone(plan.change.put.length, transactions)
+    : rulesCopy.moveDoneRepeat(plan.removeRules.length, transactions);

@@ -21,7 +21,7 @@ import { Sheet } from "../ui/Sheet.tsx";
 import { movedCount } from "./change.ts";
 import type { Lens } from "./change.ts";
 import { datesOf } from "./conditions.ts";
-import { moveMoves, planMove } from "./move-trips.ts";
+import { moveDoneWords, moveMoves, planMove } from "./move-trips.ts";
 import { Preview } from "./Preview.tsx";
 import { titlesIn } from "./reading.ts";
 import { useRuleSave } from "./use-rule-save.ts";
@@ -134,7 +134,7 @@ export function MoveToTrips({
     const outcome = await ruleSave.save({ kind: "remove-many", ids: plan.removeRules });
     switch (outcome.kind) {
       case "saved":
-        onDone(rulesCopy.moveDone(plan.change.put.length, outcome.moved), plan.refused.length);
+        onDone(moveDoneWords(plan, movedCount(moves)), plan.refused.length);
         return;
       case "stale":
       case "failed":

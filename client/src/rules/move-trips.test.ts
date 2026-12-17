@@ -3,7 +3,7 @@ import { test } from "node:test";
 import type { Category, Rule, Trip } from "@money/shared";
 
 import { rulesCopy } from "../copy.ts";
-import { moveLine, planMove } from "./move-trips.ts";
+import { moveDoneWords, moveLine, planMove } from "./move-trips.ts";
 
 const categories: Category[] = [
   { id: "c-holiday1", name: "Holiday", description: "", group: "irregular" },
@@ -172,4 +172,20 @@ test("an overlapping rule says what it overlaps", () => {
     { ruleId: "r-aaaaaaaa", names: ["Holiday", "Away"] },
     { ruleId: "r-bbbbbbbb", names: ["Spain", "Away"] },
   ]);
+});
+
+test("the done words count the trips put and the transactions the sheet said would move", () => {
+  const plan = planMove([dated("r-spain2026", "2026-07-01", "2026-07-10")], [], categories);
+  assert.equal(moveDoneWords(plan, 0), "Moved 1 trip. No transaction changed category.");
+  assert.equal(moveDoneWords(plan, 3), "Moved 1 trip. 3 transactions changed category.");
+});
+
+test("a repeat that only removes rules does not say it moved 0 trips", () => {
+  const existing = [{ ...trip("t-spain2026", "2026-07-01", "2026-07-10") }];
+  const plan = planMove([dated("r-spain2026", "2026-07-01", "2026-07-10")], existing, categories);
+  assert.equal(plan.change.put.length, 0);
+  assert.equal(
+    moveDoneWords(plan, 0),
+    "Moved 1 date range to Trips. No transaction changed category.",
+  );
 });

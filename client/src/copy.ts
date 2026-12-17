@@ -416,6 +416,13 @@ const capitalised = (text: string): string => `${text.charAt(0).toUpperCase()}${
 
 // The rules: the tabs and their lists, a rule read beside them, the editor and the preview of
 // every change.
+const moveChanged = (transactions: number): string =>
+  transactions === 0
+    ? "No transaction changed category."
+    : transactions === 1
+      ? "1 transaction changed category."
+      : `${formatCount(transactions)} transactions changed category.`;
+
 export const rulesCopy = {
   // The rule the app applies before any rule, which no one wrote: its title, its tag in the
   // list and its words there, and, read, where it is checked, why it has no Edit, its
@@ -469,13 +476,10 @@ export const rulesCopy = {
   moveNothing: "Nothing here can be moved.",
   moveOnlyRules: "The trips are already there. Only these rules are removed:",
   moveDone: (trips: number, transactions: number) =>
-    `Moved ${formatCount(trips)} ${trips === 1 ? "trip" : "trips"}. ${
-      transactions === 0
-        ? "No transaction changed category."
-        : transactions === 1
-          ? "1 transaction changed category."
-          : `${formatCount(transactions)} transactions changed category.`
-    }`,
+    `Moved ${formatCount(trips)} ${trips === 1 ? "trip" : "trips"}. ${moveChanged(transactions)}`,
+  // A repeat, when the trips were there already and only their rules were removed.
+  moveDoneRepeat: (ranges: number, transactions: number) =>
+    `Moved ${formatCount(ranges)} ${ranges === 1 ? "date range" : "date ranges"} to Trips. ${moveChanged(transactions)}`,
   moveRulesLeft: "The trips are saved, but their rules are still here. Move them again to finish.",
   emptyTab: "No rules here yet.",
   // Common's search and sort.

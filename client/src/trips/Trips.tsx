@@ -30,7 +30,7 @@ import controls from "../ui/controls.module.css";
 import { useWide } from "../ui/wide.ts";
 import { deletingOf, editingOf, newEditing, withoutPayment } from "./editing.ts";
 import type { TripEditState } from "./editing.ts";
-import { keptCategoryOf, tripHeadline, tripsKey, tripYears } from "./summary.ts";
+import { keptCategoryOf, tripCategory, tripHeadline, tripsKey, tripYears } from "./summary.ts";
 import type { TripTotal } from "./summary.ts";
 import { tripSide } from "./TripPanel.tsx";
 import { useTripEdit, useTripSave } from "./TripEditor.tsx";
@@ -58,7 +58,7 @@ export function Trips(props: ScreenProps) {
 
   // The categories with a trip of the lens, by name.
   const offered = useMemo(() => {
-    const ids = [...new Set(trips.map((trip) => trip.category))];
+    const ids = [...new Set(trips.map((trip) => tripCategory(trip, categories)))];
     const nameOf = (id: string): string => categoryLabel(categoryState(id, categories));
     return ids.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
   }, [trips, categories]);
@@ -74,7 +74,8 @@ export function Trips(props: ScreenProps) {
   const [arrivedAt, setArrivedAt] = useState<string | null>(null);
   if (arrivedAt !== key) {
     setArrivedAt(key);
-    if (chosen !== null && namedTrip !== null && namedTrip.category !== chosen) setChosen(null);
+    if (chosen !== null && namedTrip !== null && tripCategory(namedTrip, categories) !== chosen)
+      setChosen(null);
   }
   if (chosen !== null && !offered.includes(chosen)) setChosen(null);
   useEffect(() => {
@@ -82,8 +83,15 @@ export function Trips(props: ScreenProps) {
   }, [memory, lens.key, chosen]);
 
   const years = useMemo(
-    () => tripYears(rows, trips, store.categorised, chosen === null ? "all" : new Set([chosen])),
-    [rows, trips, store.categorised, chosen],
+    () =>
+      tripYears(
+        rows,
+        trips,
+        store.categorised,
+        chosen === null ? "all" : new Set([chosen]),
+        categories,
+      ),
+    [rows, trips, store.categorised, chosen, categories],
   );
   const headline = tripHeadline(years, now);
   const total: TripTotal | null =
@@ -302,7 +310,11 @@ export function Trips(props: ScreenProps) {
                 }
                 setChosen(category);
                 // A trip the new choice hides is no longer read.
-                if (namedTrip !== null && category !== null && namedTrip.category !== category) {
+                if (
+                  namedTrip !== null &&
+                  category !== null &&
+                  tripCategory(namedTrip, categories) !== category
+                ) {
                   replace({ screen: "trips" });
                 }
               }}

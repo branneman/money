@@ -2,8 +2,8 @@
 // in with what was spent in the trip categories outside any trip, and the headline over them.
 // Pure over the lens's rows; the clock is passed in. A total is spending as Totals counts it:
 // money out less money in, in cents, positive when spent, with another currency left out.
-import { identityOf, UNCATEGORISED } from "@money/shared";
-import type { Categorised, TransactionRef, Trip } from "@money/shared";
+import { identityOf, resolveCategory, UNCATEGORISED } from "@money/shared";
+import type { Categorised, Category, TransactionRef, Trip } from "@money/shared";
 
 import type { Row } from "../transactions/query.ts";
 
@@ -44,7 +44,6 @@ export const tripTotals = (
   trips: readonly Trip[],
   categorised: ReadonlyMap<string, Categorised>,
 ): TripTotal[] => {
-  const byIdentity = new Map(rows.map((row) => [identityOf(row.transaction), row] as const));
   const counted = new Map<string, Row[]>();
   for (const row of rows) {
     const { why } = row.categorised.own ? { why: null } : row.categorised;
@@ -66,10 +65,6 @@ export const tripTotals = (
       .sort(
         (a, b) => Number(a.category === ADDED) - Number(b.category === ADDED) || b.cents - a.cents,
       );
-    const payments = trip.payments.flatMap((ref) => {
-      const row = byIdentity.get(identityOf(ref));
-      return row === undefined ? [] : [row];
-    });
     const first = yearOf(trip.from);
     return {
       trip,
@@ -77,7 +72,7 @@ export const tripTotals = (
       count: euros.length,
       leftOut: named.length - euros.length,
       byCategory,
-      otherYear: [...named, ...payments].some((row) => yearOf(row.transaction.date) !== first),
+      otherYear: named.some((row) => yearOf(row.transaction.date) !== first),
       handSet: trip.payments.filter((ref) => {
         const found = categorised.get(identityOf(ref));
         return found !== undefined && !found.own && found.why.kind === "hand";
@@ -90,26 +85,34 @@ export const tripTotals = (
 const newestFirst = (a: TripTotal, b: TripTotal): number =>
   a.trip.from < b.trip.from ? 1 : a.trip.from > b.trip.from ? -1 : a.trip.id < b.trip.id ? -1 : 1;
 
+// The category a trip takes for, as rows carry it: through merges. A category deleted or unknown
+// is no category any row has, so the trip keeps its own id.
+export const tripCategory = (trip: Trip, categories: readonly Category[]): string =>
+  resolveCategory(trip.category, categories) ?? trip.category;
+
 // The years of the trips shown, newest first. A trip counts whole in the year of its first day.
 // `categories` is the trip categories shown: the chosen one, or "all" for every category a trip
-// of the lens has. A payment of a trip that is set by hand is in the trip, and so not outside.
+// of the lens has, both as merges resolve them. A payment added to a trip is in it only when its
+// why names the trip, so one set by hand is outside, as Totals counts it.
 export const tripYears = (
   rows: readonly Row[],
   trips: readonly Trip[],
   categorised: ReadonlyMap<string, Categorised>,
   categories: ReadonlySet<string> | "all",
+  categoryList: readonly Category[],
 ): TripYear[] => {
   const shownCategories =
-    categories === "all" ? new Set(trips.map((trip) => trip.category)) : categories;
-  const shown = trips.filter((trip) => shownCategories.has(trip.category));
-  const inATrip = new Set(trips.flatMap((trip) => trip.payments.map((ref) => identityOf(ref))));
+    categories === "all"
+      ? new Set(trips.map((trip) => tripCategory(trip, categoryList)))
+      : categories;
+  const shown = trips.filter((trip) => shownCategories.has(tripCategory(trip, categoryList)));
 
   const outside = new Map<number, number>();
   for (const row of rows) {
     const { categorised: assigned, transaction } = row;
     if (assigned.own || assigned.category === null) continue;
     if (!shownCategories.has(assigned.category) || assigned.why.kind === "trip") continue;
-    if (transaction.currency !== "EUR" || inATrip.has(identityOf(transaction))) continue;
+    if (transaction.currency !== "EUR") continue;
     const year = yearOf(transaction.date);
     outside.set(year, (outside.get(year) ?? 0) + spent(row));
   }

@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { identityOf, UNCATEGORISED } from "@money/shared";
-import type { Categorised, Transaction, Trip } from "@money/shared";
+import type { Categorised, Category, Transaction, Trip } from "@money/shared";
 import type { Row } from "../transactions/query.ts";
-import { keptCategoryOf, tripHeadline, tripTotals, tripYears } from "./summary.ts";
+import { keptCategoryOf, tripCategory, tripHeadline, tripTotals, tripYears } from "./summary.ts";
 
 let counter = 0;
 const transaction = (date: string, amount: number, currency = "EUR"): Transaction =>
@@ -56,7 +56,7 @@ const trip = (id: string, from: string, to: string, payments: Transaction[] = []
 
 const totals = (rows: Row[], trips: Trip[]) => tripTotals(rows, trips, mapOf(rows));
 const years = (rows: Row[], trips: Trip[], categories: ReadonlySet<string> | "all" = "all") =>
-  tripYears(rows, trips, mapOf(rows), categories);
+  tripYears(rows, trips, mapOf(rows), categories, []);
 const now = new Date("2026-12-17T12:00:00Z");
 
 test("a trip's total is what went out less what came in, in cents, and counts its rows", () => {
@@ -191,11 +191,41 @@ test("a year with only spending outside any trip is a row of its own", () => {
   assert.equal(result[1].cents, 0);
 });
 
-test("a hand-set payment of a trip is not outside any trip", () => {
+test("a hand-set payment of a trip is outside the trip, so the trips and outside add up to Totals", () => {
+  const inside = transaction("2026-07-20", -1000);
   const handSet = transaction("2026-04-01", -8000);
+  const rows = [
+    row(inside, inTrip("t-aaaaaaaa", false)),
+    row(handSet, { ...byHand, category: "holiday" }),
+  ];
+  const [result] = years(rows, [trip("t-aaaaaaaa", "2026-07-18", "2026-08-01", [handSet])]);
+  assert.equal(result.outside, 8000);
+  assert.equal(result.cents + result.outside, 9000);
+  assert.equal(result.trips[0].otherYear, false);
+});
+
+test("a hand-set payment dated in another year does not raise the other-year note", () => {
+  const handSet = transaction("2025-12-30", -8000);
   const rows = [row(handSet, { ...byHand, category: "holiday" })];
   const [result] = years(rows, [trip("t-aaaaaaaa", "2026-07-18", "2026-08-01", [handSet])]);
-  assert.equal(result.outside, 0);
+  assert.equal(result.trips[0].otherYear, false);
+});
+
+test("a trip whose category was merged counts the merged category as its own", () => {
+  const categories: Category[] = [
+    { id: "old", name: "Old", description: "", group: "irregular", merged_into: "holiday" },
+    { id: "holiday", name: "Holiday", description: "", group: "irregular" },
+  ];
+  const inside = transaction("2026-07-20", -1000);
+  const loose = transaction("2026-02-01", -700);
+  const rows = [row(inside, inTrip("t-aaaaaaaa", false)), row(loose, plain("holiday"))];
+  const merged = { ...trip("t-aaaaaaaa", "2026-07-18", "2026-08-01"), category: "old" };
+  assert.equal(tripCategory(merged, categories), "holiday");
+  const [result] = tripYears(rows, [merged], mapOf(rows), new Set(["holiday"]), categories);
+  assert.equal(result.trips.length, 1);
+  assert.equal(result.outside, 700);
+  const [all] = tripYears(rows, [merged], mapOf(rows), "all", categories);
+  assert.equal(all.outside, 700);
 });
 
 test("a chosen category shows only its trips and its outside spending", () => {
