@@ -37,7 +37,7 @@ export const story = async (stage: Stage): Promise<void> => {
   // The shared view.
   await stage.say(CAPTIONS.lens);
   await stage.choose({ role: "field", name: "Whose money" }, "Ours");
-  await stage.waitFor({ role: "text", name: "570 left" });
+  await stage.waitFor({ role: "text", name: "311 left" });
   await stage.hold(READ);
 
   // Catching up: the counterparty with the most waiting, and one choice for all of them.
@@ -51,7 +51,7 @@ export const story = async (stage: Stage): Promise<void> => {
   await stage.moveTo({ role: "text", name: "Would take", exact: false });
   await stage.hold(1400);
   await stage.click({ role: "button", name: "Always" });
-  await stage.waitFor({ role: "text", name: "473 left" });
+  await stage.waitFor({ role: "text", name: "214 left" });
   await stage.hold(READ);
 
   // The table, one shop, and its months.

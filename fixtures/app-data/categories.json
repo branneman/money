@@ -74,6 +74,12 @@
       "group": "irregular"
     },
     {
+      "id": "c-shortbrk",
+      "name": "Short breaks",
+      "description": "Weekends and weeks away from home, apart from the summer holiday.",
+      "group": "irregular"
+    },
+    {
       "id": "c-home00001",
       "name": "Home and garden",
       "description": "Furniture, appliances, computers, tools and plants.",

@@ -1,0 +1,137 @@
+{
+  "version": 0,
+  "trips": [
+    {
+      "id": "t-summer2026",
+      "name": "Sweden, summer 2026",
+      "from": "2026-07-18",
+      "to": "2026-07-31",
+      "category": "c-holiday01",
+      "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"],
+      "payments": [
+        {
+          "account": "bnka-joint",
+          "source": "api",
+          "id": "20260228-82790961"
+        }
+      ]
+    },
+    {
+      "id": "t-short202510",
+      "name": "A week away, October 2025",
+      "from": "2025-10-11",
+      "to": "2025-10-18",
+      "category": "c-shortbrk",
+      "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"],
+      "payments": []
+    },
+    {
+      "id": "t-summer2025",
+      "name": "Lake District, summer 2025",
+      "from": "2025-07-12",
+      "to": "2025-07-25",
+      "category": "c-holiday01",
+      "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"],
+      "payments": [
+        {
+          "account": "bnka-joint",
+          "source": "api",
+          "id": "20250222-26825065"
+        }
+      ]
+    },
+    {
+      "id": "t-short202505",
+      "name": "A week away, May 2025",
+      "from": "2025-05-17",
+      "to": "2025-05-24",
+      "category": "c-shortbrk",
+      "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"],
+      "payments": []
+    },
+    {
+      "id": "t-summer2024",
+      "name": "Italy, summer 2024",
+      "from": "2024-08-03",
+      "to": "2024-08-16",
+      "category": "c-holiday01",
+      "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"],
+      "payments": []
+    },
+    {
+      "id": "t-summer2023",
+      "name": "Denmark, summer 2023",
+      "from": "2023-07-22",
+      "to": "2023-08-04",
+      "category": "c-holiday01",
+      "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"],
+      "payments": [
+        {
+          "account": "bnka-joint",
+          "source": "import",
+          "id": "000000000000002380"
+        }
+      ]
+    },
+    {
+      "id": "t-summer2022",
+      "name": "France, summer 2022",
+      "from": "2022-07-16",
+      "to": "2022-07-29",
+      "category": "c-holiday01",
+      "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"],
+      "payments": [
+        {
+          "account": "bnka-joint",
+          "source": "import",
+          "id": "000000000000001773"
+        }
+      ]
+    },
+    {
+      "id": "t-summer2021",
+      "name": "Texel, summer 2021",
+      "from": "2021-08-07",
+      "to": "2021-08-20",
+      "category": "c-holiday01",
+      "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"],
+      "payments": [
+        {
+          "account": "bnka-joint",
+          "source": "import",
+          "id": "000000000000001220"
+        }
+      ]
+    },
+    {
+      "id": "t-summer2020",
+      "name": "Valkenburg, summer 2020",
+      "from": "2020-08-08",
+      "to": "2020-08-14",
+      "category": "c-holiday01",
+      "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"],
+      "payments": [
+        {
+          "account": "bnka-joint",
+          "source": "import",
+          "id": "000000000000000670"
+        }
+      ]
+    },
+    {
+      "id": "t-summer2019",
+      "name": "Spain, summer 2019",
+      "from": "2019-07-20",
+      "to": "2019-08-02",
+      "category": "c-holiday01",
+      "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"],
+      "payments": [
+        {
+          "account": "bnka-joint",
+          "source": "import",
+          "id": "000000000000000072"
+        }
+      ]
+    }
+  ]
+}

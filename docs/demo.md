@@ -9,7 +9,7 @@ A short, silent film of the app at the top of the README: a person catching up o
 People the household tells about Money, who may want it too: friends first, shown it without anyone's real login or real numbers. So the film:
 
 - **Shows what a person would do, at a person's pace.** A pointer moves, clicks and types. Within a scene nothing is sped up; only the login happens off camera.
-- **Leads with what Money does that a bank's app does not.** One choice makes a rule that categorises 97 transactions, and the count drops from 570 to 473.
+- **Leads with what Money does that a bank's app does not.** One choice makes a rule that categorises 97 transactions, and the count drops from 311 to 214.
 - **Carries its own words.** It has no sound, and a README plays it muted. A caption at the foot of the page, in Money's voice ([visual-design.md](visual-design.md)), says what each scene shows. `story.test.ts` holds the captions to the same voice rules as `copy.ts`.
 - **Shows invented data only.** It runs over `fixtures/archive/` and `fixtures/app-data/`, never a real archive.
 

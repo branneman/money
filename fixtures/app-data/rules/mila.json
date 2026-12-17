@@ -2,6 +2,16 @@
   "version": 0,
   "rules": [
     {
+      "id": "r-tripalone1",
+      "name": "A week away alone, March 2024",
+      "category": "c-holiday01",
+      "match": {
+        "date_from": "2024-03-04",
+        "date_to": "2024-03-10",
+        "takes_from": ["c-grocery01", "c-lunch0001", "c-eatout001", "c-transport", "uncategorised"]
+      }
+    },
+    {
       "id": "r-salary001",
       "name": "Salary",
       "category": "c-salary001",

@@ -54,6 +54,7 @@
       "owners": [
         "mila"
       ],
+      "savings": true,
       "fetch": false
     },
     "bnka-joint-savings": {
@@ -64,6 +65,7 @@
         "tom"
       ],
       "closed": true,
+      "savings": true,
       "fetch": false
     },
     "bnka-card": {
@@ -106,6 +108,7 @@
       "owners": [
         "mila"
       ],
+      "savings": true,
       "fetch": false
     },
     "bnkb-joint-savings": {
@@ -115,6 +118,7 @@
         "mila",
         "tom"
       ],
+      "savings": true,
       "fetch": false
     },
     "bnkb-card": {

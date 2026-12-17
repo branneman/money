@@ -52,6 +52,7 @@ export type AccountInfo = {
   iban?: string;
   import_id?: string;
   closed?: true;
+  savings?: true;
   format: FormatKey;
   reach: Reach;
 };
@@ -83,6 +84,7 @@ export const ACCOUNTS: Record<AccountKey, AccountInfo> = {
     bank: "bnka",
     holder: SOLO,
     iban: "NL00BNKA0000000003",
+    savings: true,
     format: ACCOUNT,
     reach: { import: "ongoing" },
   },
@@ -91,6 +93,7 @@ export const ACCOUNTS: Record<AccountKey, AccountInfo> = {
     holder: JOINT,
     iban: "NL00BNKA0000000004",
     closed: true,
+    savings: true,
     format: ACCOUNT,
     reach: { import: "ongoing" },
   },
@@ -127,6 +130,7 @@ export const ACCOUNTS: Record<AccountKey, AccountInfo> = {
     bank: "bnkb",
     holder: SOLO,
     iban: "NL00BNKB0000000003",
+    savings: true,
     format: ACCOUNT,
     reach: { import: "ongoing" },
   },
@@ -134,6 +138,7 @@ export const ACCOUNTS: Record<AccountKey, AccountInfo> = {
     bank: "bnkb",
     holder: JOINT,
     iban: "NL00BNKB0000000004",
+    savings: true,
     format: ACCOUNT,
     reach: { import: "ongoing" },
   },
@@ -246,6 +251,7 @@ export const CONFIG: Config = {
         ...(account.import_id === undefined ? {} : { import_id: account.import_id }),
         owners: ownersOf(account.holder),
         ...(account.closed === undefined ? {} : { closed: true }),
+        ...(account.savings === undefined ? {} : { savings: true }),
         // Known by an IBAN, so import finds it, but only exports reach it.
         ...(account.iban !== undefined && account.reach.api === undefined ? { fetch: false } : {}),
         ...(account.iban !== undefined &&

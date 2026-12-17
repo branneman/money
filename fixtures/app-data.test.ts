@@ -11,17 +11,20 @@ import {
   ownerSetsOf,
   ownNumbers,
   oneOffChangeProblems,
+  overlappingTrips,
   parseCategories,
   parseOneOffs,
   parsePreferences,
   parseRules,
+  parseTrips,
   preferencesChangeProblems,
   rulesChangeProblems,
   setsOfPerson,
+  tripChangeProblems,
   validateConfig,
   view,
 } from "@money/shared";
-import type { CategoriesDocument, Group, Transaction } from "@money/shared";
+import type { CategoriesDocument, Group, Transaction, Trip } from "@money/shared";
 import { readArchive } from "@money/shared/node";
 
 import { iso, monthsFrom, MS_PER_DAY, twelveMonthsBefore } from "./dates.ts";
@@ -51,6 +54,15 @@ test("the categories parse, cover the six groups, and each has a description", (
 });
 
 const records = await readArchive(ARCHIVE_DIR);
+
+// A set's trips; a set with no file has none.
+const tripsOf = (key: string): Trip[] => {
+  const path = join(APP_DATA_DIR, "trips", `${key}.json`);
+  if (!existsSync(path)) return [];
+  const parsed = parseTrips(readJson(path));
+  assert.ok(parsed.ok, parsed.ok ? "" : parsed.problems.join("; "));
+  return parsed.value.trips;
+};
 
 // Each account's IBAN, as the server hands them to the browser.
 const accountNumbers = Object.fromEntries(
@@ -90,7 +102,7 @@ for (const set of ownerSetsOf(config)) {
       [],
       categories.categories,
       own,
-      [],
+      tripsOf(set.key),
     );
     const categorised = [...result.values()].filter(
       (item) => !item.own && item.category !== null,
@@ -139,15 +151,23 @@ for (const set of ownerSetsOf(config)) {
   });
 }
 
-test("the shared rules show all three tabs: dates, an account of the household, and the rest", () => {
-  const parsed = parseRules(readJson(join(APP_DATA_DIR, "rules", "mila+tom.json")));
-  assert.ok(parsed.ok);
-  const matches = parsed.value.rules.map((rule) => rule.match);
-  const dated = (match: (typeof matches)[number]): boolean =>
-    match.date_from !== undefined || match.date_to !== undefined;
-  assert.ok(matches.some((match) => dated(match) && match.takes_from !== undefined));
-  assert.ok(matches.some((match) => !dated(match) && match.counterparty_accounts !== undefined));
-  assert.ok(matches.some((match) => !dated(match) && match.counterparty_accounts === undefined));
+const dated = (rule: { match: { date_from?: string; date_to?: string } }): boolean =>
+  rule.match.date_from !== undefined || rule.match.date_to !== undefined;
+
+test("the shared rules show the two tabs left: an account of the household, and the rest", () => {
+  const matches = rulesOf("mila+tom").map((rule) => rule.match);
+  assert.ok(matches.some((match) => match.counterparty_accounts !== undefined));
+  assert.ok(matches.some((match) => match.counterparty_accounts === undefined));
+});
+
+test("date ranges are trips now: Ours keeps none, and Mila keeps one to move", () => {
+  assert.equal(rulesOf("mila+tom").filter(dated).length, 0);
+  const mila = rulesOf("mila").filter(dated);
+  assert.equal(mila.length, 1);
+  assert.equal(mila[0].match.counterparty_contains, undefined);
+  assert.equal(mila[0].match.counterparty_name, undefined);
+  assert.equal(mila[0].match.counterparty_accounts, undefined);
+  assert.equal(mila[0].match.description_contains, undefined);
 });
 
 test("every owner set of the fixtures has a rules file and a one-offs file", () => {
@@ -261,7 +281,14 @@ const SPENDING: readonly Group[] = ["fixed-costs", "day-to-day", "irregular"];
 const monthlySums = (key: string, leaveOutOneOffs: boolean) => {
   const transactions = transactionsOf(key);
   const own = ownNumbers(setOf(key).accounts, accountNumbers);
-  const categorised = categoriseAll(transactions, rulesOf(key), [], categories.categories, own, []);
+  const categorised = categoriseAll(
+    transactions,
+    rulesOf(key),
+    [],
+    categories.categories,
+    own,
+    tripsOf(key),
+  );
   const marked = new Set(oneOffsOf(key).map(({ transaction }) => identityOf(transaction)));
   const byId = new Map(categories.categories.map((category) => [category.id, category]));
   // From the set's first month to the last complete one, as the screens show them.
@@ -332,7 +359,7 @@ test("the screens show Tom's income as flexible, and all of it freelance", () =>
     [],
     categories.categories,
     own,
-    [],
+    tripsOf("tom"),
   );
   const incomeIds = new Set(
     categories.categories.filter((category) => category.group === "income").map((c) => c.id),
@@ -388,4 +415,156 @@ test("the screens show Tom's lines crossing", () => {
     margins.some(({ margin }) => margin >= 0),
     "what came in is never higher",
   );
+});
+
+// The trips of Ours, as Trips and Totals show them.
+const holidays = categories.categories.find((category) => category.name === "Holidays");
+const shortBreaks = categories.categories.find((category) => category.name === "Short breaks");
+const ours = tripsOf("mila+tom");
+const oursCategorised = () =>
+  categoriseAll(
+    transactionsOf("mila+tom"),
+    rulesOf("mila+tom"),
+    [],
+    categories.categories,
+    ownNumbers(setOf("mila+tom").accounts, accountNumbers),
+    ours,
+  );
+const summerTrips = ours.filter((trip) => trip.category === holidays?.id);
+
+test("Short breaks is a category of the irregular group, with a description", () => {
+  assert.ok(shortBreaks !== undefined);
+  assert.equal(shortBreaks.group, "irregular");
+  assert.ok(shortBreaks.description.length > 0);
+  assert.ok(holidays !== undefined);
+});
+
+test("the trips of Ours are eight summer holidays and two short breaks, and valid as a whole", () => {
+  assert.equal(summerTrips.length, 8);
+  assert.equal(ours.filter((trip) => trip.category === shortBreaks?.id).length, 2);
+  assert.equal(ours.length, 10);
+  assert.deepEqual(overlappingTrips(ours), []);
+  // Names say nothing of a bank.
+  assert.ok(ours.every((trip) => !/bnk/i.test(trip.name)));
+  const change = { version: 0, put: ours, remove: [] };
+  assert.deepEqual(
+    tripChangeProblems(change, { version: 0, trips: [] }, categories, setOf("mila+tom").accounts),
+    [],
+  );
+});
+
+test("every trip payment is a transaction of the set, in no other trip", () => {
+  const identities = new Set(transactionsOf("mila+tom").map(identityOf));
+  const payments = ours.flatMap((trip) => trip.payments.map(identityOf));
+  assert.equal(new Set(payments).size, payments.length);
+  for (const payment of payments) assert.ok(identities.has(payment), "a payment is not in the set");
+});
+
+test("each summer trip costs more than its booking, which it holds", () => {
+  const categorised = oursCategorised();
+  const transactions = transactionsOf("mila+tom");
+  for (const trip of summerTrips) {
+    const held = new Set(trip.payments.map(identityOf));
+    const total = transactions
+      .filter((item) => {
+        const result = categorised.get(identityOf(item));
+        return (
+          result !== undefined &&
+          !result.own &&
+          result.category === trip.category &&
+          item.amount < 0
+        );
+      })
+      .filter(
+        (item) => held.has(identityOf(item)) || (trip.from <= item.date && item.date <= trip.to),
+      )
+      .reduce((sum, item) => sum - item.amount, 0);
+    const booking = transactions
+      .filter((item) => held.has(identityOf(item)))
+      .reduce((sum, item) => sum - item.amount, 0);
+    assert.ok(trip.payments.length <= 1);
+    assert.ok(total > booking, `${trip.name}: ${total} is not more than ${booking}`);
+  }
+  // One summer's booking is left out, on purpose, for the line outside any trip.
+  assert.equal(summerTrips.filter((trip) => trip.payments.length === 0).length, 1);
+});
+
+test("the line outside any trip is not empty in the year of the booking left out", () => {
+  const categorised = oursCategorised();
+  const left = summerTrips.find((trip) => trip.payments.length === 0);
+  assert.ok(left !== undefined);
+  const outside = transactionsOf("mila+tom").filter((item) => {
+    const result = categorised.get(identityOf(item));
+    return (
+      result !== undefined &&
+      !result.own &&
+      result.category === holidays?.id &&
+      item.date.slice(0, 4) === left.from.slice(0, 4) &&
+      !ours.some(
+        (trip) =>
+          (trip.from <= item.date && item.date <= trip.to) ||
+          trip.payments.some((payment) => identityOf(payment) === identityOf(item)),
+      )
+    );
+  });
+  assert.ok(outside.length > 0);
+});
+
+// What moved to savings counts, as client/src/totals/savings.ts's savingsByMonth does, since
+// fixtures do not import the client: a transfer between the lens's own accounts, counted from
+// the side that is not a savings account, into or out of one of the lens's savings accounts.
+const savingsMonths = (key: string) => {
+  const savingsAccounts = Object.entries(config.accounts)
+    .filter(([account, info]) => info.savings === true && setOf(key).accounts.includes(account))
+    .map(([account]) => account);
+  const numbers = new Set(savingsAccounts.map((account) => accountNumbers[account]));
+  const categorised = categoriseAll(
+    transactionsOf(key),
+    rulesOf(key),
+    [],
+    categories.categories,
+    ownNumbers(setOf(key).accounts, accountNumbers),
+    tripsOf(key),
+  );
+  const into = new Set<string>();
+  const out = new Set<string>();
+  const counted = new Set<string>();
+  for (const item of transactionsOf(key)) {
+    if (!categorised.get(identityOf(item))?.own) continue;
+    if (savingsAccounts.includes(item.account)) continue;
+    if (item.counterparty_account === null || !numbers.has(item.counterparty_account)) continue;
+    (item.amount < 0 ? into : out).add(item.date.slice(0, 7));
+    counted.add(identityOf(item));
+  }
+  return { into, out, counted, savingsAccounts };
+};
+
+test("Mila's lens has months with money into and out of savings", () => {
+  const { into, out, savingsAccounts } = savingsMonths("mila");
+  assert.deepEqual(savingsAccounts.toSorted(), ["bnka-personal-savings", "bnkb-personal-savings"]);
+  assert.ok(into.size > 0, "no month into savings");
+  assert.ok(out.size > 0, "no month out of savings");
+});
+
+test("Ours has a month with money out of its savings", () => {
+  const { out, savingsAccounts } = savingsMonths("mila+tom");
+  assert.deepEqual(savingsAccounts.toSorted(), ["bnka-joint-savings", "bnkb-joint-savings"]);
+  assert.ok(out.size > 0, "no month out of savings");
+});
+
+test("what Mila pays into the joint savings is between lenses, not moved to her savings", () => {
+  const mila = transactionsOf("mila");
+  const jointSavingsNumbers = new Set(
+    ["bnka-joint-savings", "bnkb-joint-savings"].map((account) => accountNumbers[account]),
+  );
+  const toJoint = mila.filter(
+    (item) =>
+      item.amount < 0 &&
+      item.counterparty_account !== null &&
+      jointSavingsNumbers.has(item.counterparty_account),
+  );
+  assert.ok(toJoint.length > 0, "Mila pays nothing into the joint savings");
+  const { counted } = savingsMonths("mila");
+  assert.ok(counted.size > 0);
+  for (const item of toJoint) assert.equal(counted.has(identityOf(item)), false);
 });
