@@ -13,6 +13,7 @@ import { labels, tripsCopy } from "../copy.ts";
 import { rowsOf } from "../data/rows.ts";
 import { formatDateRange, formatWholeEuros } from "../format.ts";
 import { householdOf } from "../household.ts";
+import { categoryLabel } from "../rules/category-label.ts";
 import { categoryState } from "../rules/change.ts";
 import { NOT_SEEN, sheetSeen } from "../rules/place.ts";
 import { RulePanel, RuleSheet } from "../rules/RulePanel.tsx";
@@ -46,25 +47,24 @@ export function Trips(props: ScreenProps) {
   // The categories with a trip of the lens, by name.
   const offered = useMemo(() => {
     const ids = [...new Set(trips.map((trip) => trip.category))];
-    const nameOf = (id: string): string => categories.find((c) => c.id === id)?.name ?? id;
+    const nameOf = (id: string): string => categoryLabel(categoryState(id, categories));
     return ids.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
   }, [trips, categories]);
-  const nameOfCategory = (id: string): string => {
-    const state = categoryState(id, categories);
-    return state.kind === "unknown" ? id : state.name;
-  };
+  const nameOfCategory = (id: string): string => categoryLabel(categoryState(id, categories));
 
   // Read once, as the screen opens.
   const [chosenKept] = useState(() => keptCategoryOf(memory.recall(tripsKey(lens.key)), offered));
   const [chosen, setChosen] = useState<string | null>(chosenKept);
-  // A trip the address names that the category chosen hides is shown by choosing all trips.
   const namedTrip = named === null ? null : (trips.find((trip) => trip.id === named) ?? null);
-  const effective =
-    chosen !== null &&
-    (!offered.includes(chosen) || (namedTrip !== null && namedTrip.category !== chosen))
-      ? null
-      : chosen;
-  if (effective !== chosen) setChosen(effective);
+  // A category no trip has any more is no choice. And a trip the address names that the category
+  // chosen hides is shown by choosing all trips, once, as the address is reached: a choice made
+  // afterwards in the select is the person's own.
+  const [arrivedAt, setArrivedAt] = useState<string | null>(null);
+  if (arrivedAt !== key) {
+    setArrivedAt(key);
+    if (chosen !== null && namedTrip !== null && namedTrip.category !== chosen) setChosen(null);
+  }
+  if (chosen !== null && !offered.includes(chosen)) setChosen(null);
   useEffect(() => {
     memory.keep(tripsKey(lens.key), { category: chosen });
   }, [memory, lens.key, chosen]);
@@ -115,8 +115,23 @@ export function Trips(props: ScreenProps) {
   }, [rows, total]);
   const side = total === null ? null : tripSide({ total, categories, payments, household });
 
+  // What to do once a trip chosen on a laptop is drawn: its title takes focus, and its row is
+  // scrolled into view, as Rules does for a rule.
+  const afterDraw = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const run = afterDraw.current;
+    afterDraw.current = null;
+    run?.();
+  });
+
   const choose = (id: string, element: HTMLElement): void => {
     if (wide === false) opener.current = element;
+    else if (wide === true) {
+      afterDraw.current = () => {
+        panelHeading.current?.focus({ preventScroll: true });
+        element.scrollIntoView({ block: "nearest" });
+      };
+    }
     replace({ screen: "trips", trip: id });
   };
   // Close, Escape, the backdrop or Back: the address names the screen alone, unless back has
@@ -149,12 +164,14 @@ export function Trips(props: ScreenProps) {
               value={chosen ?? ""}
               onChange={(event) => {
                 const value = event.target.value;
-                if (value === "") setChosen(null);
-                else {
-                  const category = offered.find((id) => id === value);
-                  if (category === undefined)
-                    throw new Error("the select offered an unknown category");
-                  setChosen(category);
+                const category = value === "" ? null : (offered.find((id) => id === value) ?? null);
+                if (value !== "" && category === null) {
+                  throw new Error("the select offered an unknown category");
+                }
+                setChosen(category);
+                // A trip the new choice hides is no longer read.
+                if (namedTrip !== null && category !== null && namedTrip.category !== category) {
+                  replace({ screen: "trips" });
                 }
               }}
             >

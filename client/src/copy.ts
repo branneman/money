@@ -912,10 +912,6 @@ export const tripsCopy = {
   added: "Added by hand",
   addedPayments: "Added payments",
   noAddedPayments: "No payments are added to it.",
-  handSet: (n: number) =>
-    n === 1
-      ? "1 added payment has its category set by hand, so the trip does not count it."
-      : `${formatCount(n)} added payments have their category set by hand, so the trip does not count them.`,
   notThere: "This trip is not in the lens shown.",
 } as const;
 

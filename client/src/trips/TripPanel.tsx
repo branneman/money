@@ -5,7 +5,7 @@
 import { identityOf, UNCATEGORISED } from "@money/shared";
 import type { Category, Transaction } from "@money/shared";
 
-import { rulesCopy, tableCopy, tripsCopy } from "../copy.ts";
+import { rulesCopy, sheetCopy, tableCopy, tripsCopy } from "../copy.ts";
 import { formatDate, formatWholeEuros } from "../format.ts";
 import type { Household } from "../household.ts";
 import { categoryLabel } from "../rules/category-label.ts";
@@ -30,21 +30,20 @@ function TripBody({
 }: {
   total: TripTotal;
   categories: readonly Category[];
-  // The trip's added payments the lens holds, and of them those set by hand.
+  // The trip's added payments the lens holds; those set by hand are listed apart, said so.
   payments: readonly Transaction[];
   household: Household;
 }) {
   const { trip } = total;
   const nameOf = (id: string): string =>
-    id === UNCATEGORISED
-      ? tableCopy.uncategorised
-      : (categories.find((c) => c.id === id)?.name ?? id);
+    id === UNCATEGORISED ? tableCopy.uncategorised : categoryLabel(categoryState(id, categories));
   const takes = [
     ...trip.takes_from.filter((id) => id !== UNCATEGORISED).map(nameOf),
     ...(trip.takes_from.includes(UNCATEGORISED) ? [tripsCopy.uncategorised] : []),
   ];
   const hand = new Set(total.handSet.map((ref) => identityOf(ref)));
   const set = payments.filter((t) => hand.has(identityOf(t)));
+  const counted = payments.filter((t) => !hand.has(identityOf(t)));
   return (
     <>
       <p className={styles.line}>{tripsCopy.dates(formatDate(trip.from), formatDate(trip.to))}</p>
@@ -79,15 +78,25 @@ function TripBody({
         <h3 className={styles.subheading}>{tripsCopy.addedPayments}</h3>
         {payments.length === 0 ? (
           <p className={styles.hint}>{tripsCopy.noAddedPayments}</p>
-        ) : (
+        ) : counted.length === 0 ? null : (
           <MovedList
-            transactions={payments}
+            transactions={counted}
             shown={SHOWN}
             andMore={rulesCopy.andMore}
             household={household}
           />
         )}
-        {set.length === 0 ? null : <p className={styles.line}>{tripsCopy.handSet(set.length)}</p>}
+        {set.length === 0 ? null : (
+          <>
+            <p className={styles.line}>{sheetCopy.handInTrip(trip.name)}</p>
+            <MovedList
+              transactions={set}
+              shown={SHOWN}
+              andMore={rulesCopy.andMore}
+              household={household}
+            />
+          </>
+        )}
       </div>
     </>
   );

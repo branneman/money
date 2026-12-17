@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { identityOf, UNCATEGORISED } from "@money/shared";
 import type { Categorised, Transaction, Trip } from "@money/shared";
 import type { Row } from "../transactions/query.ts";
-import { tripHeadline, tripTotals, tripYears } from "./summary.ts";
+import { keptCategoryOf, tripHeadline, tripTotals, tripYears } from "./summary.ts";
 
 let counter = 0;
 const transaction = (date: string, amount: number, currency = "EUR"): Transaction =>
@@ -263,4 +263,14 @@ test("a year with only outside spending does not start the headline's years", ()
     years: 1,
     perYear: 60000,
   });
+});
+
+test("what the select kept is used only for a category a trip of the lens has", () => {
+  const offered = ["holiday", "short"];
+  assert.equal(keptCategoryOf({ category: "short" }, offered), "short");
+  assert.equal(keptCategoryOf({ category: null }, offered), null);
+  assert.equal(keptCategoryOf({ category: "gone" }, offered), null);
+  assert.equal(keptCategoryOf({ category: 3 }, offered), null);
+  assert.equal(keptCategoryOf(null, offered), null);
+  assert.equal(keptCategoryOf("holiday", offered), null);
 });
