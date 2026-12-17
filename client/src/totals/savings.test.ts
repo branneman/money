@@ -109,3 +109,13 @@ test("a lens has savings when one of its accounts is a savings account", () => {
   });
   assert.equal(lensSavings(["joint"], ["savings"], numbers), null);
 });
+
+test("a payment to another lens's savings account is not counted", () => {
+  const result = run([transfer("joint", SAVINGS_NUMBER, "2026-10-05", -20000, { own: false })]);
+  assert.deepEqual(result.get("2026-10"), { into: 0, out: 0 });
+});
+
+test("a lens savings account with no number has no numbers, so its lines show zeros", () => {
+  const found = lensSavings(["joint", "savings"], ["savings"], { joint: "NL00BNKA0000000001" });
+  assert.deepEqual(found, { accounts: new Set(["savings"]), numbers: new Set() });
+});

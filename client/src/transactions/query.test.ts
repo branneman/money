@@ -463,3 +463,32 @@ test("a savings filter keeps the transfers moved into, out of, or either way", (
   assert.deepEqual(q("both"), ["into", "out"]);
   assert.deepEqual(q(null), ["into", "side", "out", "interest"]);
 });
+
+test("a payment to another lens's savings account is not moved to savings", () => {
+  // Mila's current account pays the joint savings: not between her own accounts, so the
+  // categoriser marks it `own: false`, and neither side of the filter counts it.
+  const household = householdOf({
+    lenses: [
+      { key: "mila", members: ["mila"], accounts: ["current", "personal-savings"] },
+      { key: "mila+tom", members: ["mila", "tom"], accounts: ["joint-savings"] },
+    ],
+    accountNumbers: {
+      current: "NL00BNKA0000000001",
+      "personal-savings": "NL00BNKA0000000003",
+      "joint-savings": "NL00BNKA0000000004",
+    },
+    savingsAccounts: ["personal-savings", "joint-savings"],
+    otherAccounts: {},
+  });
+  const rows = [
+    row(
+      "cross",
+      "2025-07-01",
+      -500,
+      { account: "current", counterparty_account: "NL00BNKA0000000004" },
+      { own: false, category: "c-1", why: { kind: "none" } },
+    ),
+  ];
+  for (const savings of ["into", "out", "both"] as const)
+    assert.deepEqual(ids(query(rows, { ...EMPTY_FILTERS, savings }, sort, household)), []);
+});
