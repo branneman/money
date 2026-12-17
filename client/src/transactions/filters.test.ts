@@ -8,6 +8,7 @@ import {
   monthRange,
   monthsOf,
   parseAmountText,
+  placeAfterClear,
   openingAccounts,
   periodOf,
   tickedAccounts,
@@ -227,4 +228,18 @@ test("a trip filter is active, and clearing it clears only it", () => {
   const filters = { ...EMPTY_FILTERS, trip: "t-spain2019", categories: ["c-a"] };
   assert.deepEqual(activeFilters(filters, []), ["trip", "categories"]);
   assert.deepEqual(withoutFilter(filters, "trip", []), { ...filters, trip: null });
+});
+
+test("clearing the chip of a rule or a trip a link brought clears it from the address too", () => {
+  const bare = { screen: "transactions", rule: null } as const;
+  assert.deepEqual(placeAfterClear("rule", { screen: "transactions", rule: "r-1" }), bare);
+  assert.deepEqual(
+    placeAfterClear("trip", { screen: "transactions", rule: null, trip: "t-spain2019" }),
+    bare,
+  );
+  // Another chip, or nothing named, leaves the address alone.
+  assert.equal(placeAfterClear("trip", bare), null);
+  assert.equal(placeAfterClear("rule", { screen: "transactions", rule: null, trip: "t-a" }), null);
+  assert.equal(placeAfterClear("dates", { screen: "transactions", rule: "r-1" }), null);
+  assert.equal(placeAfterClear("trip", { screen: "trips" }), null);
 });

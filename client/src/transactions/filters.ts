@@ -1,6 +1,7 @@
 // The filter bar's arithmetic: which filters are on, clearing one, the months and years to
 // choose from, and amounts as typed. Dates stay strings throughout.
 import { isIsoDate } from "@money/shared";
+import type { Place } from "../router.ts";
 import type { Filters, Row, Sort } from "./query.ts";
 
 // What a date field holds, as a filter: nothing when it is empty, and nothing when it is not
@@ -174,4 +175,14 @@ export const parseAmountText = (text: string): number | null | "invalid" => {
   const whole = Number((grouped ?? plain ?? "").replace(/[.,]/g, ""));
   const cents = Number((decimals ?? "").padEnd(2, "0"));
   return whole * 100 + cents;
+};
+
+// The place to put in the same history entry when a chip is cleared, or null when the address
+// stays. The chip of a rule or a trip a link brought clears its name from the address, so a
+// reload or Forward does not apply it again, and Back still returns to where the link was.
+export const placeAfterClear = (key: FilterKey, place: Place): Place | null => {
+  if (place.screen !== "transactions") return null;
+  if (key === "rule" && place.rule !== null) return { screen: "transactions", rule: null };
+  if (key === "trip" && place.trip !== undefined) return { screen: "transactions", rule: null };
+  return null;
 };

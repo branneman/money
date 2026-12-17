@@ -5,6 +5,7 @@
 // build.ts runs in Node and takes the <noscript> line from here, so this file imports only
 // what Node can run: types, and format.ts.
 import { formatCount } from "./format.ts";
+import type { TripDays } from "./format.ts";
 import type { FormState } from "./login/form.ts";
 
 export const copy = {
@@ -337,9 +338,10 @@ export const sheetCopy = {
   withoutTrip: (name: string) => `by trip ${name}`,
   byTripAdded: (name: string) => `Added to trip ${name}.`,
   // The categories a trip takes over on its days, as "Groceries, Transport and uncategorised".
-  // `days` as format.ts's formatTripDays gives them: "from 20 Jul to 2 Aug 2019".
-  byTripDays: (name: string, days: string, takesOver: readonly string[]) =>
-    `By trip ${name}: ${days}, taking over ${andList(takesOver)}.`,
+  // The days as format.ts's formatTripDays gives them: "from 20 Jul to 2 Aug 2019", or "on 20 Jul
+  // 2019" for one day.
+  byTripDays: (name: string, days: TripDays, takesOver: readonly string[]) =>
+    `By trip ${name}: ${days.single ? `on ${days.last}` : `from ${days.first} to ${days.last}`}, taking over ${andList(takesOver)}.`,
   // A payment added to a trip, whose category is set by hand: the hand wins.
   handInTrip: (name: string) =>
     `Added to ${name}, but its category is set by hand, so the trip does not count it.`,
@@ -888,8 +890,11 @@ export const tripsCopy = {
   leftOutOf: (n: number) => `${formatCount(n)} in another currency left out`,
   // The panel or sheet.
   place: "Trip",
-  // `days` as format.ts's formatTripDays gives them: "From 20 Jul to 2 Aug 2019."
-  dates: (days: string) => `${days.charAt(0).toUpperCase()}${days.slice(1)}.`,
+  // The days as format.ts's formatTripDays gives them: "From 20 Jul to 2 Aug 2019."
+  dates: (days: TripDays) =>
+    days.single ? `On ${days.last}.` : `From ${days.first} to ${days.last}.`,
+  // A trip chip's name when the trip is gone, a moment before the filter is dropped.
+  untitled: "A trip",
   category: "Category",
   takesOver: "Takes over",
   takesOverNothing: "Nothing: only the payments added to it",

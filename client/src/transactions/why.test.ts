@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { UNCATEGORISED } from "@money/shared";
 import type { Categorised, Category, Rule, Transaction, Trip } from "@money/shared";
-import { sheetCopy } from "../copy.ts";
+import { sheetCopy, tripsCopy } from "../copy.ts";
 import type { Row } from "./query.ts";
 import { actionsOf, explain, takenOver } from "./why.ts";
 
@@ -216,16 +216,17 @@ test("a trip that is not there is a bug", () => {
 test("the sheet's words name the trip", () => {
   assert.equal(sheetCopy.byTripAdded("Spain, summer 2019"), "Added to trip Spain, summer 2019.");
   assert.equal(
-    sheetCopy.byTripDays("Spain, summer 2019", "from 20 Jul to 2 Aug 2019", [
-      "Groceries",
-      "Eating out",
-      "Transport",
-      "uncategorised",
-    ]),
+    sheetCopy.byTripDays(
+      "Spain, summer 2019",
+      { first: "20 Jul", last: "2 Aug 2019", single: false },
+      ["Groceries", "Eating out", "Transport", "uncategorised"],
+    ),
     "By trip Spain, summer 2019: from 20 Jul to 2 Aug 2019, taking over Groceries, Eating out, Transport and uncategorised.",
   );
   assert.equal(
-    sheetCopy.byTripDays("Spain", "from 20 Jul to 2 Aug 2019", ["Groceries"]),
+    sheetCopy.byTripDays("Spain", { first: "20 Jul", last: "2 Aug 2019", single: false }, [
+      "Groceries",
+    ]),
     "By trip Spain: from 20 Jul to 2 Aug 2019, taking over Groceries.",
   );
   assert.equal(
@@ -271,9 +272,22 @@ test("a trip's days name uncategorised in lower case, in the middle of the sente
   assert.equal(
     sheetCopy.byTripDays(
       "Spain",
-      "from 20 Jul to 2 Aug 2019",
+      { first: "20 Jul", last: "2 Aug 2019", single: false },
       takenOver(["c-groceries", UNCATEGORISED], names),
     ),
     "By trip Spain: from 20 Jul to 2 Aug 2019, taking over Groceries and uncategorised.",
+  );
+});
+
+test("one day is said as on that day, and the Trips line is capitalised by its own words", () => {
+  const day = { first: "11 Oct", last: "11 Oct 2025", single: true };
+  assert.equal(
+    sheetCopy.byTripDays("Spain", day, ["Groceries"]),
+    "By trip Spain: on 11 Oct 2025, taking over Groceries.",
+  );
+  assert.equal(tripsCopy.dates(day), "On 11 Oct 2025.");
+  assert.equal(
+    tripsCopy.dates({ first: "28 Dec 2025", last: "3 Jan 2026", single: false }),
+    "From 28 Dec 2025 to 3 Jan 2026.",
   );
 });

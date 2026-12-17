@@ -36,6 +36,7 @@ import {
   monthsOf,
   openingAccounts,
   parseAmountText,
+  placeAfterClear,
   SORTS,
   withoutFilter,
   yearsOf,
@@ -512,9 +513,9 @@ export function Transactions(props: ScreenProps) {
         onClear={(key) => {
           if (key === "amount") setAmountText({ min: "", max: "" });
           else setFilters(withoutFilter(filters, key, opening));
-          // Back still returns to the rule: the entry is the one the rule's link made.
-          if (key === "rule" && place.screen === "transactions" && place.rule !== null)
-            replace({ screen: "transactions", rule: null });
+          // Back still returns to the link: the entry is the one the link made.
+          const cleared = placeAfterClear(key, place);
+          if (cleared !== null) replace(cleared);
         }}
         onSort={setSortKey}
         onGroupBy={setGroupBy}

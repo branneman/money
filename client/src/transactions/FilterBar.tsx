@@ -6,7 +6,7 @@ import type { Category } from "@money/shared";
 import { Fragment, useId, useState } from "react";
 import type { ReactNode } from "react";
 
-import { oneOffCopy, rulesCopy, tableCopy } from "../copy.ts";
+import { oneOffCopy, rulesCopy, tableCopy, tripsCopy } from "../copy.ts";
 import { formatAmount, formatDate, formatMonth } from "../format.ts";
 import controls from "../ui/controls.module.css";
 import { activeFilters, periodOf } from "./filters.ts";
@@ -76,7 +76,7 @@ export function FilterBar({
       case "rule":
         return tableCopy.chipRule(ruleTitle ?? rulesCopy.untitled);
       case "trip":
-        return tableCopy.chipTrip(tripName ?? rulesCopy.untitled);
+        return tableCopy.chipTrip(tripName ?? tripsCopy.untitled);
       case "accounts":
         return filters.accounts.length === 0
           ? tableCopy.anyAccount
