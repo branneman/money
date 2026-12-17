@@ -84,7 +84,14 @@ for (const set of ownerSetsOf(config)) {
       config,
     );
     const own = ownNumbers(set.accounts, accountNumbers);
-    const result = categoriseAll(transactions, parsed.value.rules, [], categories.categories, own);
+    const result = categoriseAll(
+      transactions,
+      parsed.value.rules,
+      [],
+      categories.categories,
+      own,
+      [],
+    );
     const categorised = [...result.values()].filter(
       (item) => !item.own && item.category !== null,
     ).length;
@@ -254,7 +261,7 @@ const SPENDING: readonly Group[] = ["fixed-costs", "day-to-day", "irregular"];
 const monthlySums = (key: string, leaveOutOneOffs: boolean) => {
   const transactions = transactionsOf(key);
   const own = ownNumbers(setOf(key).accounts, accountNumbers);
-  const categorised = categoriseAll(transactions, rulesOf(key), [], categories.categories, own);
+  const categorised = categoriseAll(transactions, rulesOf(key), [], categories.categories, own, []);
   const marked = new Set(oneOffsOf(key).map(({ transaction }) => identityOf(transaction)));
   const byId = new Map(categories.categories.map((category) => [category.id, category]));
   // From the set's first month to the last complete one, as the screens show them.
@@ -319,7 +326,14 @@ test("the screens show Tom's income as flexible, and all of it freelance", () =>
   assert.equal(steady(months), false, months.join(", "));
   const transactions = transactionsOf("tom");
   const own = ownNumbers(setOf("tom").accounts, accountNumbers);
-  const categorised = categoriseAll(transactions, rulesOf("tom"), [], categories.categories, own);
+  const categorised = categoriseAll(
+    transactions,
+    rulesOf("tom"),
+    [],
+    categories.categories,
+    own,
+    [],
+  );
   const incomeIds = new Set(
     categories.categories.filter((category) => category.group === "income").map((c) => c.id),
   );

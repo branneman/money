@@ -103,9 +103,9 @@ test("the preview of a dated rule moves what it takes over and leaves a salary a
     takesFrom: defaultTakesFrom(categories),
   });
   // "Before" is what the store already holds; the preview works out only "after".
-  const before = categoriseAll(transactions, rules, overrides, categories, noOwn);
+  const before = categoriseAll(transactions, rules, overrides, categories, noOwn, []);
   const moves = datedRulePreview(
-    { transactions, rules, overrides, categories, household, own: noOwn, before },
+    { transactions, rules, overrides, categories, household, own: noOwn, trips: [], before },
     rule,
   );
   assert.deepEqual(
@@ -128,6 +128,7 @@ test("the preview of a rule whose id is already there is null", () => {
         categories: [],
         household,
         own: noOwn,
+        trips: [],
         before: new Map(),
       },
       rule,
@@ -169,7 +170,8 @@ test("a first dated rule on an older list shows the moves of putting it in order
       categories,
       household,
       own: noOwn,
-      before: categoriseAll(transactions, older, [], categories, noOwn),
+      trips: [],
+      before: categoriseAll(transactions, older, [], categories, noOwn, []),
     },
     datedRule({
       id: "r-nothing",
@@ -213,7 +215,8 @@ test("the preview of a dated rule moves nothing between own accounts", () => {
       categories,
       household,
       own,
-      before: categoriseAll(transactions, [], [], categories, own),
+      trips: [],
+      before: categoriseAll(transactions, [], [], categories, own, []),
     },
     datedRule({
       id: "r-summer25",

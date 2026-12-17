@@ -10,6 +10,7 @@ import type {
   Override,
   Rule,
   Transaction,
+  Trip,
 } from "@money/shared";
 import { rulesCopy } from "../copy.ts";
 import { inBandOrder, rulesMovedUp, TABS } from "../data/bands.ts";
@@ -26,6 +27,8 @@ export type Lens = {
   household: Household;
   // The numbers of the set's own accounts (ownNumbersOf), the same before and after.
   own: OwnNumbers;
+  // The set's trips, which come before its rules, the same before and after.
+  trips: readonly Trip[];
   // The categorising of `transactions` under `rules`, which the store already holds.
   before: Map<string, Categorised>;
 };
@@ -64,8 +67,8 @@ export const rulePreview = (lens: Lens, edit: RuleEdit): RulePreview => {
   const rules = applyRuleEdit(lens.rules, edit, lens.household);
   if (rules === null) return { kind: "gone" };
   if (deepEqual(rules, lens.rules)) return { kind: "same" };
-  const { transactions, overrides, categories, own, before } = lens;
-  const after = categoriseAll(transactions, rules, overrides, categories, own);
+  const { transactions, overrides, categories, own, trips, before } = lens;
+  const after = categoriseAll(transactions, rules, overrides, categories, own, trips);
   return {
     kind: "change",
     rules,

@@ -279,6 +279,10 @@ export const tableCopy = {
     `Not saved: ${formatCount(n)} is too many at once. Select fewer and try again.`,
 } as const;
 
+// A list in words: "A", "A and B", "A, B and C".
+const andList = (items: readonly string[]): string =>
+  items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+
 // A transaction, opened from the table.
 export const sheetCopy = {
   close: "Close",
@@ -317,6 +321,14 @@ export const sheetCopy = {
   without: (category: string, how: string) => `Without it: ${category}, ${how}.`,
   withoutRule: (title: string) => `by ${title}`,
   withoutNothing: "as no rule matches it",
+  withoutTrip: (name: string) => `by trip ${name}`,
+  byTripAdded: (name: string) => `Added to trip ${name}.`,
+  // The categories a trip takes over on its days, as "Groceries, Transport and uncategorised".
+  byTripDays: (name: string, from: string, to: string, takesOver: readonly string[]) =>
+    `By trip ${name}: from ${from} to ${to}, taking over ${andList(takesOver)}.`,
+  // A payment added to a trip, whose category is set by hand: the hand wins.
+  handInTrip: (name: string) =>
+    `Added to ${name}, but its category is set by hand, so the trip does not count it.`,
   changeByHand: "Change it by hand",
   openRule: "Open the rule that set it",
 } as const;

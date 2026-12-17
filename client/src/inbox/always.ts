@@ -6,7 +6,7 @@
 // leave uncategorised, so once the new rule takes something on its days, the takes-over rule
 // lets it go. Those moves start from a category, and are shown before saving. So are the moves
 // of a list stored in an older order, which the save also puts in order.
-import { EMPTY_OVERRIDES, EMPTY_RULES, categoriseAll, preview } from "@money/shared";
+import { EMPTY_OVERRIDES, EMPTY_RULES, EMPTY_TRIPS, categoriseAll, preview } from "@money/shared";
 import type { Categorised, Move, OwnerSet, Rule } from "@money/shared";
 import { inboxCopy, rulesCopy } from "../copy.ts";
 import { applyRuleEdit } from "../data/edits.ts";
@@ -48,6 +48,7 @@ export const alwaysPlan = (store: Store, lens: OwnerSet, rule: Rule): AlwaysPlan
     overrides,
     store.data.categories.categories,
     ownNumbersOf(store.data, lens),
+    (store.data.trips[lens.key] ?? EMPTY_TRIPS).trips,
   );
   const moves = preview(transactions, store.categorised, categorised);
   const unseen = moves.filter((m) => m.from !== null);

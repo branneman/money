@@ -81,7 +81,8 @@ const keeps =
     if (filters.categories.length > 0 && !filters.categories.includes(categoryKeyOf(c)))
       return false;
     // How a category was set: a transfer between own accounts has none, so it is never one.
-    if (filters.how.length > 0 && (c.own || !filters.how.includes(c.why.kind))) return false;
+    if (filters.how.length > 0 && (c.own || !filters.how.some((how) => how === c.why.kind)))
+      return false;
     if (filters.direction === "in" && !(t.amount > 0)) return false;
     if (filters.direction === "out" && !(t.amount < 0)) return false;
     if (filters.from !== null && t.date < filters.from) return false;

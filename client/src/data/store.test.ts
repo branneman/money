@@ -17,6 +17,7 @@ import {
   withOverrides,
   withRules,
   withSavedRules,
+  withTrips,
 } from "./store.ts";
 
 const tx = (account: string, id: string, name: string): Transaction => ({
@@ -148,6 +149,33 @@ test("withOverrides applies a hand choice to that set only", () => {
   });
   assert.equal(categoryOf(next.categorised.get(identityOf(first))), "c-bbbbbbbb");
   assert.equal(next.categorised.get(identityOf(second)), store.categorised.get(identityOf(second)));
+});
+
+test("withTrips recategorises only its set", () => {
+  const store = storeOf(data);
+  const doc = {
+    version: 1,
+    trips: [
+      {
+        id: "t-aaaaaaaa",
+        name: "A week away",
+        from: "2026-01-01",
+        to: "2026-01-10",
+        category: "c-bbbbbbbb",
+        takes_from: ["uncategorised"],
+        payments: [],
+      },
+    ],
+  };
+  const next = withTrips(store, data.lenses[1], doc);
+  assert.deepEqual(next.categorised.get(identityOf(second)), {
+    own: false,
+    category: "c-bbbbbbbb",
+    why: { kind: "trip", tripId: "t-aaaaaaaa", added: false, below: null },
+  });
+  assert.equal(next.categorised.get(identityOf(first)), store.categorised.get(identityOf(first)));
+  assert.equal(next.data.trips["ana+bo"], doc);
+  assert.equal(store.data.trips["ana+bo"], undefined);
 });
 
 test("withOneOffs puts the lens's document in and categorises nothing again", () => {

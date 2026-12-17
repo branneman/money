@@ -1,5 +1,5 @@
 import { categoriseOne, ruleMatches } from "@money/shared";
-import type { Category, Rule } from "@money/shared";
+import type { Category, Rule, Trip } from "@money/shared";
 import type { Row } from "../transactions/query.ts";
 
 // `ownOnly`: it takes none, and everything it matches is between own accounts, which no rule
@@ -25,6 +25,7 @@ export const ruleStats = (
   rules: readonly Rule[],
   rows: readonly Row[],
   categories: readonly Category[],
+  trips: readonly Trip[],
 ): RuleStats[] => {
   const takenBy = new Map<string, number>();
   const handBy = new Map<string, number>();
@@ -34,7 +35,8 @@ export const ruleStats = (
     if (categorised.own) continue;
     if (categorised.why.kind === "rule") bump(takenBy, categorised.why.ruleId);
     else if (categorised.why.kind === "hand") {
-      const would = categoriseOne(transaction, rules, new Map(), categories).why;
+      // A trip would take it before any rule, so no rule counts it then.
+      const would = categoriseOne(transaction, rules, new Map(), categories, trips).why;
       if (would.kind === "rule") bump(handBy, would.ruleId);
     }
   }

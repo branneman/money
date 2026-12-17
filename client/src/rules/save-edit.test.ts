@@ -22,6 +22,7 @@ const previewed = (rules: Rule[], edit: RuleEdit) =>
       categories: [],
       household,
       own: new Map(),
+      trips: [],
       before: new Map(),
     },
     edit,

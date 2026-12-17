@@ -12,7 +12,7 @@
 // through them; a phone's sheet and an edit are layers, which Back closes. A rule named in the
 // address opens its own tab, the built-in rule Between us; one of another of the person's
 // lenses shows that lens.
-import { EMPTY_RULES, UNCATEGORISED } from "@money/shared";
+import { EMPTY_RULES, EMPTY_TRIPS, UNCATEGORISED } from "@money/shared";
 import type { Match, Rule } from "@money/shared";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 
@@ -80,6 +80,7 @@ export function Rules(props: ScreenProps) {
   const screenRef = useRef<HTMLDivElement>(null);
   const wide = useWide(screenRef, WIDE_EM);
   const rules = (store.data.rules[lens.key] ?? EMPTY_RULES).rules;
+  const trips = (store.data.trips[lens.key] ?? EMPTY_TRIPS).trips;
 
   const categories = store.data.categories.categories;
   const names = useMemo(
@@ -174,7 +175,10 @@ export function Rules(props: ScreenProps) {
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
   const uncategorisedLeft = useMemo(() => uncategorisedCount(rows), [rows]);
-  const stats = useMemo(() => ruleStats(rules, rows, categories), [rules, rows, categories]);
+  const stats = useMemo(
+    () => ruleStats(rules, rows, categories, trips),
+    [rules, rows, categories, trips],
+  );
   const overlaps = commonOverlaps(store, lens);
   const counts = useMemo((): Record<Tab, number> => {
     const bands = bandsOf(rules, household);

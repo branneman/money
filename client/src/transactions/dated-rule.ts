@@ -7,6 +7,7 @@ import type {
   Override,
   Rule,
   Transaction,
+  Trip,
 } from "@money/shared";
 import { applyRuleEdit } from "../data/edits.ts";
 import type { Household } from "../household.ts";
@@ -43,16 +44,17 @@ export const datedRulePreview = (
     categories: readonly Category[];
     household: Household;
     own: OwnNumbers;
+    trips: readonly Trip[];
     before: Map<string, Categorised>;
   },
   rule: Rule,
 ): Move[] | null => {
   const after = applyRuleEdit(lens.rules, { kind: "add", rule }, lens.household);
   if (after === null) return null;
-  const { transactions, overrides, categories, own, before } = lens;
+  const { transactions, overrides, categories, own, trips, before } = lens;
   return preview(
     transactions,
     before,
-    categoriseAll(transactions, after, overrides, categories, own),
+    categoriseAll(transactions, after, overrides, categories, own, trips),
   );
 };

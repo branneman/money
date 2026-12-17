@@ -62,7 +62,8 @@ const lens = (overrides: Override[] = []) => ({
   categories,
   household: householdOf({ lenses: [], accountNumbers: {}, otherAccounts: {} }),
   own: noOwn,
-  before: categoriseAll(transactions, rules, overrides, categories, noOwn),
+  trips: [],
+  before: categoriseAll(transactions, rules, overrides, categories, noOwn, []),
 });
 
 test("an edit previews what changes category, and the rules it would save", () => {
@@ -75,7 +76,10 @@ test("an edit previews what changes category, and the rules it would save", () =
   assert.equal(result.moves[0]?.to, "c-shop0001");
   assert.equal(movedCount(result.moves), 2);
   // What the lens is after the change, so a save of these very rules need not work it out again.
-  assert.deepEqual(result.after, categoriseAll(transactions, [everything], [], categories, noOwn));
+  assert.deepEqual(
+    result.after,
+    categoriseAll(transactions, [everything], [], categories, noOwn, []),
+  );
 });
 
 test("an override stands in the preview", () => {
@@ -86,6 +90,26 @@ test("an override stands in the preview", () => {
     at: "2026-12-02T20:14:05Z",
   };
   const result = rulePreview(lens([override]), { kind: "remove", id: "r-food0001" });
+  assert.equal(result.kind === "change" && movedCount(result.moves), 1);
+});
+
+test("a payment added to a trip stands in the preview, as the trip comes before the rules", () => {
+  const trip = {
+    id: "t-away0001",
+    name: "Away",
+    from: "2025-06-01",
+    to: "2025-06-10",
+    category: "c-shop0001",
+    takes_from: [],
+    payments: [{ account: "bnka-joint", source: "api" as const, id: "1" }],
+  };
+  const inTrip = {
+    ...lens(),
+    trips: [trip],
+    before: categoriseAll(transactions, rules, [], categories, noOwn, [trip]),
+  };
+  const result = rulePreview(inTrip, { kind: "remove", id: "r-food0001" });
+  // Only the second shop payment moves: the first is in the trip, before and after.
   assert.equal(result.kind === "change" && movedCount(result.moves), 1);
 });
 
@@ -143,7 +167,7 @@ test("putting an older list in order shows what moves and what changes", () => {
   const withOlder = {
     ...lens(),
     rules: older,
-    before: categoriseAll(transactions, older, [], categories, noOwn),
+    before: categoriseAll(transactions, older, [], categories, noOwn, []),
   };
   const result = rulePreview(withOlder, { kind: "order" });
   assert.equal(result.kind, "change");
@@ -179,7 +203,7 @@ const summer: Rule = {
 const olderLens = () => ({
   ...lens(),
   rules: [shop, summer],
-  before: categoriseAll(transactions, [shop, summer], [], categories, noOwn),
+  before: categoriseAll(transactions, [shop, summer], [], categories, noOwn, []),
 });
 const ALSO_IN_ORDER =
   "Saving also puts the rules in the order the tabs describe, which moves these. “Put in order” on Rules does only that, on its own.";
@@ -274,7 +298,7 @@ test("a rule change moves nothing between own accounts", () => {
       ...lens(),
       transactions: all,
       own,
-      before: categoriseAll(all, rules, [], categories, own),
+      before: categoriseAll(all, rules, [], categories, own, []),
     },
     { kind: "remove", id: "r-food0001" },
   );

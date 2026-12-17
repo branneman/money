@@ -12,6 +12,7 @@ import {
   type Rule,
   type RulesDocument,
   type Transaction,
+  type TripsDocument,
 } from "@money/shared";
 import type { Data } from "../api.ts";
 
@@ -31,6 +32,7 @@ const categoriseSet = (data: Data, set: OwnerSet): Map<string, Categorised> => {
     data.overrides[set.key]?.overrides ?? [],
     data.categories.categories,
     ownNumbersOf(data, set),
+    data.trips[set.key]?.trips ?? [],
   );
 };
 
@@ -87,6 +89,11 @@ export const withSavedRules = (
 
 export const withOverrides = (store: Store, set: OwnerSet, doc: OverridesDocument): Store => {
   const data = { ...store.data, overrides: { ...store.data.overrides, [set.key]: doc } };
+  return { data, categorised: merged(store.categorised, [categoriseSet(data, set)]) };
+};
+
+export const withTrips = (store: Store, set: OwnerSet, doc: TripsDocument): Store => {
+  const data = { ...store.data, trips: { ...store.data.trips, [set.key]: doc } };
   return { data, categorised: merged(store.categorised, [categoriseSet(data, set)]) };
 };
 

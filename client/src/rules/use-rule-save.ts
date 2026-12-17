@@ -1,7 +1,7 @@
 // Previewing and saving one change to the lens's rules, against the rules the store holds now.
 // A stale save hands the store the other person's rules at once, so every preview on the
 // screen is worked out again over them, and the same edit can be applied again on top.
-import { EMPTY_OVERRIDES, EMPTY_RULES, deepEqual } from "@money/shared";
+import { EMPTY_OVERRIDES, EMPTY_RULES, EMPTY_TRIPS, deepEqual } from "@money/shared";
 import type { OwnerSet, Rule } from "@money/shared";
 import { useCallback, useMemo, useRef, useState } from "react";
 
@@ -34,6 +34,7 @@ export const useRuleSave = ({
   const [saving, setSaving] = useState(false);
   const doc = store.data.rules[lens.key] ?? EMPTY_RULES;
   const overrides = (store.data.overrides[lens.key] ?? EMPTY_OVERRIDES).overrides;
+  const trips = (store.data.trips[lens.key] ?? EMPTY_TRIPS).trips;
   const categories = store.data.categories.categories;
   const household = useMemo(() => householdOf(store.data), [store.data]);
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
@@ -47,10 +48,11 @@ export const useRuleSave = ({
       categories,
       household,
       own,
+      trips,
       // The store categorises every lens under its rules, so it is already "before".
       before: store.categorised,
     }),
-    [transactions, doc, overrides, categories, household, own, store.categorised],
+    [transactions, doc, overrides, categories, household, own, trips, store.categorised],
   );
 
   // The last preview, so the screen drawing it again, and the save that follows it, do not

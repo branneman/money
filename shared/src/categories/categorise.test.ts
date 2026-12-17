@@ -13,7 +13,7 @@ import {
   ruleMatches,
 } from "./categorise.ts";
 import type { Assigned, Categorised } from "./categorise.ts";
-import type { Category, Match, Override, Rule } from "./documents.ts";
+import type { Category, Match, Override, Rule, Trip } from "./documents.ts";
 import type { OwnNumbers } from "./own.ts";
 import { cleanText, phraseMatches } from "./text.ts";
 
@@ -51,6 +51,7 @@ test("an override wins over a matching rule, and says by whom and when", () => {
     [rule("r1", "groceries")],
     new Map([[identityOf(t), o]]),
     categories,
+    [],
   );
   assert.deepEqual(result, {
     own: false,
@@ -65,7 +66,7 @@ test("the first matching rule wins, and why gives its index", () => {
     rule("r2", "groceries"),
     rule("r3", "fun"),
   ];
-  assert.deepEqual(categoriseOne(aTransaction(), rules, noOverrides, categories), {
+  assert.deepEqual(categoriseOne(aTransaction(), rules, noOverrides, categories, []), {
     own: false,
     category: "groceries",
     why: { kind: "rule", ruleId: "r2", index: 1 },
@@ -73,7 +74,7 @@ test("the first matching rule wins, and why gives its index", () => {
 });
 
 test("nothing matching is uncategorised", () => {
-  assert.deepEqual(categoriseOne(aTransaction(), [], noOverrides, categories), {
+  assert.deepEqual(categoriseOne(aTransaction(), [], noOverrides, categories, []), {
     own: false,
     category: null,
     why: { kind: "none" },
@@ -165,7 +166,7 @@ test("resolveCategory follows a merge once, and gives null for deleted or unknow
 test("a rule naming a merged category gives its target", () => {
   const cs = [cat("old", { merged_into: "groceries" }), cat("groceries")];
   assert.equal(
-    categoriseOne(aTransaction(), [rule("r1", "old")], noOverrides, cs).category,
+    categoriseOne(aTransaction(), [rule("r1", "old")], noOverrides, cs, []).category,
     "groceries",
   );
 });
@@ -173,7 +174,7 @@ test("a rule naming a merged category gives its target", () => {
 test("a rule naming a deleted category is skipped", () => {
   const cs = [cat("gone", { deleted: true }), cat("fun")];
   const rules = [rule("r1", "gone"), rule("r2", "fun")];
-  assert.deepEqual(categoriseOne(aTransaction(), rules, noOverrides, cs), {
+  assert.deepEqual(categoriseOne(aTransaction(), rules, noOverrides, cs, []), {
     own: false,
     category: "fun",
     why: { kind: "rule", ruleId: "r2", index: 1 },
@@ -184,7 +185,7 @@ test("an override to a deleted category is ignored", () => {
   const t = aTransaction();
   const cs = [cat("gone", { deleted: true }), cat("fun")];
   const overrides = new Map([[identityOf(t), overrideFor(t, "gone")]]);
-  assert.equal(categoriseOne(t, [rule("r1", "fun")], overrides, cs).why.kind, "rule");
+  assert.equal(categoriseOne(t, [rule("r1", "fun")], overrides, cs, []).why.kind, "rule");
 });
 
 test("takes_from takes the groceries and the uncategorised of its days, and leaves the salary", () => {
@@ -198,7 +199,7 @@ test("takes_from takes the groceries and the uncategorised of its days, and leav
   const pay = aTransaction({ ...day, id: "b", amount: 5000, counterparty_name: "Employer" });
   const other = aTransaction({ ...day, id: "c", counterparty_name: "Mystery" });
   const early = aTransaction({ id: "d", date: "2026-02-01" });
-  const all = categoriseAll([shop, pay, other, early], rules, [], categories, noOwn);
+  const all = categoriseAll([shop, pay, other, early], rules, [], categories, noOwn, []);
   assert.equal(categoryIn(all, shop), "fun");
   assert.equal(categoryIn(all, pay), "salary");
   assert.deepEqual(all.get(identityOf(other)), {
@@ -216,13 +217,13 @@ test("a chain of takes_from rules each see what the rules after them give", () =
     rule("r3", "groceries"),
   ];
   // r3 gives groceries; r2 takes it (salary); r1 then sees salary and takes it (fun).
-  assert.deepEqual(categoriseOne(aTransaction(), rules, noOverrides, categories), {
+  assert.deepEqual(categoriseOne(aTransaction(), rules, noOverrides, categories, []), {
     own: false,
     category: "fun",
     why: { kind: "rule", ruleId: "r1", index: 0 },
   });
   // Without r3, r2 sees uncategorised and does not hold, and r1 sees nothing it takes.
-  assert.deepEqual(categoriseOne(aTransaction(), rules.slice(0, 2), noOverrides, categories), {
+  assert.deepEqual(categoriseOne(aTransaction(), rules.slice(0, 2), noOverrides, categories, []), {
     own: false,
     category: null,
     why: { kind: "none" },
@@ -232,7 +233,7 @@ test("a chain of takes_from rules each see what the rules after them give", () =
 test("takes_from sees merged categories by their target", () => {
   const cs = [cat("old", { merged_into: "groceries" }), cat("groceries"), cat("fun")];
   const rules = [rule("r1", "fun", { takes_from: ["groceries"] }), rule("r2", "old")];
-  assert.equal(categoriseOne(aTransaction(), rules, noOverrides, cs).category, "fun");
+  assert.equal(categoriseOne(aTransaction(), rules, noOverrides, cs, []).category, "fun");
 });
 
 test("categoriseAll is keyed by identity and applies overrides", () => {
@@ -243,6 +244,7 @@ test("categoriseAll is keyed by identity and applies overrides", () => {
     [overrideFor(t, "fun")],
     categories,
     noOwn,
+    [],
   );
   assert.deepEqual([...all.keys()], [identityOf(t)]);
   assert.equal(assigned(all.get(identityOf(t))).why.kind, "hand");
@@ -251,7 +253,7 @@ test("categoriseAll is keyed by identity and applies overrides", () => {
 test("takes_from entries are read through merges", () => {
   const cs = [cat("old", { merged_into: "groceries" }), cat("groceries"), cat("fun")];
   const rules = [rule("r1", "fun", { takes_from: ["old"] }), rule("r2", "groceries")];
-  assert.deepEqual(categoriseOne(aTransaction(), rules, noOverrides, cs), {
+  assert.deepEqual(categoriseOne(aTransaction(), rules, noOverrides, cs, []), {
     own: false,
     category: "fun",
     why: { kind: "rule", ruleId: "r1", index: 0 },
@@ -261,7 +263,7 @@ test("takes_from entries are read through merges", () => {
 test("a takes_from entry that is deleted never holds", () => {
   const cs = [cat("gone", { deleted: true }), cat("groceries"), cat("fun")];
   const rules = [rule("r1", "fun", { takes_from: ["gone"] }), rule("r2", "groceries")];
-  assert.equal(categoriseOne(aTransaction(), rules, noOverrides, cs).category, "groceries");
+  assert.equal(categoriseOne(aTransaction(), rules, noOverrides, cs, []).category, "groceries");
 });
 
 test("amount_max on the absolute amount of money out", () => {
@@ -272,7 +274,7 @@ test("amount_max on the absolute amount of money out", () => {
 test("a takes_from rule whose own category is deleted is skipped", () => {
   const cs = [cat("gone", { deleted: true }), cat("groceries")];
   const rules = [rule("r1", "gone", { takes_from: ["groceries"] }), rule("r2", "groceries")];
-  const result = categoriseOne(aTransaction(), rules, noOverrides, cs);
+  const result = categoriseOne(aTransaction(), rules, noOverrides, cs, []);
   assert.deepEqual(result, {
     own: false,
     category: "groceries",
@@ -284,7 +286,7 @@ test("an override to a merged category gives the target", () => {
   const t = aTransaction();
   const cs = [cat("old", { merged_into: "fun" }), cat("fun")];
   const overrides = new Map([[identityOf(t), overrideFor(t, "old")]]);
-  assert.equal(categoriseOne(t, [], overrides, cs).category, "fun");
+  assert.equal(categoriseOne(t, [], overrides, cs, []).category, "fun");
 });
 
 test("restoring a category brings its rules and overrides back", () => {
@@ -293,14 +295,14 @@ test("restoring a category brings its rules and overrides back", () => {
   const overrides = new Map([[identityOf(t), overrideFor(t, "gone")]]);
   const deleted = [cat("gone", { deleted: true }), cat("fun")];
   const restored = [cat("gone"), cat("fun")];
-  assert.deepEqual(categoriseOne(t, rules, new Map(), deleted).why, {
+  assert.deepEqual(categoriseOne(t, rules, new Map(), deleted, []).why, {
     kind: "rule",
     ruleId: "r2",
     index: 1,
   });
-  assert.equal(categoriseOne(t, rules, new Map(), restored).category, "gone");
-  assert.equal(categoriseOne(t, rules, overrides, deleted).why.kind, "rule");
-  assert.deepEqual(categoriseOne(t, rules, overrides, restored), {
+  assert.equal(categoriseOne(t, rules, new Map(), restored, []).category, "gone");
+  assert.equal(categoriseOne(t, rules, overrides, deleted, []).why.kind, "rule");
+  assert.deepEqual(categoriseOne(t, rules, overrides, restored, []), {
     own: false,
     category: "gone",
     why: { kind: "hand", by: "alex", at: "2026-02-01T10:00:00Z" },
@@ -323,7 +325,7 @@ test("categoriseAll cleans each phrase once and each transaction's texts at most
       description_contains: [`fuel z${i}`],
     }),
   );
-  const result = categoriseAllWith(counting)(transactions, rules, [], categories, noOwn);
+  const result = categoriseAllWith(counting)(transactions, rules, [], categories, noOwn, []);
   assert.equal(result.size, 300);
   assert.ok([...result.values()].every((c) => isUncategorised(c)));
   // 600 phrases, and two texts for each of 300 transactions.
@@ -339,7 +341,7 @@ test("categoriseAll matches phrases exactly as phraseMatches does", () => {
   for (const phrase of phrases) {
     for (const field of ["counterparty_contains", "description_contains"] as const) {
       const rules = [rule("r1", "groceries", { [field]: [phrase] })];
-      const result = categoriseAll(transactions, rules, [], categories, noOwn);
+      const result = categoriseAll(transactions, rules, [], categories, noOwn, []);
       for (const t of transactions) {
         const expected = phraseMatches(phrase, t.description) ? "groceries" : null;
         assert.equal(categoryIn(result, t), expected, `${phrase} ${t.description}`);
@@ -359,6 +361,7 @@ test("a transfer between own accounts has no category, though an override is sto
     [overrideFor(toSavings, "fun")],
     categories,
     own,
+    [],
   );
   assert.deepEqual(all.get(identityOf(toSavings)), { own: true });
 });
@@ -367,7 +370,7 @@ test("no rule sees a transfer between own accounts, not even one taking over unc
   const matching = [rule("r1", "groceries", { counterparty_accounts: [savings] })];
   const takesOver = [rule("r1", "fun", { takes_from: ["uncategorised"] })];
   for (const rules of [matching, takesOver]) {
-    const all = categoriseAll([toSavings], rules, [], categories, own);
+    const all = categoriseAll([toSavings], rules, [], categories, own, []);
     assert.deepEqual(all.get(identityOf(toSavings)), { own: true });
   }
 });
@@ -375,15 +378,15 @@ test("no rule sees a transfer between own accounts, not even one taking over unc
 test("a booking against its own account is categorised by the rules, and reaches the inbox without one", () => {
   const ownAccount = aTransaction({ id: "o", account: "main", counterparty_account: savings });
   const both = new Map([[savings, "main"]]);
-  const matched = categoriseAll([ownAccount], [rule("r1", "groceries")], [], categories, both);
+  const matched = categoriseAll([ownAccount], [rule("r1", "groceries")], [], categories, both, []);
   assert.equal(categoryIn(matched, ownAccount), "groceries");
-  const unmatched = categoriseAll([ownAccount], [], [], categories, both);
+  const unmatched = categoriseAll([ownAccount], [], [], categories, both, []);
   assert.ok(isUncategorised(unmatched.get(identityOf(ownAccount))!));
 });
 
 test("a transfer to an account outside the set is categorised as before", () => {
   const elsewhere = aTransaction({ id: "e", counterparty_account: "NL00BNKA0000000009" });
-  const all = categoriseAll([elsewhere], [rule("r1", "groceries")], [], categories, own);
+  const all = categoriseAll([elsewhere], [rule("r1", "groceries")], [], categories, own, []);
   assert.deepEqual(all.get(identityOf(elsewhere)), {
     own: false,
     category: "groceries",
@@ -398,4 +401,169 @@ test("only an assigned result without a category is uncategorised", () => {
     isUncategorised({ own: false, category: "fun", why: { kind: "rule", ruleId: "r1", index: 0 } }),
     false,
   );
+});
+
+// Trips: Holidays is the trip's category in these, and Spain the trip.
+const withHolidays = [...categories, cat("holidays", { group: "irregular" })];
+const refOf = (t: Transaction) => ({ account: t.account, source: t.source, id: t.id });
+const spain = (extra: Partial<Trip> = {}): Trip => ({
+  id: "t-spain2026",
+  name: "Spain",
+  from: "2026-03-01",
+  to: "2026-03-10",
+  category: "holidays",
+  takes_from: ["groceries", "uncategorised"],
+  payments: [],
+  ...extra,
+});
+const shopRule = rule("r-shop", "groceries", { counterparty_contains: ["shop"] });
+const salaryRule = rule("r-pay", "salary", { direction: "in" });
+const inTrip = { date: "2026-03-05" };
+const shopIn = aTransaction({ ...inTrip, id: "shop" });
+const payIn = aTransaction({ ...inTrip, id: "pay", amount: 5000, counterparty_name: "Employer" });
+const mysteryIn = aTransaction({ ...inTrip, id: "mystery", counterparty_name: "Mystery" });
+
+test("a payment added to a trip takes the trip's category over a Common rule", () => {
+  const booking = aTransaction({ id: "booking", date: "2026-01-15" });
+  const trips = [spain({ payments: [refOf(booking)] })];
+  assert.deepEqual(categoriseOne(booking, [shopRule], noOverrides, withHolidays, trips), {
+    own: false,
+    category: "holidays",
+    why: { kind: "trip", tripId: "t-spain2026", added: true, below: null },
+  });
+  // Without the trip, the rule takes it.
+  assert.equal(
+    categoriseOne(booking, [shopRule], noOverrides, withHolidays, []).category,
+    "groceries",
+  );
+});
+
+test("a payment added to a trip takes the trip's category over a stored date range", () => {
+  const booking = aTransaction({ id: "booking", date: "2026-01-15" });
+  const january = rule("r-jan", "fun", { date_from: "2026-01-01", date_to: "2026-01-31" });
+  const trips = [spain({ payments: [refOf(booking)] })];
+  const all = categoriseAll([booking], [january, shopRule], [], withHolidays, noOwn, trips);
+  assert.deepEqual(all.get(identityOf(booking)), {
+    own: false,
+    category: "holidays",
+    why: { kind: "trip", tripId: "t-spain2026", added: true, below: null },
+  });
+});
+
+test("an override beats a payment added to a trip", () => {
+  const booking = aTransaction({ id: "booking", date: "2026-01-15" });
+  const trips = [spain({ payments: [refOf(booking)] })];
+  const overrides = new Map([[identityOf(booking), overrideFor(booking, "fun")]]);
+  assert.deepEqual(categoriseOne(booking, [shopRule], overrides, withHolidays, trips), {
+    own: false,
+    category: "fun",
+    why: { kind: "hand", by: "alex", at: "2026-02-01T10:00:00Z" },
+  });
+});
+
+test("a trip's days take what the rules give one of its takes_from, and leave the rest", () => {
+  const before = aTransaction({ id: "before", date: "2026-02-28" });
+  const all = categoriseAll(
+    [shopIn, payIn, mysteryIn, before],
+    [shopRule, salaryRule],
+    [],
+    withHolidays,
+    noOwn,
+    [spain()],
+  );
+  // `below` is what the rules would have given: Groceries, or uncategorised.
+  assert.deepEqual(all.get(identityOf(shopIn)), {
+    own: false,
+    category: "holidays",
+    why: { kind: "trip", tripId: "t-spain2026", added: false, below: "groceries" },
+  });
+  assert.deepEqual(all.get(identityOf(mysteryIn)), {
+    own: false,
+    category: "holidays",
+    why: { kind: "trip", tripId: "t-spain2026", added: false, below: null },
+  });
+  assert.deepEqual(all.get(identityOf(payIn)), {
+    own: false,
+    category: "salary",
+    why: { kind: "rule", ruleId: "r-pay", index: 1 },
+  });
+  assert.equal(categoryIn(all, before), "groceries");
+});
+
+test("a trip over the days of a stored date range takes what it takes alone, and the date range the rest", () => {
+  // The date range would give Holidays to everything on those days, so a trip reading it would
+  // see no Groceries there to take.
+  const summer = rule("r-summer", "holidays", { date_from: "2026-03-01", date_to: "2026-03-10" });
+  const rules = [summer, shopRule, salaryRule];
+  const trip = spain({ takes_from: ["groceries"] });
+  const all = categoriseAll([shopIn, payIn, mysteryIn], rules, [], withHolidays, noOwn, [trip]);
+  assert.deepEqual(all.get(identityOf(shopIn)), {
+    own: false,
+    category: "holidays",
+    why: { kind: "trip", tripId: "t-spain2026", added: false, below: "groceries" },
+  });
+  for (const t of [payIn, mysteryIn]) {
+    assert.deepEqual(all.get(identityOf(t)), {
+      own: false,
+      category: "holidays",
+      why: { kind: "rule", ruleId: "r-summer", index: 0 },
+    });
+  }
+});
+
+test("a trip whose category is deleted gives the rules' answer, for added payments and days alike", () => {
+  const cs = [...categories, cat("holidays", { deleted: true })];
+  const booking = aTransaction({ id: "booking", date: "2026-01-15" });
+  const trips = [spain({ payments: [refOf(booking)] })];
+  const all = categoriseAll([booking, shopIn, mysteryIn], [shopRule], [], cs, noOwn, trips);
+  assert.deepEqual(all.get(identityOf(booking)), {
+    own: false,
+    category: "groceries",
+    why: { kind: "rule", ruleId: "r-shop", index: 0 },
+  });
+  assert.equal(categoryIn(all, shopIn), "groceries");
+  assert.deepEqual(all.get(identityOf(mysteryIn)), {
+    own: false,
+    category: null,
+    why: { kind: "none" },
+  });
+});
+
+test("a trip whose category is merged gives the category it was merged into", () => {
+  const cs = [...withHolidays, cat("trips", { merged_into: "holidays" })];
+  const booking = aTransaction({ id: "booking", date: "2026-01-15" });
+  const trips = [spain({ category: "trips", payments: [refOf(booking)] })];
+  const all = categoriseAll([booking, shopIn], [shopRule], [], cs, noOwn, trips);
+  assert.equal(categoryIn(all, booking), "holidays");
+  assert.equal(categoryIn(all, shopIn), "holidays");
+});
+
+test("a trip's takes_from entries are read through merges", () => {
+  const cs = [...withHolidays, cat("food", { merged_into: "groceries" })];
+  const trips = [spain({ takes_from: ["food"] })];
+  assert.equal(categoriseOne(shopIn, [shopRule], noOverrides, cs, trips).category, "holidays");
+});
+
+test("a trip that takes over nothing takes only the payments added to it", () => {
+  const trips = [spain({ takes_from: [], payments: [refOf(payIn)] })];
+  const all = categoriseAll(
+    [shopIn, payIn, mysteryIn],
+    [shopRule, salaryRule],
+    [],
+    withHolidays,
+    noOwn,
+    trips,
+  );
+  assert.equal(categoryIn(all, shopIn), "groceries");
+  assert.equal(categoryIn(all, payIn), "holidays");
+  assert.equal(categoryIn(all, mysteryIn), null);
+});
+
+test("a transfer between own accounts is never in a trip, added or on its days", () => {
+  const onItsDays = aTransaction({ ...inTrip, id: "s1", counterparty_account: savings });
+  const added = aTransaction({ id: "s2", date: "2026-01-15", counterparty_account: savings });
+  const trips = [spain({ payments: [refOf(added)] })];
+  const all = categoriseAll([onItsDays, added], [], [], withHolidays, own, trips);
+  assert.deepEqual(all.get(identityOf(onItsDays)), { own: true });
+  assert.deepEqual(all.get(identityOf(added)), { own: true });
 });

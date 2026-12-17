@@ -40,17 +40,38 @@ test("takes, byHand and shadowedBy", () => {
     row("c", "bar", byRule("r-3", "c-2", 2)),
     row("d", "other", { own: false, category: null, why: { kind: "none" } }),
   ];
-  assert.deepEqual(ruleStats(rules, rows, cats), [
+  assert.deepEqual(ruleStats(rules, rows, cats, []), [
     { id: "r-1", takes: 1, byHand: 1, ownOnly: false, shadowedBy: null },
     { id: "r-2", takes: 0, byHand: 0, ownOnly: false, shadowedBy: "r-1" },
     { id: "r-3", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
   ]);
 });
 
+test("a hand-set payment that a trip would take counts for no rule", () => {
+  const rules = [rule("r-1", "c-1", "shop")];
+  const hand: Categorised = {
+    own: false,
+    category: "c-2",
+    why: { kind: "hand", by: "x", at: "t" },
+  };
+  const rows = [row("a", "shop", hand)];
+  const trip = {
+    id: "t-away0001",
+    name: "Away",
+    from: "2025-07-01",
+    to: "2025-07-10",
+    category: "c-2",
+    takes_from: ["c-1"],
+    payments: [],
+  };
+  assert.equal(ruleStats(rules, rows, cats, [])[0]?.byHand, 1);
+  assert.equal(ruleStats(rules, rows, cats, [trip])[0]?.byHand, 0);
+});
+
 test("a rule that matches nothing is not shadowed", () => {
   const rules = [rule("r-1", "c-1", "shop"), rule("r-2", "c-2", "zzz")];
   const rows = [row("a", "shop", byRule("r-1", "c-1", 0))];
-  assert.equal(ruleStats(rules, rows, cats)[1]?.shadowedBy, null);
+  assert.equal(ruleStats(rules, rows, cats, [])[1]?.shadowedBy, null);
 });
 
 test("a dated takes_from rule above an ordinary rule", () => {
@@ -64,7 +85,7 @@ test("a dated takes_from rule above an ordinary rule", () => {
     row("a", "shop", byRule("r-d", "c-2", 0)),
     row("b", "bar", { own: false, category: null, why: { kind: "none" } }),
   ];
-  assert.deepEqual(ruleStats(rules, rows, cats), [
+  assert.deepEqual(ruleStats(rules, rows, cats, []), [
     { id: "r-d", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
     { id: "r-1", takes: 0, byHand: 0, ownOnly: false, shadowedBy: "r-d" },
   ]);
@@ -89,14 +110,14 @@ const toSavings = (id: string, category = "c-1"): Rule => ({
 
 test("a rule that matches only transfers between own accounts takes none, and says so", () => {
   const rows = [transfer("a", SAVINGS), transfer("b", SAVINGS)];
-  assert.deepEqual(ruleStats([toSavings("r-1")], rows, cats), [
+  assert.deepEqual(ruleStats([toSavings("r-1")], rows, cats, []), [
     { id: "r-1", takes: 0, byHand: 0, ownOnly: true, shadowedBy: null },
   ]);
 });
 
 test("below a rule that matches the same transfers, it is still only own, not shadowed", () => {
   const rows = [transfer("a", SAVINGS), transfer("b", SAVINGS)];
-  assert.deepEqual(ruleStats([toSavings("r-1"), toSavings("r-2", "c-2")], rows, cats), [
+  assert.deepEqual(ruleStats([toSavings("r-1"), toSavings("r-2", "c-2")], rows, cats, []), [
     { id: "r-1", takes: 0, byHand: 0, ownOnly: true, shadowedBy: null },
     { id: "r-2", takes: 0, byHand: 0, ownOnly: true, shadowedBy: null },
   ]);
@@ -105,7 +126,7 @@ test("below a rule that matches the same transfers, it is still only own, not sh
 test("a rule that matches a transfer between own accounts and another is not only own", () => {
   // The word matches the transfer to savings and a payment to someone else.
   const rows = [transfer("a", SAVINGS), row("b", "transfer", byRule("r-1", "c-1", 0))];
-  assert.deepEqual(ruleStats([rule("r-1", "c-1", "transfer")], rows, cats), [
+  assert.deepEqual(ruleStats([rule("r-1", "c-1", "transfer")], rows, cats, []), [
     { id: "r-1", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
   ]);
 });
@@ -118,7 +139,7 @@ test("a transfer between own accounts does not keep a rule from being shadowed",
     match: { description_contains: ["shop", "transfer"] },
   };
   const rows = [row("a", "shop", byRule("r-1", "c-1", 0)), transfer("b", SAVINGS)];
-  assert.deepEqual(ruleStats([rule("r-1", "c-1", "shop"), shopOrSavings], rows, cats), [
+  assert.deepEqual(ruleStats([rule("r-1", "c-1", "shop"), shopOrSavings], rows, cats, []), [
     { id: "r-1", takes: 1, byHand: 0, ownOnly: false, shadowedBy: null },
     { id: "r-2", takes: 0, byHand: 0, ownOnly: false, shadowedBy: "r-1" },
   ]);

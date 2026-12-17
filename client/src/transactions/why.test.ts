@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Categorised, Category, Rule, Transaction } from "@money/shared";
+import type { Categorised, Category, Rule, Transaction, Trip } from "@money/shared";
 import { sheetCopy } from "../copy.ts";
 import type { Row } from "./query.ts";
 import { actionsOf, explain } from "./why.ts";
@@ -42,13 +42,15 @@ test("by hand: who, the day, and what the rules would give without it, by which 
     }),
     rules,
     categories,
+    [],
   );
   assert.deepEqual(why, {
     kind: "hand",
     by: "mila",
     day: "2026-12-02",
     // An unnamed rule is called by its category, as the Rules screen calls it.
-    without: { category: "c-groceries", rule: "Groceries" },
+    without: { category: "c-groceries", rule: "Groceries", trip: null },
+    addedTo: null,
   });
 });
 
@@ -61,12 +63,14 @@ test("by hand, with no rule that would take it", () => {
     }),
     [],
     categories,
+    [],
   );
   assert.deepEqual(why, {
     kind: "hand",
     by: "tom",
     day: "2026-01-05",
-    without: { category: null, rule: null },
+    without: { category: null, rule: null, trip: null },
+    addedTo: null,
   });
 });
 
@@ -75,12 +79,14 @@ test("by a rule: the rule, and its title rather than its place in the list", () 
     row({ own: false, category: "c-groceries", why: { kind: "rule", ruleId: "r-shop", index: 1 } }),
     rules,
     categories,
+    [],
   );
   assert.deepEqual(why, { kind: "rule", rule: rules[1], title: "Groceries" });
   const named = explain(
     row({ own: false, category: "c-holidays", why: { kind: "rule", ruleId: "r-rent", index: 0 } }),
     rules,
     categories,
+    [],
   );
   assert.equal(named.kind === "rule" && named.title, "The rent");
 });
@@ -106,13 +112,14 @@ test("a rule that is not where the categorising said is a bug", () => {
       }),
       rules,
       categories,
+      [],
     ),
   );
 });
 
 test("nothing matched", () => {
   assert.deepEqual(
-    explain(row({ own: false, category: null, why: { kind: "none" } }), rules, categories),
+    explain(row({ own: false, category: null, why: { kind: "none" } }), rules, categories, []),
     {
       kind: "none",
     },
@@ -120,7 +127,7 @@ test("nothing matched", () => {
 });
 
 test("between own accounts, though an override is stored on it", () => {
-  assert.deepEqual(explain(row({ own: true }), rules, categories), { kind: "own" });
+  assert.deepEqual(explain(row({ own: true }), rules, categories, []), { kind: "own" });
 });
 
 test("the sheet offers no category by hand on a transfer between own accounts", () => {
@@ -142,12 +149,111 @@ test("the sheet offers no category by hand on a transfer between own accounts", 
     }),
     rules,
     categories,
+    [],
   );
   assert.deepEqual(actionsOf(hand), { byHand: true, backToRule: true, openRule: null });
   const byRule = explain(
     row({ own: false, category: "c-groceries", why: { kind: "rule", ruleId: "r-shop", index: 1 } }),
     rules,
     categories,
+    [],
   );
   assert.deepEqual(actionsOf(byRule), { byHand: true, backToRule: false, openRule: rules[1] });
+});
+
+const spain: Trip = {
+  id: "t-spain2019",
+  name: "Spain, summer 2019",
+  from: "2025-07-10",
+  to: "2025-07-20",
+  category: "c-holidays",
+  takes_from: ["c-groceries", "uncategorised"],
+  payments: [],
+};
+
+test("by a trip: added to it, or on its days", () => {
+  const added = explain(
+    row({
+      own: false,
+      category: "c-holidays",
+      why: { kind: "trip", tripId: spain.id, added: true, below: null },
+    }),
+    rules,
+    categories,
+    [spain],
+  );
+  assert.deepEqual(added, { kind: "trip", trip: spain, added: true });
+  const onItsDays = explain(
+    row({
+      own: false,
+      category: "c-holidays",
+      why: { kind: "trip", tripId: spain.id, added: false, below: "c-groceries" },
+    }),
+    rules,
+    categories,
+    [spain],
+  );
+  assert.deepEqual(onItsDays, { kind: "trip", trip: spain, added: false });
+  assert.deepEqual(actionsOf(onItsDays), { byHand: true, backToRule: false, openRule: null });
+});
+
+test("a trip that is not there is a bug", () => {
+  assert.throws(() =>
+    explain(
+      row({
+        own: false,
+        category: "c-holidays",
+        why: { kind: "trip", tripId: spain.id, added: true, below: null },
+      }),
+      rules,
+      categories,
+      [],
+    ),
+  );
+});
+
+test("the sheet's words name the trip", () => {
+  assert.equal(sheetCopy.byTripAdded("Spain, summer 2019"), "Added to trip Spain, summer 2019.");
+  assert.equal(
+    sheetCopy.byTripDays("Spain, summer 2019", "20 Jul 2019", "2 Aug 2019", [
+      "Groceries",
+      "Eating out",
+      "Transport",
+      "uncategorised",
+    ]),
+    "By trip Spain, summer 2019: from 20 Jul 2019 to 2 Aug 2019, taking over Groceries, Eating out, Transport and uncategorised.",
+  );
+  assert.equal(
+    sheetCopy.byTripDays("Spain", "20 Jul 2019", "2 Aug 2019", ["Groceries"]),
+    "By trip Spain: from 20 Jul 2019 to 2 Aug 2019, taking over Groceries.",
+  );
+  assert.equal(
+    sheetCopy.without("Holidays", sheetCopy.withoutTrip("Spain, summer 2019")),
+    "Without it: Holidays, by trip Spain, summer 2019.",
+  );
+});
+
+test("by hand on a payment added to a trip: the trip would take it, and does not count it", () => {
+  const inSpain = { ...spain, payments: [{ account: "joint", source: "api" as const, id: "1" }] };
+  const why = explain(
+    row({
+      own: false,
+      category: "c-groceries",
+      why: { kind: "hand", by: "mila", at: "2026-12-02T20:14:05Z" },
+    }),
+    rules,
+    categories,
+    [inSpain],
+  );
+  assert.deepEqual(why, {
+    kind: "hand",
+    by: "mila",
+    day: "2026-12-02",
+    without: { category: "c-holidays", rule: null, trip: "Spain, summer 2019" },
+    addedTo: "Spain, summer 2019",
+  });
+  assert.equal(
+    sheetCopy.handInTrip("Spain, summer 2019"),
+    "Added to Spain, summer 2019, but its category is set by hand, so the trip does not count it.",
+  );
 });

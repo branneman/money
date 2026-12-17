@@ -1,13 +1,18 @@
 import type { Transaction } from "../archive/normalise.ts";
 import { identityOf } from "../archive/record.ts";
 import { UNCATEGORISED } from "./documents.ts";
-import type { Category, Override, Rule } from "./documents.ts";
+import type { Category, Override, Rule, Trip } from "./documents.ts";
 import { isBetweenOwn } from "./own.ts";
 import type { OwnNumbers } from "./own.ts";
 import { cleanText } from "./text.ts";
+import { isDated, tripOn } from "./trips.ts";
 
+// A trip's why: `added` when the payment is added to it, otherwise it holds the day. `below` is
+// what the rules without a date give on a trip's days (the resolved category, or null for
+// uncategorised), so a trip can say what it took from each category; null for an added payment.
 export type Why =
   | { kind: "hand"; by: string; at: string }
+  | { kind: "trip"; tripId: string; added: boolean; below: string | null }
   | { kind: "rule"; ruleId: string; index: number }
   | { kind: "none" };
 
@@ -130,6 +135,17 @@ export const ruleMatches = (rule: Rule, transaction: Transaction): boolean =>
 
 type Hit = { category: string; ruleId: string; index: number } | null;
 
+// Whether a takes_from holds over what is below it. Entries are read through merges; one that
+// resolves to nothing never holds.
+const takesFromHolds = (
+  takesFrom: readonly string[],
+  below: string | null,
+  resolved: Resolved,
+): boolean =>
+  takesFrom.some((entry) =>
+    entry === UNCATEGORISED ? below === null : below !== null && resolved.get(entry) === below,
+  );
+
 // The first rule at or after `from` that matches and holds; no override consulted.
 // `memo` keeps one transaction's answers per start index, so a chain of takes_from
 // rules scans once rather than once per rule.
@@ -151,18 +167,57 @@ const scan = (
     const takesFrom = compiled.rule.match.takes_from;
     if (takesFrom !== undefined) {
       const below = scan(transaction, texts, rules, resolved, index + 1, memo);
-      // Entries are read through merges; one that resolves to nothing never holds.
-      const holds = takesFrom.some((entry) =>
-        entry === UNCATEGORISED
-          ? below === null
-          : below !== null && resolved.get(entry) === below.category,
-      );
-      if (!holds) continue;
+      if (!takesFromHolds(takesFrom, below?.category ?? null, resolved)) continue;
     }
     hit = { category, ruleId: compiled.rule.id, index };
   }
   memo.set(from, hit);
   return hit;
+};
+
+// A set's trips, ready for one call: each added payment's trip by its identity, and the
+// ruleset's rules without a date, which are all a trip's takes_from reads. Nothing outside this
+// file knows how a trip comes before the rules.
+type CompiledTrips = {
+  trips: readonly Trip[];
+  added: ReadonlyMap<string, Trip>;
+  undated: readonly CompiledRule[];
+};
+
+const compileTrips = (trips: readonly Trip[], rules: readonly CompiledRule[]): CompiledTrips => ({
+  trips,
+  added: new Map(
+    trips.flatMap((trip) => trip.payments.map((ref) => [identityOf(ref), trip] as const)),
+  ),
+  undated: rules.filter((compiled) => !isDated(compiled.rule)),
+});
+
+// The trip's answer, or null when it gives none: first the trip the transaction is added to,
+// then the trip whose days hold its date, when the rules without a date give it one of the
+// trip's takes_from. A trip whose category is deleted gives nothing.
+const byTrip = (
+  transaction: Transaction,
+  texts: Texts,
+  trips: CompiledTrips,
+  resolved: Resolved,
+): Assigned | null => {
+  const added = trips.added.get(identityOf(transaction));
+  if (added !== undefined) {
+    const category = resolved.get(added.category) ?? null;
+    if (category !== null)
+      return {
+        own: false,
+        category,
+        why: { kind: "trip", tripId: added.id, added: true, below: null },
+      };
+  }
+  const onItsDays = tripOn(trips.trips, transaction.date);
+  if (onItsDays === null) return null;
+  const category = resolved.get(onItsDays.category) ?? null;
+  if (category === null) return null;
+  const below = scan(transaction, texts, trips.undated, resolved, 0, new Map())?.category ?? null;
+  if (!takesFromHolds(onItsDays.takes_from, below, resolved)) return null;
+  return { own: false, category, why: { kind: "trip", tripId: onItsDays.id, added: false, below } };
 };
 
 const assign = (
@@ -171,6 +226,7 @@ const assign = (
   rules: readonly CompiledRule[],
   overrides: ReadonlyMap<string, Override>,
   resolved: Resolved,
+  trips: CompiledTrips,
 ): Assigned => {
   const override = overrides.get(identityOf(transaction));
   if (override !== undefined) {
@@ -179,6 +235,8 @@ const assign = (
       return { own: false, category, why: { kind: "hand", by: override.by, at: override.at } };
   }
   const texts = textsOf(clean, transaction);
+  const trip = byTrip(transaction, texts, trips, resolved);
+  if (trip !== null) return trip;
   const hit = scan(transaction, texts, rules, resolved, 0, new Map());
   if (hit === null) return { own: false, category: null, why: { kind: "none" } };
   return {
@@ -188,37 +246,43 @@ const assign = (
   };
 };
 
-// Own accounts are answered first, so no override or rule ever sees such a transfer.
+// Own accounts are answered first, so no override, trip or rule ever sees such a transfer.
 const categoriseCompiled = (
   clean: Clean,
   transaction: Transaction,
   rules: readonly CompiledRule[],
   overrides: ReadonlyMap<string, Override>,
   resolved: Resolved,
+  trips: CompiledTrips,
   own: OwnNumbers,
 ): Categorised =>
   isBetweenOwn(transaction, own)
     ? { own: true }
-    : assign(clean, transaction, rules, overrides, resolved);
+    : assign(clean, transaction, rules, overrides, resolved, trips);
 
-// The overrides' and rules' answer for one transaction. It does not check for a transfer
-// between own accounts, which has no category: its callers rule that out first.
+// The overrides', trips' and rules' answer for one transaction. It does not check for a
+// transfer between own accounts, which has no category: its callers rule that out first.
 export const categoriseOne = (
   transaction: Transaction,
   rules: readonly Rule[],
   overrides: ReadonlyMap<string, Override>,
   categories: readonly Category[],
-): Assigned =>
-  assign(
+  trips: readonly Trip[],
+): Assigned => {
+  const compiled = rules.map((r) => compile(cleanText, r));
+  return assign(
     cleanText,
     transaction,
-    rules.map((r) => compile(cleanText, r)),
+    compiled,
     overrides,
     resolveAll(categories),
+    compileTrips(trips, compiled),
   );
+};
 
 // The cleanup is passed in only so a test can count it; the package exports categoriseAll.
-// `own` is the plain numbers of the transactions' owner set (ownNumbers).
+// `own` is the plain numbers of the transactions' owner set (ownNumbers), and `trips` that
+// set's trips.
 export const categoriseAllWith =
   (clean: Clean) =>
   (
@@ -227,8 +291,10 @@ export const categoriseAllWith =
     overrides: readonly Override[],
     categories: readonly Category[],
     own: OwnNumbers,
+    trips: readonly Trip[],
   ): Map<string, Categorised> => {
     const compiled = rules.map((r) => compile(clean, r));
+    const compiledTrips = compileTrips(trips, compiled);
     const resolved = resolveAll(categories);
     const byIdentity = new Map(overrides.map((o) => [identityOf(o.transaction), o] as const));
     return new Map(
@@ -236,7 +302,7 @@ export const categoriseAllWith =
         (t) =>
           [
             identityOf(t),
-            categoriseCompiled(clean, t, compiled, byIdentity, resolved, own),
+            categoriseCompiled(clean, t, compiled, byIdentity, resolved, compiledTrips, own),
           ] as const,
       ),
     );

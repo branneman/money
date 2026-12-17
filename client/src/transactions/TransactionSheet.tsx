@@ -3,7 +3,7 @@
 // it back to its rule, or open the rule that set it. A transfer between own accounts has no
 // category and is never a one-off, and none of these is offered for it. The amount, the
 // account and the counterparty are in the flow, so the list does not repeat them.
-import type { Category, OwnerSet, Rule } from "@money/shared";
+import type { Category, OwnerSet, Rule, Trip } from "@money/shared";
 
 import { SaveStatus } from "../app/SaveStatus.tsx";
 import { sheetCopy, tableCopy } from "../copy.ts";
@@ -28,6 +28,7 @@ export function TransactionSheet({
   lenses,
   household,
   rules,
+  trips,
   categories,
   names,
   nameOf,
@@ -49,6 +50,8 @@ export function TransactionSheet({
   // money went.
   household: Household;
   rules: readonly Rule[];
+  // The lens's trips, which come before its rules.
+  trips: readonly Trip[];
   categories: readonly Category[];
   // Category ids, and the uncategorised mark, to the words for them, for a rule in words.
   names: ReadonlyMap<string, string>;
@@ -68,7 +71,7 @@ export function TransactionSheet({
   returnFocus: () => void;
 }) {
   const { transaction: t, categorised } = row;
-  const why = explain(row, rules, categories);
+  const why = explain(row, rules, categories, trips);
   const { byHand, backToRule, openRule } = actionsOf(why);
   const original =
     t.original_amount !== null && t.original_currency !== null
@@ -97,10 +100,24 @@ export function TransactionSheet({
           sheetCopy.byHand(why.by, formatDate(why.day)),
           sheetCopy.without(
             nameOf(why.without.category),
-            why.without.rule === null
-              ? sheetCopy.withoutNothing
-              : sheetCopy.withoutRule(why.without.rule),
+            why.without.rule !== null
+              ? sheetCopy.withoutRule(why.without.rule)
+              : why.without.trip !== null
+                ? sheetCopy.withoutTrip(why.without.trip)
+                : sheetCopy.withoutNothing,
           ),
+          ...(why.addedTo === null ? [] : [sheetCopy.handInTrip(why.addedTo)]),
+        ];
+      case "trip":
+        return [
+          why.added
+            ? sheetCopy.byTripAdded(why.trip.name)
+            : sheetCopy.byTripDays(
+                why.trip.name,
+                formatDate(why.trip.from),
+                formatDate(why.trip.to),
+                why.trip.takes_from.map((id) => names.get(id) ?? id),
+              ),
         ];
       case "rule":
         return [sheetCopy.byRule(why.title, describeMatch(why.rule.match, names, household))];

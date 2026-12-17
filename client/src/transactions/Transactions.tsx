@@ -439,6 +439,7 @@ export function Transactions(props: ScreenProps) {
           lenses={store.data.lenses}
           household={household}
           rules={store.data.rules[lens.key]?.rules ?? []}
+          trips={store.data.trips[lens.key]?.trips ?? []}
           categories={categories}
           names={names}
           nameOf={nameOf}

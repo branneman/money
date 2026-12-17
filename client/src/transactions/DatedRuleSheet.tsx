@@ -2,7 +2,7 @@
 // categories it takes over on those days, with the preview of what moves before it is saved
 // first in Date ranges. When the other person saved first, the store takes their rules,
 // the preview is worked out again over them, and the same button applies it again.
-import { EMPTY_OVERRIDES, UNCATEGORISED } from "@money/shared";
+import { EMPTY_OVERRIDES, EMPTY_TRIPS, UNCATEGORISED } from "@money/shared";
 import type { Move, OwnerSet } from "@money/shared";
 import { useId, useMemo, useState } from "react";
 
@@ -85,6 +85,7 @@ export function DatedRuleSheet({
   const rules = useMemo(() => doc?.rules ?? [], [doc]);
   const version = doc?.version ?? 0;
   const overrides = (store.data.overrides[lens.key] ?? EMPTY_OVERRIDES).overrides;
+  const trips = (store.data.trips[lens.key] ?? EMPTY_TRIPS).trips;
   const transactions = useMemo(() => rowsOf(store, lens).map((r) => r.transaction), [store, lens]);
   const household = useMemo(() => householdOf(store.data), [store.data]);
   const own = useMemo(() => ownNumbersOf(store.data, lens), [store.data, lens]);
@@ -102,7 +103,7 @@ export function DatedRuleSheet({
     // "Before" is the store's own categorising, which already covers the lens under `rules`.
     const before = store.categorised;
     return datedRulePreview(
-      { transactions, rules, overrides, categories, household, own, before },
+      { transactions, rules, overrides, categories, household, own, trips, before },
       rule,
     );
   }, [
@@ -117,6 +118,7 @@ export function DatedRuleSheet({
     categories,
     household,
     own,
+    trips,
     store,
   ]);
   const moving = (moves ?? []).reduce((n, m) => n + m.transactions.length, 0);
