@@ -6,6 +6,7 @@ import { test } from "node:test";
 import {
   categoriseAll,
   EMPTY_RULES,
+  isDated,
   identityOf,
   ownerSetsOf,
   ownNumbers,
@@ -66,7 +67,9 @@ for (const set of ownerSetsOf(config)) {
     const parsed = parseRules(readJson(path));
     assert.ok(parsed.ok, parsed.ok ? "" : parsed.problems.join("; "));
     assert.ok(parsed.value.rules.length >= 10);
-    assert.deepEqual(rulesChangeProblems(parsed.value, EMPTY_RULES, set.accounts, categories), []);
+    // The fixture's date ranges count as already stored, since a save may no longer add one.
+    const storedDated = { ...EMPTY_RULES, rules: parsed.value.rules.filter(isDated) };
+    assert.deepEqual(rulesChangeProblems(parsed.value, storedDated, set.accounts, categories), []);
     const matches = parsed.value.rules.map((rule) => rule.match);
     assert.ok(matches.some((match) => match.counterparty_contains !== undefined));
     assert.ok(matches.some((match) => match.description_contains !== undefined));

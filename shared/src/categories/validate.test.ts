@@ -12,7 +12,10 @@ import {
   parseOverrideChange,
   parseOverrides,
   parseRules,
+  parseTripChange,
+  parseTrips,
   rulesChangeProblems,
+  tripChangeProblems,
 } from "./validate.ts";
 
 const cat = (id: string, extra: object = {}) => ({
@@ -501,4 +504,200 @@ test("only what a one-off change sets is checked against the set's accounts", ()
     oneOffChangeProblems({ version: 1, set: [], clear: [other] }, ["bnka-joint"]),
     [],
   );
+});
+
+// ---- Trips
+
+const tripRef = (id: string, account = "main") => ({ account, source: "api", id });
+const trip = (id: string, from: string, to: string, extra: object = {}) => ({
+  id,
+  name: "Spain, summer 2019",
+  from,
+  to,
+  category: "c-aaaaaaaa",
+  takes_from: ["c-aaaaaaaa", "uncategorised"],
+  payments: [],
+  ...extra,
+});
+const trips = (...list: object[]) => ({ version: 4, trips: list });
+const tripA = () => trip("t-aaaaaaaa", "2019-07-20", "2019-08-02", { payments: [tripRef("p1")] });
+
+test("parseTrips accepts the example, an empty document and an empty takes_from", () => {
+  assert.equal(parseTrips(trips(tripA())).ok, true);
+  assert.equal(parseTrips(trips()).ok, true);
+  assert.equal(
+    parseTrips(trips(trip("t-aaaaaaaa", "2019-01-01", "2019-01-01", { takes_from: [] }))).ok,
+    true,
+  );
+});
+
+const refusedTrip = (change: object, position: string) => {
+  const parsed = parseTrips(
+    trips(
+      trip("t-bbbbbbbb", "2018-01-01", "2018-01-02"),
+      trip("t-cccccccc", "2018-02-01", "2018-02-02"),
+      { ...trip("t-dddddddd", "2018-03-01", "2018-03-02"), ...change },
+    ),
+  );
+  assert.equal(parsed.ok, false, JSON.stringify(change));
+  if (!parsed.ok) {
+    assert.ok(
+      parsed.problems.some((problem) => problem.startsWith(position)),
+      parsed.problems.join(),
+    );
+  }
+};
+
+test("parseTrips refuses a wrong trip, naming its position and never its value", () => {
+  refusedTrip({ id: "t-SECRET" }, "trips[2].id");
+  refusedTrip({ name: "  " }, "trips[2].name");
+  refusedTrip({ name: "x".repeat(101) }, "trips[2].name");
+  refusedTrip({ name: "two\nlines" }, "trips[2].name");
+  refusedTrip({ to: undefined }, "trips[2].to");
+  refusedTrip({ from: "2018-03-03" }, "trips[2].from");
+  refusedTrip({ takes_from: undefined }, "trips[2].takes_from");
+  refusedTrip({ extra: 1 }, "trips[2]");
+  refusedTrip({ payments: [{ account: "main", source: "api" }] }, "trips[2].payments[0]");
+  const parsed = parseTrips(
+    trips(trip("t-SECRET", "2019-01-01", "2019-01-02", { name: "Hidden" })),
+  );
+  assert.ok(!JSON.stringify(parsed).includes("SECRET"));
+  assert.ok(!JSON.stringify(parsed).includes("Hidden"));
+});
+
+test("parseTrips refuses overlaps, a payment in two trips, a payment twice, and the limits", () => {
+  const overlap = parseTrips(
+    trips(
+      trip("t-aaaaaaaa", "2019-07-20", "2019-08-02"),
+      trip("t-bbbbbbbb", "2019-08-02", "2019-08-05"),
+    ),
+  );
+  assert.deepEqual(overlap, { ok: false, problems: ["trips[1]: overlaps trips[0]"] });
+  const two = parseTrips(
+    trips(
+      trip("t-aaaaaaaa", "2019-01-01", "2019-01-02", { payments: [tripRef("p1")] }),
+      trip("t-bbbbbbbb", "2019-02-01", "2019-02-02", { payments: [tripRef("p1")] }),
+    ),
+  );
+  assert.deepEqual(two, { ok: false, problems: ["trips[1].payments[0]: is in trips[0] as well"] });
+  const twice = parseTrips(
+    trips(
+      trip("t-aaaaaaaa", "2019-01-01", "2019-01-02", { payments: [tripRef("p1"), tripRef("p1")] }),
+    ),
+  );
+  assert.deepEqual(twice, { ok: false, problems: ["trips[0].payments[1]: is in this trip twice"] });
+  const many = Array.from({ length: 1001 }, (_, i) => {
+    const day = new Date(Date.UTC(2000, 0, 1 + i * 2)).toISOString().slice(0, 10);
+    return trip(`t-${String(i).padStart(8, "0")}`, day, day);
+  });
+  const tooMany = parseTrips(trips(...many));
+  assert.ok(!tooMany.ok && tooMany.problems.includes("trips: there are more than 1000 trips"));
+  const payments = Array.from({ length: 501 }, (_, i) => tripRef(`p${i}`));
+  const tooManyPayments = parseTrips(
+    trips(trip("t-aaaaaaaa", "2019-01-01", "2019-01-02", { payments })),
+  );
+  assert.deepEqual(tooManyPayments, {
+    ok: false,
+    problems: ["trips[0].payments: there are more than 500 payments"],
+  });
+});
+
+test("parseTripChange refuses an empty change and an unknown key", () => {
+  assert.equal(parseTripChange({ version: 1, put: [tripA()], remove: [] }).ok, true);
+  assert.equal(parseTripChange({ version: 1, put: [], remove: ["t-aaaaaaaa"] }).ok, true);
+  assert.equal(parseTripChange({ version: 1, put: [], remove: [] }).ok, false);
+  assert.equal(parseTripChange({ version: 1, put: [], remove: ["t-aaaaaaaa"], more: 1 }).ok, false);
+  assert.equal(parseTripChange({ version: 1, put: [], remove: ["nope"] }).ok, false);
+  assert.equal(parseTripChange({ version: 1, put: [tripA()], remove: ["t-aaaaaaaa"] }).ok, false);
+  assert.equal(
+    parseTripChange({ version: 1, put: [{ ...tripA(), name: "" }], remove: [] }).ok,
+    false,
+  );
+});
+
+const storedTrips = (...list: object[]) => trips(...list) as never;
+const change = (put: object[], remove: string[] = []) => ({ version: 4, put, remove }) as never;
+
+test("trip change: a remove must be stored", () => {
+  const problems = tripChangeProblems(change([], ["t-zzzzzzzz"]), storedTrips(tripA()), stored, [
+    "main",
+  ]);
+  assert.deepEqual(problems, ["change.remove[0]: the trip is not stored"]);
+  assert.deepEqual(
+    tripChangeProblems(change([], ["t-aaaaaaaa"]), storedTrips(tripA()), stored, ["main"]),
+    [],
+  );
+});
+
+test("trip change: categories must exist, deleted and merged ones included", () => {
+  const known = categories(
+    cat("c-aaaaaaaa"),
+    cat("c-bbbbbbbb", { deleted: true }),
+    cat("c-cccccccc", { merged_into: "c-aaaaaaaa" }),
+  );
+  const ok = trip("t-aaaaaaaa", "2019-01-01", "2019-01-02", {
+    category: "c-bbbbbbbb",
+    takes_from: ["c-cccccccc", "uncategorised"],
+  });
+  assert.deepEqual(tripChangeProblems(change([ok]), storedTrips(), known as never, []), []);
+  const bad = { ...ok, category: "c-zzzzzzzz", takes_from: ["c-yyyyyyyy"] };
+  assert.deepEqual(tripChangeProblems(change([bad]), storedTrips(), known as never, []), [
+    "change.put[0].category: is not in the categories",
+    "change.put[0].takes_from[0]: is not in the categories",
+  ]);
+});
+
+test("trip change: an added payment must be in the set; a stored one may have left it", () => {
+  const withGone = trip("t-aaaaaaaa", "2019-07-20", "2019-08-02", {
+    payments: [tripRef("p1", "gone")],
+  });
+  assert.deepEqual(
+    tripChangeProblems(change([withGone]), storedTrips(withGone), stored, ["main"]),
+    [],
+  );
+  const added = { ...withGone, payments: [tripRef("p1", "gone"), tripRef("p2", "gone")] };
+  assert.deepEqual(tripChangeProblems(change([added]), storedTrips(withGone), stored, ["main"]), [
+    "change.put[0].payments[1]: the account is outside this set",
+  ]);
+});
+
+test("trip change: the document after it must have no overlap and no payment in two trips", () => {
+  const b = trip("t-bbbbbbbb", "2019-09-01", "2019-09-05", { payments: [tripRef("p2")] });
+  const stores = storedTrips(tripA(), b);
+  const overlapping = { ...b, from: "2019-08-02" };
+  assert.deepEqual(tripChangeProblems(change([overlapping]), stores, stored, ["main"]), [
+    "trips[1]: overlaps trips[0]",
+  ]);
+  const stealing = { ...b, payments: [tripRef("p1")] };
+  const problems = tripChangeProblems(change([stealing]), stores, stored, ["main"]);
+  assert.equal(problems.length, 1);
+  assert.ok(
+    problems[0].endsWith("is in trips[1] as well") ||
+      problems[0].endsWith("is in trips[0] as well"),
+  );
+});
+
+test("rules change: a date range is a trip now", () => {
+  const dated = {
+    version: 1,
+    rules: [{ id: "r-aaaaaaaa", category: "c-aaaaaaaa", match: { date_from: "2026-01-01" } }],
+  } as RulesDocument;
+  const empty = { version: 1, rules: [] } as RulesDocument;
+  const undated = {
+    version: 1,
+    rules: [{ id: "r-aaaaaaaa", category: "c-aaaaaaaa", match: {} }],
+  } as RulesDocument;
+  assert.deepEqual(rulesChangeProblems(dated, empty, [], stored), [
+    "rules, entry 1: a date range is a trip now",
+  ]);
+  assert.deepEqual(rulesChangeProblems(dated, undated, [], stored), [
+    "rules, entry 1: a date range is a trip now",
+  ]);
+  assert.deepEqual(rulesChangeProblems(dated, dated, [], stored), []);
+  const moved = {
+    version: 1,
+    rules: [{ id: "r-aaaaaaaa", category: "c-aaaaaaaa", match: { date_to: "2026-02-02" } }],
+  } as RulesDocument;
+  assert.deepEqual(rulesChangeProblems(moved, dated, [], stored), []);
+  assert.deepEqual(rulesChangeProblems(empty, dated, [], stored), []);
 });

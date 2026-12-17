@@ -13,6 +13,7 @@ export type Group = (typeof GROUPS)[number];
 export const UNCATEGORISED = "uncategorised";
 export const CATEGORY_ID = /^c-[a-z0-9]{8,16}$/;
 export const RULE_ID = /^r-[a-z0-9]{8,16}$/;
+export const TRIP_ID = /^t-[a-z0-9]{8,16}$/;
 
 export type Category = {
   id: string;
@@ -50,7 +51,19 @@ export type OverridesDocument = { version: number; overrides: Override[] };
 export type OneOff = { transaction: TransactionRef; note?: string; by: string; at: string };
 export type OneOffsDocument = { version: number; one_offs: OneOff[] };
 
+export type Trip = {
+  id: string;
+  name: string;
+  from: string;
+  to: string;
+  category: string;
+  takes_from: string[];
+  payments: TransactionRef[];
+};
+export type TripsDocument = { version: number; trips: Trip[] };
+
 export const EMPTY_CATEGORIES: CategoriesDocument = { version: 0, categories: [] };
 export const EMPTY_RULES: RulesDocument = { version: 0, rules: [] };
 export const EMPTY_OVERRIDES: OverridesDocument = { version: 0, overrides: [] };
 export const EMPTY_ONE_OFFS: OneOffsDocument = { version: 0, one_offs: [] };
+export const EMPTY_TRIPS: TripsDocument = { version: 0, trips: [] };

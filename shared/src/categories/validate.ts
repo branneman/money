@@ -7,10 +7,12 @@ import { isIsoDate, isTimestamp } from "../util/dates.ts";
 import { deepEqual } from "../util/equal.ts";
 import { isObject, isText } from "../util/guards.ts";
 import { cleanText } from "./text.ts";
+import { applyTripChange, isDated, overlappingTrips } from "./trips.ts";
 import {
   CATEGORY_ID,
   GROUPS,
   RULE_ID,
+  TRIP_ID,
   UNCATEGORISED,
   type CategoriesDocument,
   type Category,
@@ -22,6 +24,8 @@ import {
   type Rule,
   type RulesDocument,
   type TransactionRef,
+  type Trip,
+  type TripsDocument,
 } from "./documents.ts";
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; problems: string[] };
@@ -38,7 +42,11 @@ export type OneOffChange = {
   clear: TransactionRef[];
 };
 
+export type TripChange = { version: number; put: Trip[]; remove: string[] };
+
 const MAX_NAME = 100;
+const MAX_TRIPS = 1000;
+const MAX_TRIP_PAYMENTS = 500;
 const MAX_NOTE = 200;
 const MAX_DESCRIPTION = 1000;
 const MAX_PHRASE = 500;
@@ -385,6 +393,129 @@ export const parseOneOffChange = (value: unknown): Parsed<OneOffChange> => {
   return outcome(parsed.problems, parsed.value as OneOffChange);
 };
 
+// ---- Trips
+
+const TRIP_KEYS = ["id", "name", "from", "to", "category", "takes_from", "payments"];
+
+const isTripName = (value: unknown): boolean =>
+  isString(value) &&
+  value.length >= 1 &&
+  value.length <= MAX_NAME &&
+  value.trim() !== "" &&
+  ![...value].some(isLineOrControl);
+
+const isTakesFrom = (value: unknown): boolean =>
+  Array.isArray(value) &&
+  value.every((c) => isString(c) && (CATEGORY_ID.test(c) || c === UNCATEGORISED));
+
+// The shape of one trip; every problem names the trip's position and the field, never a value.
+const tripShapeProblems = (entry: unknown, at: string): string[] => {
+  if (!isObject(entry)) return [`${at}: is not an object`];
+  const problems: string[] = [];
+  if (!hasOnly(entry, TRIP_KEYS)) problems.push(`${at}: has a key that is not known`);
+  if (!isString(entry.id) || !TRIP_ID.test(entry.id)) problems.push(`${at}.id: is not well formed`);
+  if (!isTripName(entry.name))
+    problems.push(`${at}.name: is not text of 1 to ${MAX_NAME} characters on one line`);
+  const dateOk = (value: unknown) => isString(value) && isIsoDate(value);
+  if (!dateOk(entry.from)) problems.push(`${at}.from: is not a date`);
+  if (!dateOk(entry.to)) problems.push(`${at}.to: is not a date`);
+  if (dateOk(entry.from) && dateOk(entry.to) && (entry.from as string) > (entry.to as string)) {
+    problems.push(`${at}.from: is after to`);
+  }
+  if (!isString(entry.category) || !CATEGORY_ID.test(entry.category))
+    problems.push(`${at}.category: is not a category id`);
+  if (!isTakesFrom(entry.takes_from))
+    problems.push(`${at}.takes_from: is not a list of category ids and "${UNCATEGORISED}"`);
+  if (!Array.isArray(entry.payments)) problems.push(`${at}.payments: is not a list`);
+  else if (entry.payments.length > MAX_TRIP_PAYMENTS)
+    problems.push(`${at}.payments: there are more than ${MAX_TRIP_PAYMENTS} payments`);
+  else
+    entry.payments.forEach((payment, p) =>
+      refProblems(payment).forEach((problem) => problems.push(`${at}.payments[${p}]: ${problem}`)),
+    );
+  return problems;
+};
+
+// What only the whole document can show: overlaps, and a payment in two trips or twice in one.
+// Trips whose shape is wrong are left out, as their problems are already said.
+const tripsWholeProblems = (trips: readonly Trip[], wellFormed: readonly boolean[]): string[] => {
+  const problems: string[] = [];
+  const good = trips.filter((_, index) => wellFormed[index]);
+  const position = new Map(trips.map((trip, index) => [trip, index]));
+  const indexOf = new Map(good.map((trip) => [trip.id, position.get(trip) as number]));
+  const seenIds = new Set<string>();
+  good.forEach((trip) => {
+    if (seenIds.has(trip.id)) problems.push(`trips[${indexOf.get(trip.id)}].id: is used twice`);
+    seenIds.add(trip.id);
+  });
+  overlappingTrips(good).forEach(([a, b]) => {
+    const [first, second] = [indexOf.get(a) as number, indexOf.get(b) as number];
+    problems.push(`trips[${Math.max(first, second)}]: overlaps trips[${Math.min(first, second)}]`);
+  });
+  const owner = new Map<string, number>();
+  good.forEach((trip) => {
+    const index = position.get(trip) as number;
+    const own = new Set<string>();
+    trip.payments.forEach((payment, p) => {
+      const key = refKey(payment);
+      if (own.has(key)) problems.push(`trips[${index}].payments[${p}]: is in this trip twice`);
+      else if (owner.has(key))
+        problems.push(`trips[${index}].payments[${p}]: is in trips[${owner.get(key)}] as well`);
+      own.add(key);
+      if (!owner.has(key)) owner.set(key, index);
+    });
+  });
+  return problems;
+};
+
+export const parseTrips = (value: unknown): Parsed<TripsDocument> => {
+  const problems: string[] = [];
+  const found = envelope(value, "trips", problems);
+  if (found === null) return outcome(problems, undefined as never);
+  if (found.entries.length > MAX_TRIPS)
+    problems.push(`trips: there are more than ${MAX_TRIPS} trips`);
+  const wellFormed = found.entries.map((entry, index) => {
+    const shape = tripShapeProblems(entry, `trips[${index}]`);
+    problems.push(...shape);
+    return shape.length === 0;
+  });
+  const list = found.entries as Trip[];
+  problems.push(...tripsWholeProblems(list, wellFormed));
+  return outcome(problems, { version: found.version, trips: list });
+};
+
+export const parseTripChange = (value: unknown): Parsed<TripChange> => {
+  if (!isObject(value)) return outcome(["change: the change is not an object"], null as never);
+  const problems: string[] = [];
+  if (!hasOnly(value, ["version", "put", "remove"]))
+    problems.push("change: has a key that is not known");
+  if (!isCount(value.version)) problems.push("change: version is not a whole number from 0");
+  if (!Array.isArray(value.put)) problems.push("change: put is not a list");
+  if (!Array.isArray(value.remove)) problems.push("change: remove is not a list");
+  if (!Array.isArray(value.put) || !Array.isArray(value.remove))
+    return outcome(problems, null as never);
+  if (value.put.length === 0 && value.remove.length === 0)
+    problems.push("change: the change is empty");
+  if (value.put.length > MAX_TRIPS) problems.push(`change: put has more than ${MAX_TRIPS} trips`);
+  const named = new Set<string>();
+  const note = (at: string, id: unknown) => {
+    if (!isString(id) || !TRIP_ID.test(id)) return;
+    if (named.has(id)) problems.push(`${at}: the trip is already in this change`);
+    named.add(id);
+  };
+  value.put.forEach((entry, index) => {
+    const at = `change.put[${index}]`;
+    problems.push(...tripShapeProblems(entry, at));
+    if (isObject(entry)) note(at, entry.id);
+  });
+  value.remove.forEach((id, index) => {
+    const at = `change.remove[${index}]`;
+    if (!isString(id) || !TRIP_ID.test(id)) problems.push(`${at}: is not a trip id`);
+    note(at, id);
+  });
+  return outcome(problems, value as TripChange);
+};
+
 // ---- Changes against what is stored
 
 export const categoriesChangeProblems = (
@@ -418,6 +549,9 @@ export const rulesChangeProblems = (
     }
     const before = storedById.get(rule.id);
     const changed = before === undefined || !deepEqual(before, rule);
+    if (isDated(rule) && (before === undefined || !isDated(before))) {
+      problems.push(`${at}: a date range is a trip now`);
+    }
     if (changed && (rule.match.accounts ?? []).some((account) => !setAccounts.includes(account))) {
       problems.push(`${at}: accounts names an account outside this set`);
     }
@@ -451,3 +585,40 @@ export const oneOffChangeProblems = (
       ? []
       : [`change, set entry ${index + 1}: the account is outside this set`],
   );
+
+export const tripChangeProblems = (
+  change: TripChange,
+  stored: TripsDocument,
+  categories: CategoriesDocument,
+  accounts: readonly string[],
+): string[] => {
+  const ids = idsOf(categories);
+  const storedById = new Map(stored.trips.map((trip) => [trip.id, trip]));
+  const problems: string[] = [];
+  change.remove.forEach((id, index) => {
+    if (!storedById.has(id)) problems.push(`change.remove[${index}]: the trip is not stored`);
+  });
+  change.put.forEach((trip, index) => {
+    const at = `change.put[${index}]`;
+    if (!ids.has(trip.category)) problems.push(`${at}.category: is not in the categories`);
+    trip.takes_from.forEach((id, t) => {
+      if (id !== UNCATEGORISED && !ids.has(id))
+        problems.push(`${at}.takes_from[${t}]: is not in the categories`);
+    });
+    const before = new Set((storedById.get(trip.id)?.payments ?? []).map(refKey));
+    trip.payments.forEach((payment, p) => {
+      if (!before.has(refKey(payment)) && !accounts.includes(payment.account))
+        problems.push(`${at}.payments[${p}]: the account is outside this set`);
+    });
+  });
+  // The document after the change, whole. Shapes are right already (the change was parsed).
+  const after = applyTripChange(stored.trips, change);
+  problems.push(
+    ...tripsWholeProblems(
+      after,
+      after.map(() => true),
+    ),
+  );
+  if (after.length > MAX_TRIPS) problems.push(`trips: there would be more than ${MAX_TRIPS} trips`);
+  return problems;
+};
