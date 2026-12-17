@@ -177,3 +177,17 @@ test("the built-in rule's addresses go there and back", () => {
   assert.equal(urlOf(named), "/rules/between-us/own-accounts");
   assert.deepEqual(at(urlOf(named)), named);
 });
+
+test("trips has its own address, and a trip's id after it", () => {
+  assert.deepEqual(at("/trips"), { screen: "trips" });
+  assert.deepEqual(at("/trips/t-abcdefgh"), { screen: "trips", trip: "t-abcdefgh" });
+  assert.equal(urlOf({ screen: "trips" }), "/trips");
+  assert.equal(urlOf({ screen: "trips", trip: "t-abcdefgh" }), "/trips/t-abcdefgh");
+  assert.deepEqual(at(urlOf({ screen: "trips", trip: "t-abcdefgh" })), {
+    screen: "trips",
+    trip: "t-abcdefgh",
+  });
+  assert.deepEqual(placeOfScreen("trips"), { screen: "trips" });
+  assert.deepEqual(at("/trips/%"), { screen: "trips" });
+  assert.deepEqual(withoutRule({ screen: "trips", trip: "t-abcdefgh" }), { screen: "trips" });
+});

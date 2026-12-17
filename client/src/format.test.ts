@@ -5,6 +5,7 @@ import {
   formatCount,
   formatColumnAmount,
   formatDate,
+  formatDateRange,
   formatDateTime,
   formatMonth,
   formatMonthLong,
@@ -80,4 +81,11 @@ test("a month by its short, long and bare name", () => {
   assert.throws(() => formatMonthShort("2026"), /not a month/);
   assert.throws(() => formatMonthLong("2026-13"), /not a month/);
   assert.throws(() => formatMonthName("nov"), /not a month/);
+});
+
+test("a trip's days are short within a month and a year, and in full across a New Year", () => {
+  assert.equal(formatDateRange("2025-10-11", "2025-10-18"), "11 – 18 Oct");
+  assert.equal(formatDateRange("2026-07-18", "2026-08-01"), "18 Jul – 1 Aug");
+  assert.equal(formatDateRange("2025-12-28", "2026-01-03"), "28 Dec 2025 – 3 Jan 2026");
+  assert.equal(formatDateRange("2025-10-11", "2025-10-11"), "11 Oct");
 });

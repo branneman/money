@@ -94,6 +94,17 @@ export const formatDate = (iso: string): string => {
   return `${Number(match[3])} ${monthName(match[2])} ${match[1]}`;
 };
 
+// A trip's days, short: "11 – 18 Oct" within a month, "18 Jul – 1 Aug" within a year, the dates
+// in full across a New Year, and one day alone as "11 Oct".
+export const formatDateRange = (from: string, to: string): string => {
+  const first = formatDate(from).split(" ");
+  const last = formatDate(to).split(" ");
+  if (from === to) return `${first[0]} ${first[1]}`;
+  if (first[2] !== last[2]) return `${formatDate(from)} – ${formatDate(to)}`;
+  if (first[1] !== last[1]) return `${first[0]} ${first[1]} – ${last[0]} ${last[1]}`;
+  return `${first[0]} – ${last[0]} ${last[1]}`;
+};
+
 // "24 Nov" in this year, "24 Nov 2025" in another.
 export const formatShortDate = (iso: string, thisYear: number): string =>
   iso.startsWith(`${thisYear}-`) ? formatDate(iso).slice(0, -5) : formatDate(iso);

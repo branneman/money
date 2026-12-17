@@ -28,6 +28,7 @@ import { Settings } from "../settings/Settings.tsx";
 import { TopBar } from "../shell/TopBar.tsx";
 import { Unavailable } from "../shell/Unavailable.tsx";
 import { Totals } from "../totals/Totals.tsx";
+import { Trips } from "../trips/Trips.tsx";
 import { Transactions } from "../transactions/Transactions.tsx";
 import { enterScreen, layerOpen, loadScreen, replaceAddress, watchPops } from "../ui/backCloses.ts";
 import { WallChart } from "../wall-chart/WallChart.tsx";
@@ -86,6 +87,7 @@ const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   totals: Totals,
   "wall-chart": WallChart,
   income: Income,
+  trips: Trips,
   settings: Settings,
 };
 

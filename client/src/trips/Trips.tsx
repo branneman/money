@@ -1,0 +1,224 @@
+// What the trips cost: a line over every year with a trip, a select of the trip categories, and
+// the years newest first, each trip in a year with its dates and its total, and under them what
+// was spent in the trip categories outside any trip. A trip is read in a panel beside the list
+// on a laptop and in a sheet on a phone, as Rules reads a rule. The address names the trip
+// (../router.ts), and the screen draws what it names: one of another of the person's lenses
+// shows that lens, and one in none leaves nothing chosen. The category chosen is kept for the
+// lens while the page lasts, and is "All trips" whenever the screen opens afresh.
+import { EMPTY_TRIPS } from "@money/shared";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import type { ScreenProps } from "../app/screen.ts";
+import { labels, tripsCopy } from "../copy.ts";
+import { rowsOf } from "../data/rows.ts";
+import { formatDateRange, formatWholeEuros } from "../format.ts";
+import { householdOf } from "../household.ts";
+import { categoryState } from "../rules/change.ts";
+import { NOT_SEEN, sheetSeen } from "../rules/place.ts";
+import { RulePanel, RuleSheet } from "../rules/RulePanel.tsx";
+import { placeOf, urlOf } from "../router.ts";
+import controls from "../ui/controls.module.css";
+import { useWide } from "../ui/wide.ts";
+import { keptCategoryOf, tripHeadline, tripsKey, tripYears } from "./summary.ts";
+import type { TripTotal } from "./summary.ts";
+import { tripSide } from "./TripPanel.tsx";
+import styles from "./Trips.module.css";
+
+// The width at which a trip is read beside the list rather than in a sheet, as Rules has it.
+const WIDE_EM = 52;
+
+const euros = (cents: number): string => formatWholeEuros(cents, { symbol: true });
+
+export function Trips(props: ScreenProps) {
+  const { store, lens, headingRef, memory, replace, showLens } = props;
+  if (props.place.screen !== "trips") throw new Error("the Trips screen was given another screen");
+  const named = props.place.trip ?? null;
+  const key = urlOf(props.place);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const wide = useWide(screenRef, WIDE_EM);
+  const [now] = useState(() => new Date());
+
+  const trips = (store.data.trips[lens.key] ?? EMPTY_TRIPS).trips;
+  const categories = store.data.categories.categories;
+  const household = useMemo(() => householdOf(store.data), [store.data]);
+  const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
+
+  // The categories with a trip of the lens, by name.
+  const offered = useMemo(() => {
+    const ids = [...new Set(trips.map((trip) => trip.category))];
+    const nameOf = (id: string): string => categories.find((c) => c.id === id)?.name ?? id;
+    return ids.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  }, [trips, categories]);
+  const nameOfCategory = (id: string): string => {
+    const state = categoryState(id, categories);
+    return state.kind === "unknown" ? id : state.name;
+  };
+
+  // Read once, as the screen opens.
+  const [chosenKept] = useState(() => keptCategoryOf(memory.recall(tripsKey(lens.key)), offered));
+  const [chosen, setChosen] = useState<string | null>(chosenKept);
+  // A trip the address names that the category chosen hides is shown by choosing all trips.
+  const namedTrip = named === null ? null : (trips.find((trip) => trip.id === named) ?? null);
+  const effective =
+    chosen !== null &&
+    (!offered.includes(chosen) || (namedTrip !== null && namedTrip.category !== chosen))
+      ? null
+      : chosen;
+  if (effective !== chosen) setChosen(effective);
+  useEffect(() => {
+    memory.keep(tripsKey(lens.key), { category: chosen });
+  }, [memory, lens.key, chosen]);
+
+  const years = useMemo(
+    () => tripYears(rows, trips, store.categorised, chosen === null ? "all" : new Set([chosen])),
+    [rows, trips, store.categorised, chosen],
+  );
+  const headline = tripHeadline(years, now);
+  const total: TripTotal | null =
+    namedTrip === null
+      ? null
+      : (years.flatMap((year) => year.trips).find((t) => t.trip.id === namedTrip.id) ?? null);
+  const shownCategories = chosen === null ? offered : [chosen];
+  const outsideIn =
+    shownCategories.length === 1 ? nameOfCategory(shownCategories[0]) : tripsCopy.tripCategories;
+  const otherYear = years.some((year) => year.trips.some((t) => t.otherYear));
+
+  // A trip of another of the person's lenses: that lens is shown, and its screen opens on it.
+  const elsewhere =
+    named !== null && namedTrip === null
+      ? (store.data.lenses.find(
+          (l) =>
+            l.key !== lens.key &&
+            (store.data.trips[l.key]?.trips ?? []).some((t) => t.id === named),
+        ) ?? null)
+      : null;
+  useEffect(() => {
+    if (elsewhere !== null) showLens(elsewhere.key);
+  }, [elsewhere]);
+
+  // On a phone the named trip's sheet is open when its address was reached on the phone.
+  const [seen, setSeen] = useState(NOT_SEEN);
+  const seenNow = sheetSeen(seen, key, wide);
+  if (seenNow !== seen) setSeen(seenNow);
+  const sheetOpen = wide === false && seenNow.open === key && total !== null;
+
+  const panelId = "trip-panel";
+  const opener = useRef<HTMLElement | null>(null);
+  const panelHeading = useRef<HTMLHeadingElement>(null);
+
+  const payments = useMemo(() => {
+    if (total === null) return [];
+    const wanted = new Set(total.trip.payments.map((p) => `${p.account}|${p.source}|${p.id}`));
+    return rows
+      .map((row) => row.transaction)
+      .filter((t) => wanted.has(`${t.account}|${t.source}|${t.id}`));
+  }, [rows, total]);
+  const side = total === null ? null : tripSide({ total, categories, payments, household });
+
+  const choose = (id: string, element: HTMLElement): void => {
+    if (wide === false) opener.current = element;
+    replace({ screen: "trips", trip: id });
+  };
+  // Close, Escape, the backdrop or Back: the address names the screen alone, unless back has
+  // already gone somewhere else.
+  const closeSheet = (): void => {
+    const here = placeOf(location.pathname, location.search, location.hash);
+    if (here.screen === "trips" && here.trip === named) replace({ screen: "trips" });
+  };
+  const focusBack = (element: HTMLElement | null): void => {
+    if (element?.isConnected === true) element.focus();
+    else headingRef.current?.focus();
+  };
+
+  return (
+    <div ref={screenRef} className={styles.screen}>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {labels.trips}
+      </h1>
+      {trips.length === 0 ? (
+        <p className={styles.line}>{tripsCopy.empty}</p>
+      ) : (
+        <>
+          <p className={styles.headline}>
+            {tripsCopy.headline(euros(headline.cents), headline.years, euros(headline.perYear))}
+          </p>
+          <label className={styles.label}>
+            {tripsCopy.show}
+            <select
+              className={controls.select}
+              value={chosen ?? ""}
+              onChange={(event) => {
+                const value = event.target.value;
+                if (value === "") setChosen(null);
+                else {
+                  const category = offered.find((id) => id === value);
+                  if (category === undefined)
+                    throw new Error("the select offered an unknown category");
+                  setChosen(category);
+                }
+              }}
+            >
+              <option value="">{tripsCopy.allTrips}</option>
+              {offered.map((id) => (
+                <option key={id} value={id}>
+                  {nameOfCategory(id)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className={wide === true ? `${styles.body} ${styles.beside}` : styles.body}>
+            <ul className={styles.years}>
+              {years.map((year) => (
+                <li key={year.year} className={styles.year}>
+                  <h2 className={styles.yearHead}>
+                    <span>{year.year}</span>
+                    <span className={styles.amount}>{euros(year.cents)}</span>
+                  </h2>
+                  {year.trips.length === 0 ? null : (
+                    <ul className={styles.rows}>
+                      {year.trips.map(({ trip, cents }) => {
+                        const current = wide === true && trip.id === named;
+                        return (
+                          <li key={trip.id} className={current ? styles.chosen : undefined}>
+                            <button
+                              type="button"
+                              className={styles.row}
+                              aria-current={current ? true : undefined}
+                              aria-controls={wide === true ? panelId : undefined}
+                              onClick={(event) => choose(trip.id, event.currentTarget)}
+                            >
+                              <span className={styles.name}>{trip.name}</span>
+                              <span className={styles.dates}>
+                                {formatDateRange(trip.from, trip.to)}
+                              </span>
+                              <span className={styles.amount}>{euros(cents)}</span>
+                              <span className={styles.chevron} aria-hidden="true">
+                                ›
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                  {year.outside === 0 ? null : (
+                    <p className={styles.note}>
+                      {tripsCopy.outside(euros(year.outside), outsideIn, year.year)}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {wide === true && side !== null ? (
+              <RulePanel id={panelId} side={side} headingRef={panelHeading} />
+            ) : null}
+          </div>
+          {otherYear ? <p className={styles.note}>{tripsCopy.otherYear}</p> : null}
+        </>
+      )}
+      {sheetOpen && side !== null ? (
+        <RuleSheet side={side} onClose={closeSheet} returnFocus={() => focusBack(opener.current)} />
+      ) : null}
+    </div>
+  );
+}

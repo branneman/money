@@ -1,0 +1,206 @@
+@layer components {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .line,
+  .hint,
+  .note {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hint,
+  .note,
+  .muted {
+    color: var(--color-ink-muted);
+  }
+
+  .headline {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    font-weight: 500;
+  }
+
+  .label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  /* The list, and on a laptop the trip beside it, as Rules lays out a rule. */
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .beside {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  .years {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .year {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3) var(--space-3);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
+  }
+
+  .yearHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+    padding-block-start: var(--space-2);
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rows > li + li {
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  /* The trip read beside the list: its row ringed in ink, as a rule's is. */
+  .chosen {
+    outline: var(--focus-width) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    inline-size: 100%;
+    min-block-size: var(--hit-min);
+    padding-block: var(--space-2);
+    padding-inline: var(--space-1);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .name {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .dates {
+    color: var(--color-ink-muted);
+    white-space: nowrap;
+  }
+
+  .amount {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chevron {
+    color: var(--color-ink-muted);
+  }
+
+  /* On a phone the dates go under the name, so that the name has the width. */
+  .row .dates {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .row .name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .row .amount {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .row .chevron {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .beside .row .dates {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .beside .row {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+  }
+
+  .beside .row .amount {
+    grid-column: 3;
+  }
+
+  .beside .row .chevron {
+    grid-column: 4;
+  }
+
+  /* What a trip took, under its total, set off by a rule, as a rule's parts are. */
+  .part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .subheading {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .from {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fromRow {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+}

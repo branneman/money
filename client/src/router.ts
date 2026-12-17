@@ -8,6 +8,8 @@ export type Place =
   // tab null: the rule's own tab, or Common.
   | { screen: "rules"; tab: Tab | null; rule: string | null }
   | { screen: "transactions"; rule: string | null }
+  // trip: the trip read, by id.
+  | { screen: "trips"; trip?: string }
   | { screen: "inbox" | "categories" | "totals" | "wall-chart" | "income" | "settings" };
 
 export type Screen = Place["screen"];
@@ -31,6 +33,8 @@ export const withoutRule = (place: Place): Place => {
       return { ...place, rule: null };
     case "transactions":
       return { ...place, rule: null };
+    case "trips":
+      return { screen: "trips" };
     default:
       return place;
   }
@@ -68,6 +72,10 @@ export const placeOf = (pathname: string, search: string, hash: string): Place =
       const rule = new URLSearchParams(search).get("rule");
       return { screen, rule: rule === "" ? null : rule };
     }
+    case "trips": {
+      const trip = idOf(tab);
+      return trip === null || rule !== undefined ? { screen } : { screen, trip };
+    }
     case "categories":
     case "totals":
     case "wall-chart":
@@ -88,6 +96,8 @@ export const urlOf = (place: Place): string => {
       return place.rule === null
         ? "/transactions"
         : `/transactions?rule=${encodeURIComponent(place.rule)}`;
+    case "trips":
+      return place.trip === undefined ? "/trips" : `/trips/${encodeURIComponent(place.trip)}`;
     default:
       return `/${place.screen}`;
   }

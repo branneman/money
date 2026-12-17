@@ -61,6 +61,7 @@ export const labels = {
   totals: "Totals",
   wallChart: "Wall chart",
   income: "Income",
+  trips: "Trips",
   settings: "Settings",
   screens: "Screens",
   menu: "Menu",
@@ -875,6 +876,47 @@ export const incomeCopy = {
   averageHead: "Average",
   lowestHead: "Lowest",
   highestHead: "Highest",
+} as const;
+
+// The Trips screen: what each trip cost, by year, and each trip read.
+export const tripsCopy = {
+  // Over the years from the first trip's, the total and the average per year.
+  headline: (amount: string, years: number, perYear: string) =>
+    years === 1
+      ? `Trips cost ${amount} in 1 year.`
+      : `Trips cost ${amount} over ${formatCount(years)} years, ${perYear} a year on average.`,
+  show: "Show",
+  allTrips: "All trips",
+  // A year's line for what was spent in the trip categories in no trip.
+  outside: (amount: string, categories: string, year: number) =>
+    `${amount} in ${categories} outside any trip in ${year}`,
+  tripCategories: "trip categories",
+  otherYear:
+    "A trip is counted in the year it starts. Totals counts each payment in its own month.",
+  empty: "No trips yet. A trip groups what a holiday cost, from the booking to the last ice cream.",
+  open: (name: string) => `Open ${name}`,
+  // A trip as the list names it, for what it came to.
+  leftOutOf: (n: number) => `${formatCount(n)} in another currency left out`,
+  // The panel or sheet.
+  place: "Trip",
+  dates: (from: string, to: string) => `${from} – ${to}`,
+  category: "Category",
+  takesOver: "Takes over",
+  takesOverNothing: "Nothing: only the payments added to it",
+  onItsDays: (names: readonly string[]) => `${andList(names)} on its days`,
+  uncategorised: "uncategorised",
+  total: "Total",
+  totalOf: (amount: string, n: number) =>
+    `${amount} in ${formatCount(n)} ${n === 1 ? "payment" : "payments"}`,
+  fromEach: "From each category",
+  added: "Added by hand",
+  addedPayments: "Added payments",
+  noAddedPayments: "No payments are added to it.",
+  handSet: (n: number) =>
+    n === 1
+      ? "1 added payment has its category set by hand, so the trip does not count it."
+      : `${formatCount(n)} added payments have their category set by hand, so the trip does not count them.`,
+  notThere: "This trip is not in the lens shown.",
 } as const;
 
 // The settings screen: what each person chooses for themselves.
