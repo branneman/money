@@ -28,8 +28,18 @@ export type MovePlan = {
   refused: Refusal[];
   // The conditions, other than dates and what it takes over, a rule that becomes a trip loses.
   notKept: Array<{ ruleId: string; conditions: string[] }>;
+  // For a refused rule that overlaps, the names of what it overlaps, so the person sees what to fix.
+  overlapsWith: Array<{ ruleId: string; names: string[] }>;
   // Rules that named nothing to take over, so their trip takes everything on its days.
   takesEverything: string[];
+};
+
+// A name a trip accepts: one line, not blank, at most 100 characters; the category's name when
+// the rule's own is blank.
+export const tripNameOf = (own: string | undefined, fallback: string): string => {
+  const clean = (text: string) => text.replace(/\s+/g, " ").trim().slice(0, 100).trim();
+  const named = clean(own ?? "");
+  return named === "" ? clean(fallback) : named;
 };
 
 const tripIdOf = (rule: Rule): string => `t-${rule.id.slice(2)}`;
@@ -65,20 +75,31 @@ export const planMove = (
     payments: [],
   });
   const ruleOfTrip = new Map(candidates.map((rule) => [tripIdOf(rule), rule.id] as const));
+  const nameOfCategory = (id: string): string =>
+    categories.find((category) => category.id === id)?.name ?? rulesCopy.untitled;
+  const nameOfRule = (rule: Rule): string => tripNameOf(rule.name, nameOfCategory(rule.category));
+  const names = new Map([
+    ...trips.map((trip) => [trip.id, trip.name] as const),
+    ...candidates.map((rule) => [tripIdOf(rule), nameOfRule(rule)] as const),
+  ]);
+  const clashes = new Map<string, string[]>();
   for (const [a, b] of overlappingTrips([...trips, ...candidates.map(asTrip)])) {
-    for (const id of [a, b]) {
+    for (const [id, other] of [
+      [a, b],
+      [b, a],
+    ] as const) {
       const ruleId = ruleOfTrip.get(id);
-      if (ruleId !== undefined) refused.set(ruleId, "overlaps");
+      if (ruleId === undefined) continue;
+      refused.set(ruleId, "overlaps");
+      clashes.set(ruleId, [...(clashes.get(ruleId) ?? []), names.get(other) ?? rulesCopy.untitled]);
     }
   }
 
   const everything = [...categories.map((category) => category.id), UNCATEGORISED];
-  const nameOfCategory = (id: string): string =>
-    categories.find((category) => category.id === id)?.name ?? rulesCopy.untitled;
   const moving = candidates.filter((rule) => !refused.has(rule.id));
   const put = moving.map((rule): Trip => ({
     ...asTrip(rule),
-    name: rule.name ?? nameOfCategory(rule.category),
+    name: nameOfRule(rule),
     takes_from: rule.match.takes_from?.length ? [...rule.match.takes_from] : everything,
   }));
 
@@ -88,6 +109,7 @@ export const planMove = (
     refused: fresh
       .filter((rule) => refused.has(rule.id))
       .map((rule) => ({ ruleId: rule.id, reason: refused.get(rule.id) as Refusal["reason"] })),
+    overlapsWith: [...clashes].map(([ruleId, names]) => ({ ruleId, names })),
     notKept: moving
       .map((rule) => ({
         ruleId: rule.id,

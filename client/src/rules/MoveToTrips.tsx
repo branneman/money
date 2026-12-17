@@ -52,7 +52,8 @@ export function MoveToTrips({
   // Cancel, Escape or Back: nothing is saved.
   onClose: () => void;
   // Moved: the words for the screen.
-  onDone: (text: string) => void;
+  // `left`: how many date ranges stay, refused.
+  onDone: (text: string, left: number) => void;
   returnFocus: () => void;
 }) {
   const ruleSave = useRuleSave({ store, lens, api, csrf, onStore });
@@ -91,6 +92,7 @@ export function MoveToTrips({
   const onlyRemoved = plan.removeRules.filter((id) => !putIds.has(id));
   const kept = new Map(plan.notKept.map((entry) => [entry.ruleId, entry.conditions]));
   const everything = new Set(plan.takesEverything);
+  const overlapsWith = new Map(plan.overlapsWith.map((o) => [o.ruleId, o.names] as const));
   const nothing = plan.removeRules.length === 0;
 
   const dated = (rule: Rule): string => {
@@ -132,7 +134,7 @@ export function MoveToTrips({
     const outcome = await ruleSave.save({ kind: "remove-many", ids: plan.removeRules });
     switch (outcome.kind) {
       case "saved":
-        onDone(rulesCopy.moveDone(plan.change.put.length, outcome.moved));
+        onDone(rulesCopy.moveDone(plan.change.put.length, outcome.moved), plan.refused.length);
         return;
       case "stale":
       case "failed":
@@ -211,7 +213,12 @@ export function MoveToTrips({
               {plan.refused.map(({ ruleId, reason }) => (
                 <li key={ruleId} className={styles.movedRule}>
                   {dated(ruleOfId(ruleId))}
-                  <span className={styles.hint}> {rulesCopy.moveRefusal[reason]}</span>
+                  <span className={styles.hint}>
+                    {" "}
+                    {reason === "overlaps"
+                      ? rulesCopy.moveRefusal.overlaps((overlapsWith.get(ruleId) ?? []).join(", "))
+                      : rulesCopy.moveRefusal[reason]}
+                  </span>
                 </li>
               ))}
             </ul>

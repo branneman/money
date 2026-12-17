@@ -456,7 +456,7 @@ export const rulesCopy = {
   moveTakesEverything: "takes everything on its days",
   moveRefused: "These stay as they are:",
   moveRefusal: {
-    overlaps: "its days overlap another date range or a trip",
+    overlaps: (names: string) => `its days overlap ${names}`,
     "no-end": "it has no end date",
     "no-start": "it has no start date",
   },

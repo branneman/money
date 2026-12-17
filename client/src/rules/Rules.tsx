@@ -453,14 +453,16 @@ export function Rules(props: ScreenProps) {
         <h1 ref={headingRef} tabIndex={-1}>
           {labels.rules}
         </h1>
-        <button
-          type="button"
-          className={resting ? `${controls.button} ${styles.resting}` : controls.button}
-          inert={resting}
-          onClick={(event) => startNew(event.currentTarget)}
-        >
-          {rulesCopy.add}
-        </button>
+        {tab === "date-ranges" ? null : (
+          <button
+            type="button"
+            className={resting ? `${controls.button} ${styles.resting}` : controls.button}
+            inert={resting}
+            onClick={(event) => startNew(event.currentTarget)}
+          >
+            {rulesCopy.add}
+          </button>
+        )}
       </div>
 
       {/* An older list, one step from the order the tabs describe. While a rule is edited the
@@ -479,13 +481,7 @@ export function Rules(props: ScreenProps) {
         </div>
       )}
 
-      <div className={restClass} inert={resting}>
-        <RuleTabs tab={tab} counts={counts} overlapping={overlaps.length} onTab={chooseTab} />
-      </div>
-
-      {/* Date ranges are trips now: while the set has some, the line to move them, and when it
-          has none, where they went. While a rule is edited both are out of reach. */}
-      {resting ? null : counts["date-ranges"] > 0 ? (
+      {resting || counts["date-ranges"] === 0 ? null : (
         <div className={styles.older}>
           <p className={styles.line}>{moveLine(counts["date-ranges"])}</p>
           <button
@@ -497,7 +493,13 @@ export function Rules(props: ScreenProps) {
             {rulesCopy.moveKey}
           </button>
         </div>
-      ) : (
+      )}
+
+      <div className={restClass} inert={resting}>
+        <RuleTabs tab={tab} counts={counts} overlapping={overlaps.length} onTab={chooseTab} />
+      </div>
+
+      {resting || counts["date-ranges"] > 0 ? null : (
         <p className={styles.hint}>
           {rulesCopy.tripsFirst}{" "}
           <button
@@ -507,6 +509,7 @@ export function Rules(props: ScreenProps) {
           >
             {rulesCopy.seeTrips}
           </button>
+          .
         </p>
       )}
 
@@ -589,10 +592,11 @@ export function Rules(props: ScreenProps) {
           nameOf={nameOf}
           wordsOf={wordsOf}
           onClose={() => setMoving(false)}
-          onDone={(text) => {
+          onDone={(text, left) => {
             setMoving(false);
             setNotice(told(text));
-            if (tab === "date-ranges") replace({ screen: "rules", tab: "common", rule: null });
+            if (tab === "date-ranges" && left === 0)
+              replace({ screen: "rules", tab: "common", rule: null });
           }}
           returnFocus={() => focusBack(moveKey.current)}
         />

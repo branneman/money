@@ -147,3 +147,29 @@ test("the line says how many date ranges are not trips yet", () => {
   assert.equal(moveLine(3), "3 date ranges are not trips yet");
   assert.equal(rulesCopy.moveKey, "Move them to Trips");
 });
+
+test("a trip's name is one line, not blank, at most 100 characters", () => {
+  const named = (name: string): Rule => ({
+    ...dated("r-aaaaaaaa", "2026-07-01", "2026-07-10"),
+    name,
+  });
+  const nameOf = (name: string) => planMove([named(name)], [], categories).change.put[0]?.name;
+  assert.equal(nameOf("   "), "Holiday");
+  assert.equal(nameOf("Spain\n  trip\r\n2026"), "Spain trip 2026");
+  assert.equal(nameOf("x".repeat(150)), "x".repeat(100));
+});
+
+test("an overlapping rule says what it overlaps", () => {
+  const plan = planMove(
+    [
+      { ...dated("r-aaaaaaaa", "2026-07-01", "2026-07-10"), name: "Spain" },
+      dated("r-bbbbbbbb", "2026-07-05", "2026-07-12"),
+    ],
+    [trip("t-existing01", "2026-07-09", "2026-07-20")],
+    categories,
+  );
+  assert.deepEqual(plan.overlapsWith, [
+    { ruleId: "r-aaaaaaaa", names: ["Holiday", "Away"] },
+    { ruleId: "r-bbbbbbbb", names: ["Spain", "Away"] },
+  ]);
+});
