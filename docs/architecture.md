@@ -56,6 +56,8 @@ Every piece of stored data has exactly one writer.
 | Categories               | server     | server               | yes           |
 | Rules, per owner set     | server     | server               | yes           |
 | Overrides, per owner set | server     | server               | yes           |
+| One-offs, per owner set  | server     | server               | yes           |
+| Trips, per owner set     | server     | server               | yes           |
 | Configuration            | the host   | sync, import, server | with the host |
 
 The session secret, the categories, the rules, the overrides, the one-offs and the trips live in `APP_DATA_DIR`, the one directory the app writes ([app.md](app.md)). The secret is written by the server's command `rotate-session-secret`, never by the server as it runs; the rest are written by the server as people save. Rules, overrides, one-offs and trips belong to an owner set, the people who own an account together, and a person reads and writes only the sets they are in. The categories are the household's, and either person may change them.

@@ -196,3 +196,5 @@ The slice shipped as specified, apart from the following. Each is now written in
 - **The inbox's suggestion counts a row set by a trip as set by a rule**, since a trip is the household's rule-like choice and not a hand-set category.
 - **The client's function is `saveTrips`** (`POST /api/trips/:set`), not `postTrips`.
 - **The fixtures' inbox counts changed** (570 to 311, and 473 to 214), with the trips and savings in the fixtures; the demo's counts follow ([demo.md](../demo.md)).
+- **The move refuses a date range** when it overlaps another date range or a trip (both of an overlapping pair stay), or when it has no start or no end; the sheet says which and, for an overlap, with what.
+- **Trips and the outside line follow Totals.** A payment added to a trip by hand is outside the trip and counted in the outside line, so a year's trips plus the outside line equal Totals' category; trip categories are read through merges, so a merged category is counted and offered once. The move's done message counts the transactions the sheet had said would move, and a repeat that only removes rules says so.
