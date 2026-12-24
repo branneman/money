@@ -144,5 +144,5 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 dependencies {
     testImplementation("junit:junit:4.13.2")
     // Android's own org.json is a stub on the JVM; this is the same API, for tests only.
-    testImplementation("org.json:json:20260814")
+    testImplementation("org.json:json:20261213")
 }
