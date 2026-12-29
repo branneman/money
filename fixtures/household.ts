@@ -297,7 +297,8 @@ const fixedRules = (r: Rng, day: number): Event[] => {
       remittance: [line.replace("1 betaalpas", "2 betaalpassen")],
     });
   }
-  if (due(day, 3)) {
+  // The newspaper is cancelled after June 2025.
+  if (due(day, 3) && day < utcDay(2025, 7, 1)) {
     events.push(
       debit("joint", "DPG Media B.V.", indexed(3_400, y, 0.06), [
         "de Volkskrant digitaal + zaterdag",
@@ -376,12 +377,20 @@ const fixedRules = (r: Rng, day: number): Event[] => {
       ),
     );
   }
-  if (due(day, 25) && m >= 2 && m <= 11) {
+  // The municipal tax is one payment a year, in March; the 25th falls on a weekend some years,
+  // and then it is paid on the Monday.
+  if (m === 3 && due(day, 25)) {
     events.push(
-      debit("joint", "BghU", indexed(7_450, y, 0.05), [
+      debit("joint", "BghU", indexed(74_500, y, 0.05), [
         `Gemeentelijke belastingen ${y}`,
-        `Termijn ${m - 1} van 10`,
+        "Aanslag",
       ]),
+    );
+  }
+  // The water board's tax comes from the same office, in October, for another amount.
+  if (m === 10 && due(day, 20)) {
+    events.push(
+      debit("joint", "BghU", indexed(29_800, y, 0.04), [`Waterschapsbelasting ${y}`, "Aanslag"]),
     );
   }
   if (due(day, 26)) {
@@ -405,13 +414,26 @@ const fixedRules = (r: Rng, day: number): Event[] => {
       ]),
     );
   }
-  if (due(day, 28)) {
+  // The package policy is paid monthly until December 2024, and once a year from January 2025.
+  if (due(day, 28) && y < 2025) {
     events.push(
       debit("joint", "Centraal Beheer", indexed(8_635, y, 0.045), [
         "Pakketpolis",
         "Auto, inboedel en aansprakelijkheid",
       ]),
     );
+  }
+  if (m === 1 && due(day, 28) && y >= 2025) {
+    events.push(
+      debit("joint", "Centraal Beheer", indexed(8_635, y, 0.045) * 11, [
+        "Pakketpolis",
+        `Jaarpremie ${y}`,
+      ]),
+    );
+  }
+  // A one-off at a counterparty that also recurs: the camping guide, not the membership.
+  if (day === businessDayOnOrAfter(utcDay(2024, 8, 14))) {
+    events.push(debit("joint", "ANWB B.V.", 3_950, ["Campinggids 2025"]));
   }
 
   if (day >= GYM_START && (day - GYM_START) % 28 === 0) {

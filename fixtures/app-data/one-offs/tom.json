@@ -2,7 +2,7 @@
   "version": 1,
   "one_offs": [
     {
-      "transaction": { "account": "bnka-tom", "source": "api", "id": "20250913-66856993" },
+      "transaction": { "account": "bnka-tom", "source": "api", "id": "20250913-66856707" },
       "note": "New bike",
       "by": "tom",
       "at": "2026-10-05T20:18:27Z"

@@ -1,0 +1,209 @@
+{
+  "version": 6,
+  "costs": [
+    {
+      "id": "rc-gemtax01",
+      "name": "Municipal tax",
+      "of": {
+        "series": [
+          { "account": "bnka-joint", "source": "api", "id": "20260325-45374593" },
+          { "account": "bnka-joint", "source": "api", "id": "20250325-59035804" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000002974" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000002390" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000001796" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000001212" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000000666" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000000095" }
+        ]
+      },
+      "basis": "latest",
+      "save": true
+    },
+    {
+      "id": "rc-autoverz",
+      "name": "Car and home insurance",
+      "of": {
+        "series": [
+          { "account": "bnka-joint", "source": "api", "id": "20260128-44679404" },
+          { "account": "bnka-joint", "source": "api", "id": "20250128-55653250" }
+        ]
+      },
+      "basis": "latest",
+      "save": true
+    },
+    {
+      "id": "rc-waterbrd",
+      "name": "Water board",
+      "of": {
+        "series": [
+          { "account": "bnka-joint", "source": "api", "id": "20251020-22240914" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000003317" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000002718" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000002137" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000001568" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000000987" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000000425" }
+        ]
+      },
+      "basis": "latest",
+      "save": true
+    },
+    {
+      "id": "rc-wegenwcht",
+      "name": "Roadside membership",
+      "of": {
+        "series": [
+          { "account": "bnka-joint", "source": "api", "id": "20260108-32775084" },
+          { "account": "bnka-joint", "source": "api", "id": "20250108-44906182" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000002861" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000002267" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000001685" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000001105" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000000548" }
+        ]
+      },
+      "basis": "own",
+      "save": true,
+      "own": {
+        "amount": 13500,
+        "rhythm": "yearly",
+        "from": "2026-11"
+      }
+    },
+    {
+      "id": "rc-drinkwtr",
+      "name": "Drinking water",
+      "of": {
+        "series": [
+          { "account": "bnkb-joint", "source": "api", "id": "20260720-84123477" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260420-60661952" },
+          { "account": "bnka-joint", "source": "api", "id": "20260120-64239714" },
+          { "account": "bnka-joint", "source": "api", "id": "20251020-22240095" },
+          { "account": "bnka-joint", "source": "api", "id": "20250721-87990259" },
+          { "account": "bnka-joint", "source": "api", "id": "20250421-68597421" },
+          { "account": "bnka-joint", "source": "api", "id": "20250120-42910759" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000003316" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000003157" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000003021" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000002876" },
+          { "account": "bnka-joint", "source": "import", "id": "000000000000002717" }
+        ]
+      },
+      "basis": "latest",
+      "save": true
+    },
+    {
+      "id": "rc-holidays",
+      "name": "Holidays",
+      "of": {
+        "category": "c-holiday01"
+      },
+      "basis": "average",
+      "save": true
+    },
+    {
+      "id": "rc-homegard",
+      "name": "Home and garden",
+      "of": {
+        "category": "c-home00001"
+      },
+      "basis": "average",
+      "save": true
+    },
+    {
+      "id": "rc-clothes1",
+      "name": "Clothes",
+      "of": {
+        "category": "c-clothing1"
+      },
+      "basis": "last-12",
+      "save": true
+    },
+    {
+      "id": "rc-shortbrk",
+      "name": "Short breaks",
+      "of": {
+        "category": "c-shortbrk"
+      },
+      "basis": "average",
+      "save": true
+    },
+    {
+      "id": "rc-motortax",
+      "name": "Motor tax",
+      "of": {
+        "series": [
+          { "account": "bnkb-joint", "source": "api", "id": "20260922-81631037" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260824-58169785" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260722-50567811" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260622-70819732" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260522-53060861" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260422-14217284" },
+          { "account": "bnka-joint", "source": "api", "id": "20260323-11819249" },
+          { "account": "bnka-joint", "source": "api", "id": "20260223-86826369" },
+          { "account": "bnka-joint", "source": "api", "id": "20260122-17794858" },
+          { "account": "bnka-joint", "source": "api", "id": "20251222-41482851" },
+          { "account": "bnka-joint", "source": "api", "id": "20251124-68421453" },
+          { "account": "bnka-joint", "source": "api", "id": "20251022-68684536" }
+        ]
+      },
+      "basis": "latest",
+      "save": false
+    },
+    {
+      "id": "rc-internet1",
+      "name": "Internet and TV",
+      "of": {
+        "series": [
+          { "account": "bnkb-joint", "source": "api", "id": "20260915-39074433" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260817-82723238" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260715-46826968" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260615-20633728" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260515-35389476" },
+          { "account": "bnkb-joint", "source": "api", "id": "20260415-82672947" },
+          { "account": "bnka-joint", "source": "api", "id": "20260316-57185760" },
+          { "account": "bnka-joint", "source": "api", "id": "20260216-57158824" },
+          { "account": "bnka-joint", "source": "api", "id": "20260115-41777169" },
+          { "account": "bnka-joint", "source": "api", "id": "20251215-12948388" },
+          { "account": "bnka-joint", "source": "api", "id": "20251117-59273814" },
+          { "account": "bnka-joint", "source": "api", "id": "20251015-14611126" }
+        ]
+      },
+      "basis": "latest",
+      "save": false
+    },
+    {
+      "id": "rc-streaming",
+      "name": "Streaming",
+      "of": {
+        "series": [
+          { "account": "bnkb-card", "source": "import", "id": "P000100158380" },
+          { "account": "bnkb-card", "source": "import", "id": "P000100134623" },
+          { "account": "bnkb-card", "source": "import", "id": "P000100079190" },
+          { "account": "bnkb-card", "source": "import", "id": "P000100055433" },
+          { "account": "bnkb-card", "source": "import", "id": "P000100031676" },
+          { "account": "bnkb-card", "source": "import", "id": "P000100007919" },
+          { "account": "bnka-card", "source": "import", "id": "P000102336105" },
+          { "account": "bnka-card", "source": "import", "id": "P000102312348" },
+          { "account": "bnka-card", "source": "import", "id": "P000102288591" },
+          { "account": "bnka-card", "source": "import", "id": "P000102264834" },
+          { "account": "bnka-card", "source": "import", "id": "P000102241077" },
+          { "account": "bnka-card", "source": "import", "id": "P000102217320" }
+        ]
+      },
+      "basis": "latest",
+      "save": false
+    }
+  ],
+  "dismissed": [
+    {
+      "id": "rd-sushi001",
+      "of": {
+        "series": [
+          { "account": "bnkb-joint", "source": "api", "id": "20260425-36110083" },
+          { "account": "bnka-joint", "source": "api", "id": "20250430-11677707" }
+        ]
+      }
+    }
+  ]
+}

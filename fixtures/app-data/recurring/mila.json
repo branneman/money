@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "costs": [
+    {
+      "id": "rc-natuurmon",
+      "name": "Nature membership",
+      "of": {
+        "series": [
+          { "account": "bnka-personal", "source": "api", "id": "20260210-31917875" },
+          { "account": "bnka-personal", "source": "api", "id": "20250210-53001344" },
+          { "account": "bnka-personal", "source": "import", "id": "000000000000001526" },
+          { "account": "bnka-personal", "source": "import", "id": "000000000000001176" },
+          { "account": "bnka-personal", "source": "import", "id": "000000000000000823" },
+          { "account": "bnka-personal", "source": "import", "id": "000000000000000577" },
+          { "account": "bnka-personal", "source": "import", "id": "000000000000000346" },
+          { "account": "bnka-personal", "source": "import", "id": "000000000000000026" }
+        ]
+      },
+      "basis": "latest",
+      "save": true
+    },
+    {
+      "id": "rc-gym000001",
+      "name": "Gym",
+      "of": {
+        "series": [
+          { "account": "bnka-personal", "source": "api", "id": "20260921-61299342" },
+          { "account": "bnka-personal", "source": "api", "id": "20260824-11633524" },
+          { "account": "bnka-personal", "source": "api", "id": "20260727-79038331" },
+          { "account": "bnka-personal", "source": "api", "id": "20260629-59211554" },
+          { "account": "bnka-personal", "source": "api", "id": "20260601-54245039" },
+          { "account": "bnka-personal", "source": "api", "id": "20260504-10540291" },
+          { "account": "bnka-personal", "source": "api", "id": "20260406-86292793" },
+          { "account": "bnka-personal", "source": "api", "id": "20260309-72417927" },
+          { "account": "bnka-personal", "source": "api", "id": "20260209-74474184" },
+          { "account": "bnka-personal", "source": "api", "id": "20260112-45700600" },
+          { "account": "bnka-personal", "source": "api", "id": "20251215-75727381" },
+          { "account": "bnka-personal", "source": "api", "id": "20251117-16273686" }
+        ]
+      },
+      "basis": "latest",
+      "save": false
+    },
+    {
+      "id": "rc-clothes02",
+      "name": "Clothes",
+      "of": {
+        "category": "c-clothing1"
+      },
+      "basis": "average",
+      "save": true
+    }
+  ],
+  "dismissed": []
+}

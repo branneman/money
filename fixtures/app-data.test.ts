@@ -15,9 +15,11 @@ import {
   parseCategories,
   parseOneOffs,
   parsePreferences,
+  parseRecurring,
   parseRules,
   parseTrips,
   preferencesChangeProblems,
+  recurringChangeProblems,
   rulesChangeProblems,
   setsOfPerson,
   tripChangeProblems,
@@ -27,10 +29,12 @@ import {
 import type { CategoriesDocument, Group, Transaction, Trip } from "@money/shared";
 import { readArchive } from "@money/shared/node";
 
+import { recurList } from "../client/src/recurs/list.ts";
 import { iso, monthsFrom, MS_PER_DAY, twelveMonthsBefore } from "./dates.ts";
 import { ARCHIVE_DIR, CONFIG_PATH } from "./generate.ts";
 import { MORNING_AFTER, simulate } from "./household.ts";
 import type { Posting } from "./household.ts";
+import { rowsOf } from "./rows.ts";
 
 const APP_DATA_DIR = join(import.meta.dirname, "app-data");
 
@@ -598,4 +602,61 @@ test("what Mila pays into the joint savings is between lenses, not moved to her 
   assert.ok(sweeps.length > 0, "no sweep into her savings");
   for (const item of sweeps) assert.ok(counted.has(identityOf(item)));
   assert.ok(into.size > 0);
+});
+
+// What recurs: each set's list, as its screen shows it.
+const recurringOf = (key: string) => {
+  const parsed = parseRecurring(readJson(join(APP_DATA_DIR, "recurring", `${key}.json`)));
+  assert.ok(parsed.ok, parsed.ok ? "" : parsed.problems.join("; "));
+  return parsed.value;
+};
+
+for (const set of ownerSetsOf(config)) {
+  test(`what recurs in ${set.key} parses, and is valid as a change to an empty list`, () => {
+    const doc = recurringOf(set.key);
+    assert.ok(doc.costs.length >= 2);
+    assert.deepEqual(
+      recurringChangeProblems(
+        { version: 0, put: doc.costs, remove: [], dismiss: doc.dismissed, restore: [] },
+        { version: 0, costs: [], dismissed: [] },
+        categories,
+        set.accounts,
+      ),
+      [],
+    );
+  });
+
+  test(`every anchor of what recurs in ${set.key} is a transaction of the set`, () => {
+    const identities = new Set(transactionsOf(set.key).map(identityOf));
+    const anchors = [...recurringOf(set.key).costs, ...recurringOf(set.key).dismissed].flatMap(
+      (entry) => ("series" in entry.of ? entry.of.series : []),
+    );
+    assert.ok(anchors.length > 0);
+    for (const anchor of anchors) assert.ok(identities.has(identityOf(anchor)), anchor.id);
+  });
+
+  test(`the list of ${set.key} puts every cost on a series or category it finds`, () => {
+    const list = recurList({
+      rows: rowsOf(set.key),
+      categories: categories.categories,
+      doc: recurringOf(set.key),
+      now: new Date(MORNING_AFTER),
+    });
+    assert.equal(list.counting, list.total, "a cost counts nothing");
+    assert.ok(list.savedMonth > 0);
+  });
+}
+
+test("Ours has three found left to answer, one cost on its own amount, and one dismissal", () => {
+  const doc = recurringOf("mila+tom");
+  const list = recurList({
+    rows: rowsOf("mila+tom"),
+    categories: categories.categories,
+    doc,
+    now: new Date(MORNING_AFTER),
+  });
+  assert.equal(list.found.length, 3);
+  assert.equal(doc.dismissed.length, 1);
+  assert.equal(doc.costs.filter((cost) => cost.basis === "own").length, 1);
+  assert.ok(list.notSaved.length > 0);
 });
