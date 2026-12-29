@@ -36,6 +36,7 @@ const data: Data = {
   overrides: {},
   oneOffs: {},
   trips: {},
+  recurring: {},
   accountNumbers: {},
   savingsAccounts: [],
   otherAccounts: {},

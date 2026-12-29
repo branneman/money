@@ -55,6 +55,7 @@ const dataWith = (transactions: Transaction[], accounts: Record<string, string>)
   overrides: {},
   oneOffs: {},
   trips: {},
+  recurring: {},
   accountNumbers: accounts,
   savingsAccounts: [],
   otherAccounts: {},

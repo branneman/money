@@ -9,6 +9,7 @@ import {
   type OverridesDocument,
   type OwnerSet,
   type PreferencesDocument,
+  type RecurringDocument,
   type Rule,
   type RulesDocument,
   type Transaction,
@@ -97,6 +98,12 @@ export const withTrips = (store: Store, set: OwnerSet, doc: TripsDocument): Stor
   return { data, categorised: merged(store.categorised, [categoriseSet(data, set)]) };
 };
 
+// Categorising does not read the recurring costs, so the categorised map is the one already held.
+export const withRecurring = (store: Store, set: OwnerSet, doc: RecurringDocument): Store => ({
+  data: { ...store.data, recurring: { ...store.data.recurring, [set.key]: doc } },
+  categorised: store.categorised,
+});
+
 // A mark changes no category, so the categorised map is the one already held.
 export const withOneOffs = (store: Store, set: OwnerSet, doc: OneOffsDocument): Store => ({
   data: { ...store.data, oneOffs: { ...store.data.oneOffs, [set.key]: doc } },
@@ -110,7 +117,7 @@ const ID_LENGTH = 12;
 const LIMIT = 252;
 
 export const newId = (
-  prefix: "c" | "r" | "t",
+  prefix: "c" | "r" | "t" | "rc" | "rd",
   random: (bytes: Uint8Array<ArrayBuffer>) => void,
 ): string => {
   let text = "";

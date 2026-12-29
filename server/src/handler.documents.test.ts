@@ -81,6 +81,7 @@ const dataOf = async (who: Who) => {
       }
     >;
     trips: Record<string, { version: number; trips: { id: string; from: string }[] }>;
+    recurring: Record<string, { version: number; costs: { id: string }[]; dismissed: unknown[] }>;
   };
 };
 
@@ -459,6 +460,144 @@ describe("saving documents", { concurrency: true }, () => {
         put: [trip("t-aaaaaaaa", "2026-01-01", "2026-01-10")],
         remove: [],
       });
+      assert.equal(response.status, 503);
+      assert.equal(await readFile(path, "utf8"), "{ not json");
+    });
+  });
+
+  const cost = (id: string, of: object, name = "Zqcostname") => ({
+    id,
+    name,
+    of,
+    basis: "own",
+    own: { amount: 1200, rhythm: "monthly" },
+    save: false,
+  });
+  const change = (put: object[], extra: object = {}) => ({
+    version: 0,
+    put,
+    remove: [],
+    dismiss: [],
+    restore: [],
+    ...extra,
+  });
+
+  test("a recurring cost is saved, and the data carries it for its set only", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const ben = await signIn(world, "ben");
+      assert.deepEqual((await dataOf(ana)).recurring["ana+ben"], {
+        version: 0,
+        costs: [],
+        dismissed: [],
+      });
+      const saved = await send(
+        ben,
+        "POST",
+        "/api/recurring/ana+ben",
+        change([cost("rc-aaaaaaaa", { series: [ref("bnka-shared", "shared-1")] })], {
+          dismiss: [{ id: "rd-aaaaaaaa", of: { category: "c-bbbbbbbb" } }],
+        }),
+      );
+      assert.equal(saved.status, 200);
+      const document = JSON.parse(saved.body) as { version: number; costs: { id: string }[] };
+      assert.equal(document.version, 1);
+      assert.deepEqual(
+        document.costs.map((c) => c.id),
+        ["rc-aaaaaaaa"],
+      );
+      assert.equal((await dataOf(ana)).recurring["ana+ben"].version, 1);
+      assert.equal((await dataOf(ana)).recurring.ana.version, 0);
+      const undone = await send(ana, "POST", "/api/recurring/ana+ben", {
+        version: 1,
+        put: [],
+        remove: ["rc-aaaaaaaa"],
+        dismiss: [],
+        restore: ["rd-aaaaaaaa"],
+      });
+      assert.equal(undone.status, 200);
+      const after = (await dataOf(ben)).recurring["ana+ben"];
+      assert.deepEqual([after.costs.length, after.dismissed.length], [0, 0]);
+    });
+  });
+
+  test("a recurring change that is empty, foreign, unknown or stale is refused", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      const url = "/api/recurring/ana+ben";
+      const first = await send(ana, "POST", url, change([cost("rc-aaaaaaaa", { hand: true })]));
+      assert.equal(first.status, 200);
+      const next = { version: 1 };
+      assert.equal((await send(ana, "POST", url, change([], next))).status, 400);
+      const foreign = change([cost("rc-bbbbbbbb", { series: [ref("bnka-solo", "solo-1")] })], next);
+      assert.equal((await send(ana, "POST", url, foreign)).status, 400);
+      const noCategory = change([cost("rc-cccccccc", { category: "c-zzzzzzzz" })], next);
+      assert.equal((await send(ana, "POST", url, noCategory)).status, 400);
+      const unknown = change([], { version: 1, remove: ["rc-dddddddd"] });
+      assert.equal((await send(ana, "POST", url, unknown)).status, 400);
+      const stale = await send(ana, "POST", url, change([cost("rc-eeeeeeee", { hand: true })]));
+      assert.equal(stale.status, 409);
+      const current = (JSON.parse(stale.body) as { current: { version: number } }).current;
+      assert.equal(current.version, 1);
+      assert.equal((await send(ana, "POST", url, "{", {})).status, 400);
+      assert.equal((await send(ana, "POST", "/api/recurring/zed", change([]))).status, 404);
+      assert.deepEqual(
+        world.output.filter((line) => line.includes("document kind=recurring")),
+        [
+          "document kind=recurring outcome=saved version=1",
+          "document kind=recurring outcome=invalid version=1",
+          "document kind=recurring outcome=invalid version=1",
+          "document kind=recurring outcome=invalid version=1",
+          "document kind=recurring outcome=invalid version=1",
+          "document kind=recurring outcome=stale version=1",
+        ],
+      );
+      assert.ok(!world.output.join("\n").includes("Zqcostname"));
+    });
+  });
+
+  test("a recurring save is logged once, ben cannot write ana's set, and a big body is 413", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      await send(ana, "POST", "/api/recurring/ana", change([cost("rc-aaaaaaaa", { hand: true })]));
+      assert.deepEqual(
+        world.output.filter((line) => line.includes("document kind=recurring")),
+        ["document kind=recurring outcome=saved version=1"],
+      );
+      const ben = await signIn(world, "ben");
+      const body = change([], { version: 0, remove: ["rc-aaaaaaaa"] });
+      assert.equal((await send(ben, "POST", "/api/recurring/ana", body)).status, 404);
+      const crossSite = await send(ana, "POST", "/api/recurring/ana", body, {
+        Origin: "https://elsewhere.example",
+      });
+      assert.equal(crossSite.status, 403);
+      const signedOut = await world.request("POST", "/api/recurring/ana", {
+        headers: { Origin: world.url, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      assert.equal(signedOut.status, 401);
+      const head = '{"version":0,"put":[],"x":"';
+      const huge = `${head}${"a".repeat(513 * 1024 - head.length - 2)}"}`;
+      assert.equal((await send(ana, "POST", "/api/recurring/ana", huge)).status, 413);
+    });
+  });
+
+  test("an unreadable recurring document is 503 and the file is left as it was", async () => {
+    await withWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await putCategories(ana);
+      await mkdir(join(world.appDataDir, "recurring"));
+      const path = join(world.appDataDir, "recurring", "ana.json");
+      await writeFile(path, "{ not json");
+      const response = await send(
+        ana,
+        "POST",
+        "/api/recurring/ana",
+        change([cost("rc-aaaaaaaa", { hand: true })]),
+      );
       assert.equal(response.status, 503);
       assert.equal(await readFile(path, "utf8"), "{ not json");
     });

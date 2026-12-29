@@ -164,6 +164,7 @@ const emptyData = {
   overrides: { ana: { version: 0, overrides: [] } },
   oneOffs: { ana: { version: 0, one_offs: [] } },
   trips: { ana: { version: 0, trips: [] } },
+  recurring: { ana: { version: 0, costs: [], dismissed: [] } },
   accountNumbers: { a: "NL00BNKA0000000001" },
   savingsAccounts: [],
   otherAccounts: { b: { owners: ["ben"], number: "NL00BNKA0000000002" } },
@@ -326,6 +327,24 @@ test("data whose trips do not parse is unavailable", async () => {
   assert.deepEqual(await makeApi(replying(200, body).fetch).data(), { kind: "unavailable" });
   const without = { ...emptyData, trips: undefined };
   assert.deepEqual(await makeApi(replying(200, without).fetch).data(), { kind: "unavailable" });
+});
+
+test("data whose recurring costs do not parse is unavailable", async () => {
+  const body = { ...emptyData, recurring: { ana: { version: 0, costs: "no", dismissed: [] } } };
+  assert.deepEqual(await makeApi(replying(200, body).fetch).data(), { kind: "unavailable" });
+  const without = { ...emptyData, recurring: undefined };
+  assert.deepEqual(await makeApi(replying(200, without).fetch).data(), { kind: "unavailable" });
+});
+
+test("saveRecurring posts the change to the set's recurring costs", async () => {
+  const document = { version: 1, costs: [], dismissed: [] };
+  const world = replying(200, document);
+  const change = { version: 0, put: [], remove: [], dismiss: [], restore: ["rd-aaaaaaaa"] };
+  const result = await makeApi(world.fetch).saveRecurring("tok", "ana+bo", change);
+  assert.deepEqual(result, { kind: "ok", document });
+  assert.equal(world.calls[0]?.input, "/api/recurring/ana%2Bbo");
+  assert.equal(world.calls[0]?.init?.method, "POST");
+  assert.deepEqual(JSON.parse(world.calls[0]?.init?.body as string), change);
 });
 
 test("saveTrips posts the change to the set's trips", async () => {

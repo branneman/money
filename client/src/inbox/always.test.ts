@@ -57,6 +57,7 @@ const dataWith = (rules: Rule[]): Data => ({
   overrides: {},
   oneOffs: {},
   trips: {},
+  recurring: {},
   accountNumbers: {},
   savingsAccounts: [],
   otherAccounts: {},

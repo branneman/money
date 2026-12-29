@@ -7,6 +7,7 @@ import {
   EMPTY_ONE_OFFS,
   EMPTY_OVERRIDES,
   EMPTY_PREFERENCES,
+  EMPTY_RECURRING,
   EMPTY_RULES,
   EMPTY_TRIPS,
   OWNER_SET_KEY,
@@ -14,6 +15,7 @@ import {
   parseOneOffs,
   parseOverrides,
   parsePreferences,
+  parseRecurring,
   parseRules,
   parseTrips,
 } from "@money/shared";
@@ -23,6 +25,7 @@ import type {
   OverridesDocument,
   Parsed,
   PreferencesDocument,
+  RecurringDocument,
   RulesDocument,
   TripsDocument,
 } from "@money/shared";
@@ -31,12 +34,13 @@ import { codeOf, isRefused, writeAtomic } from "@money/shared/node";
 import type { Log } from "./log.ts";
 
 // The documents people write in the app, kept as JSON files inside APP_DATA_DIR: the categories,
-// per owner set its rules, its overrides, its one-offs and its trips, and per person their preferences. A
+// per owner set its rules, its overrides, its one-offs, its trips and its recurring costs, and per person their preferences. A
 // missing file is the empty document at version 0. A file that is there but fails its shape is
 // unreadable, and is never written over. Every write goes through one queue, so two saves never
 // interleave.
 
-export type Kind = "categories" | "rules" | "overrides" | "one-offs" | "trips" | "preferences";
+export type Kind =
+  "categories" | "rules" | "overrides" | "one-offs" | "trips" | "recurring" | "preferences";
 
 type Documents = {
   categories: CategoriesDocument;
@@ -44,6 +48,7 @@ type Documents = {
   overrides: OverridesDocument;
   "one-offs": OneOffsDocument;
   trips: TripsDocument;
+  recurring: RecurringDocument;
   preferences: PreferencesDocument;
 };
 
@@ -63,6 +68,7 @@ export type AppData = {
   overrides(set: string): Promise<Read<OverridesDocument>>;
   oneOffs(set: string): Promise<Read<OneOffsDocument>>;
   trips(set: string): Promise<Read<TripsDocument>>;
+  recurring(set: string): Promise<Read<RecurringDocument>>;
   preferences(person: string): Promise<Read<PreferencesDocument>>;
   save<K extends Kind>(
     kind: K,
@@ -83,6 +89,7 @@ const PARSERS: { [K in Kind]: (value: unknown) => Parsed<DocOf<K>> } = {
   overrides: parseOverrides,
   "one-offs": parseOneOffs,
   trips: parseTrips,
+  recurring: parseRecurring,
   preferences: parsePreferences,
 };
 
@@ -92,6 +99,7 @@ const EMPTY: { [K in Kind]: DocOf<K> } = {
   overrides: EMPTY_OVERRIDES,
   "one-offs": EMPTY_ONE_OFFS,
   trips: EMPTY_TRIPS,
+  recurring: EMPTY_RECURRING,
   preferences: EMPTY_PREFERENCES,
 };
 
@@ -243,6 +251,7 @@ export const makeAppData = (appDataDir: string, log: Log): AppData => {
     overrides: (set) => read("overrides", set),
     oneOffs: (set) => read("one-offs", set),
     trips: (set) => read("trips", set),
+    recurring: (set) => read("recurring", set),
     preferences: (person) => read("preferences", person),
     save,
   };

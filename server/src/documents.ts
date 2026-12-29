@@ -1,10 +1,11 @@
-// The six writes: PUT /api/categories, PUT /api/rules/:set, POST /api/overrides/:set,
-// POST /api/one-offs/:set, POST /api/trips/:set and PUT /api/preferences. Rules, overrides,
-// one-offs and trips belong to an
+// The seven writes: PUT /api/categories, PUT /api/rules/:set, POST /api/overrides/:set,
+// POST /api/one-offs/:set, POST /api/trips/:set, POST /api/recurring/:set and PUT /api/preferences. Rules, overrides,
+// one-offs, trips and recurring costs belong to an
 // owner set, and a person may write only the sets they are a member of: any other key is answered
 // exactly as a set that does not exist. Preferences are the person's own, so their route names
 // nobody.
 import {
+  applyRecurringChange,
   applyTripChange,
   categoriesChangeProblems,
   identityOf,
@@ -14,10 +15,12 @@ import {
   parseCategories,
   parseOneOffChange,
   parseOverrideChange,
+  parseRecurringChange,
   parsePreferences,
   parseRules,
   parseTripChange,
   preferencesChangeProblems,
+  recurringChangeProblems,
   rulesChangeProblems,
   setsOfPerson,
   tripChangeProblems,
@@ -239,6 +242,26 @@ export const postTrips = (context: Context, set: string): Promise<Reply> =>
             orProblems(tripChangeProblems(change, current, categories, accounts), {
               version: current.version,
               trips: applyTripChange(current.trips, change),
+            }),
+          ),
+        ),
+    );
+  });
+
+export const postRecurring = (context: Context, set: string): Promise<Reply> =>
+  guarded(context, set, ({ set: own, body, categories }, { deps }) => {
+    const { key, accounts } = own as OwnerSet;
+    return checked(
+      deps,
+      "recurring",
+      async () => versionOf(await deps.appData.recurring(key)),
+      parseRecurringChange(body),
+      async (change) =>
+        replyOf(
+          await deps.appData.save("recurring", key, change.version, (current) =>
+            orProblems(recurringChangeProblems(change, current, categories, accounts), {
+              version: current.version,
+              ...applyRecurringChange(current, change),
             }),
           ),
         ),

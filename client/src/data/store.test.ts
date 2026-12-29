@@ -17,6 +17,7 @@ import {
   withOverrides,
   withRules,
   withSavedRules,
+  withRecurring,
   withTrips,
 } from "./store.ts";
 
@@ -67,6 +68,7 @@ const data: Data = {
   overrides: {},
   oneOffs: {},
   trips: {},
+  recurring: {},
   accountNumbers: {},
   savingsAccounts: [],
   otherAccounts: {},
@@ -177,6 +179,15 @@ test("withTrips recategorises only its set", () => {
   assert.equal(next.categorised.get(identityOf(first)), store.categorised.get(identityOf(first)));
   assert.equal(next.data.trips["ana+bo"], doc);
   assert.equal(store.data.trips["ana+bo"], undefined);
+});
+
+test("withRecurring puts the lens's document in and categorises nothing again", () => {
+  const store = storeOf(data);
+  const doc = { version: 1, costs: [], dismissed: [] };
+  const next = withRecurring(store, data.lenses[1], doc);
+  assert.equal(next.data.recurring["ana+bo"], doc);
+  assert.equal(store.data.recurring["ana+bo"], undefined);
+  assert.equal(next.categorised, store.categorised);
 });
 
 test("withOneOffs puts the lens's document in and categorises nothing again", () => {

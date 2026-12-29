@@ -36,6 +36,7 @@ const NO_SECRET = "the session secret is missing or invalid. Run: money rotate-s
 const USAGE = "usage: serve | hash-password | rotate-session-secret";
 const NOTE = "Zqnote lawnmower 6613";
 const TRIP_NAME = "Zqtrip glamping 2904";
+const COST_NAME = "Zqcost boiler cover 7715";
 const WRONG_CSRF = "zq-csrf-wrong-6620";
 const SOLO = "bnka-zqsolo";
 const SHARED = "bnka-zqshared";
@@ -347,6 +348,30 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       }),
     });
     assert.equal(trip.status, 200);
+    const recurring = await world.request("POST", `/api/recurring/${ANA.key}+${BEN.key}`, {
+      headers: {
+        Origin: world.url,
+        "Content-Type": "application/json",
+        Cookie: ben,
+        "X-CSRF-Token": benToken,
+      },
+      body: JSON.stringify({
+        version: 0,
+        put: [
+          {
+            id: "rc-zqleak01",
+            name: COST_NAME,
+            of: { series: [{ account: SHARED, source: "api", id: "zq-ref-2" }] },
+            basis: "latest",
+            save: false,
+          },
+        ],
+        remove: [],
+        dismiss: [],
+        restore: [],
+      }),
+    });
+    assert.equal(recurring.status, 200);
 
     // A cookie that was tampered with, and one that is nothing like a cookie.
     const [name, value] = ana.split("=");
@@ -414,6 +439,7 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       "request method=PUT route=/api/rules/:set status=404",
       "request method=POST route=/api/one-offs/:set status=200",
       "request method=POST route=/api/trips/:set status=200",
+      "request method=POST route=/api/recurring/:set status=200",
       "request method=POST route=/api/logout status=403",
       "request method=POST route=/api/logout status=204",
       "request method=GET route=/health status=503",
@@ -429,6 +455,7 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       ["the header of a malformed request", "Zq Bad Header"],
       ["the note of a one-off", NOTE],
       ["the name of a trip", TRIP_NAME],
+      ["the name of a recurring cost", COST_NAME],
     ]);
   } finally {
     await world.close();

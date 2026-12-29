@@ -3,6 +3,7 @@ import {
   parseOneOffs,
   parseOverrides,
   parsePreferences,
+  parseRecurring,
   parseRules,
   parseTrips,
   type CategoriesDocument,
@@ -15,6 +16,8 @@ import {
   type OwnerSet,
   type Parsed,
   type PreferencesDocument,
+  type RecurringChange,
+  type RecurringDocument,
   type Rule,
   type RulesDocument,
   type Transaction,
@@ -46,6 +49,7 @@ export type Data = {
   overrides: Record<string, OverridesDocument>;
   oneOffs: Record<string, OneOffsDocument>;
   trips: Record<string, TripsDocument>;
+  recurring: Record<string, RecurringDocument>;
   // The IBAN of each of the person's accounts that has one, by account key, compact.
   accountNumbers: Record<string, string>;
   // The keys of the person's accounts that are savings accounts.
@@ -168,6 +172,7 @@ const parseData = (body: unknown): Data | null => {
   const overrides = parseAll(body["overrides"], parseOverrides);
   const oneOffs = parseAll(body["oneOffs"], parseOneOffs);
   const trips = parseAll(body["trips"], parseTrips);
+  const recurring = parseAll(body["recurring"], parseRecurring);
   const preferences = parsePreferences(body["preferences"]);
   if (
     !categories.ok ||
@@ -175,6 +180,7 @@ const parseData = (body: unknown): Data | null => {
     overrides === null ||
     oneOffs === null ||
     trips === null ||
+    recurring === null ||
     !preferences.ok
   )
     return null;
@@ -188,6 +194,7 @@ const parseData = (body: unknown): Data | null => {
     overrides,
     oneOffs,
     trips,
+    recurring,
     accountNumbers: accountNumbers as Record<string, string>,
     savingsAccounts,
     otherAccounts: otherAccounts as Record<string, OtherAccount>,
@@ -260,6 +267,11 @@ export const makeApi = (
     change: OneOffChange,
   ): Promise<SaveResult<OneOffsDocument>>;
   saveTrips(csrf: string, set: string, change: TripChange): Promise<SaveResult<TripsDocument>>;
+  saveRecurring(
+    csrf: string,
+    set: string,
+    change: RecurringChange,
+  ): Promise<SaveResult<RecurringDocument>>;
   savePreferences(
     csrf: string,
     preferences: PreferencesDocument,
@@ -379,6 +391,17 @@ export const makeApi = (
           saveJson("POST", csrf, change),
         );
         return saved(response, parseTrips);
+      });
+    },
+
+    saveRecurring(csrf, set, change) {
+      return counted(async () => {
+        const response = await send(
+          fetch,
+          `/api/recurring/${encodeURIComponent(set)}`,
+          saveJson("POST", csrf, change),
+        );
+        return saved(response, parseRecurring);
       });
     },
 

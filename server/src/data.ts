@@ -33,6 +33,7 @@ export const data = (context: Context): Promise<Reply> =>
     const overrides = await Promise.all(lenses.map((lens) => deps.appData.overrides(lens.key)));
     const oneOffs = await Promise.all(lenses.map((lens) => deps.appData.oneOffs(lens.key)));
     const trips = await Promise.all(lenses.map((lens) => deps.appData.trips(lens.key)));
+    const recurring = await Promise.all(lenses.map((lens) => deps.appData.recurring(lens.key)));
     const documents = <T>(reads: Read<T>[]): T[] | null => {
       const found = reads.flatMap((read) => (read.state === "ok" ? [read.document] : []));
       return found.length === reads.length ? found : null;
@@ -41,6 +42,7 @@ export const data = (context: Context): Promise<Reply> =>
     const overrideDocs = documents(overrides);
     const oneOffDocs = documents(oneOffs);
     const tripDocs = documents(trips);
+    const recurringDocs = documents(recurring);
     const preferences = await deps.appData.preferences(person.key);
     if (
       categories.state !== "ok" ||
@@ -48,6 +50,7 @@ export const data = (context: Context): Promise<Reply> =>
       overrideDocs === null ||
       oneOffDocs === null ||
       tripDocs === null ||
+      recurringDocs === null ||
       preferences.state !== "ok"
     ) {
       return UNAVAILABLE;
@@ -66,6 +69,7 @@ export const data = (context: Context): Promise<Reply> =>
         overrides: keyed(overrideDocs),
         oneOffs: keyed(oneOffDocs),
         trips: keyed(tripDocs),
+        recurring: keyed(recurringDocs),
         accountNumbers,
         savingsAccounts,
         // The key, owners and number of each account of a person they share a set with, outside

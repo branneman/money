@@ -52,6 +52,7 @@ const storeWith = (rules: Rule[], transactions: Transaction[] = [tx("1")]) => {
     overrides: {},
     oneOffs: {},
     trips: {},
+    recurring: {},
     accountNumbers: { "bnka-personal": "NL00BNKA0000000001", "bnka-savings": SAVINGS },
     savingsAccounts: [],
     otherAccounts: {},
