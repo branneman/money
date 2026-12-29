@@ -209,3 +209,20 @@ test("/transactions?trip=<id> names the trip, and a rule named beside it wins", 
   // On another screen the parameter means nothing.
   assert.deepEqual(at("/inbox?trip=t-spain2019"), { screen: "inbox" });
 });
+
+test("what recurs has its own address, and a cost's id after it", () => {
+  assert.deepEqual(at("/what-recurs"), { screen: "what-recurs" });
+  assert.deepEqual(at("/what-recurs/rc-abcdefgh"), { screen: "what-recurs", cost: "rc-abcdefgh" });
+  assert.equal(urlOf({ screen: "what-recurs" }), "/what-recurs");
+  assert.equal(urlOf({ screen: "what-recurs", cost: "rc-abcdefgh" }), "/what-recurs/rc-abcdefgh");
+  assert.deepEqual(at(urlOf({ screen: "what-recurs", cost: "rc-abcdefgh" })), {
+    screen: "what-recurs",
+    cost: "rc-abcdefgh",
+  });
+  assert.deepEqual(placeOfScreen("what-recurs"), { screen: "what-recurs" });
+  assert.deepEqual(at("/what-recurs/%"), { screen: "what-recurs" });
+  assert.deepEqual(at("/what-recurs/rc-abcdefgh/more"), { screen: "what-recurs" });
+  assert.deepEqual(withoutRule({ screen: "what-recurs", cost: "rc-abcdefgh" }), {
+    screen: "what-recurs",
+  });
+});

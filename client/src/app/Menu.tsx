@@ -1,4 +1,4 @@
-// The menu of the eight screens, and what is the person's own: their name, the theme and
+// The menu of the nine screens, and what is the person's own: their name, the theme and
 // logout. The screens are links, so each has its own address and opens in a new tab when
 // asked to; a plain click is the app's own. On a narrow bar both wait behind a disclosure
 // button, the screens first, then a rule, then the person's own, with the rest of the app
@@ -8,7 +8,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
-import { inboxCopy, labels, rulesCopy } from "../copy.ts";
+import { inboxCopy, labels, recursCopy, rulesCopy } from "../copy.ts";
 import { formatCount } from "../format.ts";
 import { placeOfScreen, urlOf } from "../router.ts";
 import type { Place, Screen } from "../router.ts";
@@ -25,6 +25,7 @@ const SCREENS: readonly { screen: Screen; label: string }[] = [
   { screen: "wall-chart", label: labels.wallChart },
   { screen: "income", label: labels.income },
   { screen: "trips", label: labels.trips },
+  { screen: "what-recurs", label: labels.whatRecurs },
 ];
 
 const isPlainClick = (event: MouseEvent): boolean =>
@@ -34,6 +35,7 @@ export function Menu({
   screen,
   inboxLeft,
   rulesOverlapping,
+  recursFound,
   onNavigate,
   account,
   logout,
@@ -45,6 +47,9 @@ export function Menu({
   // How many pairs of Common rules share transactions, shown after "Rules" with a signal
   // dot; nothing when it is nought, or null while there is nothing to count.
   rulesOverlapping: number | null;
+  // How many costs are found in the history and not yet answered, shown after "What recurs"
+  // with a signal dot; nothing when it is nought, or null while there is nothing to count.
+  recursFound: number | null;
   // A new entry for the screen, as the app's navigate makes.
   onNavigate: (place: Place) => void;
   // The person's name, the theme control and logout.
@@ -145,6 +150,16 @@ export function Menu({
                       </span>
                       <span className="visually-hidden">
                         {rulesCopy.overlapping(formatCount(rulesOverlapping))}
+                      </span>
+                    </>
+                  ) : null}
+                  {target === "what-recurs" && recursFound !== null && recursFound > 0 ? (
+                    <>
+                      <span className={styles.count} aria-hidden="true">
+                        {formatCount(recursFound)}
+                      </span>
+                      <span className="visually-hidden">
+                        {recursCopy.menuFound(formatCount(recursFound))}
                       </span>
                     </>
                   ) : null}

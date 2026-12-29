@@ -63,6 +63,7 @@ export const labels = {
   wallChart: "Wall chart",
   income: "Income",
   trips: "Trips",
+  whatRecurs: "What recurs",
   settings: "Settings",
   screens: "Screens",
   menu: "Menu",
@@ -1014,4 +1015,120 @@ export const settingsCopy = {
   saved: "Saved.",
   // A save from another device of theirs came first: it is shown, and this one was not made.
   stale: "Not saved: it was changed on another device. This is how it is now.",
+} as const;
+
+// The What recurs screen: what is paid again and again, and what to set aside for it.
+export const recursCopy = {
+  menuFound: (n: string) => `, ${n} found`,
+  // The lead, in the states the list can be in.
+  lead: (month: string, counting: number, total: number, year: string) =>
+    `Save ${month} a month for ${formatCount(counting)} of the ${formatCount(total)} ${total === 1 ? "cost that recurs" : "costs that recur"}: ${year} a year.`,
+  leadNoneSaved: (total: number) =>
+    `Nothing is saved for yet. ${formatCount(total)} ${total === 1 ? "cost recurs" : "costs recur"}, paid from each month's money.`,
+  leadSaved: "The ticked costs make up the Irregular costs pot.",
+  leadNothingYet: "Nothing is on the list yet. Below is what recurs in your history, to look at.",
+  leadNothingFound: "Nothing recurs in your history yet.",
+  addByHand: "Add a cost by hand",
+  // Found in your history.
+  foundTitle: "Found in your history",
+  foundSub: (from: number | null) => (from === null ? "to look at" : `to look at, from ${from} on`),
+  nothingFound: "Nothing new found in your history.",
+  foundHelp:
+    "A series is the same counterparty at a steady rhythm and a similar amount. Yes adds it to the list below, ticked to save for if it comes less often than monthly; the tick can be changed there. No hides it for good.",
+  counterpartyHead: "Counterparty",
+  rhythmHead: "Rhythm",
+  latestHead: "Latest",
+  yearHead: "A year",
+  ifYesHead: "If yes",
+  questionHead: "Does it come back?",
+  question: "Does it come back?",
+  yes: "Yes",
+  no: "No",
+  savedFor: "Saved for",
+  notSaved: "Not saved",
+  noLatest: "None",
+  // A found series' rhythm: "Yearly, Jan · 6 times", "Quarterly · since 2022".
+  yearlyIn: (month: string, times: number) => `Yearly, ${month} · ${formatCount(times)} times`,
+  sinceYear: (rhythm: string, year: string) => `${rhythm} · since ${year}`,
+  categoryAverage: "Category, average year",
+  moreFound: (names: readonly string[]) => `${formatCount(names.length)} more: ${andList(names)}`,
+  foundOnPhone: (rhythm: string, latest: string, saved: boolean) =>
+    `${rhythm}. Latest ${latest}. If yes, it is ${saved ? "saved for" : "not saved for"}.`,
+  foundCategoryOnPhone: (saved: boolean) =>
+    `Category, average year. If yes, it is ${saved ? "saved for" : "not saved for"}.`,
+  aYear: (amount: string) => `${amount} a year`,
+  // The list.
+  listTitle: "What recurs",
+  costHead: "Cost",
+  basedOnHead: "Based on",
+  nextHead: "Next",
+  yearCostHead: "A year",
+  monthHead: "A month",
+  tickHead: "Save for it",
+  tickedNote: "Ticked: saved for",
+  savedSubtotal: "Saved for: Irregular costs",
+  notSavedTitle: "Not saved for: paid from each month's money",
+  notSavedTotal: "Not saved for",
+  moreNotSaved: (n: number, month: string) => `${formatCount(n)} more, ${month} a month`,
+  notSavedRow: (n: number) => `${formatCount(n)} not saved for`,
+  notSavedRowHint: "Paid from each month's money",
+  savedMonthRow: "Saved for, a month",
+  // What a cost is based on.
+  basisSeries: (rhythm: string) => `Series, ${rhythm}`,
+  basisSeriesLast12: "Series, last 12 months",
+  basisSeriesOwn: (rhythm: string, month: string | null) =>
+    month === null ? `Series, to ${rhythm}` : `Series, to ${rhythm} in ${month}`,
+  basisCategoryAverage: "Category, average year",
+  basisCategoryLast12: "Category, last 12 months",
+  basisOwn: "Our own amount",
+  rhythmWords: {
+    monthly: "monthly",
+    quarterly: "quarterly",
+    "half-yearly": "half-yearly",
+    yearly: "yearly",
+  },
+  rhythmLead: {
+    monthly: "Monthly",
+    quarterly: "Quarterly",
+    "half-yearly": "Half-yearly",
+    yearly: "Yearly",
+  },
+  throughTheYear: "Through the year",
+  nextMonths: (months: readonly string[]) => andList(months),
+  notFound: "Not found in your history any more",
+  ended: (month: string) => `Ended: last paid in ${month}`,
+  // Turned down.
+  turnedDown: (n: number) => `Turned down, ${formatCount(n)}`,
+  bringBack: "Bring back",
+  paymentsGone: "Payments no longer in your history",
+  // A cost, in its panel or sheet.
+  place: "What recurs",
+  placeSeries: "Series",
+  placeCategory: "Category",
+  placeHand: "A cost of our own",
+  perYearAndMonth: (year: string, month: string) => `${year} a year, so ${month} a month.`,
+  noAmount: "It counts nothing for now.",
+  categoryAverageWhy: (years: readonly number[], leftOut: number) =>
+    `The average of ${andList(years.map(String))}${leftOut === 0 ? "" : `, leaving out ${formatCount(leftOut)} ${leftOut === 1 ? "one-off" : "one-offs"}`}.`,
+  categoryFallbackWhy: "The last 12 months, as no complete year is held yet.",
+  last12Why: "The last 12 months.",
+  latestWhy: (amount: string, rhythm: string) => `The latest payment, ${amount}, paid ${rhythm}.`,
+  ownWhy: (amount: string, rhythm: string) => `An amount of our own: ${amount}, paid ${rhythm}.`,
+  leavesOut: (n: number) =>
+    `Leaves out ${formatCount(n)} ${n === 1 ? "payment" : "payments"} a series on the list already has.`,
+  yearCol: "Year",
+  costCol: "Cost",
+  paymentsCol: "Payments",
+  soFar: (year: number) => `${year} so far`,
+  paymentsTitle: "Payments",
+  change: (now: string, since: string, before: string) => `${now} since ${since}, was ${before}`,
+  basedOn: "Based on",
+  basisLatest: (n: number) => `The latest payment, ${formatCount(n)} a year`,
+  basisAverage: "Average of the last 3 complete years",
+  basisLast12: "The last 12 months",
+  basisOwnChoice: "An amount of our own",
+  saveForIt: "Save for it, in Irregular costs",
+  rename: "Rename",
+  remove: "Remove from What recurs",
+  notThere: "This cost is not on the list of the lens shown.",
 } as const;

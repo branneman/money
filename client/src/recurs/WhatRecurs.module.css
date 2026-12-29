@@ -1,0 +1,378 @@
+@layer components {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .head {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .leadBlock {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .lead {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    font-weight: 500;
+  }
+
+  .line,
+  .hint {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hint,
+  .muted,
+  .sub {
+    color: var(--color-ink-muted);
+  }
+
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  /* The title, and after it how many there are, with the signal dot. */
+  .sectionTitle {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .count {
+    composes: signalDot from "../ui/controls.module.css";
+    font-weight: 700;
+  }
+
+  .sub {
+    font-weight: 400;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .beside {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  /* A table wider than its place scrolls sideways in it; its keys and cells never wrap. */
+  .scroll {
+    overflow-x: auto;
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
+  }
+
+  .table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--space-1) var(--space-3);
+    border-block-end: var(--border-width) solid var(--color-rule);
+    text-align: start;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .table thead th {
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    color: var(--color-ink-muted);
+    font-weight: 500;
+  }
+
+  .table tbody th[scope="row"] {
+    font-weight: 500;
+  }
+
+  .table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .table tfoot th,
+  .table tfoot td {
+    border-block-start: var(--border-width) solid var(--color-ink-muted);
+    border-block-end: 0;
+    font-weight: 600;
+  }
+
+  .subtotal th,
+  .subtotal td {
+    font-weight: 600;
+  }
+
+  .divider th {
+    padding-block-start: var(--space-3);
+    color: var(--color-ink-muted);
+    font-weight: 500;
+  }
+
+  .number,
+  .table th.number {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tick {
+    text-align: center;
+  }
+
+  .signal {
+    composes: signalDot from "../ui/controls.module.css";
+  }
+
+  .table td.signal {
+    display: table-cell;
+  }
+
+  /* The cost read beside the list: its row ringed in ink, as a rule's is. */
+  .chosen {
+    outline: var(--focus-width) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .nameKey,
+  .more {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .more {
+    font-weight: 400;
+  }
+
+  .answer {
+    display: inline-flex;
+    gap: var(--space-2);
+  }
+
+  /* One found item on a phone, with its question. */
+  .foundCard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
+  }
+
+  .foundHead {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .ask {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .name {
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  /* The list on a phone: the tick at the left, the amount at the right. */
+  .phoneList {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    list-style: none;
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
+  }
+
+  .phoneRow {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-block-size: var(--hit-min);
+  }
+
+  .phoneRow + .phoneRow {
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .phoneKey {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+    min-block-size: var(--hit-min);
+    padding-block: var(--space-2);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .phoneKey .name {
+    grid-column: 1;
+  }
+
+  .phoneKey .hint {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .phoneKey .number {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .phoneKey .chevron {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .phoneRow.subtotal {
+    justify-content: space-between;
+    font-weight: 600;
+  }
+
+  .chevron {
+    color: var(--color-ink-muted);
+  }
+
+  /* Turned down, folded at the bottom, as deleted categories are. */
+  .turned summary {
+    cursor: pointer;
+    color: var(--color-ink-muted);
+  }
+
+  .turnedList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .turnedRow {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  /* A cost's panel or sheet. */
+  .part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .subheading {
+    margin: 0;
+    padding: 0;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+    font-weight: 600;
+  }
+
+  .years {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .years th,
+  .years td {
+    padding: var(--space-1) var(--space-3) var(--space-1) 0;
+    text-align: start;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .years thead th {
+    font-size: var(--text-xs);
+    color: var(--color-ink-muted);
+  }
+
+  .years .number {
+    text-align: end;
+  }
+
+  .payments {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .payment {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    white-space: nowrap;
+  }
+
+  .basis {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-flow: row wrap;
+    gap: var(--space-2);
+  }
+}

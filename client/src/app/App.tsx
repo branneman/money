@@ -3,7 +3,7 @@
 // the current screen. The place is the address (../router.ts): the History API sets it, and
 // back and forward read it. Once a release has been seen or the data is a day old, the next
 // screen is loaded as a new page (../fresh.ts).
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { JSX, RefObject } from "react";
 
 import type { Api, Data, LogoutResult, Session } from "../api.ts";
@@ -29,6 +29,8 @@ import { TopBar } from "../shell/TopBar.tsx";
 import { Unavailable } from "../shell/Unavailable.tsx";
 import { Totals } from "../totals/Totals.tsx";
 import { Trips } from "../trips/Trips.tsx";
+import { WhatRecurs } from "../recurs/WhatRecurs.tsx";
+import { foundCount } from "../recurs/found-count.ts";
 import { Transactions } from "../transactions/Transactions.tsx";
 import { enterScreen, layerOpen, loadScreen, replaceAddress, watchPops } from "../ui/backCloses.ts";
 import { WallChart } from "../wall-chart/WallChart.tsx";
@@ -88,6 +90,7 @@ const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   "wall-chart": WallChart,
   income: Income,
   trips: Trips,
+  "what-recurs": WhatRecurs,
   settings: Settings,
 };
 
@@ -128,6 +131,8 @@ export function App({
     readLens(() => globalThis.localStorage),
   );
   const [memory] = useState(pageMemory);
+  // When the page began, for what is read against today.
+  const [clock] = useState(() => new Date());
   const shown = useRef(false);
   // When the data arrived, by the clock, or null before it has.
   const loadedAt = useRef<number | null>(null);
@@ -259,6 +264,15 @@ export function App({
     setPlace(movedTo(next));
   };
 
+  // What is found in the lens's history and not yet answered, for the menu. Counted once for
+  // each store and lens, and not on every draw.
+  const recursFound = useMemo(() => {
+    if (phase.kind !== "ready") return null;
+    const { lenses } = phase.store.data;
+    const shown = lenses.find((set) => set.key === chosenLens) ?? lenses[0];
+    return shown === undefined ? null : foundCount(phase.store, shown, clock);
+  }, [phase, chosenLens, clock]);
+
   if (phase.kind === "loading") return <main className={shell.centred} aria-busy="true" />;
   if (phase.kind === "unavailable") {
     return (
@@ -308,6 +322,7 @@ export function App({
           screen={screen}
           inboxLeft={null}
           rulesOverlapping={null}
+          recursFound={null}
           onNavigate={navigate}
           onLogOut={logOut}
         />
@@ -332,6 +347,7 @@ export function App({
         screen={screen}
         inboxLeft={uncategorisedCount(rowsOf(store, lens))}
         rulesOverlapping={commonOverlaps(store, lens).length}
+        recursFound={recursFound}
         onNavigate={navigate}
         onLogOut={logOut}
       />

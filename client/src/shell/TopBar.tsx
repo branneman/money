@@ -21,6 +21,7 @@ export function TopBar({
   screen,
   inboxLeft,
   rulesOverlapping,
+  recursFound,
   onNavigate,
   onLogOut,
 }: {
@@ -31,6 +32,8 @@ export function TopBar({
   inboxLeft: number | null;
   // How many pairs of Common rules overlap, or null while there is nothing to count.
   rulesOverlapping: number | null;
+  // How many costs are found and not yet answered, or null while there is nothing to count.
+  recursFound: number | null;
   onNavigate: (place: Place) => void;
   onLogOut: () => Promise<LogoutResult>;
 }) {
@@ -57,6 +60,7 @@ export function TopBar({
         screen={screen}
         inboxLeft={inboxLeft}
         rulesOverlapping={rulesOverlapping}
+        recursFound={recursFound}
         onNavigate={onNavigate}
         account={
           <>
