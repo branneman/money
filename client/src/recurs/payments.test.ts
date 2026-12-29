@@ -124,3 +124,23 @@ test("a cost that is not on the list names no rows", () => {
   assert.equal(recursRows(lines([]), { cost: "rc-zzzzzzzz" }), null);
   assert.deepEqual(withinRecurs(rows, null), rows);
 });
+
+test("the year so far shows its own rows, and a last-12 or fallback cost shows all its rows", () => {
+  const recent = [
+    row("2026-02-06", -7000, "Shop", { category: "home" }),
+    row("2026-12-02", -3000, "Shop", { category: "home" }),
+  ];
+  rows.push(...recent);
+  try {
+    const average = lines([cost("rc-bbbbbbbb", { category: "home" }, "average")]);
+    const line = average[0];
+    assert.equal(line.years?.soFar?.cents, 10000);
+    assert.equal(sum(shown(recursRows(average, { cost: "rc-bbbbbbbb", year: 2026 }))), 10000);
+    const last12 = lines([cost("rc-cccccccc", { category: "home" }, "last-12")]);
+    const all = recursRows(last12, { cost: "rc-cccccccc" });
+    assert.equal(all?.length, last12[0].shown.length);
+    assert.ok((all?.length ?? 0) > 0);
+  } finally {
+    rows.length -= recent.length;
+  }
+});

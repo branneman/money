@@ -1028,6 +1028,8 @@ export const recursCopy = {
   leadNoneSaved: (total: number) =>
     `Nothing is saved for yet. ${formatCount(total)} ${total === 1 ? "cost recurs" : "costs recur"}, paid from each month's money.`,
   leadSaved: "The ticked costs make up the Irregular costs pot.",
+  leadNoneCount: (total: number) =>
+    `${formatCount(total)} ${total === 1 ? "cost is" : "costs are"} ticked, and none counts now.`,
   leadNothingYet: "Nothing is on the list yet. Below is what recurs in your history, to look at.",
   leadNothingFound: "Nothing recurs in your history yet.",
   addByHand: "Add a cost by hand",
@@ -1099,6 +1101,7 @@ export const recursCopy = {
   nextMonths: (months: readonly string[]) => andList(months),
   notFound: "Not found in your history any more",
   ended: (month: string) => `Ended: last paid in ${month}`,
+  countedUnder: (name: string) => `Counted under ${name}`,
   // Turned down.
   turnedDown: (n: number) => `Turned down, ${formatCount(n)}`,
   bringBack: "Bring back",
@@ -1137,6 +1140,7 @@ export const recursCopy = {
   showPayments: (n: number) =>
     n === 1 ? "Show it in Transactions" : `Show all ${formatCount(n)} in Transactions`,
   showKey: "Show",
+  showAllOfCategory: (n: number) => `Show all ${formatCount(n)} in Transactions`,
   showYear: (year: number) => `Show ${year} in Transactions`,
   change: (now: string, since: string, before: string) => `${now} since ${since}, was ${before}`,
   basedOn: "Based on",
@@ -1160,7 +1164,6 @@ export const recursCopy = {
   fromHint: "The month it is next due, like 2027-01",
   addedYes: "Added to the list.",
   addedNo: "Turned down.",
-  addedHand: "Added to the list.",
   savedCost: "Saved.",
   removedCost: "Removed from What recurs.",
   broughtBackCost: "Brought back.",
@@ -1175,6 +1178,7 @@ export const recursCopy = {
   theirsEdit:
     "The other person changed this since you opened it. Apply again puts your change over it.",
   problemOther: "Not saved: the list would not be valid.",
+  problemCost: (name: string) => `Not saved: the details of ${name} are not valid.`,
   // Problems said at the fields.
   nameNeeded: "The cost needs a name.",
   nameTooLong: "A name can be 100 characters at most.",
@@ -1182,7 +1186,6 @@ export const recursCopy = {
   amountNotZero: "The amount must be more than nothing.",
   amountTooBig: "That amount is too large.",
   fromBad: "Write the month as year and month, like 2027-01.",
-  fix: "Not saved: some fields need a look.",
   // Add a cost by hand.
   addTitle: "Add a cost by hand",
   addKindLegend: "What to add",

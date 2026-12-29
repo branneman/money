@@ -113,3 +113,24 @@ test("the last twelve leaves out this month and one-offs", () => {
   ];
   assert.equal(lastTwelve(rows, NOW), 2500);
 });
+
+test("the year so far is kept out of the average and carries its own rows", () => {
+  const rows = [
+    row("2024-02-10", -60000),
+    row("2025-03-10", -90000),
+    row("2026-03-10", -20000),
+    row("2026-11-10", -30000),
+    row("2026-02-10", -9000, { oneOff: true }),
+  ];
+  const result = years(rows);
+  assert.deepEqual(
+    result.soFar && [result.soFar.year, result.soFar.cents, result.soFar.count],
+    [2026, 50000, 2],
+  );
+  assert.equal(result.soFar?.rows.length, 2);
+  assert.equal(
+    result.years.some((y) => y.year === 2026),
+    false,
+  );
+  assert.equal(years([row("2025-03-10", -90000)]).soFar, null);
+});

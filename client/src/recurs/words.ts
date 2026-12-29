@@ -64,6 +64,7 @@ export const nextWords = (line: CostLine): string => {
 // Why a cost counts nothing, or null when it counts.
 export const nothingCounted = (line: CostLine): string | null => {
   if (line.state === "counts") return null;
+  if (line.state === "merged" && line.under !== null) return recursCopy.countedUnder(line.under);
   if (line.state === "not-found" || line.series === null) return recursCopy.notFound;
   return recursCopy.ended(formatMonthLong(line.series.latest.transaction.date.slice(0, 7)));
 };

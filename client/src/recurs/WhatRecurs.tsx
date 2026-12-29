@@ -5,7 +5,7 @@
 // Yes and No, the tick, a cost's basis, name and removal, Bring back and Add a cost by hand each
 // save at once, as one change to the lens's list (save.ts); this holds what the screen shows
 // and hands each answer to useRecurring.ts, which says how it went.
-import { EMPTY_RECURRING, answeredCategories } from "@money/shared";
+import { EMPTY_RECURRING } from "@money/shared";
 import type { Group, RecurringChange, RecurringCost } from "@money/shared";
 import { useMemo, useRef, useState } from "react";
 
@@ -27,7 +27,7 @@ import type { CostActions } from "./CostPanel.tsx";
 import { costOnBasis, costOnOwn, costRenamed, costTicked, noTo, yesTo } from "./editing.ts";
 import { foundName, FoundSection } from "./FoundSection.tsx";
 import { Lead } from "./Lead.tsx";
-import { recurList } from "./list.ts";
+import { answeredCategoryIds, recurList } from "./list.ts";
 import type { CostLine, Found } from "./list.ts";
 import { TurnedDown } from "./TurnedDown.tsx";
 import { emptyChange, useRecurring } from "./useRecurring.ts";
@@ -123,7 +123,7 @@ export function WhatRecurs(props: ScreenProps) {
   const ticking = {
     busy: rec.saving,
     onTick: (line: CostLine): void => {
-      void putCost(costTicked(line.cost, line.series), recursCopy.savedCost);
+      void putCost(costTicked(line.cost, line.series, doc), recursCopy.savedCost);
     },
   };
   const actionsFor = (line: CostLine): CostActions => ({
@@ -131,12 +131,14 @@ export function WhatRecurs(props: ScreenProps) {
     again: rec.again === line.cost.id,
     onTick: ticking.onTick,
     onBasis: (_line, basis) => {
-      void putCost(costOnBasis(line.cost, basis, line.series), recursCopy.savedCost);
+      void putCost(costOnBasis(line.cost, basis, line.series, doc), recursCopy.savedCost);
     },
     onOwn: async (_line, form) =>
-      (await putCost(costOnOwn(line.cost, form, line.series), recursCopy.savedCost)) === "saved",
+      (await putCost(costOnOwn(line.cost, form, line.series, doc), recursCopy.savedCost)) ===
+      "saved",
     onRename: async (_line, name) =>
-      (await putCost(costRenamed(line.cost, name, line.series), recursCopy.savedCost)) === "saved",
+      (await putCost(costRenamed(line.cost, name, line.series, doc), recursCopy.savedCost)) ===
+      "saved",
     onShowPayments: (_line, year) => {
       props.navigate({
         screen: "transactions",
@@ -157,7 +159,7 @@ export function WhatRecurs(props: ScreenProps) {
   };
   // The categories neither on the list nor turned down, for Add a cost by hand.
   const unanswered = useMemo(() => {
-    const answered = answeredCategories(doc);
+    const answered = answeredCategoryIds(doc, categories);
     return categories.filter((c) => inUse(c) && SPENDING.has(c.group) && !answered.has(c.id));
   }, [categories, doc]);
 

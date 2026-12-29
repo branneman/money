@@ -266,13 +266,13 @@ function Changes({ line, actions }: { line: CostLine; actions: CostActions }) {
   );
 }
 
-function CostBody({ line, now, actions }: { line: CostLine; now: Date; actions: CostActions }) {
+function CostBody({ line, actions }: { line: CostLine; actions: CostActions }) {
   const { cost, series, years } = line;
   const change = series?.change ?? null;
   return (
     <>
       <p className={styles.line}>{whyWords(line)}</p>
-      {years === null || years.years.length === 0 ? null : (
+      {years === null || (years.years.length === 0 && years.soFar === null) ? null : (
         <table className={styles.years}>
           <thead>
             <tr>
@@ -283,31 +283,43 @@ function CostBody({ line, now, actions }: { line: CostLine; now: Date; actions: 
             </tr>
           </thead>
           <tbody>
-            {[...years.years]
-              .sort((a, b) => a.year - b.year)
-              .map((year) => (
-                <tr key={year.year} className={year.year === now.getFullYear() ? styles.muted : ""}>
-                  <th scope="row">
-                    {year.year === now.getFullYear() ? recursCopy.soFar(year.year) : year.year}
-                  </th>
-                  <td className={styles.number}>{euros(year.cents)}</td>
-                  <td className={styles.number}>{year.count}</td>
-                  <td>
-                    {year.count === 0 ? null : (
-                      <button
-                        type="button"
-                        className={controls.button}
-                        aria-label={recursCopy.showYear(year.year)}
-                        onClick={() => actions.onShowPayments(line, year.year)}
-                      >
-                        {recursCopy.showKey}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
+            {[
+              ...[...years.years]
+                .sort((a, b) => a.year - b.year)
+                .map((year) => ({ ...year, so: false })),
+              ...(years.soFar === null ? [] : [{ ...years.soFar, so: true }]),
+            ].map((year) => (
+              <tr key={year.year} className={year.so ? styles.muted : ""}>
+                <th scope="row">{year.so ? recursCopy.soFar(year.year) : year.year}</th>
+                <td className={styles.number}>{euros(year.cents)}</td>
+                <td className={styles.number}>{year.count}</td>
+                <td>
+                  {year.count === 0 ? null : (
+                    <button
+                      type="button"
+                      className={controls.button}
+                      aria-label={recursCopy.showYear(year.year)}
+                      onClick={() => actions.onShowPayments(line, year.year)}
+                    >
+                      {recursCopy.showKey}
+                    </button>
+                  )}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
+      )}
+      {years === null || line.shown.length === 0 ? null : (
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={controls.button}
+            onClick={() => actions.onShowPayments(line)}
+          >
+            {recursCopy.showAllOfCategory(line.shown.length)}
+          </button>
+        </div>
       )}
       {years === null || years.leftOutSeries === 0 ? null : (
         <p className={styles.hint}>{recursCopy.leavesOut(years.leftOutSeries)}</p>
@@ -370,7 +382,7 @@ export const costSide = (line: CostLine, now: Date, actions: CostActions): Side 
   place: placeOf(line),
   title: line.cost.name,
   actions: null,
-  body: <CostBody key={line.cost.id} line={line} now={now} actions={actions} />,
+  body: <CostBody key={line.cost.id} line={line} actions={actions} />,
   shows: line.cost.id,
   cancel: null,
 });

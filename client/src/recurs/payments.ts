@@ -14,6 +14,7 @@ export const recursRows = (
   const line = lines.find((l) => l.cost.id === recurs.cost);
   if (line === undefined) return null;
   if (recurs.year === undefined) return line.shown;
+  if (line.years?.soFar?.year === recurs.year) return line.years.soFar.rows;
   const prefix = `${recurs.year}-`;
   return (line.years?.kept ?? []).filter((r) => r.transaction.date.startsWith(prefix));
 };

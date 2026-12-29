@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Category, RecurringCost, TransactionRef } from "@money/shared";
+import type { Category, RecurringCost, RecurringDocument, TransactionRef } from "@money/shared";
 
 import type { Found } from "./list.ts";
 import type { Series } from "./series.ts";
@@ -17,6 +17,7 @@ import {
   yesTo,
 } from "./editing.ts";
 
+const EMPTY: RecurringDocument = { version: 1, costs: [], dismissed: [] };
 const ref = (id: string): TransactionRef => ({ account: "bnka-joint", source: "api", id });
 
 const seriesOf = (rhythm: Series["rhythm"], anchors: TransactionRef[]): Series =>
@@ -62,10 +63,10 @@ test("a cost saved again takes the series' newest payments as its anchors", () =
     basis: "latest",
     save: true,
   };
-  assert.deepEqual(withFreshAnchors(cost, seriesOf("yearly", [ref("n2"), ref("n1")])).of, {
+  assert.deepEqual(withFreshAnchors(cost, seriesOf("yearly", [ref("n2"), ref("n1")]), EMPTY).of, {
     series: [ref("n2"), ref("n1")],
   });
-  assert.equal(withFreshAnchors(cost, null), cost);
+  assert.equal(withFreshAnchors(cost, null, EMPTY), cost);
 });
 
 test("an amount of their own is refused when empty, zero, not a number or too large", () => {
@@ -109,11 +110,34 @@ test("each edit of a cost writes its anchors afresh, and a basis other than own 
   };
   const series = seriesOf("yearly", [ref("n")]);
   const fresh = { series: [ref("n")] };
-  assert.deepEqual(costTicked(cost, series), { ...cost, save: true, of: fresh });
-  assert.equal("own" in costOnBasis(cost, "latest", series), false);
-  assert.equal(costOnBasis(cost, "last-12", series).basis, "last-12");
-  const own = costOnOwn(cost, { amount: "5,5", rhythm: "monthly", from: "" }, series);
+  assert.deepEqual(costTicked(cost, series, EMPTY), { ...cost, save: true, of: fresh });
+  assert.equal("own" in costOnBasis(cost, "latest", series, EMPTY), false);
+  assert.equal(costOnBasis(cost, "last-12", series, EMPTY).basis, "last-12");
+  const own = costOnOwn(cost, { amount: "5,5", rhythm: "monthly", from: "" }, series, EMPTY);
   assert.deepEqual(own.own, { amount: 550, rhythm: "monthly" });
-  assert.equal(costRenamed(cost, "  New ", null).name, "New");
-  assert.deepEqual(costRenamed(cost, "New", null).of, cost.of);
+  assert.equal(costRenamed(cost, "  New ", null, EMPTY).name, "New");
+  assert.deepEqual(costRenamed(cost, "New", null, EMPTY).of, cost.of);
+});
+
+test("fresh anchors leave out those another entry holds, and keep the old ones when none is free", () => {
+  const cost: RecurringCost = {
+    id: "rc-hhhhhhhh",
+    name: "Gym",
+    of: { series: [ref("n1")] },
+    basis: "latest",
+    save: false,
+  };
+  const series = seriesOf("monthly", [ref("n3"), ref("n2"), ref("n1")]);
+  const doc: RecurringDocument = {
+    version: 1,
+    costs: [cost],
+    dismissed: [{ id: "rd-iiiiiiii", of: { series: [ref("n2")] } }],
+  };
+  assert.deepEqual(withFreshAnchors(cost, series, doc).of, { series: [ref("n3"), ref("n1")] });
+  const allHeld: RecurringDocument = {
+    ...doc,
+    dismissed: [{ id: "rd-iiiiiiii", of: { series: [ref("n3")] } }],
+  };
+  const lonely = seriesOf("monthly", [ref("n3")]);
+  assert.equal(withFreshAnchors(cost, lonely, allHeld), cost);
 });

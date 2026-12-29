@@ -1,6 +1,7 @@
 // Found in your history: what is found and not yet answered, as a table on a laptop and one
 // item at a time on a phone, each with its question, Yes and No, which save at once.
 import { transactionKey } from "@money/shared";
+import { useEffect, useRef } from "react";
 
 import { recursCopy } from "../copy.ts";
 import { formatAmount, formatCount } from "../format.ts";
@@ -49,6 +50,7 @@ function Question({ found, answer }: { found: Found; answer: Answer }) {
         type="button"
         className={controls.button}
         disabled={answer.busy}
+        data-yes
         aria-label={`${recursCopy.yes}, ${name}`}
         onClick={() => answer.onYes(found)}
       >
@@ -141,9 +143,32 @@ export function FoundSection({
   answer: Answer;
 }) {
   const shown = newestFirst(found);
+  const section = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  // Where the answered row was, until the save is over and focus can move on from it.
+  const answered = useRef<number | null>(null);
+  useEffect(() => {
+    if (answer.busy || answered.current === null) return;
+    const questions = section.current?.querySelectorAll<HTMLElement>("[data-yes]") ?? [];
+    const next = questions[Math.min(answered.current, questions.length - 1)];
+    answered.current = null;
+    if (next === undefined) heading.current?.focus();
+    else next.focus();
+  }, [found, answer.busy]);
+  const remembering: Answer = {
+    busy: answer.busy,
+    onYes: (item) => {
+      answered.current = shown.indexOf(item);
+      answer.onYes(item);
+    },
+    onNo: (item) => {
+      answered.current = shown.indexOf(item);
+      answer.onNo(item);
+    },
+  };
   return (
-    <section className={styles.section} aria-labelledby="found-title">
-      <h2 id="found-title" className={styles.sectionTitle}>
+    <section ref={section} className={styles.section} aria-labelledby="found-title">
+      <h2 ref={heading} id="found-title" tabIndex={-1} className={styles.sectionTitle}>
         {recursCopy.foundTitle}
         {found.length === 0 ? null : (
           <>
@@ -157,10 +182,10 @@ export function FoundSection({
       {found.length === 0 ? (
         <p className={styles.line}>{recursCopy.nothingFound}</p>
       ) : compact ? (
-        <FoundOnPhone found={shown} answer={answer} />
+        <FoundOnPhone found={shown} answer={remembering} />
       ) : (
         <>
-          <FoundTable found={shown} answer={answer} />
+          <FoundTable found={shown} answer={remembering} />
           <p className={styles.hint}>{recursCopy.foundHelp}</p>
         </>
       )}

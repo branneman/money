@@ -5,7 +5,7 @@ import type { Category, Dismissal, RecurringCost, RecurringDocument, Rhythm } fr
 import type { Row } from "../transactions/query.ts";
 import { categoryLastTwelve, categoryYears, lastTwelve } from "./amounts.ts";
 import type { CategoryYears } from "./amounts.ts";
-import { findSeries, perYear } from "./series.ts";
+import { findSeries, perYear, rhythmMonths } from "./series.ts";
 import type { Series } from "./series.ts";
 
 export type Found =
@@ -19,7 +19,10 @@ export type CostLine = {
   // The rows the cost's figure is made of, which Transactions shows: a series' payments, a
   // category's counted rows in the years or months its basis reads; none for a cost by hand.
   shown: Row[];
-  state: "counts" | "not-found" | "ended";
+  // "merged": the cost's category was merged into one another cost of the list already counts,
+  // so it counts nothing here and `under` names that category.
+  state: "counts" | "not-found" | "ended" | "merged";
+  under: string | null;
   // Cents a year and unrounded cents a month; null when the cost counts nothing.
   year: number | null;
   month: number | null;
@@ -48,11 +51,15 @@ const keysOf = (series: Series): Set<string> =>
 
 // Which stored entry each series belongs to, and which series each cost is given. A series goes
 // to the entry with most of its anchors in it, a cost before a dismissal, then the one listed
-// first; a cost's series is the one holding most of its anchors, the others answered only.
+// first; a cost's series is the one holding most of its anchors, the others answered only. An
+// entry whose series has ended takes over the unanswered series that goes on from it: the same
+// counterparty and rhythm, first paid after the last payment of the series it has, the newest
+// such, so a gap or a price rise does not bring back what was answered. `earlier` holds the
+// series a cost left for its continuation.
 const matchSeries = (
   all: readonly Series[],
   doc: RecurringDocument,
-): { answered: Set<Series>; seriesOf: Map<string, Series> } => {
+): { answered: Set<Series>; seriesOf: Map<string, Series>; earlier: Set<Series> } => {
   const entries: Entry[] = [...doc.costs, ...doc.dismissed];
   const answered = new Set<Series>();
   const best = new Map<string, { series: Series; held: number }>();
@@ -70,7 +77,30 @@ const matchSeries = (
     if (current === undefined || chosen.held > current.held)
       best.set(chosen.entry.id, { series, held: chosen.held });
   }
-  return { answered, seriesOf: new Map([...best].map(([id, b]) => [id, b.series])) };
+  const seriesOf = new Map([...best].map(([id, b]) => [id, b.series]));
+  const earlier = new Set<Series>();
+  const lastDate = (s: Series): string => s.latest.transaction.date;
+  for (const entry of entries) {
+    let current = seriesOf.get(entry.id);
+    while (current !== undefined && current.ended) {
+      const from = current;
+      const next = all
+        .filter(
+          (c) =>
+            !answered.has(c) &&
+            c.key === from.key &&
+            c.rhythm === from.rhythm &&
+            c.payments[0].transaction.date > lastDate(from),
+        )
+        .sort((a, b) => (lastDate(b) < lastDate(a) ? -1 : 1))[0];
+      if (next === undefined) break;
+      answered.add(next);
+      earlier.add(from);
+      seriesOf.set(entry.id, next);
+      current = next;
+    }
+  }
+  return { answered, seriesOf, earlier };
 };
 
 // The category a stored id stands for once merges are followed; null when it is deleted or
@@ -81,6 +111,34 @@ const resolve = (id: string, byId: ReadonlyMap<string, Category>): Category | nu
     category = byId.get(category.merged_into);
   return category === undefined || category.deleted === true ? null : category;
 };
+
+// The categories the list answers, as the ids their stored ids resolve to once merges are
+// followed.
+export const answeredCategoryIds = (
+  doc: RecurringDocument,
+  categories: readonly Category[],
+): Set<string> => {
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  return new Set([...answeredCategories(doc).keys()].map((id) => resolve(id, byId)?.id ?? id));
+};
+
+// The month `now` is in, YYYY-MM.
+const monthOfNow = (now: Date): string =>
+  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+// `from` stepped by the rhythm to the first month that is not in the past.
+const nextFrom = (from: string, rhythm: Rhythm, now: Date): string => {
+  const current = monthOfNow(now);
+  let index = Number(from.slice(0, 4)) * 12 + Number(from.slice(5, 7)) - 1;
+  const step = rhythmMonths(rhythm);
+  const target = Number(current.slice(0, 4)) * 12 + Number(current.slice(5, 7)) - 1;
+  while (index < target) index += step;
+  return `${String(Math.floor(index / 12)).padStart(4, "0")}-${String((index % 12) + 1).padStart(2, "0")}`;
+};
+
+// The month an own amount is next due from, while it is not in the past; null otherwise.
+const ownFrom = (own: RecurringCost["own"], now: Date): string | null =>
+  own?.from !== undefined && own.from >= monthOfNow(now) ? own.from : null;
 
 const bySize = (a: CostLine, b: CostLine): number => {
   if (a.year === null || b.year === null) return a.year === b.year ? 0 : a.year === null ? 1 : -1;
@@ -99,7 +157,7 @@ export const recurList = (input: {
   const { rows, categories, doc, now } = input;
   const byId = new Map(categories.map((c) => [c.id, c]));
   const all = findSeries({ rows, categories, now });
-  const { answered, seriesOf } = matchSeries(all, doc);
+  const { answered, seriesOf, earlier } = matchSeries(all, doc);
   const costSeries = new Set(
     doc.costs.flatMap((cost) => {
       const series = seriesOf.get(cost.id);
@@ -107,25 +165,29 @@ export const recurList = (input: {
     }),
   );
   const leaveOut = new Set(
-    [...costSeries].flatMap((s) => s.payments.map(({ transaction: t }) => transactionKey(t))),
+    [...costSeries, ...earlier].flatMap((s) =>
+      s.payments.map(({ transaction: t }) => transactionKey(t)),
+    ),
   );
   const yearsOf = (id: string): CategoryYears =>
     categoryYears({ rows, categories, category: id, leaveOut, now });
+  // The cost that counts each category: the first of the document to resolve to it.
+  const countedBy = new Map<string, string>();
   const lineOf = (cost: RecurringCost): CostLine => {
-    const none = { year: null, month: null, shown: [] };
+    const none = { year: null, month: null, shown: [], under: null };
     const own = cost.own;
     const ownYear = own === undefined ? null : own.amount * perYear(own.rhythm);
     const counted = (
       year: number,
       rest: Pick<CostLine, "series" | "years" | "next" | "shown">,
-    ): CostLine => ({ cost, ...rest, state: "counts", year, month: year / 12 });
+    ): CostLine => ({ cost, ...rest, state: "counts", under: null, year, month: year / 12 });
     if ("hand" in cost.of) {
       if (ownYear === null) throw new Error("a cost by hand has no amount of its own");
       return counted(ownYear, {
         series: null,
         years: null,
         shown: [],
-        next: own?.from === undefined ? null : { month: own.from },
+        next: own?.from === undefined ? null : { month: nextFrom(own.from, own.rhythm, now) },
       });
     }
     if ("series" in cost.of) {
@@ -154,12 +216,24 @@ export const recurList = (input: {
         series,
         shown,
         years: null,
-        next: { month: own?.from ?? series.next },
+        next: { month: ownFrom(own, now) ?? series.next },
       });
     }
     const category = resolve(cost.of.category, byId);
     if (category === null)
       return { cost, series: null, years: null, state: "not-found", next: null, ...none };
+    const holder = countedBy.get(category.id);
+    if (holder !== undefined && holder !== cost.id)
+      return {
+        cost,
+        series: null,
+        years: null,
+        state: "merged",
+        next: null,
+        ...none,
+        under: category.name,
+      };
+    countedBy.set(category.id, cost.id);
     const years = yearsOf(category.id);
     const lastYear =
       cost.basis === "last-12"
@@ -167,9 +241,10 @@ export const recurList = (input: {
         : null;
     const year = cost.basis === "average" ? years.average : (lastYear?.cents ?? ownYear);
     if (year === null) throw new Error("a cost on its own amount has none");
+    const dueFrom = ownFrom(own, now);
     const next =
-      own?.from !== undefined
-        ? { month: own.from }
+      dueFrom !== null
+        ? { month: dueFrom }
         : years.months.length > 0
           ? { months: years.months }
           : ("through-the-year" as const);
@@ -180,9 +255,7 @@ export const recurList = (input: {
   const saved = lines.filter((l) => l.cost.save).sort(bySize);
   const notSaved = lines.filter((l) => !l.cost.save).sort(bySize);
 
-  const answeredCats = new Set(
-    [...answeredCategories(doc).keys()].map((id) => resolve(id, byId)?.id ?? id),
-  );
+  const answeredCats = answeredCategoryIds(doc, categories);
   const foundSeries: Found[] = all
     .filter((s) => !s.ended && !answered.has(s))
     .map((series) => ({ kind: "series", series }));

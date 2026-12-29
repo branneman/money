@@ -11,6 +11,9 @@ export type CategoryYears = {
   years: Array<{ year: number; cents: number; count: number }>;
   // The years the average is made of, newest first; empty when it falls back.
   basisYears: number[];
+  // The current calendar year to date, kept out of the basis and the average; null when it has
+  // no payment. `rows` are the rows its figure is made of.
+  soFar: { year: number; cents: number; count: number; rows: Row[] } | null;
   // True when no complete year is held and the last 12 complete months stand in.
   fallback: boolean;
   // The one-offs left out of the basis, by the rows they are on.
@@ -125,6 +128,16 @@ export const categoryYears = (input: {
     const inYear = kept.filter((c) => c.month.startsWith(`${year}-`));
     return { year, cents: cents(inYear), count: inYear.length };
   });
+  const thisYear = now.getFullYear();
+  const upToNow = Array.from(
+    { length: now.getMonth() + 1 },
+    (_, i) => `${thisYear}-${String(i + 1).padStart(2, "0")}`,
+  );
+  const sofar = countedIn({ ...input, months: new Set(upToNow) }).kept;
+  const soFar =
+    sofar.length === 0
+      ? null
+      : { year: thisYear, cents: cents(sofar), count: sofar.length, rows: sofar.map((c) => c.row) };
   const total = cents(kept);
   const average = fallback ? total : Math.round(total / basisYears.length);
   const byMonthOfYear = new Map<string, number>();
@@ -139,6 +152,7 @@ export const categoryYears = (input: {
   return {
     years,
     basisYears,
+    soFar,
     fallback,
     leftOutOneOffs: oneOffs,
     leftOutSeries,

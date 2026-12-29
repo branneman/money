@@ -1,7 +1,8 @@
 // What answering and editing on the What recurs screen builds: the cost a Yes makes, the dismissal
 // a No makes, a cost put again with its anchors written afresh, and the fields of an amount of
 // their own, checked as the server will check them. Pure.
-import type { Dismissal, OwnAmount, RecurringCost, Rhythm } from "@money/shared";
+import { answeredRefs, transactionKey } from "@money/shared";
+import type { Dismissal, OwnAmount, RecurringCost, RecurringDocument, Rhythm } from "@money/shared";
 
 import { recursCopy } from "../copy.ts";
 import { defaultTick } from "./list.ts";
@@ -38,11 +39,22 @@ export const noTo = (found: Found, newId: () => string): Dismissal =>
     : { id: newId(), of: { category: found.category.id } };
 
 // A cost of a series saved again takes the series' newest payments as its anchors, so the cost
-// follows the series as it grows. A cost with no series found keeps the anchors it has.
-export const withFreshAnchors = (cost: RecurringCost, series: Series | null): RecurringCost =>
-  series === null || !("series" in cost.of)
-    ? cost
-    : { ...cost, of: { series: [...series.anchors] } };
+// follows the series as it grows, leaving out any that another entry of the list holds (an
+// anchor is in one entry only); if every one is held elsewhere it keeps the anchors it has. A
+// cost with no series found keeps the anchors it has.
+export const withFreshAnchors = (
+  cost: RecurringCost,
+  series: Series | null,
+  doc: RecurringDocument,
+): RecurringCost => {
+  if (series === null || !("series" in cost.of)) return cost;
+  const held = answeredRefs(doc);
+  const free = series.anchors.filter((anchor) => {
+    const holder = held.get(transactionKey(anchor));
+    return holder === undefined || holder === cost.id;
+  });
+  return free.length === 0 ? cost : { ...cost, of: { series: free } };
+};
 
 export type OwnForm = { amount: string; rhythm: Rhythm; from: string };
 
@@ -98,27 +110,33 @@ export const handCost = (form: { name: string } & OwnForm, newId: () => string):
 };
 
 // Each edit of a cost, as the cost put again: its anchors written afresh from its series.
-export const costTicked = (cost: RecurringCost, series: Series | null): RecurringCost =>
-  withFreshAnchors({ ...cost, save: !cost.save }, series);
+export const costTicked = (
+  cost: RecurringCost,
+  series: Series | null,
+  doc: RecurringDocument,
+): RecurringCost => withFreshAnchors({ ...cost, save: !cost.save }, series, doc);
 
 export const costOnBasis = (
   cost: RecurringCost,
   basis: "latest" | "last-12" | "average",
   series: Series | null,
+  doc: RecurringDocument,
 ): RecurringCost => {
   const rest: RecurringCost = { ...cost, basis };
   delete rest.own;
-  return withFreshAnchors(rest, series);
+  return withFreshAnchors(rest, series, doc);
 };
 
 export const costOnOwn = (
   cost: RecurringCost,
   form: OwnForm,
   series: Series | null,
-): RecurringCost => withFreshAnchors({ ...cost, basis: "own", own: ownOf(form) }, series);
+  doc: RecurringDocument,
+): RecurringCost => withFreshAnchors({ ...cost, basis: "own", own: ownOf(form) }, series, doc);
 
 export const costRenamed = (
   cost: RecurringCost,
   name: string,
   series: Series | null,
-): RecurringCost => withFreshAnchors({ ...cost, name: name.trim() }, series);
+  doc: RecurringDocument,
+): RecurringCost => withFreshAnchors({ ...cost, name: name.trim() }, series, doc);

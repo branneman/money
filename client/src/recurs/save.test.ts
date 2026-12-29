@@ -10,7 +10,7 @@ import type {
 } from "@money/shared";
 
 import type { SaveResult } from "../api.ts";
-import { reapplyRecurringChange, saveRecurringChange } from "./save.ts";
+import { problemWords, reapplyRecurringChange, saveRecurringChange } from "./save.ts";
 
 const ref = (id: string): TransactionRef => ({ account: "bnka-joint", source: "api", id });
 const cost = (id: string, anchor: string, extra: Partial<RecurringCost> = {}): RecurringCost => ({
@@ -135,4 +135,13 @@ test("a stale save with something left is sent once more on the newer version", 
   );
   assert.equal(sent[1].version, 2);
   assert.deepEqual(saved, { kind: "saved", document: after, dropped: [] });
+});
+
+test("a refusal names the cost it was about, and says the rest in general", () => {
+  const after = [cost("rc-aaaaaaaa", "a", { name: "Example Gym" })];
+  const words = problemWords(["costs[0].anchors: is not valid", "recurring: a key"], after);
+  assert.deepEqual(words, [
+    "Not saved: the details of Example Gym are not valid.",
+    "Not saved: the list would not be valid.",
+  ]);
 });

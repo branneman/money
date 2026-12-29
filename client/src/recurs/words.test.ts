@@ -54,6 +54,7 @@ const line = (partial: Partial<CostLine> & { cost: CostLine["cost"] }): CostLine
   series: null,
   years: null,
   shown: [],
+  under: null,
   state: "counts",
   year: 1,
   month: 1,
@@ -146,6 +147,7 @@ test("the lead and its other sentences", () => {
 test("a cost says its amount and why", () => {
   const years = {
     years: [],
+    soFar: null,
     basisYears: [2025, 2024, 2023],
     fallback: false,
     leftOutOneOffs: [oneOffRow("New washing machine", "Shop", -89000)],
@@ -180,5 +182,19 @@ test("a cost says its amount and why", () => {
   assert.equal(
     whyWords(line({ cost, years: { ...years, fallback: true }, year: 150000, month: 12500 })),
     "€1,500 a year, so €125 a month. The last 12 months, as no complete year is held yet.",
+  );
+});
+
+test("a merged cost says where it is counted", () => {
+  const cost = {
+    id: "rc-aaaaaaaa",
+    name: "Old",
+    save: true,
+    of: { category: "old" },
+    basis: "average",
+  } as never;
+  assert.equal(
+    nothingCounted(line({ cost, state: "merged", under: "Home", year: null, month: null })),
+    "Counted under Home",
   );
 });

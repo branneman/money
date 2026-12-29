@@ -13,7 +13,10 @@ export function Lead({ list }: { list: RecurList }) {
       </p>
     );
   }
-  if (counting === 0) return <p className={styles.lead}>{recursCopy.leadNoneSaved(list.total)}</p>;
+  if (list.saved.length === 0)
+    return <p className={styles.lead}>{recursCopy.leadNoneSaved(list.total)}</p>;
+  if (counting === 0)
+    return <p className={styles.lead}>{recursCopy.leadNoneCount(list.saved.length)}</p>;
   return (
     <>
       <p className={styles.lead}>

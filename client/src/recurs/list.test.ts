@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Category, RecurringCost, RecurringDocument, Transaction } from "@money/shared";
 import type { Row } from "../transactions/query.ts";
-import { defaultTick, recurList } from "./list.ts";
+import { parseRecurring } from "@money/shared";
+import { costTicked } from "./editing.ts";
+import { answeredCategoryIds, defaultTick, recurList } from "./list.ts";
+import { reapplyRecurringChange } from "./save.ts";
 
 const categories: Category[] = [
   { id: "home", name: "Home", description: "", group: "irregular" },
@@ -186,4 +189,108 @@ test("the tick defaults to yes unless the rhythm is monthly", () => {
   assert.equal(defaultTick("half-yearly"), true);
   assert.equal(defaultTick("yearly"), true);
   assert.equal(defaultTick(null), true);
+});
+
+test("two costs whose categories were merged count the spending once: the first, the other says so", () => {
+  const rows = [2023, 2024, 2025].flatMap((y) => [
+    row(`${y}-01-01`, -1, "x", "home"),
+    row(`${y}-05-05`, -120000, "Shop", "home"),
+  ]);
+  const first = cost("rc-aaaaaaaa", { category: "home" }, "average");
+  const second = cost("rc-bbbbbbbb", { category: "old" }, "average");
+  const result = list(rows, doc([first, second]));
+  const lines = Object.fromEntries(result.saved.map((l) => [l.cost.id, l]));
+  assert.equal(lines["rc-aaaaaaaa"].state, "counts");
+  assert.equal(lines["rc-aaaaaaaa"].year, 120001);
+  assert.equal(lines["rc-bbbbbbbb"].state, "merged");
+  assert.equal(lines["rc-bbbbbbbb"].year, null);
+  assert.equal(lines["rc-bbbbbbbb"].under, "Home");
+  assert.equal(result.savedYear, 120001);
+  assert.equal(result.counting, 1);
+  assert.equal(result.total, 2);
+  // Whichever is first in the document counts.
+  const flipped = list(rows, doc([second, first]));
+  assert.equal(flipped.saved.find((l) => l.cost.id === "rc-bbbbbbbb")?.state, "counts");
+  assert.equal(flipped.saved.find((l) => l.cost.id === "rc-aaaaaaaa")?.state, "merged");
+});
+
+test("the categories answered are those the stored ids resolve to, merges followed", () => {
+  const answered = answeredCategoryIds(
+    doc(
+      [cost("rc-aaaaaaaa", { category: "old" }, "average")],
+      [{ id: "rd-aaaaaaaa", of: { category: "fun" } }],
+    ),
+    categories,
+  );
+  assert.deepEqual([...answered].sort(), ["fun", "home"]);
+});
+
+const gymSeries = (rows: Row[]) => rows.slice(-12).reverse().map(refOf);
+
+test("a cost and a dismissal on one series: a tick writes anchors the document accepts and keeps the cost", () => {
+  const rows = monthly("Acme Ltd", -1500, 1, 12);
+  const stored = cost("rc-aaaaaaaa", { series: rows.slice(6).reverse().map(refOf) }, "latest", {
+    save: false,
+  });
+  const d = doc([stored], [{ id: "rd-bbbbbbbb", of: { series: rows.slice(0, 3).map(refOf) } }]);
+  const line = list(rows, d).notSaved[0];
+  const ticked = costTicked(line.cost, line.series, d);
+  assert.equal(parseRecurring({ ...d, costs: [ticked] }).ok, true);
+  const mine = { version: 1, put: [ticked], remove: [], dismiss: [], restore: [] };
+  const result = reapplyRecurringChange(mine, d, { ...d, version: 2 });
+  assert.ok("change" in result && result.change !== null);
+  assert.deepEqual(result.dropped, []);
+});
+
+test("a dismissed monthly series stays hidden when payments resume after a gap", () => {
+  const before = monthly("Gym", -1500, 1, 6).map((r) => r);
+  const resumed = ["2026-09", "2026-10", "2026-11", "2026-12"].map((m) =>
+    row(`${m}-01`, -1500, "Gym"),
+  );
+  const d = doc([], [{ id: "rd-aaaaaaaa", of: { series: gymSeries(before) } }]);
+  assert.equal(list(before, d).found.length, 0);
+  const result = list([...before, ...resumed], d);
+  assert.deepEqual(result.found, []);
+});
+
+test("a confirmed yearly series keeps counting, at the new amount, after a rise of over 25%", () => {
+  const before = yearly("Club", -10000, [2021, 2022, 2023, 2024]);
+  const after = yearly("Club", -13000, [2025, 2026]);
+  const d = doc([seriesCost("rc-aaaaaaaa", before)]);
+  const result = list([...before, ...after], d);
+  assert.deepEqual(result.found, []);
+  assert.equal(result.saved[0].state, "counts");
+  assert.equal(result.saved[0].year, 13000);
+  assert.equal(result.saved[0].series?.payments.length, 2);
+});
+
+test("a series at the same counterparty in another rhythm is not taken over", () => {
+  const before = yearly("Insurer", -30000, [2021, 2022, 2023]);
+  const after = monthly("Insurer", -3000, 5, 12);
+  const d = doc([], [{ id: "rd-aaaaaaaa", of: { series: gymSeries(before) } }]);
+  const result = list([...before, ...after], d);
+  assert.equal(result.found.length, 1);
+  assert.equal(result.found[0].kind === "series" && result.found[0].series.rhythm, "monthly");
+});
+
+test("an entry with no series found at all is not extended to a later series", () => {
+  const ghost = row("2025-01-01", -1000, "Gym");
+  const rows = monthly("Gym", -1000, 5, 12);
+  const result = list(rows, doc([], [{ id: "rd-aaaaaaaa", of: { series: [refOf(ghost)] } }]));
+  assert.equal(result.found.length, 1);
+});
+
+test("an own month already past is not the next due: a hand cost steps on by its rhythm, a series falls back", () => {
+  const hand = (from: string, rhythm: "yearly" | "quarterly") =>
+    cost("rc-aaaaaaaa", { hand: true }, "own", { own: { amount: 1000, rhythm, from } });
+  const next = (from: string, rhythm: "yearly" | "quarterly") =>
+    list([], doc([hand(from, rhythm)])).saved[0].next;
+  assert.deepEqual(next("2027-02", "yearly"), { month: "2027-02" });
+  assert.deepEqual(next("2026-03", "yearly"), { month: "2027-03" });
+  assert.deepEqual(next("2026-03", "quarterly"), { month: "2026-12" });
+  const rows = yearly("Club", -10000, [2025, 2026]);
+  const own = cost("rc-bbbbbbbb", { series: rows.map(refOf) }, "own", {
+    own: { amount: 1000, rhythm: "yearly", from: "2026-03" },
+  });
+  assert.deepEqual(list(rows, doc([own])).saved[0].next, { month: "2027-03" });
 });

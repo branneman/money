@@ -7,6 +7,7 @@ import { answeredCategories, answeredRefs, deepEqual, transactionKey } from "@mo
 import type { Dismissal, RecurringChange, RecurringCost, RecurringDocument } from "@money/shared";
 
 import type { SaveResult } from "../api.ts";
+import { recursCopy } from "../copy.ts";
 import { failedNotice } from "../app/save-outcome.ts";
 import type { Notice } from "../transactions/use-change-save.ts";
 
@@ -107,3 +108,15 @@ export const saveRecurringChange = async (
     return { kind: "stale", notice: failedNotice(second), document: second.current };
   return { kind: "failed", notice: failedNotice(second) };
 };
+
+// The server's problems name positions in the document after the change; a person is told the
+// costs by name. A problem that names no cost is said in general.
+export const problemWords = (
+  problems: readonly string[],
+  after: readonly RecurringCost[],
+): string[] =>
+  problems.map((problem) => {
+    const at = /^costs\[(\d+)\]/.exec(problem);
+    const name = at === null ? undefined : after[Number(at[1])]?.name;
+    return name === undefined ? recursCopy.problemOther : recursCopy.problemCost(name);
+  });

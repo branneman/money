@@ -1,7 +1,7 @@
 // Saving changes to the lens's What recurs list from the screen, and the words for how each
 // went. One save at a time. A change is built against the list the store holds when it is
 // sent; what comes back, the saved list or the other person's, goes into the store.
-import { EMPTY_RECURRING } from "@money/shared";
+import { EMPTY_RECURRING, applyRecurringChange } from "@money/shared";
 import type { OwnerSet, RecurringChange, RecurringDocument } from "@money/shared";
 import { useState } from "react";
 
@@ -11,7 +11,7 @@ import { withRecurring } from "../data/store.ts";
 import type { Store } from "../data/store.ts";
 import { told } from "../transactions/use-change-save.ts";
 import type { Notice } from "../transactions/use-change-save.ts";
-import { saveRecurringChange } from "./save.ts";
+import { problemWords, saveRecurringChange } from "./save.ts";
 
 export type Outcome = "saved" | "theirs" | "invalid" | "failed";
 
@@ -57,9 +57,10 @@ export const useRecurring = ({
     setNotice(null);
     setAgain(null);
     try {
+      const change = make(doc.version);
       const saved = await saveRecurringChange(
-        (change) => api.saveRecurring(csrf, lens.key, change),
-        make(doc.version),
+        (sent) => api.saveRecurring(csrf, lens.key, sent),
+        change,
         doc,
         options.names ?? new Map(),
       );
@@ -83,7 +84,13 @@ export const useRecurring = ({
           setNotice(told(recursCopy.theirsShown));
           return "theirs";
         case "invalid":
-          setNotice({ text: recursCopy.problemOther, reloadLabel: null, problem: true });
+          setNotice({
+            text: [
+              ...new Set(problemWords(saved.problems, applyRecurringChange(doc, change).costs)),
+            ].join(" "),
+            reloadLabel: null,
+            problem: true,
+          });
           return "invalid";
         case "stale":
         case "failed":
