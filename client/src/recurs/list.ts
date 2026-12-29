@@ -54,8 +54,10 @@ const keysOf = (series: Series): Set<string> =>
 // first; a cost's series is the one holding most of its anchors, the others answered only. An
 // entry whose series has ended takes over the unanswered series that goes on from it: the same
 // counterparty and rhythm, first paid after the last payment of the series it has, the newest
-// such, so a gap or a price rise does not bring back what was answered. `earlier` holds the
-// series a cost left for its continuation.
+// such, so a gap or a price rise does not bring back what was answered. A cost's series also
+// claims, going backwards, each ended series at the same counterparty and rhythm that ended
+// before it began. `earlier` holds the series a cost left or claimed, so its category leaves
+// them out; a dismissal hides the series it reaches the same way but adds nothing to `earlier`.
 const matchSeries = (
   all: readonly Series[],
   doc: RecurringDocument,
