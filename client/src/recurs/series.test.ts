@@ -169,6 +169,18 @@ test("a long yearly chain with one unrelated payment between is still one series
   assert.equal(found[0].payments.length, 4);
 });
 
+test("a four-payment yearly chain with two other-amount payments between is no series", () => {
+  const rows = [
+    row("2021-03-01", -50000),
+    row("2022-03-01", -50000),
+    row("2022-06-15", -1500),
+    row("2022-09-15", -2500),
+    row("2023-03-01", -50000),
+    row("2024-03-01", -50000),
+  ];
+  assert.deepEqual(find(rows), []);
+});
+
 test("a monthly series is never also read as quarterly or yearly", () => {
   assert.deepEqual(
     find(monthly(12)).map((s) => s.rhythm),
