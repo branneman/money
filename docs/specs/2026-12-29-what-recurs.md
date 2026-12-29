@@ -201,3 +201,18 @@ Not built in this slice. Written down so this slice's document fits it; 5e gets 
 - A transfer out of savings without a pot waits, as an uncategorised transaction does, on Pots and in the inbox, with a pot suggested from the listed costs paid since the last transfer out, and a split over pots allowed.
 - An optional "Check against the bank", with dated corrections.
 - The fixtures' bank switch moves the old joint savings through the joint account, as production's did, and a small transfer between two savings accounts elsewhere tests the blind spot.
+
+## What moved while building
+
+The slice shipped as specified, apart from the following. Each is now written into [app.md](../app.md) and [testing.md](../testing.md).
+
+- **Detection gained a rule against chance visits.** After all rhythms, a candidate series is dropped when the counterparty's read payments in any amount group, dated strictly between its first and last payment, that belong to no candidate number more than a quarter of its own, rounded down, so chance visits to a shop are not a series. The within-group passed-over count is taken over the payments still left at that rhythm.
+- **The lead has a fourth state**, for costs on the list with none ticked: "Nothing is saved for yet. N costs recur, paid from each month's money."
+- **A category with no complete year** reads "The last 12 months, as no complete year is held yet."
+- **A dismissal whose payments are gone** shows "Payments no longer in your history".
+- **Add a cost by hand offers only categories of the three spending groups**, not every category not yet answered.
+- **When the other person changed a cost first**, the tick and the basis show their version with a notice and no "Apply again"; Rename, an own amount and Add offer "Apply again".
+- **The category sentence names up to two left-out one-offs** by note (or counterparty) and amount, and otherwise gives their count.
+- **A category's last 12 months counts as Totals counts a category**, and the Transactions filter `/transactions?recurs=<id>[&year=<yyyy>]`, under the chip "What recurs: <name>[, <year>]", shows exactly the rows a figure is made of.
+- **The menu's count is per lens** and reads the same clock as the screen.
+- **The fixtures changed more than the spec's list.** The municipal tax became one yearly payment in March (it was ten instalments), the water board a second yearly payment from the same office in October, the newspaper stops after June 2025, the insurance turns from monthly to yearly in January 2025, and the roadside membership has one extra payment in August 2024; the joint set's list dismisses a streaming subscription. The archive is about 9,100 records, and 8,819 transactions in the view.

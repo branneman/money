@@ -77,14 +77,14 @@ Each story has an identifier, a priority and a source.
 ### B. The year ahead
 
 - **B1. Twelve months ahead.** We see the next twelve months, one month at a time, so the rich and the poor months are visible before they arrive. It shows:
-  - the costs that come quarterly or yearly, found in our history and confirmed by us;
+  - the costs that come quarterly or yearly, found in our history and confirmed by us (What recurs finds them and holds the confirmed list; the twelve months ahead are not built yet);
   - the big costs we have planned;
   - the lumps of income we expect.
 
   _First; both._
 
 - **B2. Will we have it then?** We enter a planned cost ("a new fridge in June") or an expected income ("holiday pay in May") and see whether the pot it is paid from will hold enough on that date. _Now; both._
-- **B3. What to set aside each month.** For each irregular cost we see what it cost over the last year, and what it takes per month to have it ready in time. The total for all of them together is the monthly amount to set aside. _First; both, research._
+- **B3. What to set aside each month.** For each irregular cost we see what it cost over the last year, and what it takes per month to have it ready in time. The total for all of them together is the monthly amount to set aside. _First; both, research._ Answered by What recurs ([app.md](app.md)): each cost's year and month, the list's total, and the costs we choose to save for.
 - **B4. Review what recurs.** Once a year we go through everything that recurs, with its yearly total and its latest change, and mark the optional ones to reconsider. Part of the yearly review (G2). _Next; both._
 
 ### C. Pots
