@@ -191,23 +191,34 @@ export const findSeries = (input: {
   }
   const all: Series[] = [];
   for (const [key, rows] of byCounterparty) {
-    for (const group of amountGroups(rows)) {
-      for (const { rhythm, payments } of seriesOfGroup(group)) {
-        const latest = payments[payments.length - 1];
-        all.push({
-          key,
-          name: latest.transaction.counterparty_name ?? key,
-          rhythm,
-          payments,
-          latest,
-          change: changeOf(payments),
-          ...nextAndEnded(latest.transaction.date, rhythm, input.now),
-          anchors: payments
-            .slice(-ANCHORS)
-            .reverse()
-            .map(({ transaction: t }) => ({ account: t.account, source: t.source, id: t.id })),
-        });
-      }
+    const candidates = amountGroups(rows).flatMap((group) => seriesOfGroup(group));
+    const inSeries = new Set(candidates.flatMap((c) => c.payments));
+    const strays = rows.filter((r) => !inSeries.has(r));
+    // Other visits between a candidate's first and last payment, in any amount group, that
+    // belong to no series: more than a quarter of its own show a shop, not a cost.
+    const kept = candidates.filter(({ payments }) => {
+      const first = payments[0].transaction.date;
+      const last = payments[payments.length - 1].transaction.date;
+      const between = strays.filter(
+        (r) => r.transaction.date > first && r.transaction.date < last,
+      ).length;
+      return between <= Math.floor(payments.length / 4);
+    });
+    for (const { rhythm, payments } of kept) {
+      const latest = payments[payments.length - 1];
+      all.push({
+        key,
+        name: latest.transaction.counterparty_name ?? key,
+        rhythm,
+        payments,
+        latest,
+        change: changeOf(payments),
+        ...nextAndEnded(latest.transaction.date, rhythm, input.now),
+        anchors: payments
+          .slice(-ANCHORS)
+          .reverse()
+          .map(({ transaction: t }) => ({ account: t.account, source: t.source, id: t.id })),
+      });
     }
   }
   return all.sort((a, b) => byDate(b.latest, a.latest));

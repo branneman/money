@@ -14,7 +14,7 @@ const foundIn = (key: string): string[] =>
 
 // What the detection finds in each set, written out by hand from fixtures/household.ts:
 // every steady payment of the household, and, after them, the runs that random shopping
-// happens to make (two payments a year apart, four a month apart), which the rules for a
+// happens to make (a few payments a month or a quarter apart, now only ones with no other visit between), which the rules for a
 // series cannot tell from a real one. A change to the generator that adds or removes a
 // recurring payment updates a list on purpose.
 const EXPECTED: Record<string, string[]> = {
@@ -39,9 +39,7 @@ const EXPECTED: Record<string, string[]> = {
     // The newspaper, cancelled after June 2025
     "DPG Media B.V. | monthly | ended",
     // By chance
-    "Sushi Lombok | yearly | going",
     "Groenteman Vredenburg | monthly | ended",
-    "CCV*Cafe Olivier | yearly | ended",
     "Zettle_*Foodhal Vaartsche | quarterly | ended",
     "SPOTIFY P52B47524 | yearly | ended",
     "SPOTIFY P3E17FB75 | yearly | ended",
@@ -60,12 +58,7 @@ const EXPECTED: Record<string, string[]> = {
     "Vereniging Natuurmonumenten | yearly | going",
     // By chance
     "CCV*Cafe Olivier | monthly | ended",
-    "UNIQLO Utrecht | yearly | going",
-    "UNIQLO Utrecht | yearly | ended",
-    "bol.com b.v. | yearly | going",
-    "Geldmaat Vredenburg | yearly | ended",
     "Broodje Ben | quarterly | ended",
-    "Decathlon Utrecht | yearly | ended",
   ],
   tom: [
     "Adobe Systems Software Ireland Ltd | monthly | going",

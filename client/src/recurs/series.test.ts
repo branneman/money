@@ -137,6 +137,38 @@ test("weekly groceries at one shop are no series", () => {
   assert.deepEqual(find(rows), []);
 });
 
+test("a yearly pair at a shop visited often, with other amounts between, is no series", () => {
+  const rows = [
+    row("2024-03-10", -11900),
+    row("2024-06-02", -2500),
+    row("2024-09-14", -4200),
+    row("2024-12-01", -800),
+    row("2025-03-12", -11900),
+  ];
+  assert.deepEqual(find(rows), []);
+});
+
+test("two yearly costs at one counterparty are two series although each lies between the other's", () => {
+  const rows = [2022, 2023, 2024, 2025].flatMap((y) => [
+    row(`${y}-02-01`, -31000),
+    row(`${y}-08-03`, -78000),
+  ]);
+  assert.equal(find(rows).length, 2);
+});
+
+test("a long yearly chain with one unrelated payment between is still one series", () => {
+  const rows = [
+    row("2021-03-01", -50000),
+    row("2022-03-01", -50000),
+    row("2022-09-15", -1500),
+    row("2023-03-01", -50000),
+    row("2024-03-01", -50000),
+  ];
+  const found = find(rows);
+  assert.equal(found.length, 1);
+  assert.equal(found[0].payments.length, 4);
+});
+
 test("a monthly series is never also read as quarterly or yearly", () => {
   assert.deepEqual(
     find(monthly(12)).map((s) => s.rhythm),
