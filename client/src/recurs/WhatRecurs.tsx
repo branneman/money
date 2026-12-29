@@ -2,446 +2,45 @@
 // found in the history and not yet answered, the list of costs (saved for, then not), and the
 // ones turned down, folded at the bottom. A cost is read in a panel beside the list on a laptop
 // and in a sheet on a phone, as Trips reads a trip. The address names the cost (../router.ts).
-// This screen reads only; answering a found cost and changing a cost come with the saving.
-import { EMPTY_RECURRING, transactionKey } from "@money/shared";
+// Yes and No, the tick, a cost's basis, name and removal, Bring back and Add a cost by hand each
+// save at once, as one change to the lens's list (save.ts); this holds what the screen shows
+// and hands each answer to useRecurring.ts, which says how it went.
+import { EMPTY_RECURRING, answeredCategories } from "@money/shared";
+import type { Group, RecurringChange, RecurringCost } from "@money/shared";
 import { useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
 
+import { SaveStatus } from "../app/SaveStatus.tsx";
 import type { ScreenProps } from "../app/screen.ts";
 import { labels, recursCopy } from "../copy.ts";
 import { rowsOf } from "../data/rows.ts";
-import { formatAmount, formatCount } from "../format.ts";
+import { newId } from "../data/store.ts";
+import { inUse } from "../inbox/queue.ts";
 import { NOT_SEEN, sheetSeen } from "../rules/place.ts";
 import { RulePanel, RuleSheet } from "../rules/RulePanel.tsx";
 import { placeOf, urlOf } from "../router.ts";
 import controls from "../ui/controls.module.css";
 import { useWide } from "../ui/wide.ts";
+import { AddCost } from "./AddCost.tsx";
+import { ListOnPhone, ListTable } from "./CostList.tsx";
 import { costSide } from "./CostPanel.tsx";
+import type { CostActions } from "./CostPanel.tsx";
+import { costOnBasis, costOnOwn, costRenamed, costTicked, noTo, yesTo } from "./editing.ts";
+import { foundName, FoundSection } from "./FoundSection.tsx";
+import { Lead } from "./Lead.tsx";
 import { recurList } from "./list.ts";
-import type { CostLine, Found, RecurList } from "./list.ts";
-import { perYear } from "./series.ts";
-import { basisWords, euros, foundRhythm, foundSaves, nextWords, nothingCounted } from "./words.ts";
+import type { CostLine, Found } from "./list.ts";
+import { TurnedDown } from "./TurnedDown.tsx";
+import { emptyChange, useRecurring } from "./useRecurring.ts";
 import styles from "./WhatRecurs.module.css";
 
 // The width at which a cost is read beside the list rather than in a sheet, as Trips has it.
 const WIDE_EM = 52;
 
-// How many of the costs not saved for are shown before the rest.
-const SHOWN_NOT_SAVED = 3;
+// The groups whose categories can be a cost; income and what moves between accounts cannot.
+const SPENDING: ReadonlySet<Group> = new Set(["fixed-costs", "day-to-day", "irregular"]);
 
-const foundName = (found: Found): string =>
-  found.kind === "series" ? found.series.name : found.category.name;
-
-// A found cost's key in a list: a series by its first anchor, which Series.key is not unique for.
-const foundKey = (found: Found): string =>
-  found.kind === "series"
-    ? `series ${transactionKey(found.series.anchors[0])}`
-    : `category ${found.category.id}`;
-
-const foundYear = (found: Found): number =>
-  found.kind === "series"
-    ? -found.series.latest.transaction.amount * perYear(found.series.rhythm)
-    : found.years.average;
-
-const foundLatest = (found: Found): string =>
-  found.kind === "series"
-    ? formatAmount(-found.series.latest.transaction.amount, "EUR")
-    : recursCopy.noLatest;
-
-// The newest change first: a series by its latest payment; categories after them, by name.
-const newestFirst = (found: readonly Found[]): Found[] =>
-  [...found].sort((a, b) => {
-    if (a.kind !== b.kind) return a.kind === "series" ? -1 : 1;
-    if (a.kind === "series" && b.kind === "series")
-      return b.series.latest.transaction.date.localeCompare(a.series.latest.transaction.date);
-    return foundName(a).localeCompare(foundName(b));
-  });
-
-function Lead({ list }: { list: RecurList }) {
-  const counting = list.saved.filter((line) => line.state === "counts").length;
-  if (list.total === 0) {
-    return (
-      <p className={styles.lead}>
-        {list.found.length === 0 ? recursCopy.leadNothingFound : recursCopy.leadNothingYet}
-      </p>
-    );
-  }
-  if (counting === 0) return <p className={styles.lead}>{recursCopy.leadNoneSaved(list.total)}</p>;
-  return (
-    <>
-      <p className={styles.lead}>
-        {recursCopy.lead(euros(list.savedMonth), counting, list.total, euros(list.savedYear))}
-      </p>
-      <p className={styles.hint}>{recursCopy.leadSaved}</p>
-    </>
-  );
-}
-
-// The Yes and No keys: drawn, and not yet answering.
-function Question({ name }: { name: string }) {
-  return (
-    <span className={styles.answer}>
-      <button
-        type="button"
-        className={controls.button}
-        disabled
-        aria-label={`${recursCopy.yes}, ${name}`}
-      >
-        {recursCopy.yes}
-      </button>
-      <button
-        type="button"
-        className={controls.button}
-        disabled
-        aria-label={`${recursCopy.no}, ${name}`}
-      >
-        {recursCopy.no}
-      </button>
-    </span>
-  );
-}
-
-function FoundTable({ found }: { found: readonly Found[] }) {
-  return (
-    <div className={styles.scroll}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">{recursCopy.counterpartyHead}</th>
-            <th scope="col">{recursCopy.rhythmHead}</th>
-            <th scope="col" className={styles.number}>
-              {recursCopy.latestHead}
-            </th>
-            <th scope="col" className={styles.number}>
-              {recursCopy.yearHead}
-            </th>
-            <th scope="col">{recursCopy.ifYesHead}</th>
-            <th scope="col">{recursCopy.questionHead}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {found.map((item) => (
-            <tr key={foundKey(item)}>
-              <th scope="row">{foundName(item)}</th>
-              <td>{foundRhythm(item)}</td>
-              <td className={styles.number}>{foundLatest(item)}</td>
-              <td className={styles.number}>{euros(foundYear(item))}</td>
-              <td>{foundSaves(item) ? recursCopy.savedFor : recursCopy.notSaved}</td>
-              <td>
-                <Question name={foundName(item)} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-// On a phone: one found item at a time with its question, the rest named under it.
-function FoundOnPhone({ found }: { found: readonly Found[] }) {
-  const [first, ...rest] = found;
-  return (
-    <div className={styles.foundCard}>
-      <p className={styles.foundHead}>
-        <span className={styles.name}>{foundName(first)}</span>
-        <span className={styles.number}>{recursCopy.aYear(euros(foundYear(first)))}</span>
-      </p>
-      <p className={styles.hint}>
-        {first.kind === "series"
-          ? recursCopy.foundOnPhone(foundRhythm(first), foundLatest(first), foundSaves(first))
-          : recursCopy.foundCategoryOnPhone(foundSaves(first))}
-      </p>
-      <p className={styles.ask}>
-        <span>{recursCopy.question}</span>
-        <Question name={foundName(first)} />
-      </p>
-      {rest.length === 0 ? null : (
-        <p className={styles.hint}>{recursCopy.moreFound(rest.map(foundName))}</p>
-      )}
-    </div>
-  );
-}
-
-function FoundSection({
-  found,
-  from,
-  compact,
-}: {
-  found: readonly Found[];
-  from: number | null;
-  compact: boolean;
-}) {
-  const shown = newestFirst(found);
-  return (
-    <section className={styles.section} aria-labelledby="found-title">
-      <h2 id="found-title" className={styles.sectionTitle}>
-        {recursCopy.foundTitle}
-        {found.length === 0 ? null : (
-          <>
-            <span className={styles.count} aria-hidden="true">
-              {formatCount(found.length)}
-            </span>
-            <span className={styles.sub}>{recursCopy.foundSub(from)}</span>
-          </>
-        )}
-      </h2>
-      {found.length === 0 ? (
-        <p className={styles.line}>{recursCopy.nothingFound}</p>
-      ) : compact ? (
-        <FoundOnPhone found={shown} />
-      ) : (
-        <>
-          <FoundTable found={shown} />
-          <p className={styles.hint}>{recursCopy.foundHelp}</p>
-        </>
-      )}
-    </section>
-  );
-}
-
-// The tick, as the row shows it: not yet changing anything.
-function Tick({ line }: { line: CostLine }) {
-  return (
-    <input
-      type="checkbox"
-      checked={line.cost.save}
-      disabled
-      readOnly
-      aria-label={`${recursCopy.saveForIt}: ${line.cost.name}`}
-    />
-  );
-}
-
-function CostName({
-  line,
-  current,
-  onOpen,
-}: {
-  line: CostLine;
-  current: boolean;
-  onOpen: (element: HTMLElement) => void;
-}) {
-  return (
-    <button
-      type="button"
-      className={styles.nameKey}
-      aria-current={current ? true : undefined}
-      onClick={(event) => {
-        onOpen(event.currentTarget);
-      }}
-    >
-      {line.cost.name}
-    </button>
-  );
-}
-
-const amountOrNothing = (cents: number | null): string => (cents === null ? "" : euros(cents));
-
-function CostRows({
-  lines,
-  named,
-  onOpen,
-}: {
-  lines: readonly CostLine[];
-  named: string | null;
-  onOpen: (id: string, element: HTMLElement) => void;
-}) {
-  return lines.map((line) => {
-    const missing = nothingCounted(line);
-    const current = line.cost.id === named;
-    return (
-      <tr key={line.cost.id} className={current ? styles.chosen : undefined}>
-        <th scope="row">
-          <CostName
-            line={line}
-            current={current}
-            onOpen={(element) => {
-              onOpen(line.cost.id, element);
-            }}
-          />
-        </th>
-        <td className={missing === null ? undefined : styles.signal}>
-          {missing ?? basisWords(line)}
-        </td>
-        <td>{nextWords(line)}</td>
-        <td className={styles.number}>{amountOrNothing(line.year)}</td>
-        <td className={styles.number}>{amountOrNothing(line.month)}</td>
-        <td className={styles.tick}>
-          <Tick line={line} />
-        </td>
-      </tr>
-    );
-  });
-}
-
-function ListTable({
-  list,
-  named,
-  onOpen,
-}: {
-  list: RecurList;
-  named: string | null;
-  onOpen: (id: string, element: HTMLElement) => void;
-}) {
-  const [all, setAll] = useState(false);
-  const shownNotSaved = all ? list.notSaved : list.notSaved.slice(0, SHOWN_NOT_SAVED);
-  const rest = list.notSaved.slice(SHOWN_NOT_SAVED);
-  const restMonth = rest.reduce((sum, line) => sum + (line.month ?? 0), 0);
-  const notSavedYear = list.notSaved.reduce((sum, line) => sum + (line.year ?? 0), 0);
-  return (
-    <div className={styles.scroll}>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">{recursCopy.costHead}</th>
-            <th scope="col">{recursCopy.basedOnHead}</th>
-            <th scope="col">{recursCopy.nextHead}</th>
-            <th scope="col" className={styles.number}>
-              {recursCopy.yearCostHead}
-            </th>
-            <th scope="col" className={styles.number}>
-              {recursCopy.monthHead}
-            </th>
-            <th scope="col">{recursCopy.tickHead}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <CostRows lines={list.saved} named={named} onOpen={onOpen} />
-          <tr className={styles.subtotal}>
-            <th scope="row" colSpan={3}>
-              {recursCopy.savedSubtotal}
-            </th>
-            <td className={styles.number}>{euros(list.savedYear)}</td>
-            <td className={styles.number}>{euros(list.savedMonth)}</td>
-            <td />
-          </tr>
-          {list.notSaved.length === 0 ? null : (
-            <>
-              <tr className={styles.divider}>
-                <th scope="colgroup" colSpan={6}>
-                  {recursCopy.notSavedTitle}
-                </th>
-              </tr>
-              <CostRows lines={shownNotSaved} named={named} onOpen={onOpen} />
-              {rest.length === 0 || all ? null : (
-                <tr>
-                  <td colSpan={6}>
-                    <button
-                      type="button"
-                      className={styles.more}
-                      onClick={() => {
-                        setAll(true);
-                      }}
-                    >
-                      {recursCopy.moreNotSaved(rest.length, euros(restMonth))}
-                    </button>
-                  </td>
-                </tr>
-              )}
-            </>
-          )}
-        </tbody>
-        {list.notSaved.length === 0 ? null : (
-          <tfoot>
-            <tr>
-              <th scope="row" colSpan={3}>
-                {recursCopy.notSavedTotal}
-              </th>
-              <td className={styles.number}>{euros(notSavedYear)}</td>
-              <td className={styles.number}>{euros(list.notSavedMonth)}</td>
-              <td />
-            </tr>
-          </tfoot>
-        )}
-      </table>
-    </div>
-  );
-}
-
-// On a phone: the tick at each row's left, the amount at its right, a tap opening the sheet; the
-// costs not saved for as one row, which opens them in place.
-function ListOnPhone({
-  list,
-  onOpen,
-}: {
-  list: RecurList;
-  onOpen: (id: string, element: HTMLElement) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const row = (line: CostLine): ReactNode => {
-    const missing = nothingCounted(line);
-    return (
-      <li key={line.cost.id} className={styles.phoneRow}>
-        <Tick line={line} />
-        <button
-          type="button"
-          className={styles.phoneKey}
-          onClick={(event) => {
-            onOpen(line.cost.id, event.currentTarget);
-          }}
-        >
-          <span className={styles.name}>{line.cost.name}</span>
-          <span className={`${styles.hint} ${missing === null ? "" : styles.signal}`}>
-            {missing ?? `${basisWords(line)} · ${nextWords(line)}`}
-          </span>
-          <span className={styles.number}>{amountOrNothing(line.month)}</span>
-          <span className={styles.chevron} aria-hidden="true">
-            ›
-          </span>
-        </button>
-      </li>
-    );
-  };
-  return (
-    <ul className={styles.phoneList}>
-      {list.saved.map(row)}
-      <li className={`${styles.phoneRow} ${styles.subtotal}`}>
-        <span className={styles.name}>{recursCopy.savedMonthRow}</span>
-        <span className={styles.number}>{euros(list.savedMonth)}</span>
-      </li>
-      {list.notSaved.length === 0 ? null : open ? (
-        list.notSaved.map(row)
-      ) : (
-        <li className={styles.phoneRow}>
-          <button
-            type="button"
-            className={styles.phoneKey}
-            onClick={() => {
-              setOpen(true);
-            }}
-          >
-            <span className={styles.name}>{recursCopy.notSavedRow(list.notSaved.length)}</span>
-            <span className={styles.hint}>{recursCopy.notSavedRowHint}</span>
-            <span className={styles.number}>{euros(list.notSavedMonth)}</span>
-            <span className={styles.chevron} aria-hidden="true">
-              ›
-            </span>
-          </button>
-        </li>
-      )}
-    </ul>
-  );
-}
-
-function TurnedDown({ dismissed }: { dismissed: RecurList["dismissed"] }) {
-  if (dismissed.length === 0) return null;
-  return (
-    <details className={styles.turned}>
-      <summary>{recursCopy.turnedDown(dismissed.length)}</summary>
-      <ul className={styles.turnedList}>
-        {dismissed.map(({ dismissal, label }) => (
-          <li key={dismissal.id} className={styles.turnedRow}>
-            <span className={styles.name}>{label === "" ? recursCopy.paymentsGone : label}</span>
-            <button type="button" className={controls.button} disabled>
-              {recursCopy.bringBack}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
+const makeId = (prefix: "rc" | "rd") => (): string =>
+  newId(prefix, (bytes) => crypto.getRandomValues(bytes));
 
 export function WhatRecurs(props: ScreenProps) {
   const { store, lens, headingRef, replace } = props;
@@ -453,6 +52,17 @@ export function WhatRecurs(props: ScreenProps) {
   const screenRef = useRef<HTMLDivElement>(null);
   const wide = useWide(screenRef, WIDE_EM);
   const { now } = props;
+
+  const rec = useRecurring({
+    store,
+    lens,
+    person: props.person,
+    api: props.api,
+    csrf: props.csrf,
+    onStore: props.onStore,
+  });
+  const [adding, setAdding] = useState(false);
+  const addKey = useRef<HTMLButtonElement>(null);
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
   const doc = store.data.recurring[lens.key] ?? EMPTY_RECURRING;
@@ -467,17 +77,10 @@ export function WhatRecurs(props: ScreenProps) {
     return Number(first.slice(0, 4));
   }, [rows]);
 
-  const namedLine =
-    named === null
-      ? null
-      : ([...list.saved, ...list.notSaved].find((l) => l.cost.id === named) ?? null);
-  const side = namedLine === null ? null : costSide(namedLine, now);
-
   // On a phone the named cost's sheet is open when its address was reached on the phone.
   const [seen, setSeen] = useState(NOT_SEEN);
   const seenNow = sheetSeen(seen, key, wide);
   if (seenNow !== seen) setSeen(seenNow);
-  const sheetOpen = wide === false && seenNow.open === key && side !== null;
 
   const panelId = "cost-panel";
   const opener = useRef<HTMLElement | null>(null);
@@ -496,20 +99,96 @@ export function WhatRecurs(props: ScreenProps) {
     else headingRef.current?.focus();
   };
 
+  // Each answer is one change, made against the list held when it is sent.
+  const send = (
+    make: (change: RecurringChange) => RecurringChange,
+    done: string,
+    options: { key?: string; names?: ReadonlyMap<string, string> } = {},
+  ) => rec.run((version) => make(emptyChange(version)), { done, ...options });
+  const putCost = (cost: RecurringCost, done: string, key = cost.id) =>
+    send((change) => ({ ...change, put: [cost] }), done, { key });
+  const answer = {
+    busy: rec.saving,
+    onYes: (found: Found): void => {
+      const cost = yesTo(found, makeId("rc"));
+      void putCost(cost, recursCopy.addedYes);
+    },
+    onNo: (found: Found): void => {
+      const dismissal = noTo(found, makeId("rd"));
+      void send((change) => ({ ...change, dismiss: [dismissal] }), recursCopy.addedNo, {
+        names: new Map([[dismissal.id, foundName(found)]]),
+      });
+    },
+  };
+  const ticking = {
+    busy: rec.saving,
+    onTick: (line: CostLine): void => {
+      void putCost(costTicked(line.cost, line.series), recursCopy.savedCost);
+    },
+  };
+  const actionsFor = (line: CostLine): CostActions => ({
+    busy: rec.saving,
+    again: rec.again === line.cost.id,
+    onTick: ticking.onTick,
+    onBasis: (_line, basis) => {
+      void putCost(costOnBasis(line.cost, basis, line.series), recursCopy.savedCost);
+    },
+    onOwn: async (_line, form) =>
+      (await putCost(costOnOwn(line.cost, form, line.series), recursCopy.savedCost)) === "saved",
+    onRename: async (_line, name) =>
+      (await putCost(costRenamed(line.cost, name, line.series), recursCopy.savedCost)) === "saved",
+    onRemove: () => {
+      void send((change) => ({ ...change, remove: [line.cost.id] }), recursCopy.removedCost).then(
+        (outcome) => {
+          if (outcome === "saved") replace({ screen: "what-recurs" });
+        },
+      );
+    },
+  });
+  const bringBack = (id: string): void => {
+    void send((change) => ({ ...change, restore: [id] }), recursCopy.broughtBackCost);
+  };
+  // The categories neither on the list nor turned down, for Add a cost by hand.
+  const unanswered = useMemo(() => {
+    const answered = answeredCategories(doc);
+    return categories.filter((c) => inUse(c) && SPENDING.has(c.group) && !answered.has(c.id));
+  }, [categories, doc]);
+
+  const namedLine =
+    named === null
+      ? null
+      : ([...list.saved, ...list.notSaved].find((l) => l.cost.id === named) ?? null);
+  const side = namedLine === null ? null : costSide(namedLine, now, actionsFor(namedLine));
+  const sheetOpen = wide === false && seenNow.open === key && side !== null;
+
   return (
     <div ref={screenRef} className={styles.screen}>
       <div className={styles.head}>
         <h1 ref={headingRef} tabIndex={-1}>
           {labels.whatRecurs}
         </h1>
-        <button type="button" className={controls.button} disabled>
+        <button
+          ref={addKey}
+          type="button"
+          className={controls.button}
+          onClick={() => {
+            rec.setNotice(null);
+            setAdding(true);
+          }}
+        >
           {recursCopy.addByHand}
         </button>
       </div>
+      {/* Always on the page, so its words are heard when they arrive. */}
+      <SaveStatus
+        message={adding ? null : (rec.notice?.text ?? null)}
+        problem={rec.notice?.problem === true}
+        reloadLabel={adding ? null : (rec.notice?.reloadLabel ?? null)}
+      />
       <div className={styles.leadBlock}>
         <Lead list={list} />
       </div>
-      <FoundSection found={list.found} from={from} compact={wide === false} />
+      <FoundSection found={list.found} from={from} compact={wide === false} answer={answer} />
       {list.total === 0 ? null : (
         <div
           className={
@@ -522,9 +201,9 @@ export function WhatRecurs(props: ScreenProps) {
               {wide === false ? <span className={styles.sub}>{recursCopy.tickedNote}</span> : null}
             </h2>
             {wide === false ? (
-              <ListOnPhone list={list} onOpen={open} />
+              <ListOnPhone list={list} onOpen={open} ticking={ticking} />
             ) : (
-              <ListTable list={list} named={named} onOpen={open} />
+              <ListTable list={list} named={named} onOpen={open} ticking={ticking} />
             )}
           </section>
           {wide === true && side !== null ? (
@@ -532,9 +211,21 @@ export function WhatRecurs(props: ScreenProps) {
           ) : null}
         </div>
       )}
-      <TurnedDown dismissed={list.dismissed} />
-      {sheetOpen && side !== null ? (
+      <TurnedDown dismissed={list.dismissed} busy={rec.saving} onBringBack={bringBack} />
+      {sheetOpen && side !== null && !adding ? (
         <RuleSheet side={side} onClose={closeSheet} returnFocus={() => focusBack(opener.current)} />
+      ) : null}
+      {adding ? (
+        <AddCost
+          categories={unanswered}
+          busy={rec.saving}
+          again={rec.again === "add"}
+          notice={rec.notice}
+          newId={makeId("rc")}
+          onAdd={async (cost) => (await putCost(cost, recursCopy.addedYes, "add")) === "saved"}
+          onClose={() => setAdding(false)}
+          returnFocus={() => focusBack(addKey.current)}
+        />
       ) : null}
     </div>
   );

@@ -1131,4 +1131,50 @@ export const recursCopy = {
   rename: "Rename",
   remove: "Remove from What recurs",
   notThere: "This cost is not on the list of the lens shown.",
+  // Answering and editing.
+  save: "Save",
+  applyAgain: "Apply again",
+  cancel: "Cancel",
+  name: "Name",
+  amount: "Amount",
+  amountHint: "Like 480 or 12,50",
+  paidLabel: "Paid",
+  from: "From",
+  fromHint: "The month it is next due, like 2027-01",
+  addedYes: "Added to the list.",
+  addedNo: "Turned down.",
+  addedHand: "Added to the list.",
+  savedCost: "Saved.",
+  removedCost: "Removed from What recurs.",
+  broughtBackCost: "Brought back.",
+  // A name that ends in a full stop, like "B.V.", needs no second one.
+  alreadyAnswered: (who: string | null, name: string) => {
+    const stop = name.endsWith(".") ? "" : ".";
+    return who === null
+      ? `Already answered: ${name}${stop}`
+      : `${who} already answered ${name}${stop}`;
+  },
+  theirsShown: "Not saved: the other person changed this first. This is how it is now.",
+  theirsEdit:
+    "The other person changed this since you opened it. Apply again puts your change over it.",
+  problemOther: "Not saved: the list would not be valid.",
+  // Problems said at the fields.
+  nameNeeded: "The cost needs a name.",
+  nameTooLong: "A name can be 100 characters at most.",
+  amountNeeded: "Enter an amount, like 480 or 12,50.",
+  amountNotZero: "The amount must be more than nothing.",
+  amountTooBig: "That amount is too large.",
+  fromBad: "Write the month as year and month, like 2027-01.",
+  fix: "Not saved: some fields need a look.",
+  // Add a cost by hand.
+  addTitle: "Add a cost by hand",
+  addKindLegend: "What to add",
+  addKindCategory: "A category",
+  addKindOwn: "A cost of our own",
+  addCategory: "Category",
+  addChooseCategory: "Choose a category",
+  addCategoryNeeded: "Choose a category.",
+  addCategoryHint: "It is saved for on its average year, and can be changed after.",
+  addNoCategories: "Every category is on the list or turned down already.",
+  addDone: "Add",
 } as const;

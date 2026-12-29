@@ -375,4 +375,11 @@
     flex-flow: row wrap;
     gap: var(--space-2);
   }
+
+  .ownFields,
+  .renameBlock {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
 }

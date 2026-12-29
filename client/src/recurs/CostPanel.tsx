@@ -1,13 +1,20 @@
 // A cost on the list read, in the panel beside the list on a laptop and in the sheet on a phone:
-// what it comes to and why, its years or its payments, what it is based on and the tick. Reading
-// only for now: what changes it is drawn and does not act yet.
+// what it comes to and why, its years or its payments, what it is based on and the tick, and
+// what changes it: the basis, an amount of its own, Rename and Remove from What recurs. Each
+// saves through the screen, which says how it went.
 import { identityOf } from "@money/shared";
-import type { RecurringCost } from "@money/shared";
+import type { RecurringCost, Rhythm } from "@money/shared";
+import { RHYTHMS } from "@money/shared";
+import { useId, useState } from "react";
 
 import { recursCopy } from "../copy.ts";
 import { formatAmount, formatDate, formatMonthLong } from "../format.ts";
 import type { Side } from "../rules/RulePanel.tsx";
+import { FieldProblem } from "../rules/FieldProblem.tsx";
 import controls from "../ui/controls.module.css";
+import sheet from "../ui/Sheet.module.css";
+import { formOfOwn, nameProblem, ownProblems } from "./editing.ts";
+import type { OwnForm } from "./editing.ts";
 import type { CostLine } from "./list.ts";
 import { perYear } from "./series.ts";
 import { euros, whyWords } from "./words.ts";
@@ -44,7 +51,220 @@ const placeOf = (line: CostLine): string =>
       ? recursCopy.placeSeries
       : recursCopy.placeCategory;
 
-function CostBody({ line, now }: { line: CostLine; now: Date }) {
+// What the panel can do to a cost: each saves through the screen and says whether it did.
+export type CostActions = {
+  busy: boolean;
+  // Whether the last save of this cost was held back by the other person's newer version.
+  again: boolean;
+  onTick: (line: CostLine) => void;
+  onBasis: (line: CostLine, basis: "latest" | "last-12" | "average") => void;
+  onOwn: (line: CostLine, form: OwnForm) => Promise<boolean>;
+  onRename: (line: CostLine, name: string) => Promise<boolean>;
+  onRemove: (line: CostLine) => void;
+};
+
+const initialOwn = (line: CostLine): OwnForm => {
+  if (line.cost.own !== undefined) return formOfOwn(line.cost.own);
+  const latest = line.series?.latest.transaction.amount;
+  return {
+    amount: latest === undefined ? "" : (-latest / 100).toFixed(2),
+    rhythm: line.series?.rhythm ?? "yearly",
+    from: "",
+  };
+};
+
+// The amount of their own, its fields and the key that saves it.
+function OwnFields({ line, actions }: { line: CostLine; actions: CostActions }) {
+  const id = useId();
+  const [form, setForm] = useState(() => initialOwn(line));
+  const [tried, setTried] = useState(false);
+  const found = ownProblems(form);
+  const problems = tried ? found : {};
+  const set = (changes: Partial<OwnForm>): void => setForm({ ...form, ...changes });
+  return (
+    <div className={styles.ownFields}>
+      <div className={sheet.label}>
+        <label htmlFor={`${id}-amount`}>{recursCopy.amount}</label>
+        <input
+          id={`${id}-amount`}
+          type="text"
+          inputMode="decimal"
+          className={controls.field}
+          value={form.amount}
+          placeholder={recursCopy.amountHint}
+          aria-invalid={problems.amount !== undefined}
+          aria-describedby={problems.amount === undefined ? undefined : `${id}-amount-problem`}
+          onChange={(event) => set({ amount: event.target.value })}
+        />
+        <FieldProblem id={`${id}-amount-problem`} text={problems.amount} />
+      </div>
+      <div className={sheet.label}>
+        <label htmlFor={`${id}-rhythm`}>{recursCopy.paidLabel}</label>
+        <select
+          id={`${id}-rhythm`}
+          className={controls.select}
+          value={form.rhythm}
+          onChange={(event) => {
+            const rhythm = RHYTHMS.find((r) => r === event.target.value);
+            if (rhythm === undefined) throw new Error("the select offered an unknown rhythm");
+            set({ rhythm });
+          }}
+        >
+          {RHYTHMS.map((rhythm: Rhythm) => (
+            <option key={rhythm} value={rhythm}>
+              {recursCopy.rhythmLead[rhythm]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className={sheet.label}>
+        <label htmlFor={`${id}-from`}>{recursCopy.from}</label>
+        <input
+          id={`${id}-from`}
+          type="text"
+          className={controls.field}
+          value={form.from}
+          placeholder={recursCopy.fromHint}
+          aria-invalid={problems.from !== undefined}
+          aria-describedby={problems.from === undefined ? undefined : `${id}-from-problem`}
+          onChange={(event) => set({ from: event.target.value })}
+        />
+        <FieldProblem id={`${id}-from-problem`} text={problems.from} />
+      </div>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={`${controls.button} ${controls.primary}`}
+          disabled={actions.busy}
+          onClick={() => {
+            setTried(true);
+            if (Object.keys(found).length === 0) void actions.onOwn(line, form);
+          }}
+        >
+          {actions.again ? recursCopy.applyAgain : recursCopy.save}
+        </button>
+      </div>
+      {actions.again ? <p className={styles.hint}>{recursCopy.theirsEdit}</p> : null}
+    </div>
+  );
+}
+
+// Based on, as radios; an amount of their own opens its fields.
+function BasisChoice({ line, actions }: { line: CostLine; actions: CostActions }) {
+  const { cost } = line;
+  const [ownOpen, setOwnOpen] = useState(cost.basis === "own");
+  const chosen = ownOpen ? "own" : cost.basis;
+  return (
+    <>
+      <fieldset className={styles.basis}>
+        <legend className={styles.subheading}>{recursCopy.basedOn}</legend>
+        {choicesOf(line).map((choice) => (
+          <label key={choice.basis} className={styles.choice}>
+            <input
+              type="radio"
+              name={`basis-${cost.id}`}
+              checked={chosen === choice.basis}
+              disabled={actions.busy}
+              onChange={() => {
+                if (choice.basis === "own") {
+                  setOwnOpen(true);
+                  return;
+                }
+                setOwnOpen(false);
+                if (choice.basis !== cost.basis) actions.onBasis(line, choice.basis);
+              }}
+            />
+            {choice.label}
+          </label>
+        ))}
+      </fieldset>
+      {ownOpen ? <OwnFields key={cost.id} line={line} actions={actions} /> : null}
+    </>
+  );
+}
+
+// Rename, and Remove from What recurs.
+function Changes({ line, actions }: { line: CostLine; actions: CostActions }) {
+  const id = useId();
+  const [name, setName] = useState<string | null>(null);
+  const problem = name === null ? null : nameProblem(name);
+  const [tried, setTried] = useState(false);
+  const close = (): void => {
+    setName(null);
+    setTried(false);
+  };
+  if (name !== null) {
+    return (
+      <div className={styles.renameBlock}>
+        <div className={sheet.label}>
+          <label htmlFor={`${id}-name`}>{recursCopy.name}</label>
+          <input
+            id={`${id}-name`}
+            type="text"
+            className={controls.field}
+            value={name}
+            maxLength={200}
+            autoFocus
+            aria-invalid={tried && problem !== null}
+            aria-describedby={tried && problem !== null ? `${id}-name-problem` : undefined}
+            onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return;
+              event.preventDefault();
+              event.stopPropagation();
+              close();
+            }}
+          />
+          <FieldProblem
+            id={`${id}-name-problem`}
+            text={tried ? (problem ?? undefined) : undefined}
+          />
+        </div>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={`${controls.button} ${controls.primary}`}
+            disabled={actions.busy}
+            onClick={() => {
+              setTried(true);
+              if (problem !== null) return;
+              void actions.onRename(line, name).then((saved) => {
+                if (saved) close();
+              });
+            }}
+          >
+            {actions.again ? recursCopy.applyAgain : recursCopy.save}
+          </button>
+          <button type="button" className={controls.button} onClick={close}>
+            {recursCopy.cancel}
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.actions}>
+      <button
+        type="button"
+        className={controls.button}
+        disabled={actions.busy}
+        onClick={() => setName(line.cost.name)}
+      >
+        {recursCopy.rename}
+      </button>
+      <button
+        type="button"
+        className={controls.button}
+        disabled={actions.busy}
+        onClick={() => actions.onRemove(line)}
+      >
+        {recursCopy.remove}
+      </button>
+    </div>
+  );
+}
+
+function CostBody({ line, now, actions }: { line: CostLine; now: Date; actions: CostActions }) {
   const { cost, series, years } = line;
   const change = series?.change ?? null;
   return (
@@ -104,43 +324,27 @@ function CostBody({ line, now }: { line: CostLine; now: Date }) {
           </ul>
         </div>
       )}
-      <fieldset className={styles.basis}>
-        <legend className={styles.subheading}>{recursCopy.basedOn}</legend>
-        {choicesOf(line).map((choice) => (
-          <label key={choice.basis} className={styles.choice}>
-            <input
-              type="radio"
-              name={`basis-${cost.id}`}
-              checked={cost.basis === choice.basis}
-              disabled
-              readOnly
-            />
-            {choice.label}
-          </label>
-        ))}
-      </fieldset>
+      <BasisChoice line={line} actions={actions} />
       <label className={styles.choice}>
-        <input type="checkbox" checked={cost.save} disabled readOnly />
+        <input
+          type="checkbox"
+          checked={cost.save}
+          disabled={actions.busy}
+          onChange={() => actions.onTick(line)}
+        />
         {recursCopy.saveForIt}
       </label>
-      <div className={styles.actions}>
-        <button type="button" className={controls.button} disabled>
-          {recursCopy.rename}
-        </button>
-        <button type="button" className={controls.button} disabled>
-          {recursCopy.remove}
-        </button>
-      </div>
+      <Changes line={line} actions={actions} />
     </>
   );
 }
 
 // A cost read: where it belongs, its name and what the panel or the sheet holds.
-export const costSide = (line: CostLine, now: Date): Side => ({
+export const costSide = (line: CostLine, now: Date, actions: CostActions): Side => ({
   place: placeOf(line),
   title: line.cost.name,
   actions: null,
-  body: <CostBody key={line.cost.id} line={line} now={now} />,
+  body: <CostBody key={line.cost.id} line={line} now={now} actions={actions} />,
   shows: line.cost.id,
   cancel: null,
 });
