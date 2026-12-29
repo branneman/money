@@ -14,6 +14,8 @@ export const UNCATEGORISED = "uncategorised";
 export const CATEGORY_ID = /^c-[a-z0-9]{8,16}$/;
 export const RULE_ID = /^r-[a-z0-9]{8,16}$/;
 export const TRIP_ID = /^t-[a-z0-9]{8,16}$/;
+export const RECURRING_COST_ID = /^rc-[a-z0-9]{8,16}$/;
+export const DISMISSAL_ID = /^rd-[a-z0-9]{8,16}$/;
 
 export type Category = {
   id: string;
@@ -62,8 +64,25 @@ export type Trip = {
 };
 export type TripsDocument = { version: number; trips: Trip[] };
 
+export const RHYTHMS = ["monthly", "quarterly", "half-yearly", "yearly"] as const;
+export type Rhythm = (typeof RHYTHMS)[number];
+
+export type CostOf = { series: TransactionRef[] } | { category: string } | { hand: true };
+export type OwnAmount = { amount: number; rhythm: Rhythm; from?: string };
+export type RecurringCost = {
+  id: string;
+  name: string;
+  of: CostOf;
+  basis: "latest" | "last-12" | "average" | "own";
+  own?: OwnAmount;
+  save: boolean;
+};
+export type Dismissal = { id: string; of: { series: TransactionRef[] } | { category: string } };
+export type RecurringDocument = { version: number; costs: RecurringCost[]; dismissed: Dismissal[] };
+
 export const EMPTY_CATEGORIES: CategoriesDocument = { version: 0, categories: [] };
 export const EMPTY_RULES: RulesDocument = { version: 0, rules: [] };
 export const EMPTY_OVERRIDES: OverridesDocument = { version: 0, overrides: [] };
 export const EMPTY_ONE_OFFS: OneOffsDocument = { version: 0, one_offs: [] };
 export const EMPTY_TRIPS: TripsDocument = { version: 0, trips: [] };
+export const EMPTY_RECURRING: RecurringDocument = { version: 0, costs: [], dismissed: [] };

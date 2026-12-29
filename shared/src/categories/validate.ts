@@ -7,20 +7,27 @@ import { isIsoDate, isTimestamp } from "../util/dates.ts";
 import { deepEqual } from "../util/equal.ts";
 import { isObject, isText } from "../util/guards.ts";
 import { cleanText } from "./text.ts";
+import { applyRecurringChange, transactionKey } from "./recurring.ts";
 import { applyTripChange, isDated, overlappingTrips } from "./trips.ts";
 import {
   CATEGORY_ID,
+  DISMISSAL_ID,
   GROUPS,
+  RECURRING_COST_ID,
+  RHYTHMS,
   RULE_ID,
   TRIP_ID,
   UNCATEGORISED,
   type CategoriesDocument,
   type Category,
+  type Dismissal,
   type Match,
   type OneOff,
   type OneOffsDocument,
   type Override,
   type OverridesDocument,
+  type RecurringCost,
+  type RecurringDocument,
   type Rule,
   type RulesDocument,
   type TransactionRef,
@@ -43,9 +50,20 @@ export type OneOffChange = {
 };
 
 export type TripChange = { version: number; put: Trip[]; remove: string[] };
+export type RecurringChange = {
+  version: number;
+  put: RecurringCost[];
+  remove: string[];
+  dismiss: Dismissal[];
+  restore: string[];
+};
 
 const MAX_NAME = 100;
 const MAX_TRIPS = 1000;
+const MAX_COSTS = 500;
+const MAX_DISMISSALS = 1000;
+const MAX_ANCHORS = 12;
+const MAX_OWN_AMOUNT = 100_000_000;
 const MAX_TRIP_PAYMENTS = 500;
 const MAX_NOTE = 200;
 const MAX_DESCRIPTION = 1000;
@@ -255,7 +273,7 @@ const refProblems = (value: unknown): string[] => {
   return problems;
 };
 
-const refKey = (ref: TransactionRef): string => JSON.stringify([ref.account, ref.source, ref.id]);
+const refKey = (ref: TransactionRef): string => transactionKey(ref);
 
 const OVERRIDE_KEYS = ["transaction", "category", "by", "at"];
 
@@ -516,6 +534,202 @@ export const parseTripChange = (value: unknown): Parsed<TripChange> => {
   return outcome(problems, value as TripChange);
 };
 
+// ---- Recurring costs
+
+const COST_KEYS = ["id", "name", "of", "basis", "own", "save"];
+const BASES: Record<string, readonly string[]> = {
+  series: ["latest", "last-12", "own"],
+  category: ["average", "last-12", "own"],
+  hand: ["own"],
+};
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+// The kind of an `of` ("series", "category" or "hand"), or null when it is none of the allowed.
+const ofKind = (of: unknown, kinds: readonly string[]): string | null => {
+  if (!isObject(of)) return null;
+  const keys = Object.keys(of);
+  if (keys.length !== 1 || !kinds.includes(keys[0])) return null;
+  return keys[0];
+};
+
+const ofShapeProblems = (of: unknown, kinds: readonly string[], at: string): string[] => {
+  const kind = ofKind(of, kinds);
+  if (kind === null || !isObject(of)) return [`${at}: is not one of ${kinds.join(", ")}`];
+  if (kind === "hand") return of.hand === true ? [] : [`${at}.hand: is not true`];
+  if (kind === "category")
+    return isString(of.category) && CATEGORY_ID.test(of.category)
+      ? []
+      : [`${at}.category: is not a category id`];
+  const anchors = of.series;
+  if (!Array.isArray(anchors) || anchors.length < 1 || anchors.length > MAX_ANCHORS)
+    return [`${at}.series: is not a list of 1 to ${MAX_ANCHORS} transactions`];
+  return anchors.flatMap((anchor, a) =>
+    refProblems(anchor).map((problem) => `${at}.series[${a}]: ${problem}`),
+  );
+};
+
+const ownProblems = (own: unknown, at: string): string[] => {
+  if (!isObject(own)) return [`${at}: is not an object`];
+  const problems: string[] = [];
+  if (!hasOnly(own, ["amount", "rhythm", "from"]))
+    problems.push(`${at}: has a key that is not known`);
+  if (
+    !Number.isSafeInteger(own.amount) ||
+    (own.amount as number) < 1 ||
+    (own.amount as number) > MAX_OWN_AMOUNT
+  )
+    problems.push(`${at}.amount: is not a whole number from 1 to ${MAX_OWN_AMOUNT}`);
+  if (!RHYTHMS.some((rhythm) => rhythm === own.rhythm)) problems.push(`${at}.rhythm: is not known`);
+  if (own.from !== undefined && !(isString(own.from) && MONTH.test(own.from)))
+    problems.push(`${at}.from: is not a month`);
+  return problems;
+};
+
+const costShapeProblems = (entry: unknown, at: string): string[] => {
+  if (!isObject(entry)) return [`${at}: is not an object`];
+  const problems: string[] = [];
+  if (!hasOnly(entry, COST_KEYS)) problems.push(`${at}: has a key that is not known`);
+  if (!isString(entry.id) || !RECURRING_COST_ID.test(entry.id))
+    problems.push(`${at}.id: is not well formed`);
+  if (!isTripName(entry.name))
+    problems.push(`${at}.name: is not text of 1 to ${MAX_NAME} characters on one line`);
+  problems.push(...ofShapeProblems(entry.of, ["series", "category", "hand"], `${at}.of`));
+  const kind = ofKind(entry.of, ["series", "category", "hand"]);
+  const allowed = kind === null ? [] : BASES[kind];
+  if (!isString(entry.basis) || (kind !== null && !allowed.includes(entry.basis)))
+    problems.push(`${at}.basis: is not allowed for this cost`);
+  if (entry.basis === "own") {
+    if (entry.own === undefined) problems.push(`${at}.own: is missing`);
+    else problems.push(...ownProblems(entry.own, `${at}.own`));
+  } else if (entry.own !== undefined) problems.push(`${at}.own: is present without the basis own`);
+  if (typeof entry.save !== "boolean") problems.push(`${at}.save: is not true or false`);
+  return problems;
+};
+
+const dismissalShapeProblems = (entry: unknown, at: string): string[] => {
+  if (!isObject(entry)) return [`${at}: is not an object`];
+  const problems: string[] = [];
+  if (!hasOnly(entry, ["id", "of"])) problems.push(`${at}: has a key that is not known`);
+  if (!isString(entry.id) || !DISMISSAL_ID.test(entry.id))
+    problems.push(`${at}.id: is not well formed`);
+  problems.push(...ofShapeProblems(entry.of, ["series", "category"], `${at}.of`));
+  return problems;
+};
+
+// What only the whole document shows: an id used twice, a transaction or a category answered
+// twice. Entries whose shape is wrong are left out, as their problems are already said.
+const recurringWholeProblems = (
+  costs: readonly RecurringCost[],
+  dismissed: readonly Dismissal[],
+  costOk: readonly boolean[],
+  dismissedOk: readonly boolean[],
+): string[] => {
+  const problems: string[] = [];
+  const entries = [
+    ...costs.map((entry, i) => ({ entry, at: `costs[${i}]`, ok: costOk[i] })),
+    ...dismissed.map((entry, i) => ({ entry, at: `dismissed[${i}]`, ok: dismissedOk[i] })),
+  ].filter((item) => item.ok);
+  const ids = new Map<string, string>();
+  const anchors = new Map<string, string>();
+  const categories = new Map<string, string>();
+  entries.forEach(({ entry, at }) => {
+    if (ids.has(entry.id)) problems.push(`${at}.id: is used twice`);
+    ids.set(entry.id, at);
+    const of = entry.of as { series?: TransactionRef[]; category?: string };
+    const own = new Set<string>();
+    (of.series ?? []).forEach((anchor, a) => {
+      const key = transactionKey(anchor);
+      if (own.has(key)) problems.push(`${at}.of.series[${a}]: is in this entry twice`);
+      else if (anchors.has(key))
+        problems.push(`${at}.of.series[${a}]: is answered in ${anchors.get(key)} as well`);
+      own.add(key);
+      if (!anchors.has(key)) anchors.set(key, at);
+    });
+    if (of.category !== undefined) {
+      if (categories.has(of.category))
+        problems.push(`${at}.of.category: is answered in ${categories.get(of.category)} as well`);
+      else categories.set(of.category, at);
+    }
+  });
+  return problems;
+};
+
+export const parseRecurring = (value: unknown): Parsed<RecurringDocument> => {
+  const problems: string[] = [];
+  if (!isObject(value)) return outcome(["recurring: the document is not an object"], null as never);
+  if (!hasOnly(value, ["version", "costs", "dismissed"]))
+    problems.push("recurring: the document has a key that is not known");
+  if (!isCount(value.version)) problems.push("recurring: version is not a whole number from 0");
+  if (!Array.isArray(value.costs)) problems.push("recurring: costs is not a list");
+  if (!Array.isArray(value.dismissed)) problems.push("recurring: dismissed is not a list");
+  if (!Array.isArray(value.costs) || !Array.isArray(value.dismissed))
+    return outcome(problems, null as never);
+  if (value.costs.length > MAX_COSTS)
+    problems.push(`costs: there are more than ${MAX_COSTS} costs`);
+  if (value.dismissed.length > MAX_DISMISSALS)
+    problems.push(`dismissed: there are more than ${MAX_DISMISSALS} dismissals`);
+  const costOk = value.costs.map((entry, i) => {
+    const shape = costShapeProblems(entry, `costs[${i}]`);
+    problems.push(...shape);
+    return shape.length === 0;
+  });
+  const dismissedOk = value.dismissed.map((entry, i) => {
+    const shape = dismissalShapeProblems(entry, `dismissed[${i}]`);
+    problems.push(...shape);
+    return shape.length === 0;
+  });
+  const doc = value as unknown as RecurringDocument;
+  problems.push(...recurringWholeProblems(doc.costs, doc.dismissed, costOk, dismissedOk));
+  return outcome(problems, doc);
+};
+
+const CHANGE_KEYS = ["version", "put", "remove", "dismiss", "restore"];
+
+export const parseRecurringChange = (value: unknown): Parsed<RecurringChange> => {
+  if (!isObject(value)) return outcome(["change: the change is not an object"], null as never);
+  const problems: string[] = [];
+  if (!hasOnly(value, CHANGE_KEYS)) problems.push("change: has a key that is not known");
+  if (!isCount(value.version)) problems.push("change: version is not a whole number from 0");
+  const lists = ["put", "remove", "dismiss", "restore"] as const;
+  lists.forEach((key) => {
+    if (!Array.isArray(value[key])) problems.push(`change: ${key} is not a list`);
+  });
+  if (lists.some((key) => !Array.isArray(value[key]))) return outcome(problems, null as never);
+  const [put, remove, dismiss, restore] = lists.map((key) => value[key] as unknown[]);
+  if (put.length + remove.length + dismiss.length + restore.length === 0)
+    problems.push("change: the change is empty");
+  if (put.length > MAX_COSTS) problems.push(`change: put has more than ${MAX_COSTS} costs`);
+  if (dismiss.length > MAX_DISMISSALS)
+    problems.push(`change: dismiss has more than ${MAX_DISMISSALS} dismissals`);
+  const named = new Set<string>();
+  const note = (at: string, id: unknown, pattern: RegExp) => {
+    if (!isString(id) || !pattern.test(id)) return;
+    if (named.has(id)) problems.push(`${at}: the entry is already in this change`);
+    named.add(id);
+  };
+  put.forEach((entry, index) => {
+    const at = `change.put[${index}]`;
+    problems.push(...costShapeProblems(entry, at));
+    if (isObject(entry)) note(at, entry.id, RECURRING_COST_ID);
+  });
+  dismiss.forEach((entry, index) => {
+    const at = `change.dismiss[${index}]`;
+    problems.push(...dismissalShapeProblems(entry, at));
+    if (isObject(entry)) note(at, entry.id, DISMISSAL_ID);
+  });
+  remove.forEach((id, index) => {
+    const at = `change.remove[${index}]`;
+    if (!isString(id) || !RECURRING_COST_ID.test(id)) problems.push(`${at}: is not a cost id`);
+    note(at, id, RECURRING_COST_ID);
+  });
+  restore.forEach((id, index) => {
+    const at = `change.restore[${index}]`;
+    if (!isString(id) || !DISMISSAL_ID.test(id)) problems.push(`${at}: is not a dismissal id`);
+    note(at, id, DISMISSAL_ID);
+  });
+  return outcome(problems, value as RecurringChange);
+};
+
 // ---- Changes against what is stored
 
 export const categoriesChangeProblems = (
@@ -620,5 +834,53 @@ export const tripChangeProblems = (
     ),
   );
   if (after.length > MAX_TRIPS) problems.push(`trips: there would be more than ${MAX_TRIPS} trips`);
+  return problems;
+};
+
+export const recurringChangeProblems = (
+  change: RecurringChange,
+  stored: RecurringDocument,
+  categories: CategoriesDocument,
+  accounts: readonly string[],
+): string[] => {
+  const ids = idsOf(categories);
+  const costsById = new Map(stored.costs.map((cost) => [cost.id, cost]));
+  const dismissedById = new Map(stored.dismissed.map((dismissal) => [dismissal.id, dismissal]));
+  const problems: string[] = [];
+  change.remove.forEach((id, index) => {
+    if (!costsById.has(id)) problems.push(`change.remove[${index}]: the cost is not stored`);
+  });
+  change.restore.forEach((id, index) => {
+    if (!dismissedById.has(id))
+      problems.push(`change.restore[${index}]: the dismissal is not stored`);
+  });
+  const entryProblems = (
+    list: ReadonlyArray<RecurringCost | Dismissal>,
+    name: string,
+    before: ReadonlyMap<string, RecurringCost | Dismissal>,
+  ) =>
+    list.forEach((entry, index) => {
+      const at = `change.${name}[${index}]`;
+      const of = entry.of as { series?: TransactionRef[]; category?: string };
+      if (of.category !== undefined && !ids.has(of.category))
+        problems.push(`${at}.of.category: is not in the categories`);
+      const known = new Set(
+        ((before.get(entry.id)?.of as { series?: TransactionRef[] } | undefined)?.series ?? []).map(
+          transactionKey,
+        ),
+      );
+      (of.series ?? []).forEach((anchor, a) => {
+        if (!known.has(transactionKey(anchor)) && !accounts.includes(anchor.account))
+          problems.push(`${at}.of.series[${a}]: the account is outside this set`);
+      });
+    });
+  entryProblems(change.put, "put", costsById);
+  entryProblems(change.dismiss, "dismiss", dismissedById);
+  // The document after the change, whole, through the same check as a read.
+  const after = parseRecurring({
+    version: stored.version,
+    ...applyRecurringChange(stored, change),
+  });
+  if (!after.ok) problems.push(...after.problems);
   return problems;
 };

@@ -5,12 +5,15 @@ import type { CategoriesDocument, RulesDocument } from "./documents.ts";
 import {
   categoriesChangeProblems,
   oneOffChangeProblems,
+  recurringChangeProblems,
   overrideChangeProblems,
   parseCategories,
   parseOneOffChange,
   parseOneOffs,
   parseOverrideChange,
   parseOverrides,
+  parseRecurring,
+  parseRecurringChange,
   parseRules,
   parseTripChange,
   parseTrips,
@@ -700,4 +703,253 @@ test("rules change: a date range is a trip now", () => {
   } as RulesDocument;
   assert.deepEqual(rulesChangeProblems(moved, dated, [], stored), []);
   assert.deepEqual(rulesChangeProblems(empty, dated, [], stored), []);
+});
+
+// ---- Recurring costs
+
+const rcAnchor = (id: string, account = "main") => ({ account, source: "api", id });
+const rcCost = (id: string, extra: object = {}) => ({
+  id,
+  name: "Car insurance",
+  of: { series: [rcAnchor(`a-${id}`)] },
+  basis: "latest",
+  save: true,
+  ...extra,
+});
+const rcOwn = { amount: 48000, rhythm: "yearly", from: "2027-01" };
+const rcDismissal = (id: string, of: object = { series: [rcAnchor(`a-${id}`)] }) => ({ id, of });
+const recurring = (costs: object[] = [], dismissed: object[] = []) => ({
+  version: 3,
+  costs,
+  dismissed,
+});
+
+test("parseRecurring accepts the spec's example, and an empty document", () => {
+  const example = recurring(
+    [
+      rcCost("rc-8k2m4q7w"),
+      rcCost("rc-3p9x1d5t", { of: { category: "c-4h6t0p8s" }, basis: "average" }),
+      rcCost("rc-6w2e8r4y", { basis: "own", own: rcOwn }),
+      rcCost("rc-7h1j2k3l", {
+        of: { hand: true },
+        basis: "own",
+        own: { amount: 1, rhythm: "monthly" },
+      }),
+    ],
+    [rcDismissal("rd-5n7b3v1c")],
+  );
+  assert.equal(parseRecurring(example).ok, true);
+  assert.equal(parseRecurring(recurring()).ok, true);
+});
+
+const refusedRecurring = (document: object, position: string, secret?: string) =>
+  refuses(parseRecurring(document), position, secret);
+const refusedCost = (extra: object, position: string, secret?: string) =>
+  refusedRecurring(
+    recurring([rcCost("rc-aaaaaaaa"), rcCost("rc-bbbbbbbb", extra)]),
+    position,
+    secret,
+  );
+
+test("parseRecurring refuses a wrong id, naming the position", () => {
+  refusedCost({ id: "rc-SHORT" }, "costs[1].id:", "rc-SHORT");
+  refusedRecurring(recurring([], [rcDismissal("rd-bad")]), "dismissed[0].id:", "rd-bad");
+  refusedRecurring(
+    recurring([rcCost("rc-aaaaaaaa"), rcCost("rc-aaaaaaaa")]),
+    "costs[1].id: is used twice",
+  );
+  refusedRecurring(
+    recurring([], [rcDismissal("rd-aaaaaaaa"), rcDismissal("rd-aaaaaaaa")]),
+    "dismissed[1].id: is used twice",
+  );
+});
+
+test("parseRecurring refuses a wrong name", () => {
+  refusedCost({ name: "" }, "costs[1].name:");
+  refusedCost({ name: "   " }, "costs[1].name:");
+  refusedCost({ name: "x".repeat(101) }, "costs[1].name:");
+  refusedCost({ name: "two\nlines" }, "costs[1].name:", "two");
+  assert.equal(
+    parseRecurring(recurring([rcCost("rc-aaaaaaaa", { name: "x".repeat(100) })])).ok,
+    true,
+  );
+});
+
+test("parseRecurring refuses a key that is not known, anywhere", () => {
+  refusedRecurring({ ...recurring(), extra: 1 }, "recurring:");
+  refusedCost({ by: "tom" }, "costs[1]: has a key");
+  refusedCost({ of: { series: [rcAnchor("x")], extra: 1 } }, "costs[1].of:");
+  refusedCost({ of: { series: [{ ...rcAnchor("x"), extra: 1 }] } }, "costs[1].of.series[0]:");
+  refusedCost({ basis: "own", own: { ...rcOwn, extra: 1 } }, "costs[1].own:");
+  refusedRecurring(recurring([], [{ ...rcDismissal("rd-aaaaaaaa"), by: "tom" }]), "dismissed[0]:");
+});
+
+test("parseRecurring refuses an of with two kinds or none, or a hand that is not true", () => {
+  refusedCost({ of: { series: [rcAnchor("x")], category: "c-aaaaaaaa" } }, "costs[1].of:");
+  refusedCost({ of: {} }, "costs[1].of:");
+  refusedCost({ of: { hand: false }, basis: "own", own: rcOwn }, "costs[1].of.hand:");
+  refusedCost({ of: { category: "nope" }, basis: "average" }, "costs[1].of.category:", "nope");
+  refusedRecurring(recurring([], [rcDismissal("rd-aaaaaaaa", { hand: true })]), "dismissed[0].of:");
+});
+
+test("parseRecurring takes 1 to 12 anchors", () => {
+  const anchors = (n: number) => Array.from({ length: n }, (_, i) => rcAnchor(`m${i}`));
+  refusedCost({ of: { series: [] } }, "costs[1].of.series:");
+  refusedCost({ of: { series: anchors(13) } }, "costs[1].of.series:");
+  assert.equal(
+    parseRecurring(recurring([rcCost("rc-aaaaaaaa", { of: { series: anchors(12) } })])).ok,
+    true,
+  );
+});
+
+test("parseRecurring refuses a transaction answered twice, in the document or an entry", () => {
+  const shared = { series: [rcAnchor("same")] };
+  refusedRecurring(
+    recurring([rcCost("rc-aaaaaaaa", { of: shared }), rcCost("rc-bbbbbbbb", { of: shared })]),
+    "costs[1].of.series[0]: is answered in costs[0] as well",
+    "same",
+  );
+  refusedRecurring(
+    recurring([rcCost("rc-aaaaaaaa", { of: shared })], [rcDismissal("rd-aaaaaaaa", shared)]),
+    "dismissed[0].of.series[0]: is answered in costs[0] as well",
+  );
+  refusedCost(
+    { of: { series: [rcAnchor("x"), rcAnchor("x")] } },
+    "costs[1].of.series[1]: is in this entry twice",
+  );
+});
+
+test("parseRecurring refuses a category answered twice", () => {
+  const of = { category: "c-aaaaaaaa" };
+  refusedRecurring(
+    recurring([rcCost("rc-aaaaaaaa", { of, basis: "average" })], [rcDismissal("rd-aaaaaaaa", of)]),
+    "dismissed[0].of.category: is answered in costs[0] as well",
+  );
+});
+
+test("parseRecurring refuses a basis the kind does not allow", () => {
+  refusedCost({ basis: "average" }, "costs[1].basis:");
+  refusedCost({ of: { category: "c-aaaaaaaa" }, basis: "latest" }, "costs[1].basis:");
+  refusedCost({ of: { hand: true }, basis: "latest" }, "costs[1].basis:");
+  refusedCost({ of: { hand: true }, basis: "last-12" }, "costs[1].basis:");
+  refusedCost({ basis: "weekly" }, "costs[1].basis:", "weekly");
+  refusedCost({ basis: undefined }, "costs[1].basis:");
+});
+
+test("parseRecurring has own exactly when the basis is own", () => {
+  refusedCost({ basis: "own" }, "costs[1].own: is missing");
+  refusedCost({ own: rcOwn }, "costs[1].own: is present");
+});
+
+test("parseRecurring refuses a wrong own amount, rhythm or month", () => {
+  const own = (extra: object) => ({ basis: "own", own: { ...rcOwn, ...extra } });
+  refusedCost(own({ amount: 0 }), "costs[1].own.amount:");
+  refusedCost(own({ amount: 100_000_001 }), "costs[1].own.amount:");
+  refusedCost(own({ amount: 1.5 }), "costs[1].own.amount:");
+  refusedCost(own({ amount: "480" }), "costs[1].own.amount:", "480");
+  refusedCost(own({ rhythm: "weekly" }), "costs[1].own.rhythm:", "weekly");
+  refusedCost(own({ from: "2027-13" }), "costs[1].own.from:", "2027-13");
+  refusedCost(own({ from: "2027-1" }), "costs[1].own.from:");
+  assert.equal(
+    parseRecurring(
+      recurring([rcCost("rc-aaaaaaaa", own({ amount: 100_000_000, from: undefined }))]),
+    ).ok,
+    true,
+  );
+});
+
+test("parseRecurring refuses a save that is missing or not a boolean", () => {
+  refusedCost({ save: undefined }, "costs[1].save:");
+  refusedCost({ save: "yes" }, "costs[1].save:", "yes");
+});
+
+test("parseRecurring caps the costs at 500 and the dismissals at 1,000", () => {
+  const costs = (n: number) =>
+    Array.from({ length: n }, (_, i) => rcCost(`rc-${String(i).padStart(8, "0")}`));
+  const dismissals = (n: number) =>
+    Array.from({ length: n }, (_, i) => rcDismissal(`rd-${String(i).padStart(8, "0")}`));
+  assert.equal(parseRecurring(recurring(costs(500), dismissals(1000))).ok, true);
+  refusedRecurring(recurring(costs(501)), "costs:");
+  refusedRecurring(recurring([], dismissals(1001)), "dismissed:");
+});
+
+test("parseRecurringChange refuses an empty change, an unknown key and a repeated id", () => {
+  const empty = { version: 3, put: [], remove: [], dismiss: [], restore: [] };
+  assert.equal(parseRecurringChange({ ...empty, remove: ["rc-aaaaaaaa"] }).ok, true);
+  refuses(parseRecurringChange(empty), "change: the change is empty");
+  refuses(
+    parseRecurringChange({ ...empty, remove: ["rc-aaaaaaaa"], by: "x" }),
+    "change: has a key",
+  );
+  refuses(parseRecurringChange({ version: 3, put: [] }), "change: remove is not a list");
+  refuses(parseRecurringChange({ ...empty, remove: ["rd-aaaaaaaa"] }), "change.remove[0]:");
+  refuses(parseRecurringChange({ ...empty, restore: ["rc-aaaaaaaa"] }), "change.restore[0]:");
+  refuses(parseRecurringChange({ ...empty, put: [rcCost("rc-bad")] }), "change.put[0].id:");
+  refuses(
+    parseRecurringChange({ ...empty, put: [rcCost("rc-aaaaaaaa")], remove: ["rc-aaaaaaaa"] }),
+    "change.remove[0]: the entry is already in this change",
+  );
+});
+
+const rcStored = parseRecurring(
+  recurring(
+    [rcCost("rc-aaaaaaaa", { of: { series: [rcAnchor("s1")] } })],
+    [rcDismissal("rd-aaaaaaaa")],
+  ),
+);
+const rcDoc = rcStored.ok ? rcStored.value : (undefined as never);
+const rcCategories = categories(
+  cat("c-aaaaaaaa"),
+  cat("c-bbbbbbbb", { deleted: true }),
+  cat("c-cccccccc", { merged_into: "c-aaaaaaaa" }),
+) as CategoriesDocument;
+const rcNone = { version: 3, put: [], remove: [], dismiss: [], restore: [] };
+const rcProblems = (change: object) =>
+  recurringChangeProblems({ ...rcNone, ...change }, rcDoc, rcCategories, ["main"]);
+
+test("recurring change: a remove or restore of an unknown id is refused", () => {
+  assert.deepEqual(rcProblems({ remove: ["rc-aaaaaaaa"] }), []);
+  assert.deepEqual(rcProblems({ restore: ["rd-aaaaaaaa"] }), []);
+  assert.deepEqual(rcProblems({ remove: ["rc-zzzzzzzz"] }), [
+    "change.remove[0]: the cost is not stored",
+  ]);
+  assert.deepEqual(rcProblems({ restore: ["rd-zzzzzzzz"] }), [
+    "change.restore[0]: the dismissal is not stored",
+  ]);
+});
+
+test("recurring change: an anchor added must be of the set's accounts", () => {
+  const outside = rcCost("rc-bbbbbbbb", { of: { series: [rcAnchor("n1", "other")] } });
+  assert.deepEqual(rcProblems({ put: [outside] }), [
+    "change.put[0].of.series[0]: the account is outside this set",
+  ]);
+  const dismissed = rcDismissal("rd-bbbbbbbb", { series: [rcAnchor("n2", "other")] });
+  assert.deepEqual(rcProblems({ dismiss: [dismissed] }), [
+    "change.dismiss[0].of.series[0]: the account is outside this set",
+  ]);
+  // An anchor the entry already held stays valid, whatever the account.
+  const kept = rcCost("rc-aaaaaaaa", { name: "Renamed" });
+  assert.deepEqual(rcProblems({ put: [kept] }), []);
+});
+
+test("recurring change: a category must be in the categories, deleted and merged ones too", () => {
+  const of = (category: string) => ({ of: { category }, basis: "average" });
+  assert.deepEqual(rcProblems({ put: [rcCost("rc-bbbbbbbb", of("c-bbbbbbbb"))] }), []);
+  assert.deepEqual(rcProblems({ put: [rcCost("rc-bbbbbbbb", of("c-cccccccc"))] }), []);
+  assert.deepEqual(rcProblems({ put: [rcCost("rc-bbbbbbbb", of("c-zzzzzzzz"))] }), [
+    "change.put[0].of.category: is not in the categories",
+  ]);
+  assert.deepEqual(
+    rcProblems({ dismiss: [rcDismissal("rd-bbbbbbbb", { category: "c-zzzzzzzz" })] }),
+    ["change.dismiss[0].of.category: is not in the categories"],
+  );
+});
+
+test("recurring change: the document after it is checked whole", () => {
+  const twice = rcCost("rc-bbbbbbbb", { of: { series: [rcAnchor("s1")] } });
+  assert.deepEqual(rcProblems({ put: [twice] }), [
+    "costs[1].of.series[0]: is answered in costs[0] as well",
+  ]);
+  // A remove in the same change frees the anchor.
+  assert.deepEqual(rcProblems({ put: [twice], remove: ["rc-aaaaaaaa"] }), []);
 });

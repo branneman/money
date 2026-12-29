@@ -30,6 +30,7 @@ export {
 export { overlapsOf, type Overlap } from "./categories/overlaps.ts";
 export * from "./categories/preview.ts";
 export * from "./categories/suggest.ts";
+export * from "./categories/recurring.ts";
 export * from "./categories/trips.ts";
 export * from "./categories/validate.ts";
 export * from "./preferences/preferences.ts";
