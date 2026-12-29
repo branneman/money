@@ -19,6 +19,7 @@ import { useWide } from "../ui/wide.ts";
 import { costSide } from "./CostPanel.tsx";
 import { recurList } from "./list.ts";
 import type { CostLine, Found, RecurList } from "./list.ts";
+import { perYear } from "./series.ts";
 import { basisWords, euros, foundRhythm, foundSaves, nextWords, nothingCounted } from "./words.ts";
 import styles from "./WhatRecurs.module.css";
 
@@ -39,8 +40,7 @@ const foundKey = (found: Found): string =>
 
 const foundYear = (found: Found): number =>
   found.kind === "series"
-    ? -found.series.latest.transaction.amount *
-      { monthly: 12, quarterly: 4, "half-yearly": 2, yearly: 1 }[found.series.rhythm]
+    ? -found.series.latest.transaction.amount * perYear(found.series.rhythm)
     : found.years.average;
 
 const foundLatest = (found: Found): string =>
@@ -452,7 +452,7 @@ export function WhatRecurs(props: ScreenProps) {
   const key = urlOf(props.place);
   const screenRef = useRef<HTMLDivElement>(null);
   const wide = useWide(screenRef, WIDE_EM);
-  const [now] = useState(() => new Date());
+  const { now } = props;
 
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
   const doc = store.data.recurring[lens.key] ?? EMPTY_RECURRING;

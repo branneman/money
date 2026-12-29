@@ -10,7 +10,6 @@ import {
 } from "../format.ts";
 import type { CostLine, Found } from "./list.ts";
 import { defaultTick } from "./list.ts";
-import type { Series } from "./series.ts";
 
 export const euros = (cents: number): string => formatWholeEuros(cents, { symbol: true });
 
@@ -67,10 +66,6 @@ export const nothingCounted = (line: CostLine): string | null => {
   if (line.state === "not-found" || line.series === null) return recursCopy.notFound;
   return recursCopy.ended(formatMonthLong(line.series.latest.transaction.date.slice(0, 7)));
 };
-
-// The key a series has in a list: unique, where Series.key is not.
-export const seriesIdentity = (series: Series): string =>
-  JSON.stringify([series.key, series.anchors[0]]);
 
 // A cost's amount and why it is that, in sentences, for its panel; what it counts nothing for,
 // when it does not count.

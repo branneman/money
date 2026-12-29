@@ -366,6 +366,7 @@ export function App({
           navigate={navigate}
           replace={replace}
           showLens={showLens}
+          now={clock}
           headingRef={headingRef}
           memory={memory}
         />

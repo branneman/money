@@ -26,6 +26,8 @@ export type ScreenProps = {
   replace: (place: Place) => void;
   // Another of the person's lenses, for a rule of it the address names.
   showLens: (key: string) => void;
+  // When the page began: what is read against today, so the menu and the screen agree.
+  now: Date;
   headingRef: RefObject<HTMLHeadingElement | null>;
   // What screens keep of themselves for the next visit, for as long as the page lasts.
   memory: Memory;
