@@ -145,3 +145,19 @@ test("a refusal names the cost it was about, and says the rest in general", () =
     "Not saved: the list would not be valid.",
   ]);
 });
+
+test("a refusal of the second send is read against the document that was sent then", async () => {
+  const mine = change({ put: [cost("rc-mine0000", "a", { name: "Gym" })] });
+  const newer = doc(2, [cost("rc-other000", "o", { name: "Other" })]);
+  const saved = await saveRecurringChange(
+    (c) =>
+      Promise.resolve(
+        c.version === 1 ? stale(newer) : { kind: "invalid", problems: ["costs[1].name: x"] },
+      ),
+    mine,
+    doc(1),
+    new Map(),
+  );
+  assert.equal(saved.kind, "invalid");
+  assert.deepEqual(saved.kind === "invalid" && saved.sent.map((c) => c.name), ["Other", "Gym"]);
+});

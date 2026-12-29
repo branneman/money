@@ -80,24 +80,49 @@ const matchSeries = (
   const seriesOf = new Map([...best].map(([id, b]) => [id, b.series]));
   const earlier = new Set<Series>();
   const lastDate = (s: Series): string => s.latest.transaction.date;
+  // The series that go on from `from`, then the ended ones that came before the first claimed.
+  const goesOn = (from: Series): Series | undefined =>
+    all
+      .filter(
+        (c) =>
+          !answered.has(c) &&
+          c.key === from.key &&
+          c.rhythm === from.rhythm &&
+          c.payments[0].transaction.date > lastDate(from),
+      )
+      .sort((a, b) => (lastDate(b) < lastDate(a) ? -1 : 1))[0];
+  const cameBefore = (to: Series): Series[] =>
+    all.filter(
+      (c) =>
+        !answered.has(c) &&
+        c.ended &&
+        c.key === to.key &&
+        c.rhythm === to.rhythm &&
+        lastDate(c) < to.payments[0].transaction.date,
+    );
+  // Only a cost's earlier series are left out of its category's year: the cost counts them as
+  // its own. A dismissal hides them and leaves the category whole.
+  const claim = (entry: Entry, series: Series): void => {
+    answered.add(series);
+    if ("basis" in entry) earlier.add(series);
+  };
   for (const entry of entries) {
     let current = seriesOf.get(entry.id);
     while (current !== undefined && current.ended) {
-      const from = current;
-      const next = all
-        .filter(
-          (c) =>
-            !answered.has(c) &&
-            c.key === from.key &&
-            c.rhythm === from.rhythm &&
-            c.payments[0].transaction.date > lastDate(from),
-        )
-        .sort((a, b) => (lastDate(b) < lastDate(a) ? -1 : 1))[0];
+      const next = goesOn(current);
       if (next === undefined) break;
+      if ("basis" in entry) earlier.add(current);
       answered.add(next);
-      earlier.add(from);
       seriesOf.set(entry.id, next);
       current = next;
+    }
+    const claimed = seriesOf.get(entry.id);
+    const queue = claimed === undefined ? [] : [claimed];
+    for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
+      for (const before of cameBefore(at)) {
+        claim(entry, before);
+        queue.push(before);
+      }
     }
   }
   return { answered, seriesOf, earlier };
@@ -216,7 +241,9 @@ export const recurList = (input: {
         series,
         shown,
         years: null,
-        next: { month: ownFrom(own, now) ?? series.next },
+        next: {
+          month: own?.from === undefined ? series.next : nextFrom(own.from, own.rhythm, now),
+        },
       });
     }
     const category = resolve(cost.of.category, byId);

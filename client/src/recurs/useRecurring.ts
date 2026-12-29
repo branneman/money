@@ -1,7 +1,7 @@
 // Saving changes to the lens's What recurs list from the screen, and the words for how each
 // went. One save at a time. A change is built against the list the store holds when it is
 // sent; what comes back, the saved list or the other person's, goes into the store.
-import { EMPTY_RECURRING, applyRecurringChange } from "@money/shared";
+import { EMPTY_RECURRING } from "@money/shared";
 import type { OwnerSet, RecurringChange, RecurringDocument } from "@money/shared";
 import { useState } from "react";
 
@@ -85,9 +85,7 @@ export const useRecurring = ({
           return "theirs";
         case "invalid":
           setNotice({
-            text: [
-              ...new Set(problemWords(saved.problems, applyRecurringChange(doc, change).costs)),
-            ].join(" "),
+            text: [...new Set(problemWords(saved.problems, saved.sent))].join(" "),
             reloadLabel: null,
             problem: true,
           });

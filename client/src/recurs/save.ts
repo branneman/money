@@ -3,7 +3,13 @@
 // the same series or category under another id, is dropped from it and named. If they changed
 // one of the same costs or dismissals, nothing is sent and their version is shown. A refusal
 // comes back as its problems.
-import { answeredCategories, answeredRefs, deepEqual, transactionKey } from "@money/shared";
+import {
+  answeredCategories,
+  answeredRefs,
+  applyRecurringChange,
+  deepEqual,
+  transactionKey,
+} from "@money/shared";
 import type { Dismissal, RecurringChange, RecurringCost, RecurringDocument } from "@money/shared";
 
 import type { SaveResult } from "../api.ts";
@@ -80,7 +86,13 @@ export type RecurringSaved =
   | { kind: "answered"; dropped: string[]; document: RecurringDocument }
   // The other person changed one of the same entries: nothing was applied over it.
   | { kind: "theirs"; document: RecurringDocument }
-  | { kind: "invalid"; problems: string[]; document: RecurringDocument | null }
+  // `sent` is the costs of the document the refused change would have made.
+  | {
+      kind: "invalid";
+      problems: string[];
+      sent: RecurringCost[];
+      document: RecurringDocument | null;
+    }
   | { kind: "stale"; notice: Notice; document: RecurringDocument }
   | { kind: "failed"; notice: Notice };
 
@@ -93,7 +105,12 @@ export const saveRecurringChange = async (
   const first = await send(mine);
   if (first.kind === "ok") return { kind: "saved", document: first.document, dropped: [] };
   if (first.kind === "invalid")
-    return { kind: "invalid", problems: first.problems, document: null };
+    return {
+      kind: "invalid",
+      problems: first.problems,
+      sent: applyRecurringChange(base, mine).costs,
+      document: null,
+    };
   if (first.kind !== "stale") return { kind: "failed", notice: failedNotice(first) };
   const again = reapplyRecurringChange(mine, base, first.current, dismissalNames);
   if ("theirs" in again) return { kind: "theirs", document: first.current };
@@ -103,7 +120,12 @@ export const saveRecurringChange = async (
   if (second.kind === "ok")
     return { kind: "saved", document: second.document, dropped: again.dropped };
   if (second.kind === "invalid")
-    return { kind: "invalid", problems: second.problems, document: first.current };
+    return {
+      kind: "invalid",
+      problems: second.problems,
+      sent: applyRecurringChange(first.current, again.change).costs,
+      document: first.current,
+    };
   if (second.kind === "stale")
     return { kind: "stale", notice: failedNotice(second), document: second.current };
   return { kind: "failed", notice: failedNotice(second) };

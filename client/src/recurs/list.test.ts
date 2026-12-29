@@ -290,7 +290,69 @@ test("an own month already past is not the next due: a hand cost steps on by its
   assert.deepEqual(next("2026-03", "quarterly"), { month: "2026-12" });
   const rows = yearly("Club", -10000, [2025, 2026]);
   const own = cost("rc-bbbbbbbb", { series: rows.map(refOf) }, "own", {
-    own: { amount: 1000, rhythm: "yearly", from: "2026-03" },
+    own: { amount: 1000, rhythm: "quarterly", from: "2026-03" },
   });
-  assert.deepEqual(list(rows, doc([own])).saved[0].next, { month: "2027-03" });
+  assert.deepEqual(list(rows, doc([own])).saved[0].next, { month: "2026-12" });
+});
+
+const homeCategory = [
+  ...categories,
+  { id: "hm", name: "Hm", description: "", group: "irregular" } as Category,
+];
+const homeRows = (rows: Row[]) => {
+  const lumps = [
+    row("2022-01-03", -1, "Shop", "hm"),
+    row("2023-05-05", -50000, "Shop", "hm"),
+    row("2024-08-17", -20000, "Shop", "hm"),
+    row("2025-02-11", -90000, "Shop", "hm"),
+  ];
+  return [
+    ...lumps,
+    ...rows.map((r) => ({ ...r, categorised: { ...r.categorised, category: "hm" } })),
+  ];
+};
+const homeCost = cost("rc-cccccccc", { category: "hm" }, "average");
+const homeLine = (rows: Row[], d: RecurringDocument) =>
+  recurList({ rows, categories: homeCategory, doc: d, now: NOW }).saved.find(
+    (l) => l.cost.id === "rc-cccccccc",
+  );
+
+test("a dismissal of a series that resumed after a gap leaves its category's year whole", () => {
+  const gap = (y: number, m: number, n: number) =>
+    Array.from({ length: n }, (_, i) => {
+      const k = y * 12 + m - 1 + i;
+      return row(`${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, "0")}-01`, -1500, "Gym");
+    });
+  const first = gap(2023, 1, 12);
+  const rows = homeRows([...first, ...gap(2024, 6, 31)]);
+  const plain = homeLine(rows, doc([homeCost]));
+  const dismissed = homeLine(
+    rows,
+    doc([homeCost], [{ id: "rd-aaaaaaaa", of: { series: first.slice(-12).map(refOf) } }]),
+  );
+  assert.equal(dismissed?.year, plain?.year);
+  assert.equal(dismissed?.years?.leftOutSeries, plain?.years?.leftOutSeries);
+  const found = recurList({
+    rows,
+    categories: homeCategory,
+    doc: doc([homeCost], [{ id: "rd-aaaaaaaa", of: { series: first.slice(-12).map(refOf) } }]),
+    now: NOW,
+  }).found;
+  assert.equal(found.filter((f) => f.kind === "series").length, 0);
+});
+
+test("a cost that took over a continuation, ticked, leaves its category as it was", () => {
+  const before = yearly("Club", -10000, [2021, 2022, 2023, 2024]);
+  const after = yearly("Club", -13000, [2025, 2026]);
+  const rows = homeRows([...before, ...after]);
+  const club = seriesCost("rc-aaaaaaaa", before);
+  const d1 = doc([club, homeCost]);
+  const first = recurList({ rows, categories: homeCategory, doc: d1, now: NOW });
+  const line = first.saved.find((l) => l.cost.id === "rc-aaaaaaaa");
+  assert.ok(line);
+  const ticked = costTicked(line.cost, line.series, d1);
+  const second = homeLine(rows, doc([ticked, homeCost]));
+  const was = first.saved.find((l) => l.cost.id === "rc-cccccccc");
+  assert.equal(second?.year, was?.year);
+  assert.equal(second?.years?.leftOutSeries, was?.years?.leftOutSeries);
 });
