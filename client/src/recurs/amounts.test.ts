@@ -50,7 +50,8 @@ test("the average of 2023 to 2025 leaves a one-off out", () => {
   const result = years(rows);
   assert.deepEqual(result.basisYears, [2025, 2024, 2023]);
   assert.equal(result.average, 60000);
-  assert.equal(result.leftOutOneOffs, 1);
+  assert.equal(result.leftOutOneOffs.length, 1);
+  assert.equal(result.leftOutOneOffs[0]?.transaction.amount, -500000);
   assert.equal(result.fallback, false);
   assert.deepEqual(
     result.years.map((y) => [y.year, y.cents, y.count]),

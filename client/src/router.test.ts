@@ -226,3 +226,24 @@ test("what recurs has its own address, and a cost's id after it", () => {
     screen: "what-recurs",
   });
 });
+
+test("a cost of What recurs the rows are the payments of, whole or one year, is in the address", () => {
+  const whole: Place = { screen: "transactions", rule: null, recurs: { cost: "rc-abcdefgh" } };
+  const year: Place = {
+    screen: "transactions",
+    rule: null,
+    recurs: { cost: "rc-abcdefgh", year: 2024 },
+  };
+  assert.equal(urlOf(whole), "/transactions?recurs=rc-abcdefgh");
+  assert.equal(urlOf(year), "/transactions?recurs=rc-abcdefgh&year=2024");
+  assert.deepEqual(at(urlOf(whole)), whole);
+  assert.deepEqual(at(urlOf(year)), year);
+  // A year that is not four digits is not read; a rule or a trip named comes first.
+  assert.deepEqual(at("/transactions?recurs=rc-abcdefgh&year=20x4"), whole);
+  assert.deepEqual(at("/transactions?recurs=&year=2024"), { screen: "transactions", rule: null });
+  assert.deepEqual(at("/transactions?recurs=rc-a&trip=t-b"), {
+    screen: "transactions",
+    rule: null,
+    trip: "t-b",
+  });
+});

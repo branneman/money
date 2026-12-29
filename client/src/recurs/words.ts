@@ -8,6 +8,7 @@ import {
   formatMonthShort,
   formatWholeEuros,
 } from "../format.ts";
+import type { Row } from "../transactions/query.ts";
 import type { CostLine, Found } from "./list.ts";
 import { defaultTick } from "./list.ts";
 
@@ -67,6 +68,13 @@ export const nothingCounted = (line: CostLine): string | null => {
   return recursCopy.ended(formatMonthLong(line.series.latest.transaction.date.slice(0, 7)));
 };
 
+// A one-off left out of a category's average, by its note or else the shop, and its amount.
+const oneOffWords = ({ transaction, oneOff }: Row): string =>
+  recursCopy.oneOffNamed(
+    oneOff?.note ?? transaction.counterparty_name ?? transaction.description,
+    euros(-transaction.amount),
+  );
+
 // A cost's amount and why it is that, in sentences, for its panel; what it counts nothing for,
 // when it does not count.
 export const whyWords = (line: CostLine): string => {
@@ -91,7 +99,7 @@ export const whyWords = (line: CostLine): string => {
     ? recursCopy.categoryFallbackWhy
     : recursCopy.categoryAverageWhy(
         [...line.years.basisYears].sort((a, b) => a - b),
-        line.years.leftOutOneOffs,
+        line.years.leftOutOneOffs.map(oneOffWords),
       );
   return `${head} ${why}`;
 };

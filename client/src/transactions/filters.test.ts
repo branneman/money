@@ -16,6 +16,7 @@ import {
   yearRange,
   yearsOf,
 } from "./filters.ts";
+import { tableCopy } from "../copy.ts";
 import { EMPTY_FILTERS } from "./query.ts";
 import type { Row } from "./query.ts";
 
@@ -252,4 +253,21 @@ test("the savings filter is on when set, and cleared in one tap", () => {
 
 test("clearing the savings chip leaves the address as it is", () => {
   assert.equal(placeAfterClear("savings", { screen: "transactions", rule: null }), null);
+});
+
+test("the What recurs filter is on when set, reads as its chip and clears in one tap", () => {
+  const whole = { ...EMPTY_FILTERS, recurs: { cost: "rc-abcdefgh" } };
+  assert.deepEqual(activeFilters(whole, []), ["recurs"]);
+  assert.equal(withoutFilter(whole, "recurs", []).recurs, null);
+  assert.equal(tableCopy.chipRecurs("Roadside", null), "What recurs: Roadside");
+  assert.equal(tableCopy.chipRecurs("Home", 2024), "What recurs: Home, 2024");
+});
+
+test("clearing the What recurs chip a link brought clears it from the address too", () => {
+  const bare = { screen: "transactions", rule: null } as const;
+  assert.deepEqual(
+    placeAfterClear("recurs", { screen: "transactions", rule: null, recurs: { cost: "rc-a" } }),
+    bare,
+  );
+  assert.equal(placeAfterClear("recurs", bare), null);
 });

@@ -216,6 +216,8 @@ export const tableCopy = {
   list: ", ",
   chipRule: (title: string) => `Rule: ${title}`,
   chipTrip: (name: string) => `Trip: ${name}`,
+  chipRecurs: (name: string, year: number | null) =>
+    year === null ? `What recurs: ${name}` : `What recurs: ${name}, ${year}`,
   chipSavings: "Moved to savings",
   chipIntoSavings: "Into savings",
   chipOutOfSavings: "Out of savings",
@@ -1103,13 +1105,23 @@ export const recursCopy = {
   paymentsGone: "Payments no longer in your history",
   // A cost, in its panel or sheet.
   place: "What recurs",
+  // A cost of the list the address names that is no longer there, in a chip.
+  untitled: "A cost",
   placeSeries: "Series",
   placeCategory: "Category",
   placeHand: "A cost of our own",
   perYearAndMonth: (year: string, month: string) => `${year} a year, so ${month} a month.`,
   noAmount: "It counts nothing for now.",
-  categoryAverageWhy: (years: readonly number[], leftOut: number) =>
-    `The average of ${andList(years.map(String))}${leftOut === 0 ? "" : `, leaving out ${formatCount(leftOut)} ${leftOut === 1 ? "one-off" : "one-offs"}`}.`,
+  // `oneOffs` each as oneOffNamed has it: up to two are named, more are counted.
+  categoryAverageWhy: (years: readonly number[], oneOffs: readonly string[]) =>
+    `The average of ${andList(years.map(String))}${
+      oneOffs.length === 0
+        ? ""
+        : oneOffs.length <= 2
+          ? `, leaving out ${andList(oneOffs)}`
+          : `, leaving out ${formatCount(oneOffs.length)} one-offs`
+    }.`,
+  oneOffNamed: (name: string, amount: string) => `${name} (one-off, ${amount})`,
   categoryFallbackWhy: "The last 12 months, as no complete year is held yet.",
   last12Why: "The last 12 months.",
   latestWhy: (amount: string, rhythm: string) => `The latest payment, ${amount}, paid ${rhythm}.`,
@@ -1121,6 +1133,11 @@ export const recursCopy = {
   paymentsCol: "Payments",
   soFar: (year: number) => `${year} so far`,
   paymentsTitle: "Payments",
+  // The link from a cost to its payments in Transactions, and from a year of a category.
+  showPayments: (n: number) =>
+    n === 1 ? "Show it in Transactions" : `Show all ${formatCount(n)} in Transactions`,
+  showKey: "Show",
+  showYear: (year: number) => `Show ${year} in Transactions`,
   change: (now: string, since: string, before: string) => `${now} since ${since}, was ${before}`,
   basedOn: "Based on",
   basisLatest: (n: number) => `The latest payment, ${formatCount(n)} a year`,

@@ -137,6 +137,13 @@ export function WhatRecurs(props: ScreenProps) {
       (await putCost(costOnOwn(line.cost, form, line.series), recursCopy.savedCost)) === "saved",
     onRename: async (_line, name) =>
       (await putCost(costRenamed(line.cost, name, line.series), recursCopy.savedCost)) === "saved",
+    onShowPayments: (_line, year) => {
+      props.navigate({
+        screen: "transactions",
+        rule: null,
+        recurs: year === undefined ? { cost: line.cost.id } : { cost: line.cost.id, year },
+      });
+    },
     onRemove: () => {
       void send((change) => ({ ...change, remove: [line.cost.id] }), recursCopy.removedCost).then(
         (outcome) => {

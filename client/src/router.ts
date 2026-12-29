@@ -4,11 +4,15 @@
 import { TABS } from "./data/bands.ts";
 import type { Tab } from "./data/bands.ts";
 
+export type RecursPlace = { cost: string; year?: number };
+
 export type Place =
   // tab null: the rule's own tab, or Common.
   | { screen: "rules"; tab: Tab | null; rule: string | null }
   // rule: the rule the rows are filtered on; trip: the trip they are, when no rule is named.
-  | { screen: "transactions"; rule: string | null; trip?: string }
+  // recurs: the cost of What recurs they are the payments of, and one year of it, when no rule
+  // or trip is named.
+  | { screen: "transactions"; rule: string | null; trip?: string; recurs?: RecursPlace }
   // trip: the trip read, by id.
   | { screen: "trips"; trip?: string }
   // cost: the cost read, by id.
@@ -78,7 +82,13 @@ export const placeOf = (pathname: string, search: string, hash: string): Place =
       const rule = params.get("rule");
       const trip = params.get("trip");
       if (rule !== null && rule !== "") return { screen, rule };
-      return trip === null || trip === "" ? { screen, rule: null } : { screen, rule: null, trip };
+      if (trip !== null && trip !== "") return { screen, rule: null, trip };
+      const cost = params.get("recurs");
+      if (cost === null || cost === "") return { screen, rule: null };
+      const year = params.get("year");
+      return year !== null && /^\d{4}$/.test(year)
+        ? { screen, rule: null, recurs: { cost, year: Number(year) } }
+        : { screen, rule: null, recurs: { cost } };
     }
     case "trips": {
       const trip = idOf(tab);
@@ -106,9 +116,11 @@ export const urlOf = (place: Place): string => {
       return `/rules/${place.tab ?? "common"}/${encodeURIComponent(place.rule)}`;
     case "transactions":
       if (place.rule !== null) return `/transactions?rule=${encodeURIComponent(place.rule)}`;
-      return place.trip === undefined
-        ? "/transactions"
-        : `/transactions?trip=${encodeURIComponent(place.trip)}`;
+      if (place.trip !== undefined) return `/transactions?trip=${encodeURIComponent(place.trip)}`;
+      if (place.recurs === undefined) return "/transactions";
+      return place.recurs.year === undefined
+        ? `/transactions?recurs=${encodeURIComponent(place.recurs.cost)}`
+        : `/transactions?recurs=${encodeURIComponent(place.recurs.cost)}&year=${place.recurs.year}`;
     case "trips":
       return place.trip === undefined ? "/trips" : `/trips/${encodeURIComponent(place.trip)}`;
     case "what-recurs":

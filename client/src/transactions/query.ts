@@ -34,6 +34,10 @@ export type Filters = {
   // The transfers moved to savings, into them, out of them or either. It arrives by a link
   // from Totals, as the rule does.
   savings: "into" | "out" | "both" | null;
+  // The cost of What recurs the rows are the payments of, by its id, and one year of it when a
+  // year is named. It arrives by a link from the cost's panel; which rows are its payments is
+  // worked out by recurs/payments.ts and the screen applies it, as the table cannot know.
+  recurs: { cost: string; year?: number } | null;
   amountMin: number | null;
   amountMax: number | null;
   // The one-offs: only the marked rows, all but them, or null for either.
@@ -51,6 +55,7 @@ export const EMPTY_FILTERS: Filters = {
   rule: null,
   trip: null,
   savings: null,
+  recurs: null,
   amountMin: null,
   amountMax: null,
   oneOffs: null,

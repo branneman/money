@@ -24,6 +24,7 @@ export type FilterKey =
   | "rule"
   | "trip"
   | "savings"
+  | "recurs"
   | "accounts"
   | "categories"
   | "how"
@@ -47,6 +48,7 @@ export const activeFilters = (filters: Filters, opening: readonly string[]): Fil
   if (filters.rule !== null) on.push("rule");
   if (filters.trip !== null) on.push("trip");
   if (filters.savings !== null) on.push("savings");
+  if (filters.recurs !== null) on.push("recurs");
   if (!sameAccounts(filters.accounts, opening)) on.push("accounts");
   if (filters.categories.length > 0) on.push("categories");
   if (filters.how.length > 0) on.push("how");
@@ -70,6 +72,8 @@ export const withoutFilter = (
       return { ...filters, trip: null };
     case "savings":
       return { ...filters, savings: null };
+    case "recurs":
+      return { ...filters, recurs: null };
     case "accounts":
       return { ...filters, accounts: [...opening] };
     case "categories":
@@ -188,5 +192,6 @@ export const placeAfterClear = (key: FilterKey, place: Place): Place | null => {
   if (place.screen !== "transactions") return null;
   if (key === "rule" && place.rule !== null) return { screen: "transactions", rule: null };
   if (key === "trip" && place.trip !== undefined) return { screen: "transactions", rule: null };
+  if (key === "recurs" && place.recurs !== undefined) return { screen: "transactions", rule: null };
   return null;
 };

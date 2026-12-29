@@ -5,7 +5,13 @@
 // send back to the rules, mark as one-off or unmark, add to a trip or take out of one, or to
 // make a trip of the filtered dates from; and a sheet for one transaction. A change of the search, a filter, the sort or the
 // grouping starts the drawing again from the top and clears the selection.
-import { EMPTY_TRIPS, UNCATEGORISED, defaultAccountOf, identityOf } from "@money/shared";
+import {
+  EMPTY_RECURRING,
+  EMPTY_TRIPS,
+  UNCATEGORISED,
+  defaultAccountOf,
+  identityOf,
+} from "@money/shared";
 import type { Category, Rule } from "@money/shared";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
@@ -27,6 +33,8 @@ import { useTripEdit } from "../trips/TripEditor.tsx";
 import { useBackCloses } from "../ui/backCloses.ts";
 import controls from "../ui/controls.module.css";
 import { textWidth, useFaces } from "../ui/text-width.ts";
+import { recurList } from "../recurs/list.ts";
+import { recursRows, withinRecurs } from "../recurs/payments.ts";
 import { arrivalOf, tripArrivalOf } from "./arrival.ts";
 import { samplesOf, widthsOf } from "./columns.ts";
 import { FilterBar } from "./FilterBar.tsx";
@@ -52,7 +60,9 @@ import {
   freshView,
   keptView,
   ruleKept,
+  recursKept,
   tripKept,
+  viewForRecurs,
   viewForRule,
   viewForTrip,
   viewKey,
@@ -87,6 +97,10 @@ const NO_RULES: readonly Rule[] = [];
 // trips, to say where an arriving trip is.
 const lensRulesOf = (store: Store) =>
   store.data.lenses.map((l) => ({ key: l.key, rules: store.data.rules[l.key]?.rules ?? NO_RULES }));
+// What the address names of a cost, as one key.
+const recursKeyOf = (recurs: { cost: string; year?: number } | undefined): string | null =>
+  recurs === undefined ? null : `${recurs.cost}/${recurs.year ?? ""}`;
+
 const lensTripsOf = (store: Store) =>
   store.data.lenses.map((l) => ({
     key: l.key,
@@ -104,6 +118,7 @@ export function Transactions(props: ScreenProps) {
     replace,
     showLens,
     place,
+    now,
     headingRef,
     memory,
   } = props;
@@ -111,6 +126,8 @@ export function Transactions(props: ScreenProps) {
   const ruleIds = useMemo(() => lensRules.map((r) => r.id), [lensRules]);
   const trips = (store.data.trips[lens.key] ?? EMPTY_TRIPS).trips;
   const tripIds = useMemo(() => trips.map((t) => t.id), [trips]);
+  const recurringDoc = store.data.recurring[lens.key] ?? EMPTY_RECURRING;
+  const costIds = useMemo(() => recurringDoc.costs.map((c) => c.id), [recurringDoc]);
   // Read once, as the screen opens: a visit, and a change of lens, opens on the view kept
   // for the lens, or afresh. A rule or a trip the address names, and the lens has, replaces it
   // with that rule's or trip's transactions; a remembered rule or trip the lens no longer has
@@ -130,16 +147,28 @@ export function Transactions(props: ScreenProps) {
       tripArrivalOf(place.trip, lens.key, lensTripsOf(store)).kind === "here"
         ? place.trip
         : null;
+    const arrivingRecurs =
+      place.screen === "transactions" &&
+      place.recurs !== undefined &&
+      costIds.includes(place.recurs.cost)
+        ? place.recurs
+        : null;
     return {
       opening,
       arriving,
       arrivingTrip,
+      arrivingRecurs,
       view:
         arriving !== null
           ? viewForRule(arriving)
           : arrivingTrip !== null
             ? viewForTrip(arrivingTrip)
-            : tripKept(ruleKept(kept ?? freshView(opening), ruleIds), tripIds),
+            : arrivingRecurs !== null
+              ? viewForRecurs(arrivingRecurs)
+              : recursKept(
+                  tripKept(ruleKept(kept ?? freshView(opening), ruleIds), tripIds),
+                  costIds,
+                ),
     };
   });
   const { opening } = start;
@@ -208,6 +237,34 @@ export function Transactions(props: ScreenProps) {
     setGroupBy(arrived.groupBy);
     // The place is read when it changes, not followed as the store does.
   }, [place.screen === "transactions" ? place.trip : null]);
+  // The same for a cost of What recurs the address names, by its id and year: one the lens has
+  // is shown, any other is dropped.
+  const recursKey = place.screen === "transactions" ? recursKeyOf(place.recurs) : null;
+  const handledRecurs = useRef<string | null>(recursKeyOf(start.arrivingRecurs ?? undefined));
+  useEffect(() => {
+    const recurs = place.screen === "transactions" ? place.recurs : undefined;
+    if (recurs === undefined) {
+      handledRecurs.current = null;
+      return;
+    }
+    if (handledRecurs.current === recursKey) return;
+    if (!costIds.includes(recurs.cost)) {
+      replace({ screen: "transactions", rule: null });
+      return;
+    }
+    handledRecurs.current = recursKey;
+    const arrived = viewForRecurs(recurs);
+    setFilters(arrived.filters);
+    setAmountText(arrived.amountText);
+    setSortKey(arrived.sort);
+    setGroupBy(arrived.groupBy);
+    // The place is read when it changes, not followed as the store does.
+  }, [recursKey]);
+  // A cost the other person removed while it is the filter goes quietly.
+  useEffect(() => {
+    if (filters.recurs !== null && !costIds.includes(filters.recurs.cost))
+      setFilters((current) => ({ ...current, recurs: null }));
+  }, [filters.recurs, costIds]);
   // A trip the other person deleted while it is the filter goes quietly.
   useEffect(() => {
     if (filters.trip !== null && !tripIds.includes(filters.trip))
@@ -221,6 +278,7 @@ export function Transactions(props: ScreenProps) {
   const ruleOnShow = lensRules.find((r) => r.id === filters.rule);
   // The built-in rule's title, when it is the rule shown.
   const builtInOnShow = filters.rule === null ? null : builtInTitleOf(filters.rule);
+  const recursOnShow = recurringDoc.costs.find((c) => c.id === filters.recurs?.cost);
   const tripOnShow = trips.find((t) => t.id === filters.trip);
   const tripNameOf = useCallback(
     (id: string): string => {
@@ -275,9 +333,22 @@ export function Transactions(props: ScreenProps) {
   const rows = useMemo(() => rowsOf(store, lens), [store, lens]);
   // Every account of the household, for naming a payment between them and the rule's words.
   const household = useMemo(() => householdOf(store.data), [store.data]);
+  // The rows of the cost of What recurs the view is on: those its figure is made of, which the
+  // table's own filters then narrow. Worked out only when there is one.
+  const recursScope = useMemo(() => {
+    if (filters.recurs === null) return null;
+    const list = recurList({
+      rows,
+      categories: store.data.categories.categories,
+      doc: recurringDoc,
+      now,
+    });
+    return recursRows([...list.saved, ...list.notSaved], filters.recurs);
+  }, [rows, filters.recurs, recurringDoc, store.data.categories.categories, now]);
+  const scoped = useMemo(() => withinRecurs(rows, recursScope), [rows, recursScope]);
   const result = useMemo(
-    () => query(rows, effective, SORTS[sortKey], household),
-    [rows, effective, sortKey, household],
+    () => query(scoped, effective, SORTS[sortKey], household),
+    [scoped, effective, sortKey, household],
   );
   const groups = useMemo(() => groupRows(result, grouping), [result, grouping]);
   // The columns that never cut their words short, as wide as the widest in the whole result.
@@ -508,6 +579,7 @@ export function Transactions(props: ScreenProps) {
           builtInOnShow ?? (ruleOnShow === undefined ? null : titleOf(ruleOnShow, categories))
         }
         tripName={tripOnShow?.name ?? null}
+        recursName={recursOnShow?.name ?? null}
         onFilters={(next) => setFilters({ ...next, amountMin: null, amountMax: null })}
         onAmountText={setAmountText}
         onClear={(key) => {

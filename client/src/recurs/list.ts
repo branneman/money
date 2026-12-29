@@ -3,7 +3,7 @@
 import { answeredCategories, transactionKey } from "@money/shared";
 import type { Category, Dismissal, RecurringCost, RecurringDocument, Rhythm } from "@money/shared";
 import type { Row } from "../transactions/query.ts";
-import { categoryYears, lastTwelve } from "./amounts.ts";
+import { categoryLastTwelve, categoryYears, lastTwelve } from "./amounts.ts";
 import type { CategoryYears } from "./amounts.ts";
 import { findSeries, perYear } from "./series.ts";
 import type { Series } from "./series.ts";
@@ -16,6 +16,9 @@ export type CostLine = {
   cost: RecurringCost;
   series: Series | null;
   years: CategoryYears | null;
+  // The rows the cost's figure is made of, which Transactions shows: a series' payments, a
+  // category's counted rows in the years or months its basis reads; none for a cost by hand.
+  shown: Row[];
   state: "counts" | "not-found" | "ended";
   // Cents a year and unrounded cents a month; null when the cost counts nothing.
   year: number | null;
@@ -108,22 +111,20 @@ export const recurList = (input: {
   );
   const yearsOf = (id: string): CategoryYears =>
     categoryYears({ rows, categories, category: id, leaveOut, now });
-  const rowsOf = (id: string): Row[] =>
-    rows.filter((r) => !r.categorised.own && r.categorised.category === id);
-
   const lineOf = (cost: RecurringCost): CostLine => {
-    const none = { year: null, month: null };
+    const none = { year: null, month: null, shown: [] };
     const own = cost.own;
     const ownYear = own === undefined ? null : own.amount * perYear(own.rhythm);
     const counted = (
       year: number,
-      rest: Pick<CostLine, "series" | "years" | "next">,
+      rest: Pick<CostLine, "series" | "years" | "next" | "shown">,
     ): CostLine => ({ cost, ...rest, state: "counts", year, month: year / 12 });
     if ("hand" in cost.of) {
       if (ownYear === null) throw new Error("a cost by hand has no amount of its own");
       return counted(ownYear, {
         series: null,
         years: null,
+        shown: [],
         next: own?.from === undefined ? null : { month: own.from },
       });
     }
@@ -131,8 +132,17 @@ export const recurList = (input: {
       const series = seriesOf.get(cost.id) ?? null;
       if (series === null)
         return { cost, series, years: null, state: "not-found", next: null, ...none };
+      const shown = series.payments;
       if (series.ended && cost.basis !== "own")
-        return { cost, series, years: null, state: "ended", next: { month: series.next }, ...none };
+        return {
+          cost,
+          series,
+          years: null,
+          state: "ended",
+          next: { month: series.next },
+          ...none,
+          shown,
+        };
       const year =
         cost.basis === "latest"
           ? -series.latest.transaction.amount * perYear(series.rhythm)
@@ -142,6 +152,7 @@ export const recurList = (input: {
       if (year === null) throw new Error("a cost on its own amount has none");
       return counted(year, {
         series,
+        shown,
         years: null,
         next: { month: own?.from ?? series.next },
       });
@@ -150,15 +161,11 @@ export const recurList = (input: {
     if (category === null)
       return { cost, series: null, years: null, state: "not-found", next: null, ...none };
     const years = yearsOf(category.id);
-    const year =
-      cost.basis === "average"
-        ? years.average
-        : cost.basis === "last-12"
-          ? lastTwelve(
-              rowsOf(category.id).filter((r) => !leaveOut.has(transactionKey(r.transaction))),
-              now,
-            )
-          : ownYear;
+    const lastYear =
+      cost.basis === "last-12"
+        ? categoryLastTwelve({ rows, categories, category: category.id, leaveOut, now })
+        : null;
+    const year = cost.basis === "average" ? years.average : (lastYear?.cents ?? ownYear);
     if (year === null) throw new Error("a cost on its own amount has none");
     const next =
       own?.from !== undefined
@@ -166,7 +173,7 @@ export const recurList = (input: {
         : years.months.length > 0
           ? { months: years.months }
           : ("through-the-year" as const);
-    return counted(year, { series: null, years, next });
+    return counted(year, { series: null, years, shown: lastYear?.rows ?? years.kept, next });
   };
 
   const lines = doc.costs.map(lineOf);

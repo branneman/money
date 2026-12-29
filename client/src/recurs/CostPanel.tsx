@@ -61,6 +61,8 @@ export type CostActions = {
   onOwn: (line: CostLine, form: OwnForm) => Promise<boolean>;
   onRename: (line: CostLine, name: string) => Promise<boolean>;
   onRemove: (line: CostLine) => void;
+  // Opens Transactions on the cost's payments, or on one year of a category.
+  onShowPayments: (line: CostLine, year?: number) => void;
 };
 
 const initialOwn = (line: CostLine): OwnForm => {
@@ -277,6 +279,7 @@ function CostBody({ line, now, actions }: { line: CostLine; now: Date; actions: 
               <th>{recursCopy.yearCol}</th>
               <th className={styles.number}>{recursCopy.costCol}</th>
               <th className={styles.number}>{recursCopy.paymentsCol}</th>
+              <td />
             </tr>
           </thead>
           <tbody>
@@ -289,6 +292,18 @@ function CostBody({ line, now, actions }: { line: CostLine; now: Date; actions: 
                   </th>
                   <td className={styles.number}>{euros(year.cents)}</td>
                   <td className={styles.number}>{year.count}</td>
+                  <td>
+                    {year.count === 0 ? null : (
+                      <button
+                        type="button"
+                        className={controls.button}
+                        aria-label={recursCopy.showYear(year.year)}
+                        onClick={() => actions.onShowPayments(line, year.year)}
+                      >
+                        {recursCopy.showKey}
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))}
           </tbody>
@@ -300,6 +315,17 @@ function CostBody({ line, now, actions }: { line: CostLine; now: Date; actions: 
       {series === null ? null : (
         <div className={styles.part}>
           <h3 className={styles.subheading}>{recursCopy.paymentsTitle}</h3>
+          {series.payments.length === 0 ? null : (
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={controls.button}
+                onClick={() => actions.onShowPayments(line)}
+              >
+                {recursCopy.showPayments(series.payments.length)}
+              </button>
+            </div>
+          )}
           {change === null ? null : (
             <p className={styles.line}>
               {recursCopy.change(

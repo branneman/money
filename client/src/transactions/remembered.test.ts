@@ -5,8 +5,10 @@ import { OWN_RULE_ID } from "../rules/built-in.ts";
 import {
   freshView,
   keptView,
+  recursKept,
   ruleKept,
   tripKept,
+  viewForRecurs,
   viewForRule,
   viewForTrip,
   viewKey,
@@ -28,6 +30,7 @@ const view: View = {
     rule: null,
     trip: null,
     savings: null,
+    recurs: null,
     amountMin: null,
     amountMax: null,
     oneOffs: null,
@@ -175,4 +178,30 @@ test("a kept view keeps its savings filter, and one that is not a direction is n
   const kept = stored(keptView(view, [])) as Record<string, unknown>;
   const filters = kept.filters as Record<string, unknown>;
   assert.equal(viewOf({ ...kept, filters: { ...filters, savings: "up" } }, lensAccounts, []), null);
+});
+
+test("arriving with a cost of What recurs replaces the view with that cost's, whole or a year", () => {
+  const arrived = viewForRecurs({ cost: "rc-abcdefgh", year: 2024 });
+  assert.deepEqual(arrived.filters, {
+    ...EMPTY_FILTERS,
+    recurs: { cost: "rc-abcdefgh", year: 2024 },
+  });
+  assert.deepEqual(arrived.filters.accounts, []);
+  assert.deepEqual(viewForRecurs({ cost: "rc-a" }).filters.recurs, { cost: "rc-a" });
+});
+
+test("a kept view keeps its What recurs filter, and one that is malformed is not read back", () => {
+  const on: View = { ...view, filters: { ...view.filters, recurs: { cost: "rc-a", year: 2024 } } };
+  assert.deepEqual(viewOf(stored(keptView(on, [])), lensAccounts, []), on);
+  const kept = stored(keptView(view, [])) as Record<string, unknown>;
+  const filters = kept.filters as Record<string, unknown>;
+  for (const recurs of [{ cost: 1 }, { cost: "rc-a", year: "2024" }, "rc-a"])
+    assert.equal(viewOf({ ...kept, filters: { ...filters, recurs } }, lensAccounts, []), null);
+});
+
+test("a What recurs filter whose cost is gone is dropped, the rest of the view stays", () => {
+  const on: View = { ...view, filters: { ...view.filters, recurs: { cost: "rc-a" } } };
+  assert.equal(recursKept(on, ["rc-a"]), on);
+  assert.deepEqual(recursKept(on, ["rc-b"]), view);
+  assert.equal(recursKept(view, []), view);
 });

@@ -30,6 +30,13 @@ const seriesOf = (rhythm: Series["rhythm"], dates: string[], next: string): Seri
   };
 };
 
+const oneOffRow = (note: string | undefined, counterparty: string, amount: number) =>
+  ({
+    transaction: { counterparty_name: counterparty, description: "", amount },
+    categorised: {},
+    oneOff: { note },
+  }) as never;
+
 const found = (series: Series): Found => ({ kind: "series", series });
 
 test("a found series says its rhythm as the design does", () => {
@@ -46,6 +53,7 @@ test("a found series says its rhythm as the design does", () => {
 const line = (partial: Partial<CostLine> & { cost: CostLine["cost"] }): CostLine => ({
   series: null,
   years: null,
+  shown: [],
   state: "counts",
   year: 1,
   month: 1,
@@ -140,8 +148,9 @@ test("a cost says its amount and why", () => {
     years: [],
     basisYears: [2025, 2024, 2023],
     fallback: false,
-    leftOutOneOffs: 1,
+    leftOutOneOffs: [oneOffRow("New washing machine", "Shop", -89000)],
     leftOutSeries: 0,
+    kept: [],
     average: 150000,
     months: [],
   };
@@ -154,7 +163,19 @@ test("a cost says its amount and why", () => {
   } as never;
   assert.equal(
     whyWords(line({ cost, years, year: 150000, month: 12500 })),
-    "€1,500 a year, so €125 a month. The average of 2023, 2024 and 2025, leaving out 1 one-off.",
+    "€1,500 a year, so €125 a month. The average of 2023, 2024 and 2025, leaving out New washing machine (one-off, €890).",
+  );
+  const two = [...years.leftOutOneOffs, oneOffRow(undefined, "Boiler Co", -30000)];
+  assert.match(
+    whyWords(line({ cost, years: { ...years, leftOutOneOffs: two }, year: 150000, month: 12500 })),
+    /leaving out New washing machine \(one-off, €890\) and Boiler Co \(one-off, €300\)\.$/,
+  );
+  const three = [...two, oneOffRow("Roof", "Builder", -500000)];
+  assert.match(
+    whyWords(
+      line({ cost, years: { ...years, leftOutOneOffs: three }, year: 150000, month: 12500 }),
+    ),
+    /leaving out 3 one-offs\.$/,
   );
   assert.equal(
     whyWords(line({ cost, years: { ...years, fallback: true }, year: 150000, month: 12500 })),

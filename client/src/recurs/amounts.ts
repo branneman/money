@@ -3,6 +3,7 @@
 import type { Category } from "@money/shared";
 import type { Row } from "../transactions/query.ts";
 import { countedRows } from "../totals/counting.ts";
+import type { CountedRow } from "../totals/counting.ts";
 import { lastComplete, spanEnding, todayOf } from "../totals/months.ts";
 import type { Month } from "../totals/months.ts";
 
@@ -12,8 +13,12 @@ export type CategoryYears = {
   basisYears: number[];
   // True when no complete year is held and the last 12 complete months stand in.
   fallback: boolean;
-  leftOutOneOffs: number;
+  // The one-offs left out of the basis, by the rows they are on.
+  leftOutOneOffs: Row[];
   leftOutSeries: number;
+  // The rows the years and the average are made of, one-offs and listed series' payments left
+  // out: what each year's figure is the sum of, so Transactions can show the same rows.
+  kept: Row[];
   // Cents a year: the mean of the basis years, or the last 12 months on a fallback.
   average: number;
   // The "next" months, "01" to "12", that held at least a fifth of the spending; empty for a
@@ -55,6 +60,51 @@ const completeYears = (rows: readonly Row[], now: Date): number[] => {
 
 const FIFTH = 0.2;
 
+const identity = (row: Row): string =>
+  JSON.stringify([row.transaction.account, row.transaction.source, row.transaction.id]);
+
+// The rows of one category as Totals counts them over these months, one-offs left out, and
+// what the series on the list pay left out too. `oneOffs` are the one-offs among the rows that
+// were not left out as a series' payment.
+const countedIn = (input: {
+  rows: readonly Row[];
+  categories: readonly Category[];
+  category: string;
+  leaveOut: ReadonlySet<string>;
+  months: ReadonlySet<Month>;
+}): { kept: CountedRow[]; oneOffs: Row[]; leftOutSeries: number } => {
+  const { rows, categories, category, leaveOut, months } = input;
+  const own = rows.filter((r) => !r.categorised.own && r.categorised.category === category);
+  const { counted, oneOffs } = countedRows({
+    rows: own,
+    categories,
+    months,
+    leaveOutOneOffs: true,
+  });
+  const kept = counted.filter((c) => !leaveOut.has(identity(c.row)));
+  return {
+    kept,
+    oneOffs: oneOffs.map((c) => c.row).filter((r) => !leaveOut.has(identity(r))),
+    leftOutSeries: counted.length - kept.length,
+  };
+};
+
+const cents = (kept: readonly CountedRow[]): number =>
+  kept.reduce((sum, c) => sum - c.row.transaction.amount, 0);
+
+// The last 12 complete months of a category, as Totals counts it, with what the series on the
+// list pay and the one-offs left out: the cents and the rows they are the sum of.
+export const categoryLastTwelve = (input: {
+  rows: readonly Row[];
+  categories: readonly Category[];
+  category: string;
+  leaveOut: ReadonlySet<string>;
+  now: Date;
+}): { cents: number; rows: Row[] } => {
+  const { kept } = countedIn({ ...input, months: new Set(twelveMonths(input.now)) });
+  return { cents: cents(kept), rows: kept.map((c) => c.row) };
+};
+
 export const categoryYears = (input: {
   rows: readonly Row[];
   categories: readonly Category[];
@@ -62,7 +112,7 @@ export const categoryYears = (input: {
   leaveOut: ReadonlySet<string>;
   now: Date;
 }): CategoryYears => {
-  const { rows, categories, category, leaveOut, now } = input;
+  const { rows, now } = input;
   const basisYears = completeYears(rows, now);
   const fallback = basisYears.length === 0;
   const months: Month[] = fallback
@@ -70,25 +120,12 @@ export const categoryYears = (input: {
     : basisYears.flatMap((year) =>
         Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`),
       );
-  const own = rows.filter((r) => !r.categorised.own && r.categorised.category === category);
-  const { counted, oneOffs } = countedRows({
-    rows: own,
-    categories,
-    months: new Set(months),
-    leaveOutOneOffs: true,
-  });
-  const identity = (row: Row): string =>
-    JSON.stringify([row.transaction.account, row.transaction.source, row.transaction.id]);
-  const kept = counted.filter((c) => !leaveOut.has(identity(c.row)));
+  const { kept, oneOffs, leftOutSeries } = countedIn({ ...input, months: new Set(months) });
   const years = basisYears.map((year) => {
     const inYear = kept.filter((c) => c.month.startsWith(`${year}-`));
-    return {
-      year,
-      cents: inYear.reduce((sum, c) => sum - c.row.transaction.amount, 0),
-      count: inYear.length,
-    };
+    return { year, cents: cents(inYear), count: inYear.length };
   });
-  const total = kept.reduce((sum, c) => sum - c.row.transaction.amount, 0);
+  const total = cents(kept);
   const average = fallback ? total : Math.round(total / basisYears.length);
   const byMonthOfYear = new Map<string, number>();
   for (const c of kept) {
@@ -96,15 +133,16 @@ export const categoryYears = (input: {
     byMonthOfYear.set(number, (byMonthOfYear.get(number) ?? 0) - c.row.transaction.amount);
   }
   const heavy = [...byMonthOfYear]
-    .filter(([, cents]) => total > 0 && cents >= total * FIFTH)
+    .filter(([, spent]) => total > 0 && spent >= total * FIFTH)
     .map(([number]) => number)
     .sort();
   return {
     years,
     basisYears,
     fallback,
-    leftOutOneOffs: oneOffs.length,
-    leftOutSeries: counted.length - kept.length,
+    leftOutOneOffs: oneOffs,
+    leftOutSeries,
+    kept: kept.map((c) => c.row),
     average,
     months: heavy,
   };
