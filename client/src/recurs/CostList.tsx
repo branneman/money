@@ -113,10 +113,10 @@ export function ListTable({
             <th scope="col">{recursCopy.costHead}</th>
             <th scope="col">{recursCopy.basedOnHead}</th>
             <th scope="col">{recursCopy.nextHead}</th>
-            <th scope="col" className={styles.number}>
+            <th scope="col" className={styles.numberHead}>
               {recursCopy.yearCostHead}
             </th>
-            <th scope="col" className={styles.number}>
+            <th scope="col" className={styles.numberHead}>
               {recursCopy.monthHead}
             </th>
             <th scope="col">{recursCopy.tickHead}</th>
