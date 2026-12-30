@@ -1,4 +1,4 @@
-// The menu of the nine screens, and what is the person's own: their name, the theme and
+// The menu of the ten screens, and what is the person's own: their name, the theme and
 // logout. The screens are links, so each has its own address and opens in a new tab when
 // asked to; a plain click is the app's own. On a narrow bar both wait behind a disclosure
 // button, the screens first, then a rule, then the person's own, with the rest of the app
@@ -8,7 +8,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 
-import { inboxCopy, labels, recursCopy, rulesCopy } from "../copy.ts";
+import { inboxCopy, labels, potsCopy, recursCopy, rulesCopy } from "../copy.ts";
 import { formatCount } from "../format.ts";
 import { placeOfScreen, urlOf } from "../router.ts";
 import type { Place, Screen } from "../router.ts";
@@ -26,6 +26,7 @@ const SCREENS: readonly { screen: Screen; label: string }[] = [
   { screen: "income", label: labels.income },
   { screen: "trips", label: labels.trips },
   { screen: "what-recurs", label: labels.whatRecurs },
+  { screen: "pots", label: labels.pots },
 ];
 
 const isPlainClick = (event: MouseEvent): boolean =>
@@ -36,6 +37,7 @@ export function Menu({
   inboxLeft,
   rulesOverlapping,
   recursFound,
+  potsWaiting,
   onNavigate,
   account,
   logout,
@@ -50,6 +52,9 @@ export function Menu({
   // How many costs are found in the history and not yet answered, shown after "What recurs"
   // with a signal dot; nothing when it is nought, or null while there is nothing to count.
   recursFound: number | null;
+  // How many movements out of savings wait on a pot, shown after "Pots" with a signal dot;
+  // nothing when it is nought, or null while there is nothing to count.
+  potsWaiting: number | null;
   // A new entry for the screen, as the app's navigate makes.
   onNavigate: (place: Place) => void;
   // The person's name, the theme control and logout.
@@ -160,6 +165,16 @@ export function Menu({
                       </span>
                       <span className="visually-hidden">
                         {recursCopy.menuFound(formatCount(recursFound))}
+                      </span>
+                    </>
+                  ) : null}
+                  {target === "pots" && potsWaiting !== null && potsWaiting > 0 ? (
+                    <>
+                      <span className={styles.count} aria-hidden="true">
+                        {formatCount(potsWaiting)}
+                      </span>
+                      <span className="visually-hidden">
+                        {potsCopy.menuWaiting(formatCount(potsWaiting))}
                       </span>
                     </>
                   ) : null}

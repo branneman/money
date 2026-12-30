@@ -101,7 +101,8 @@ const recurring = {
   ],
   dismissed: [],
 };
-const ticked = recurList({ rows, categories, doc: recurring, now: NOW }).saved;
+const listed0 = recurList({ rows, categories, doc: recurring, now: NOW });
+const ticked = listed0.saved;
 
 const m = (date: string, amount: number, id: string): SavingsMovement => ({
   date,
@@ -125,7 +126,16 @@ const doc: PotsDocument = {
   pots: [{ id: IRR, name: "Irregular costs", kind: "irregular" }],
 };
 const state = potsState({ doc, movements, savings, today: TODAY });
-const common = { state, doc, ticked, rows, categories, lensAccounts, savings };
+const common = {
+  state,
+  doc,
+  ticked,
+  leaveOut: listed0.leaveOut,
+  rows,
+  categories,
+  lensAccounts,
+  savings,
+};
 
 test("the ticked costs are found as What recurs lists them", () => {
   assert.deepEqual(
@@ -187,4 +197,48 @@ test("what the costs paid since the last transfer out, to today", () => {
   });
   const none = potsState({ doc: EMPTY_POTS, movements, savings, today: TODAY });
   assert.equal(paidSinceLastOut({ ...common, state: none, doc: EMPTY_POTS, today: TODAY }), null);
+});
+
+test("the payments of every series cost on the list are left out of a category, as What recurs leaves them", () => {
+  // A series of Home's that is on the list but not ticked: What recurs counts its payments
+  // under neither Home repairs nor the series, so the suggestion does not either.
+  const gutters = [2024, 2025, 2026].map((year) => row(`${year}-10-29`, -6000, "Gutters", "home"));
+  const withGutters = [...rows, ...gutters];
+  const listed = {
+    ...recurring,
+    costs: [
+      ...recurring.costs,
+      {
+        ...cost(
+          "rc-gutter",
+          "Gutters",
+          {
+            series: gutters.map(({ transaction: t }) => ({
+              account: t.account,
+              source: t.source,
+              id: t.id,
+            })),
+          },
+          false,
+        ),
+        basis: "latest" as const,
+      },
+    ],
+  };
+  const list = recurList({ rows: withGutters, categories, doc: listed, now: NOW });
+  assert.equal(
+    list.saved.find((l) => l.cost.id === "rc-gutter"),
+    undefined,
+  );
+  const found = suggestion({
+    ...common,
+    rows: withGutters,
+    ticked: list.saved,
+    leaveOut: list.leaveOut,
+    movement: out1,
+  });
+  assert.deepEqual(found?.parts, [
+    { name: "Home repairs", amount: 13000 },
+    { name: "Insurance", amount: 12000 },
+  ]);
 });

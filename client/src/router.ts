@@ -17,6 +17,8 @@ export type Place =
   | { screen: "trips"; trip?: string }
   // cost: the cost read, by id.
   | { screen: "what-recurs"; cost?: string }
+  // pot: the pot read, by id.
+  | { screen: "pots"; pot?: string }
   | { screen: "inbox" | "categories" | "totals" | "wall-chart" | "income" | "settings" };
 
 export type Screen = Place["screen"];
@@ -44,6 +46,8 @@ export const withoutRule = (place: Place): Place => {
       return { screen: "trips" };
     case "what-recurs":
       return { screen: "what-recurs" };
+    case "pots":
+      return { screen: "pots" };
     default:
       return place;
   }
@@ -98,6 +102,10 @@ export const placeOf = (pathname: string, search: string, hash: string): Place =
       const cost = idOf(tab);
       return cost === null || rule !== undefined ? { screen } : { screen, cost };
     }
+    case "pots": {
+      const pot = idOf(tab);
+      return pot === null || rule !== undefined ? { screen } : { screen, pot };
+    }
     case "categories":
     case "totals":
     case "wall-chart":
@@ -127,6 +135,8 @@ export const urlOf = (place: Place): string => {
       return place.cost === undefined
         ? "/what-recurs"
         : `/what-recurs/${encodeURIComponent(place.cost)}`;
+    case "pots":
+      return place.pot === undefined ? "/pots" : `/pots/${encodeURIComponent(place.pot)}`;
     default:
       return `/${place.screen}`;
   }

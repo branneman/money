@@ -64,6 +64,7 @@ export const labels = {
   income: "Income",
   trips: "Trips",
   whatRecurs: "What recurs",
+  pots: "Pots",
   settings: "Settings",
   screens: "Screens",
   menu: "Menu",
@@ -1197,4 +1198,86 @@ export const recursCopy = {
   addCategoryHint: "It is saved for on its average year, and can be changed after.",
   addNoCategories: "Every category is on the list or turned down already.",
   addDone: "Add",
+} as const;
+
+// Pots: what the savings hold, told apart in pots. Amounts, dates and months arrive formatted.
+export const potsCopy = {
+  menuWaiting: (n: string) => `, ${n} waiting on a pot`,
+  // A lens by its name, as the chart screens have it.
+  noSavings: (lens: string) => `${lens} has no savings account, so there are no pots.`,
+  lead: (balance: string) => `The savings hold ${balance}.`,
+  beforeStart:
+    "Pots start on the day you start them: what is in savings then is shared out over them, and what comes in after fills them.",
+  // Each open savings account, under the lead.
+  accountCounted: (account: string, balance: string) =>
+    `${account} holds ${balance}, counted from €0 at opening.`,
+  accountChecked: (account: string, balance: string, day: string) =>
+    `${account} holds ${balance}, with a check against the bank on ${day}.`,
+  unmatched: (n: number) =>
+    n === 1
+      ? "1 answer is about a transfer no longer in your history."
+      : `${formatCount(n)} answers are about transfers no longer in your history.`,
+  waiting: (amount: string, day: string) =>
+    `${amount} moved out of savings on ${day} is not from a pot yet.`,
+  moreWaiting: (n: number) => `${formatCount(n)} more waiting`,
+  // The table.
+  potsTitle: "The pots",
+  potHead: "Pot",
+  planHead: "Plan",
+  fillsHead: "Fills",
+  holdsHead: "Holds",
+  planIrregular: (n: number, year: string) =>
+    `${formatCount(n)} ${n === 1 ? "cost" : "costs"}, ${year} a year`,
+  nothingTicked: "Nothing is ticked in What recurs yet",
+  upTo: (amount: string) => `Up to ${amount}`,
+  fills: (place: string, month: string) => `${place} · ${month} a month`,
+  aMonth: (month: string) => `${month} a month`,
+  full: "Full",
+  notInPlan: "Not in the plan",
+  notInPot: "Not in a pot",
+  theRest: "The rest",
+  lessWaiting: (amount: string) => `Less the ${amount} waiting on a pot`,
+  savings: "Savings",
+  // The month just ended.
+  monthShort: (month: string, came: string, short: string, got: readonly string[]) =>
+    `In ${month} ${came} came in: ${short} short of the plan, so ${andList(got)}.`,
+  monthGot: (pot: string, amount: string, asked: string) => `${pot} got ${amount} of its ${asked}`,
+  monthGotNothing: (pot: string, asked: string) => `${pot} got nothing of its ${asked}`,
+  monthNothingShort: (month: string, short: string) =>
+    `In ${month} nothing came in: ${short} short of the plan.`,
+  monthNothing: (month: string) => `In ${month} nothing came in.`,
+  monthRest: (month: string, came: string, took: string, rest: string) =>
+    `In ${month} ${came} came in: the pots took ${took}, and ${rest} is not in a pot.`,
+  monthAll: (month: string, came: string) =>
+    `In ${month} ${came} came in, and the pots took it all.`,
+  monthNone: (month: string, came: string) =>
+    `In ${month} ${came} came in, and none of it went to a pot.`,
+  recursNote: (recurs: string, pot: string, takes: string) =>
+    `What recurs now sets aside ${recurs} a month; ${pot} takes ${takes}.`,
+  // Moved between pots.
+  movesTitle: "Moved between pots",
+  dateHead: "Date",
+  fromHead: "From",
+  toHead: "To",
+  noteHead: "Note",
+  amountHead: "Amount",
+  // A pot, in its panel or sheet.
+  place: "Pots",
+  holds: (amount: string) => `Holds ${amount}.`,
+  madeUpOf: "Made up of",
+  costHead: "Cost",
+  yearHead: "A year",
+  monthHead: "A month",
+  together: "Together",
+  paidSince: (amount: string) =>
+    `${amount} of its costs were paid from the current account since the last money out of this pot. That money is still in savings.`,
+  inAndOut: "In and out",
+  eventStart: "Held at the start",
+  eventFill: (month: string) => `Filled for ${month}`,
+  eventMoveIn: (from: string) => `Moved from ${from}`,
+  eventMoveOut: (to: string) => `Moved to ${to}`,
+  withNote: (what: string, note: string) => `${what}: ${note}`,
+  eventDraw: "Taken out of savings",
+  eventClosed: "Closed, what it held to Not in a pot",
+  showDraw: (day: string) => `Show the transfer of ${day} in Transactions`,
 } as const;

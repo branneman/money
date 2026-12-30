@@ -1,0 +1,173 @@
+// What the Pots screen says, as words: the lead and its accounts, what waits on a pot, each
+// pot's plan and fill, Not in a pot, the month just ended, the note when What recurs has
+// changed, and each move and each thing that went in or out of a pot. Pure; today is passed in.
+import type { PotMove, SavingsMovement } from "@money/shared";
+
+import { chartCopy, potsCopy } from "../copy.ts";
+import { formatDayLong, formatMonthName, formatOrdinal } from "../format.ts";
+import type { RecurList } from "../recurs/list.ts";
+import { euros } from "../recurs/words.ts";
+import { lastComplete } from "../totals/months.ts";
+import type { PotEvent, PotLine, PotsState } from "./holds.ts";
+
+// A pot's name by its id, and Not in a pot for none.
+export type PotNames = ReadonlyMap<string, string>;
+
+const yearOf = (today: string): number => Number(today.slice(0, 4));
+
+const dayOf = (date: string, today: string): string => formatDayLong(date, yearOf(today));
+
+const nameOf = (names: PotNames, pot: string | null): string => {
+  if (pot === null) return potsCopy.notInPot;
+  const name = names.get(pot);
+  if (name === undefined) throw new Error("a pot named is not among the pots");
+  return name;
+};
+
+// Whole euros with a sign either way: +€510, −€1,000.
+const signed = (cents: number): string => (cents > 0 ? `+${euros(cents)}` : euros(cents));
+
+const sum = (amounts: readonly number[]): number => amounts.reduce((a, b) => a + b, 0);
+
+export const noSavingsLine = (members: readonly string[]): string =>
+  potsCopy.noSavings(chartCopy.lensName(members));
+
+export const leadLine = (balance: number): string => potsCopy.lead(euros(balance));
+
+export const beforeStartLine = (balance: number): string =>
+  `${leadLine(balance)} ${potsCopy.beforeStart}`;
+
+export const accountLine = (account: PotsState["accounts"][number], today: string): string =>
+  account.checked === null
+    ? potsCopy.accountCounted(account.account, euros(account.balance))
+    : potsCopy.accountChecked(
+        account.account,
+        euros(account.balance),
+        dayOf(account.checked, today),
+      );
+
+export const waitingLine = (movement: SavingsMovement, today: string): string =>
+  potsCopy.waiting(euros(-movement.amount), dayOf(movement.date, today));
+
+export const unmatchedLine = (state: PotsState): string | null =>
+  state.unmatched.length === 0 ? null : potsCopy.unmatched(state.unmatched.length);
+
+// Irregular costs: What recurs' ticked costs that count, and their year; a pot of its own: the
+// most it fills to, or nothing.
+export const planCell = (line: PotLine, list: RecurList): string => {
+  if (line.pot.kind === "own") return line.upTo === null ? "" : potsCopy.upTo(euros(line.upTo));
+  const counting = list.saved.filter((cost) => cost.state === "counts").length;
+  return counting === 0
+    ? potsCopy.nothingTicked
+    : potsCopy.planIrregular(counting, euros(list.savedYear));
+};
+
+export const fillsCell = (line: PotLine): string => {
+  if (line.position === null) return potsCopy.notInPlan;
+  if (line.full) return potsCopy.full;
+  return potsCopy.fills(formatOrdinal(line.position), euros(line.month));
+};
+
+export const restCell = (state: PotsState): { plan: string; waiting: string | null } => ({
+  plan: potsCopy.theRest,
+  waiting: state.waitingTotal === 0 ? null : potsCopy.lessWaiting(euros(state.waitingTotal)),
+});
+
+// What the current plan asks each month of every pot in it.
+export const savingsMonth = (state: PotsState): number =>
+  sum(state.lines.filter((line) => line.position !== null).map((line) => line.month));
+
+// The month just ended: the last complete one since the start; null when none has ended yet.
+export const monthLine = (state: PotsState, today: string, names: PotNames): string | null => {
+  const ended = lastComplete(today);
+  const fill = state.months.find((m) => m.month === ended);
+  if (fill === undefined) return null;
+  const month = formatMonthName(fill.month);
+  const took = sum(fill.given.map((g) => g.amount));
+  if (fill.cameIn < fill.asked) {
+    const short = euros(fill.asked - fill.cameIn);
+    if (fill.cameIn === 0) return potsCopy.monthNothingShort(month, short);
+    const got = fill.given
+      .filter((g) => g.amount < g.asked)
+      .map((g) =>
+        g.amount === 0
+          ? potsCopy.monthGotNothing(nameOf(names, g.pot), euros(g.asked))
+          : potsCopy.monthGot(nameOf(names, g.pot), euros(g.amount), euros(g.asked)),
+      );
+    return potsCopy.monthShort(month, euros(fill.cameIn), short, got);
+  }
+  if (fill.cameIn === 0) return potsCopy.monthNothing(month);
+  if (took === 0) return potsCopy.monthNone(month, euros(fill.cameIn));
+  if (fill.rest === 0) return potsCopy.monthAll(month, euros(fill.cameIn));
+  return potsCopy.monthRest(month, euros(fill.cameIn), euros(took), euros(fill.rest));
+};
+
+// When What recurs now sets aside a euro or more other than the Irregular costs pot's month in
+// the current plan; null otherwise, or with no Irregular costs pot open.
+export const recursNote = (state: PotsState, list: RecurList): string | null => {
+  const line = state.lines.find((l) => l.pot.kind === "irregular" && l.pot.closed === undefined);
+  if (line === undefined) return null;
+  if (Math.abs(list.savedMonth - line.month) < 100) return null;
+  return potsCopy.recursNote(euros(list.savedMonth), line.pot.name, euros(line.month));
+};
+
+export type MoveLine = {
+  date: string;
+  from: string;
+  to: string;
+  note: string | null;
+  amount: string;
+};
+
+export const moveLine = (move: PotMove, names: PotNames, today: string): MoveLine => ({
+  date: dayOf(move.date, today),
+  from: nameOf(names, move.from),
+  to: nameOf(names, move.to),
+  note: move.note ?? null,
+  amount: euros(move.amount),
+});
+
+const moveOf = (event: PotEvent): PotMove => {
+  if (event.move === undefined) throw new Error("a move's event has no move");
+  return event.move;
+};
+
+const noted = (what: string, move: PotMove): string =>
+  move.note === undefined ? what : potsCopy.withNote(what, move.note);
+
+const eventWhat = (event: PotEvent, names: PotNames): string => {
+  switch (event.kind) {
+    case "start":
+      return potsCopy.eventStart;
+    case "fill": {
+      if (event.month === undefined) throw new Error("a fill has no month");
+      return potsCopy.eventFill(formatMonthName(event.month));
+    }
+    case "move-in": {
+      const move = moveOf(event);
+      return noted(potsCopy.eventMoveIn(nameOf(names, move.from)), move);
+    }
+    case "move-out": {
+      const move = moveOf(event);
+      return noted(potsCopy.eventMoveOut(nameOf(names, move.to)), move);
+    }
+    case "draw":
+      return potsCopy.eventDraw;
+    case "closed":
+      return potsCopy.eventClosed;
+  }
+};
+
+export const eventLine = (
+  event: PotEvent,
+  names: PotNames,
+  today: string,
+): { date: string; what: string; amount: string } => ({
+  date: dayOf(event.date, today),
+  what: eventWhat(event, names),
+  amount: signed(event.amount),
+});
+
+// What the Irregular costs pot's costs paid since the last money out of savings, when anything.
+export const paidSinceLine = (paid: { since: string; total: number } | null): string | null =>
+  paid === null || paid.total <= 0 ? null : potsCopy.paidSince(euros(paid.total));

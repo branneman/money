@@ -50,7 +50,8 @@ export type MonthFill = {
 
 // `balance` is the open savings accounts' to today. `waiting` are the movements out with no
 // draw, oldest first, and `waitingTotal` what they took out, positive. `out` is every movement
-// out on or after the start, answered or waiting, oldest first.
+// out on or after the start, answered or waiting, oldest first. `unmatched` are the draws that
+// answer none of them: their transfer is no longer in the history, and they move no pot.
 export type PotsState = {
   balance: number;
   accounts: Array<{ account: string; balance: number; checked: string | null }>;
@@ -60,6 +61,7 @@ export type PotsState = {
   waitingTotal: number;
   months: MonthFill[];
   out: SavingsMovement[];
+  unmatched: Draw[];
 };
 
 export type PotsInput = {
@@ -146,6 +148,7 @@ export const potsState = (input: PotsInput): PotsState => {
       waitingTotal: 0,
       months: [],
       out: [],
+      unmatched: [],
     };
 
   const flows = flowsOf(input, start);
@@ -173,12 +176,14 @@ export const potsState = (input: PotsInput): PotsState => {
   }
   const drawOf = new Map(doc.draws.map((draw) => [transactionKey(draw.of), draw]));
   const waiting: SavingsMovement[] = [];
+  const answered = new Set<string>();
   for (const movement of out) {
     const draw = drawOf.get(transactionKey(movement.ref));
     if (draw === undefined) {
       waiting.push(movement);
       continue;
     }
+    answered.add(transactionKey(movement.ref));
     for (const share of draw.from)
       if (share.pot !== null)
         add(share.pot, { kind: "draw", date: movement.date, amount: -share.amount, draw });
@@ -258,6 +263,7 @@ export const potsState = (input: PotsInput): PotsState => {
     waitingTotal: -sum(waiting.map((movement) => movement.amount)),
     months,
     out,
+    unmatched: doc.draws.filter((draw) => !answered.has(transactionKey(draw.of))),
   };
 };
 

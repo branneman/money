@@ -476,3 +476,16 @@ test("pots that start mid-month are filled from the start's day", () => {
     { kind: "fill", date: "2026-10-02", amount: 60000 },
   ]);
 });
+
+test("a draw that answers no movement is held apart, and moves no pot", () => {
+  const gone = {
+    of: { account: "joint", source: "api" as const, id: "gone" },
+    from: [{ pot: IRR, amount: 9000 }],
+  };
+  const doc: PotsDocument = { ...split, draws: [...split.draws, gone] };
+  const state = run(doc, drawn);
+  assert.deepEqual(state.unmatched, [gone]);
+  assert.deepEqual(holds(state), holds(run(split, drawn)));
+  assert.deepEqual(run(split, drawn).unmatched, []);
+  assert.deepEqual(run({ ...EMPTY_POTS, draws: [gone] }, drawn).unmatched, []);
+});

@@ -1,6 +1,6 @@
 // The pot suggested for a transfer out of savings: Irregular costs, when the costs it is made of
 // were paid from the lens's other accounts since the transfer out before it. Pure.
-import { identityOf, resolveCategory, transactionKey } from "@money/shared";
+import { resolveCategory, transactionKey } from "@money/shared";
 import type { Category, Pot, PotsDocument, SavingsMovement } from "@money/shared";
 import type { CostLine } from "../recurs/list.ts";
 import { countedRows } from "../totals/counting.ts";
@@ -20,8 +20,10 @@ export type Suggestion = {
 export type PaidInput = {
   state: PotsState;
   doc: PotsDocument;
-  // The ticked costs of What recurs, its list's `saved`.
+  // The ticked costs of What recurs, its list's `saved`, and the payments its series costs are
+  // made of, its list's `leaveOut`, which no category's spending counts.
   ticked: readonly CostLine[];
+  leaveOut: ReadonlySet<string>;
   rows: readonly Row[];
   categories: readonly Category[];
   lensAccounts: readonly string[];
@@ -39,20 +41,15 @@ const spent = (rows: readonly Row[]): number =>
   rows.reduce((total, { transaction }) => total - transaction.amount, 0);
 
 // What each ticked cost paid in the span from the lens's accounts that are not savings: a series'
-// payments, and a category's spending as Totals counts it, one-offs included, less what a
-// ticked series already counted. Nonzero only.
+// payments, and a category's spending as Totals counts it, one-offs included, less the payments
+// of every series cost on the list, as What recurs leaves them out. Nonzero only.
 const paidBy = (input: PaidInput, span: Span): Suggestion["parts"] => {
-  const { ticked, rows, categories, lensAccounts, savings } = input;
+  const { ticked, leaveOut, rows, categories, lensAccounts, savings } = input;
   const others = new Set(lensAccounts.filter((account) => !savings.all.includes(account)));
   const counts = ({ transaction }: Row): boolean =>
     others.has(transaction.account) &&
     transaction.currency === "EUR" &&
     within(span, transaction.date);
-  const bySeries = new Set(
-    ticked.flatMap((line) =>
-      line.series === null ? [] : line.series.payments.map((r) => identityOf(r.transaction)),
-    ),
-  );
   return ticked
     .flatMap((line): Suggestion["parts"] => {
       const of = line.cost.of;
@@ -68,7 +65,7 @@ const paidBy = (input: PaidInput, span: Span): Suggestion["parts"] => {
           !row.categorised.own &&
           row.categorised.category === category &&
           counts(row) &&
-          !bySeries.has(identityOf(row.transaction)),
+          !leaveOut.has(transactionKey(row.transaction)),
       );
       const { counted } = countedRows({
         rows: own,

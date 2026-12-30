@@ -247,3 +247,15 @@ test("a cost of What recurs the rows are the payments of, whole or one year, is 
     trip: "t-b",
   });
 });
+
+test("pots has its own address, and a pot's id after it", () => {
+  assert.deepEqual(at("/pots"), { screen: "pots" });
+  assert.deepEqual(at("/pots/pt-abcdefgh"), { screen: "pots", pot: "pt-abcdefgh" });
+  assert.equal(urlOf({ screen: "pots" }), "/pots");
+  assert.equal(urlOf({ screen: "pots", pot: "pt-abcdefgh" }), "/pots/pt-abcdefgh");
+  assert.deepEqual(at(urlOf({ screen: "pots", pot: "pt-a/b" })), { screen: "pots", pot: "pt-a/b" });
+  assert.deepEqual(placeOfScreen("pots"), { screen: "pots" });
+  assert.deepEqual(at("/pots/%"), { screen: "pots" });
+  assert.deepEqual(at("/pots/pt-abcdefgh/more"), { screen: "pots" });
+  assert.deepEqual(withoutRule({ screen: "pots", pot: "pt-abcdefgh" }), { screen: "pots" });
+});

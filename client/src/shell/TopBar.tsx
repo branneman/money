@@ -22,6 +22,7 @@ export function TopBar({
   inboxLeft,
   rulesOverlapping,
   recursFound,
+  potsWaiting,
   onNavigate,
   onLogOut,
 }: {
@@ -34,6 +35,8 @@ export function TopBar({
   rulesOverlapping: number | null;
   // How many costs are found and not yet answered, or null while there is nothing to count.
   recursFound: number | null;
+  // How many movements out of savings wait on a pot, or null while there is nothing to count.
+  potsWaiting: number | null;
   onNavigate: (place: Place) => void;
   onLogOut: () => Promise<LogoutResult>;
 }) {
@@ -61,6 +64,7 @@ export function TopBar({
         inboxLeft={inboxLeft}
         rulesOverlapping={rulesOverlapping}
         recursFound={recursFound}
+        potsWaiting={potsWaiting}
         onNavigate={onNavigate}
         account={
           <>

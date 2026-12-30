@@ -7,6 +7,8 @@ import {
   formatDate,
   formatDateRange,
   formatDateTime,
+  formatDayLong,
+  formatOrdinal,
   formatTripDays,
   formatMonth,
   formatMonthLong,
@@ -107,4 +109,29 @@ test("a trip's days as pieces: the year once when both days share it", () => {
     last: "11 Oct 2025",
     single: true,
   });
+});
+
+test("a day with its month in full, the year only when it is another", () => {
+  assert.equal(formatDayLong("2026-12-01", 2026), "1 December");
+  assert.equal(formatDayLong("2026-09-30", 2026), "30 September");
+  assert.equal(formatDayLong("2025-12-12", 2026), "12 December 2025");
+  assert.throws(() => formatDayLong("2026-13-01", 2026));
+});
+
+test("a place in an order, in figures", () => {
+  assert.deepEqual([1, 2, 3, 4, 10, 11, 12, 13, 21, 22, 23, 101, 111].map(formatOrdinal), [
+    "1st",
+    "2nd",
+    "3rd",
+    "4th",
+    "10th",
+    "11th",
+    "12th",
+    "13th",
+    "21st",
+    "22nd",
+    "23rd",
+    "101st",
+    "111th",
+  ]);
 });

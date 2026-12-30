@@ -31,6 +31,8 @@ import { Totals } from "../totals/Totals.tsx";
 import { Trips } from "../trips/Trips.tsx";
 import { WhatRecurs } from "../recurs/WhatRecurs.tsx";
 import { foundCount } from "../recurs/found-count.ts";
+import { Pots } from "../pots/Pots.tsx";
+import { potsWaiting } from "../pots/input.ts";
 import { Transactions } from "../transactions/Transactions.tsx";
 import { enterScreen, layerOpen, loadScreen, replaceAddress, watchPops } from "../ui/backCloses.ts";
 import { WallChart } from "../wall-chart/WallChart.tsx";
@@ -91,6 +93,7 @@ const SCREENS: Record<Screen, (props: ScreenProps) => JSX.Element> = {
   income: Income,
   trips: Trips,
   "what-recurs": WhatRecurs,
+  pots: Pots,
   settings: Settings,
 };
 
@@ -272,6 +275,13 @@ export function App({
     const shown = lenses.find((set) => set.key === chosenLens) ?? lenses[0];
     return shown === undefined ? null : foundCount(phase.store, shown, clock);
   }, [phase, chosenLens, clock]);
+  // What waits on a pot in the lens, for the menu, on the same clock as the Pots screen.
+  const potsLeft = useMemo(() => {
+    if (phase.kind !== "ready") return null;
+    const { lenses } = phase.store.data;
+    const shown = lenses.find((set) => set.key === chosenLens) ?? lenses[0];
+    return shown === undefined ? null : potsWaiting(phase.store, shown, clock);
+  }, [phase, chosenLens, clock]);
 
   if (phase.kind === "loading") return <main className={shell.centred} aria-busy="true" />;
   if (phase.kind === "unavailable") {
@@ -323,6 +333,7 @@ export function App({
           inboxLeft={null}
           rulesOverlapping={null}
           recursFound={null}
+          potsWaiting={null}
           onNavigate={navigate}
           onLogOut={logOut}
         />
@@ -348,6 +359,7 @@ export function App({
         inboxLeft={uncategorisedCount(rowsOf(store, lens))}
         rulesOverlapping={commonOverlaps(store, lens).length}
         recursFound={recursFound}
+        potsWaiting={potsLeft}
         onNavigate={navigate}
         onLogOut={logOut}
       />

@@ -154,3 +154,28 @@ export const formatMonthLong = (month: string): string => {
   const { year, number } = parseMonth(month);
   return `${MONTHS_LONG[monthIndex(number)]} ${year}`;
 };
+
+// "2026-12-01" as "1 December" in this year, "1 December 2025" in another.
+export const formatDayLong = (iso: string, thisYear: number): string => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (match === null) throw new Error("a date to show is not a date");
+  const day = `${Number(match[3])} ${MONTHS_LONG[monthIndex(match[2])]}`;
+  return Number(match[1]) === thisYear ? day : `${day} ${match[1]}`;
+};
+
+// A place in an order, in figures: 1st, 2nd, 3rd, 4th, 11th, 21st.
+export const formatOrdinal = (n: number): string => {
+  const tens = n % 100;
+  const last = n % 10;
+  const suffix =
+    tens >= 11 && tens <= 13
+      ? "th"
+      : last === 1
+        ? "st"
+        : last === 2
+          ? "nd"
+          : last === 3
+            ? "rd"
+            : "th";
+  return `${formatCount(n)}${suffix}`;
+};

@@ -39,6 +39,9 @@ export type RecurList = {
   notSavedMonth: number;
   counting: number;
   total: number;
+  // The payments the list's series costs, and the ones they claimed, are made of, by
+  // transactionKey: left out of every category's year, as each series counts them itself.
+  leaveOut: ReadonlySet<string>;
 };
 
 // A series is not yet a payment a month in the tick: a monthly one is kept out by default.
@@ -315,5 +318,6 @@ export const recurList = (input: {
     notSavedMonth: sum(notSavedLines, "month"),
     counting: lines.filter((l) => l.state === "counts").length,
     total: lines.length,
+    leaveOut,
   };
 };

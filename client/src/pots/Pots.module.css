@@ -1,0 +1,236 @@
+@layer components {
+  .screen {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .leadBlock {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .lead {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: var(--leading-lg);
+    font-weight: 500;
+  }
+
+  .line,
+  .hint {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hint,
+  .under,
+  .eventDate {
+    color: var(--color-ink-muted);
+  }
+
+  .accounts,
+  .waitingList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A transfer out that needs a pot named: the signal dot before its words. */
+  .waiting {
+    composes: signalDot from "../ui/controls.module.css";
+    overflow-wrap: anywhere;
+  }
+
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .sectionTitle {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .beside {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+    gap: var(--space-6);
+  }
+
+  /* A table wider than its place scrolls sideways in it. */
+  .scroll {
+    overflow-x: auto;
+    border-radius: var(--radius-panel);
+    background-color: var(--color-panel);
+  }
+
+  .table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--space-1) var(--space-3);
+    border-block-end: var(--border-width) solid var(--color-rule);
+    text-align: start;
+    font-weight: 400;
+    white-space: nowrap;
+    vertical-align: baseline;
+  }
+
+  .table thead th {
+    font-size: var(--text-xs);
+    line-height: var(--leading-xs);
+    color: var(--color-ink-muted);
+    font-weight: 500;
+  }
+
+  .table tbody th[scope="row"] {
+    font-weight: 500;
+  }
+
+  .table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+
+  .table tfoot th,
+  .table tfoot td {
+    border-block-start: var(--border-width) solid var(--color-ink-muted);
+    border-block-end: 0;
+    font-weight: 600;
+  }
+
+  /* On a phone the plan wraps, and what a pot fills sits under its name. */
+  .compact td,
+  .compact th {
+    white-space: normal;
+  }
+
+  .under {
+    display: block;
+    font-weight: 400;
+  }
+
+  /* What a pot fills, under its name on a phone, kept on one line: the plan wraps instead. */
+  .compact .fills {
+    white-space: nowrap;
+  }
+
+  .note {
+    overflow-wrap: anywhere;
+  }
+
+  .table .number,
+  .number {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The pot read beside the table: its row ringed in ink, as a cost's is. */
+  .chosen {
+    outline: var(--focus-width) solid var(--color-ink);
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .nameKey,
+  .more,
+  .linkKey {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    text-align: start;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+
+  .more,
+  .linkKey {
+    font-weight: 400;
+  }
+
+  /* A pot's panel or sheet. */
+  .part {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--border-width) solid var(--color-rule);
+  }
+
+  .subheading {
+    margin: 0;
+    font-size: var(--text-base);
+    line-height: var(--leading-base);
+    font-weight: 600;
+  }
+
+  .costs {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .costs th,
+  .costs td {
+    padding: var(--space-1) var(--space-3) var(--space-1) 0;
+    text-align: start;
+    font-weight: 400;
+  }
+
+  .costs thead th {
+    font-size: var(--text-xs);
+    color: var(--color-ink-muted);
+  }
+
+  .costs .number {
+    text-align: end;
+  }
+
+  .costs tfoot th,
+  .costs tfoot td {
+    border-block-start: var(--border-width) solid var(--color-ink-muted);
+    font-weight: 600;
+  }
+
+  .events {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .event {
+    display: grid;
+    /* The day in a column of its own, wide enough for one with its year. */
+    grid-template-columns: 9em minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .eventWhat {
+    overflow-wrap: anywhere;
+  }
+}
