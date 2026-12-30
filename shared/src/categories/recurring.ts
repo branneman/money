@@ -1,22 +1,9 @@
 import type { Dismissal, RecurringCost, RecurringDocument, TransactionRef } from "./documents.ts";
+import { replaceOrAdd } from "./shapes.ts";
 import type { RecurringChange } from "./validate.ts";
 
 export const transactionKey = (ref: TransactionRef): string =>
   JSON.stringify([ref.account, ref.source, ref.id]);
-
-export const replaceOrAdd = <T extends { id: string }>(
-  stored: readonly T[],
-  put: readonly T[],
-  drop: readonly string[],
-): T[] => {
-  const incoming = new Map(put.map((entry) => [entry.id, entry]));
-  const dropped = new Set(drop);
-  const kept = stored
-    .filter((entry) => !dropped.has(entry.id))
-    .map((entry) => incoming.get(entry.id) ?? entry);
-  const present = new Set(kept.map((entry) => entry.id));
-  return [...kept, ...put.filter((entry) => !present.has(entry.id))];
-};
 
 // Puts replace by id or add (in the stored place, new ones last), removes and restores drop.
 // The server sets the version.

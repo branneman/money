@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment -- the tests break documents on purpose */
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { SavingsMovement } from "../savings/movements.ts";
-import { EMPTY_POTS, type PotsDocument } from "./document.ts";
+import { EMPTY_POTS, type PotsDocument, type PotsStart } from "./document.ts";
 import { parsePots, parsePotsChange, potsChangeProblems, type PotsChange } from "./validate.ts";
 
 const IRR = "pt-4k8m2q7w";
@@ -42,7 +41,9 @@ const refused = (doc: unknown, part: string) => {
     );
   }
 };
-const edit = (change: (doc: any) => void) => {
+const withKey = (pick: (doc: PotsDocument) => object) =>
+  edit((d) => Object.assign(pick(d), { x: 1 }));
+const edit = (change: (doc: PotsDocument) => void) => {
   const doc = clone();
   change(doc);
   return doc;
@@ -51,7 +52,7 @@ const edit = (change: (doc: any) => void) => {
 test("parsePots accepts the example and the empty document", () => {
   assert.equal(parsePots(example).ok, true);
   assert.equal(parsePots(EMPTY_POTS).ok, true);
-  assert.equal(parsePots(edit((d) => (d.start.holds = []))).ok, true);
+  assert.equal(parsePots(edit((d) => (d.start!.holds = []))).ok, true);
   assert.equal(parsePots(edit((d) => (d.checks[0].balance = -5))).ok, true);
   assert.equal(parsePots(edit((d) => (d.plans[0].fill[0].month = 0))).ok, true);
 });
@@ -114,7 +115,7 @@ test("parsePots refuses what no pot, move, draw or check may hold", () => {
     "draws[0].from[0]: amount",
   );
   refused(
-    edit((d) => (d.start.holds[0].amount = 0)),
+    edit((d) => (d.start!.holds[0].amount = 0)),
     "start.holds[0]: amount",
   );
   refused(
@@ -133,51 +134,51 @@ test("parsePots refuses what no pot, move, draw or check may hold", () => {
 
 test("parsePots refuses an unknown key anywhere", () => {
   refused(
-    edit((d) => (d.extra = 1)),
+    withKey((d) => d),
     "document has a key",
   );
   refused(
-    edit((d) => (d.pots[0].x = 1)),
+    withKey((d) => d.pots[0]),
     "pots[0]: has a key",
   );
   refused(
-    edit((d) => (d.plans[0].x = 1)),
+    withKey((d) => d.plans[0]),
     "plans[0]: has a key",
   );
   refused(
-    edit((d) => (d.plans[0].fill[0].x = 1)),
+    withKey((d) => d.plans[0].fill[0]),
     "fill[0]: has a key",
   );
   refused(
-    edit((d) => (d.moves[0].x = 1)),
+    withKey((d) => d.moves[0]),
     "moves[0]: has a key",
   );
   refused(
-    edit((d) => (d.draws[0].x = 1)),
+    withKey((d) => d.draws[0]),
     "draws[0]: has a key",
   );
   refused(
-    edit((d) => (d.draws[0].from[0].x = 1)),
+    withKey((d) => d.draws[0].from[0]),
     "from[0]: has a key",
   );
   refused(
-    edit((d) => (d.draws[0].of.x = 1)),
+    withKey((d) => d.draws[0].of),
     "draws[0].of",
   );
   refused(
-    edit((d) => (d.checks[0].x = 1)),
+    withKey((d) => d.checks[0]),
     "checks[0]: has a key",
   );
   refused(
-    edit((d) => (d.start.x = 1)),
+    withKey((d) => d.start!),
     "start: has a key",
   );
   refused(
-    edit((d) => delete d.start.holds),
+    edit((d) => delete (d.start as Partial<PotsStart>).holds),
     "start: holds",
   );
   refused(
-    edit((d) => (d.start.holds[0].x = 1)),
+    withKey((d) => d.start!.holds[0]),
     "start.holds[0]: has a key",
   );
 });
@@ -196,7 +197,7 @@ test("parsePots refuses what does not hold together", () => {
     "fill[2]: the pot is already in the plan",
   );
   refused(
-    edit((d) => d.start.holds.push({ pot: IRR, amount: 1 })),
+    edit((d) => d.start!.holds.push({ pot: IRR, amount: 1 })),
     "start.holds[1]: the pot is already",
   );
   refused(
@@ -208,7 +209,7 @@ test("parsePots refuses what does not hold together", () => {
     "moves[0]: to is not in the pots",
   );
   refused(
-    edit((d) => (d.start.holds[0].pot = "pt-zzzzzzzz")),
+    edit((d) => (d.start!.holds[0].pot = "pt-zzzzzzzz")),
     "start.holds[0]: the pot is not",
   );
   refused(
@@ -236,7 +237,7 @@ test("parsePots refuses what does not hold together", () => {
     "draws[1]: the transaction already",
   );
   refused(
-    edit((d) => (d.start = { date: "2026-10-01" })),
+    edit((d) => (d.start = { date: "2026-10-01" } as never)),
     "start: holds",
   );
 });
@@ -297,19 +298,29 @@ test("a problem names a position and never a value", () => {
   if (!result.ok) assert.ok(!result.problems.join("").includes("Secret"));
 });
 
+const changeRefused = (value: unknown, part: string) => {
+  const result = parsePotsChange(value);
+  assert.equal(result.ok, false, `expected a refusal for ${part}`);
+  if (!result.ok)
+    assert.ok(
+      result.problems.some((problem) => problem.includes(part)),
+      `${part} not in ${JSON.stringify(result.problems)}`,
+    );
+};
+
 test("parsePotsChange refuses an empty change and an unknown key", () => {
-  assert.equal(parsePotsChange({ version: 1 }).ok, false);
-  assert.equal(parsePotsChange({ version: 1, put: {}, remove: { moves: [] } }).ok, false);
-  assert.equal(
-    parsePotsChange({ version: 1, plan: { from: "2026-10", fill: [] }, x: 1 }).ok,
-    false,
-  );
-  assert.equal(parsePotsChange({ version: 1, put: { x: [] } }).ok, false);
-  assert.equal(parsePotsChange({ version: 1, put: { moves: [{ id: "bad" }] } }).ok, false);
-  assert.equal(parsePotsChange({ version: 1, remove: { moves: ["bad"] } }).ok, false);
-  assert.equal(parsePotsChange({ version: 1, remove: { draws: [{ account: "A" }] } }).ok, false);
-  assert.equal(parsePotsChange({ version: 1, start: { date: "2026-10-01" } }).ok, false);
-  assert.equal(parsePotsChange({ version: "1", plan: { from: "2026-10", fill: [] } }).ok, false);
+  changeRefused({ version: 1 }, "the change is empty");
+  changeRefused({ version: 1, put: {}, remove: { moves: [] } }, "the change is empty");
+  changeRefused({ version: 1, plan: { from: "2026-10", fill: [] }, x: 1 }, "change: has a key");
+  changeRefused({ version: 1, put: { x: [] }, plan: example.plans[0] }, "change.put: has a key");
+  changeRefused({ version: 1, put: { moves: [{ id: "bad" }] } }, "change.put.moves[0]");
+  changeRefused({ version: 1, remove: { moves: ["bad"] } }, "change.remove.moves[0]: is not");
+  changeRefused({ version: 1, remove: { draws: [{ account: "A" }] } }, "change.remove.draws[0]");
+  changeRefused({ version: "1", plan: example.plans[0] }, "change: version");
+});
+
+test("parsePotsChange refuses a start without holds", () => {
+  changeRefused({ version: 1, start: { date: "2026-10-01" } }, "change.start: holds is not a list");
 });
 
 test("parsePotsChange accepts a whole change and refuses an entry named twice", () => {
@@ -321,17 +332,67 @@ test("parsePotsChange accepts a whole change and refuses an entry named twice", 
     remove: { moves: ["pm-aaaaaaaa"], draws: [ref("x")], checks: ["pc-aaaaaaaa"] },
   };
   assert.equal(parsePotsChange(whole).ok, true);
-  assert.equal(
-    parsePotsChange({ version: 1, put: { moves: [example.moves[0], example.moves[0]] } }).ok,
-    false,
+  changeRefused(
+    { version: 1, put: { moves: [example.moves[0], example.moves[0]] } },
+    "change.put.moves[1]: the entry is already in this change",
   );
+  changeRefused(
+    { version: 1, put: { draws: [example.draws[0], example.draws[0]] } },
+    "change.put.draws[1]: the entry is already in this change",
+  );
+  changeRefused(
+    { version: 1, put: { moves: example.moves }, remove: { moves: ["pm-2w8e4r6y"] } },
+    "change.remove.moves[0]: the entry is already in this change",
+  );
+});
+
+test("parsePotsChange holds a put to the limits", () => {
+  const pot = (i: number) => ({
+    id: `pt-${String(i).padStart(8, "0")}`,
+    name: "P",
+    kind: "own" as const,
+  });
+  const check = (i: number) => ({
+    id: `pc-${String(i).padStart(8, "0")}`,
+    account: "savings",
+    date: "2026-12-01",
+    balance: 0,
+  });
   assert.equal(
-    parsePotsChange({
-      version: 1,
-      put: { moves: example.moves },
-      remove: { moves: ["pm-2w8e4r6y"] },
-    }).ok,
-    false,
+    parsePotsChange({ version: 1, put: { pots: Array.from({ length: 50 }, (_, i) => pot(i)) } }).ok,
+    true,
+  );
+  changeRefused(
+    { version: 1, put: { pots: Array.from({ length: 51 }, (_, i) => pot(i)) } },
+    "change.put.pots: has more than 50",
+  );
+  changeRefused(
+    { version: 1, put: { checks: Array.from({ length: 501 }, (_, i) => check(i)) } },
+    "change.put.checks: has more than 500",
+  );
+});
+
+test("parsePots holds the document to 50 pots and 500 checks", () => {
+  const pot = (i: number) => ({
+    id: `pt-${String(i).padStart(8, "0")}`,
+    name: "P",
+    kind: "own" as const,
+  });
+  refused(
+    { ...EMPTY_POTS, pots: Array.from({ length: 51 }, (_, i) => pot(i)) },
+    "pots: there are more than 50 pots",
+  );
+  refused(
+    {
+      ...EMPTY_POTS,
+      checks: Array.from({ length: 501 }, (_, i) => ({
+        id: `pc-${String(i).padStart(8, "0")}`,
+        account: "savings",
+        date: "2026-12-01",
+        balance: 0,
+      })),
+    },
+    "checks: there are more than 500 checks",
   );
 });
 
@@ -397,12 +458,12 @@ test("potsChangeProblems refuses a draw that does not answer a movement out", ()
   has(problemsOf(draw("out", 119999)), "do not add up");
   has(problemsOf(draw("out", 120001)), "do not add up");
   has(problemsOf(draw("out", 120000), { ...base, start: null }), "no start");
-  assert.deepEqual(
+  has(
     problemsOf(
       { ...draw("out", 120000), start: { date: "2026-12-13", holds: [] } },
       { ...base, start: null },
-    ).length > 0,
-    true,
+    ),
+    "the movement is before the start",
   );
 });
 
@@ -415,6 +476,22 @@ test("potsChangeProblems refuses a share of a pot closed before the movement", (
     put: { draws: [{ of: ref("out"), from: [{ pot: BUF, amount: 120000 }] }] },
   };
   has(problemsOf(change, noPlan), "closed before the movement");
+});
+
+test("potsChangeProblems refuses closing a pot that a stored draw takes from", () => {
+  const stored: PotsDocument = {
+    ...base,
+    draws: [{ of: ref("out"), from: [{ pot: IRR, amount: 120000 }] }],
+  };
+  const close = (closed: string): PotsChange => ({
+    version: 7,
+    put: { pots: [{ ...base.pots[0], closed }] },
+  });
+  has(
+    problemsOf(close("2026-12-01"), stored),
+    "draws[0].from[0]: the pot is closed before the movement",
+  );
+  assert.deepEqual(problemsOf(close("2026-12-12"), stored), []);
 });
 
 test("potsChangeProblems refuses a remove of what is not stored", () => {

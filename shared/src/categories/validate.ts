@@ -7,6 +7,18 @@ import { isIsoDate, isTimestamp } from "../util/dates.ts";
 import { deepEqual } from "../util/equal.ts";
 import { isObject, isText } from "../util/guards.ts";
 import { cleanText } from "./text.ts";
+import {
+  MONTH,
+  NOTE_PROBLEM,
+  hasOnly,
+  isCount,
+  isLineOrControl,
+  isNote,
+  isString,
+  outcome,
+  refProblems,
+} from "./shapes.ts";
+export { isLineOrControl };
 import { applyRecurringChange, transactionKey } from "./recurring.ts";
 import { applyTripChange, isDated, overlappingTrips } from "./trips.ts";
 import {
@@ -65,23 +77,14 @@ const MAX_DISMISSALS = 1000;
 const MAX_ANCHORS = 12;
 const MAX_OWN_AMOUNT = 100_000_000;
 const MAX_TRIP_PAYMENTS = 500;
-const MAX_NOTE = 200;
 const MAX_DESCRIPTION = 1000;
 const MAX_PHRASE = 500;
 const MAX_RULES = 2000;
 const MAX_ACCOUNT_REFERENCE = 64;
-const MAX_TRANSACTION_ID = 200;
 const PERSON_KEY = /^[a-z][a-z0-9-]*$/;
 
-export const isString = (value: unknown): value is string => typeof value === "string";
-export const isCount = (value: unknown): value is number =>
-  Number.isSafeInteger(value) && (value as number) >= 0;
-export const hasOnly = (value: Record<string, unknown>, keys: readonly string[]): boolean =>
-  Object.keys(value).every((key) => keys.includes(key));
 const isListOf = (value: unknown, test: (item: unknown) => boolean): value is unknown[] =>
   Array.isArray(value) && value.length > 0 && value.every(test);
-export const outcome = <T>(problems: string[], value: T): Parsed<T> =>
-  problems.length === 0 ? { ok: true, value } : { ok: false, problems };
 
 // The envelope: an object with exactly `version` and one list. Returns the list's entries, or
 // null (with the problem recorded) when the envelope is wrong.
@@ -257,22 +260,6 @@ export const parseRules = (value: unknown): Parsed<RulesDocument> => {
 
 // ---- Transactions, overrides
 
-export const refProblems = (value: unknown): string[] => {
-  if (!isObject(value)) return ["transaction is not an object"];
-  const problems: string[] = [];
-  if (!hasOnly(value, ["account", "source", "id"]))
-    problems.push("transaction has a key that is not known");
-  if (!isString(value.account) || !ACCOUNT_KEY.test(value.account)) {
-    problems.push("transaction account is not a valid key");
-  }
-  if (value.source !== "api" && value.source !== "import")
-    problems.push("transaction source is not known");
-  if (!isText(value.id) || value.id.length > MAX_TRANSACTION_ID) {
-    problems.push(`transaction id is not text of 1 to ${MAX_TRANSACTION_ID} characters`);
-  }
-  return problems;
-};
-
 const refKey = (ref: TransactionRef): string => transactionKey(ref);
 
 const OVERRIDE_KEYS = ["transaction", "category", "by", "at"];
@@ -358,21 +345,6 @@ export const parseOverrideChange = (value: unknown): Parsed<OverrideChange> => {
   });
   return outcome(parsed.problems, parsed.value as OverrideChange);
 };
-
-// C0 and C1 controls, and the two Unicode line separators.
-export const isLineOrControl = (character: string): boolean => {
-  const code = character.charCodeAt(0);
-  return code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029;
-};
-
-export const isNote = (value: unknown): boolean =>
-  isString(value) &&
-  value.length >= 1 &&
-  value.length <= MAX_NOTE &&
-  value.trim() !== "" &&
-  ![...value].some(isLineOrControl);
-
-export const NOTE_PROBLEM = `note is not text of 1 to ${MAX_NOTE} characters on one line`;
 
 const ONE_OFF_KEYS = ["transaction", "note", "by", "at"];
 
@@ -542,7 +514,6 @@ const BASES: Record<string, readonly string[]> = {
   category: ["average", "last-12", "own"],
   hand: ["own"],
 };
-export const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 // The kind of an `of` ("series", "category" or "hand"), or null when it is none of the allowed.
 const ofKind = (of: unknown, kinds: readonly string[]): string | null => {

@@ -9,13 +9,13 @@ import {
   NOTE_PROBLEM,
   hasOnly,
   isCount,
+  isLineOrControl,
   isNote,
   isString,
   outcome,
   refProblems,
-  isLineOrControl,
-  type Parsed,
-} from "../categories/validate.ts";
+} from "../categories/shapes.ts";
+import type { Parsed } from "../categories/validate.ts";
 import { isIsoDate } from "../util/dates.ts";
 import { isObject } from "../util/guards.ts";
 import type { SavingsMovement } from "../savings/movements.ts";
@@ -359,10 +359,15 @@ export const parsePotsChange = (value: unknown): Parsed<PotsChange> => {
     if (list.length > max) problems.push(`${put.at}.${key}: has more than ${max} entries`);
     list.forEach((entry, i) => {
       const at = `${put.at}.${key}[${i}]`;
-      problems.push(...shape(entry, at));
-      if (!isObject(entry)) return;
-      if (kind === "draw") note(at, `draw:${isObject(entry.of) ? JSON.stringify(entry.of) : ""}`);
-      else if (isString(entry.id)) note(at, `${kind}:${entry.id}`);
+      const shaped = shape(entry, at);
+      problems.push(...shaped);
+      if (shaped.length > 0 || !isObject(entry)) return;
+      note(
+        at,
+        kind === "draw"
+          ? `draw:${transactionKey(entry.of as TransactionRef)}`
+          : `${kind}:${entry.id as string}`,
+      );
     });
   };
   idsOfPut("pots", potShapeProblems, "pot", MAX_POTS);
@@ -388,7 +393,7 @@ export const parsePotsChange = (value: unknown): Parsed<PotsChange> => {
       const at = `${remove.at}.draws[${i}]`;
       const shape = refProblems(ref);
       problems.push(...shape.map((problem) => `${at}: ${problem}`));
-      if (shape.length === 0) note(at, `draw:${JSON.stringify(ref)}`);
+      if (shape.length === 0) note(at, `draw:${transactionKey(ref as TransactionRef)}`);
     });
   }
   if (value.start === undefined && value.plan === undefined && entries === 0)
@@ -428,10 +433,8 @@ export const potsChangeProblems = (
   }
 
   const start = change.start ?? stored.start;
-  const after = parsePots({ version: stored.version, ...applyPotsChange(stored, change) });
-  const closedOf = new Map(
-    (after.ok ? after.value.pots : stored.pots).map((pot) => [pot.id, pot.closed]),
-  );
+  const applied = applyPotsChange(stored, change);
+  const closedOf = new Map(applied.pots.map((pot) => [pot.id, pot.closed]));
   const movements = new Map<string, SavingsMovement>();
   set.savings.forEach((account) =>
     (set.movements[account] ?? []).forEach((movement) =>
@@ -451,16 +454,22 @@ export const potsChangeProblems = (
       problems.push(`${at}: the movement is between savings accounts of the set`);
     if (draw.from.reduce((sum, share) => sum + share.amount, 0) !== -movement.amount)
       problems.push(`${at}: the shares do not add up to the movement`);
+  });
+  // Every draw after the change, so that closing a pot is held to the draws already stored.
+  applied.draws.forEach((draw, i) => {
+    const movement = movements.get(transactionKey(draw.of));
+    if (movement === undefined) return;
     draw.from.forEach((share, j) => {
       const closed = share.pot === null ? undefined : closedOf.get(share.pot);
       if (closed !== undefined && movement.date > closed)
-        problems.push(`${at}.from[${j}]: the pot is closed before the movement`);
+        problems.push(`draws[${i}].from[${j}]: the pot is closed before the movement`);
     });
   });
   (change.put?.checks ?? []).forEach((check, i) => {
     if (!set.savings.includes(check.account))
       problems.push(`change.put.checks[${i}]: the account is not a savings account of the set`);
   });
+  const after = parsePots({ version: stored.version, ...applied });
   if (!after.ok) problems.push(...after.problems);
   return problems;
 };

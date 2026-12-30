@@ -1,4 +1,5 @@
-import { transactionKey, replaceOrAdd } from "../categories/recurring.ts";
+import { transactionKey } from "../categories/recurring.ts";
+import { replaceOrAdd } from "../categories/shapes.ts";
 import type { Draw, Plan, PotsDocument } from "./document.ts";
 import type { PotsChange } from "./validate.ts";
 
