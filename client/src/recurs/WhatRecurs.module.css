@@ -140,6 +140,11 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .table th.numberHead {
+    text-align: start;
+    white-space: nowrap;
+  }
+
   .tick {
     text-align: center;
   }

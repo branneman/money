@@ -77,10 +77,10 @@ function FoundTable({ found, answer }: { found: readonly Found[]; answer: Answer
           <tr>
             <th scope="col">{recursCopy.counterpartyHead}</th>
             <th scope="col">{recursCopy.rhythmHead}</th>
-            <th scope="col" className={styles.number}>
+            <th scope="col" className={styles.numberHead}>
               {recursCopy.latestHead}
             </th>
-            <th scope="col" className={styles.number}>
+            <th scope="col" className={styles.numberHead}>
               {recursCopy.yearHead}
             </th>
             <th scope="col">{recursCopy.ifYesHead}</th>
