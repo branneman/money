@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Pot, PotMove, SavingsMovement } from "@money/shared";
-import type { RecurList } from "../recurs/list.ts";
+import { EMPTY_POTS } from "@money/shared";
+import type { Pot, PotMove, PotsDocument, SavingsMovement } from "@money/shared";
+import type { CostLine, RecurList } from "../recurs/list.ts";
 import type { MonthFill, PotEvent, PotLine, PotsState } from "./holds.ts";
 import {
   accountLine,
@@ -12,7 +13,9 @@ import {
   leadLine,
   monthLine,
   moveLine,
+  movesShown,
   noSavingsLine,
+  openOn,
   paidSinceLine,
   planCell,
   recursNote,
@@ -53,12 +56,43 @@ const state = (rest: Partial<PotsState> = {}): PotsState => ({
   ...rest,
 });
 
-const list = (counting: number, savedYear: number, savedMonth: number): RecurList =>
-  ({
-    saved: Array.from({ length: counting }, () => ({ state: "counts" })),
+const costLine = (n: number, state: CostLine["state"]): CostLine => ({
+  cost: {
+    id: `rc-cost${String(n)}`,
+    name: `Cost ${String(n)}`,
+    of: { hand: true },
+    basis: "own",
+    save: true,
+  },
+  series: null,
+  years: null,
+  shown: [],
+  state,
+  under: null,
+  year: state === "counts" ? 1200 : null,
+  month: state === "counts" ? 100 : null,
+  next: null,
+});
+
+// What recurs' list with `counting` ticked costs that count and `idle` ticked ones that do not.
+const list = (counting: number, savedYear: number, savedMonth: number, idle = 0): RecurList => {
+  const saved = [
+    ...Array.from({ length: counting }, (_, i) => costLine(i, "counts")),
+    ...Array.from({ length: idle }, (_, i) => costLine(counting + i, "not-found")),
+  ];
+  return {
+    found: [],
+    saved,
+    notSaved: [],
+    dismissed: [],
     savedYear,
     savedMonth,
-  }) as never;
+    notSavedMonth: 0,
+    counting,
+    total: saved.length,
+    leaveOut: new Set(),
+  };
+};
 
 const movement = (date: string, amount: number): SavingsMovement => ({
   date,
@@ -109,6 +143,9 @@ test("the plan of Irregular costs is What recurs', of a pot of its own its most"
   assert.equal(planCell(potLine(IRR), list(8, 811400, 67617)), "8 costs, €8,114 a year");
   assert.equal(planCell(potLine(IRR), list(1, 12000, 1000)), "1 cost, €120 a year");
   assert.equal(planCell(potLine(IRR), list(0, 0, 0)), "Nothing is ticked in What recurs yet");
+  // Ticked, but none counts now: as What recurs' lead says it.
+  assert.equal(planCell(potLine(IRR), list(0, 0, 0, 2)), "2 costs ticked, and none counts now");
+  assert.equal(planCell(potLine(IRR), list(1, 12000, 1000, 2)), "1 cost, €120 a year");
   assert.equal(planCell(potLine(BUF, { upTo: 900000 }), list(8, 0, 0)), "Up to €9,000");
   assert.equal(planCell(potLine(CAR), list(8, 0, 0)), "");
 });
@@ -189,17 +226,23 @@ test("the month just ended, short of the plan and not", () => {
 test("the note when What recurs sets aside a euro or more other than the plan", () => {
   const lines = [potLine(IRR, { position: 1, month: 67600 }), potLine(BUF)];
   assert.equal(
-    recursNote(state({ lines }), list(8, 828000, 69000)),
+    recursNote(state({ lines }), list(8, 828000, 69000), TODAY),
     "What recurs now sets aside €690 a month; Irregular costs takes €676.",
   );
-  assert.equal(recursNote(state({ lines }), list(8, 811290, 67699)), null);
+  assert.equal(recursNote(state({ lines }), list(8, 811290, 67699), TODAY), null);
   assert.equal(
-    recursNote(state({ lines }), list(8, 0, 67700)),
+    recursNote(state({ lines }), list(8, 0, 67700), TODAY),
     "What recurs now sets aside €677 a month; Irregular costs takes €676.",
   );
-  assert.equal(recursNote(state({ lines: [potLine(BUF)] }), list(8, 828000, 69000)), null);
+  assert.equal(recursNote(state({ lines: [potLine(BUF)] }), list(8, 828000, 69000), TODAY), null);
   const closed = potLine({ ...IRR, closed: "2026-11-01" }, { month: 0 });
-  assert.equal(recursNote(state({ lines: [closed] }), list(8, 828000, 69000)), null);
+  assert.equal(recursNote(state({ lines: [closed] }), list(8, 828000, 69000), TODAY), null);
+  // Closing later than today, it is still open.
+  const closing = potLine({ ...IRR, closed: "2027-01-31" }, { month: 67600 });
+  assert.equal(
+    recursNote(state({ lines: [closing] }), list(8, 828000, 69000), TODAY),
+    "What recurs now sets aside €690 a month; Irregular costs takes €676.",
+  );
 });
 
 test("answers whose transfer is no longer in the history", () => {
@@ -289,4 +332,28 @@ test("what the costs paid since the last money out, when they paid anything", ()
   );
   assert.equal(paidSinceLine({ since: "2026-11-14", total: 0 }), null);
   assert.equal(paidSinceLine(null), null);
+});
+
+test("a pot is open until the day it closes", () => {
+  assert.equal(openOn(IRR, TODAY), true);
+  assert.equal(openOn({ ...IRR, closed: "2026-12-31" }, TODAY), true);
+  assert.equal(openOn({ ...IRR, closed: "2026-12-30" }, TODAY), false);
+});
+
+test("the moves shown are those from the start to today, newest first", () => {
+  const at = (id: string, date: string): PotMove => ({ ...bare, id, date });
+  const doc: PotsDocument = {
+    ...EMPTY_POTS,
+    start: { date: "2026-07-01", holds: [] },
+    moves: [
+      at("pm-aaaaaaaa", "2026-08-05"),
+      at("pm-bbbbbbbb", "2026-12-31"),
+      at("pm-cccccccc", "2026-09-01"),
+    ],
+  };
+  assert.deepEqual(
+    movesShown(doc, TODAY).map((m) => m.id),
+    ["pm-cccccccc", "pm-aaaaaaaa"],
+  );
+  assert.deepEqual(movesShown({ ...doc, start: null }, TODAY), []);
 });

@@ -6,7 +6,7 @@ import type { OwnerSet } from "@money/shared";
 import type { Store } from "../data/store.ts";
 import { todayOf } from "../totals/months.ts";
 import { lensSavingsOf } from "./balance.ts";
-import { potsState } from "./holds.ts";
+import { waitingCount } from "./holds.ts";
 import type { PotsInput } from "./holds.ts";
 
 // Null for a lens with no savings account, which has no pots.
@@ -25,5 +25,5 @@ export const potsInputOf = (store: Store, lens: OwnerSet, today: string): PotsIn
 // How many movements out of the lens's savings wait on a pot, for the menu.
 export const potsWaiting = (store: Store, lens: OwnerSet, now: Date): number => {
   const input = potsInputOf(store, lens, todayOf(now));
-  return input === null ? 0 : potsState(input).waiting.length;
+  return input === null ? 0 : waitingCount(input);
 };

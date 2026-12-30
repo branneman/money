@@ -1,7 +1,7 @@
 // What the Pots screen says, as words: the lead and its accounts, what waits on a pot, each
 // pot's plan and fill, Not in a pot, the month just ended, the note when What recurs has
 // changed, and each move and each thing that went in or out of a pot. Pure; today is passed in.
-import type { PotMove, SavingsMovement } from "@money/shared";
+import type { Pot, PotMove, PotsDocument, SavingsMovement } from "@money/shared";
 
 import { chartCopy, potsCopy } from "../copy.ts";
 import { formatDayLong, formatMonthName, formatOrdinal } from "../format.ts";
@@ -28,6 +28,11 @@ const nameOf = (names: PotNames, pot: string | null): string => {
 const signed = (cents: number): string => (cents > 0 ? `+${euros(cents)}` : euros(cents));
 
 const sum = (amounts: readonly number[]): number => amounts.reduce((a, b) => a + b, 0);
+
+// Whether a pot is open on a day: until the day it closes, when what it held moves to Not in
+// a pot.
+export const openOn = (pot: Pot, day: string): boolean =>
+  pot.closed === undefined || pot.closed > day;
 
 export const noSavingsLine = (members: readonly string[]): string =>
   potsCopy.noSavings(chartCopy.lensName(members));
@@ -57,8 +62,9 @@ export const unmatchedLine = (state: PotsState): string | null =>
 export const planCell = (line: PotLine, list: RecurList): string => {
   if (line.pot.kind === "own") return line.upTo === null ? "" : potsCopy.upTo(euros(line.upTo));
   const counting = list.saved.filter((cost) => cost.state === "counts").length;
+  if (list.saved.length === 0) return potsCopy.nothingTicked;
   return counting === 0
-    ? potsCopy.nothingTicked
+    ? potsCopy.noneCounts(list.saved.length)
     : potsCopy.planIrregular(counting, euros(list.savedYear));
 };
 
@@ -104,11 +110,20 @@ export const monthLine = (state: PotsState, today: string, names: PotNames): str
 
 // When What recurs now sets aside a euro or more other than the Irregular costs pot's month in
 // the current plan; null otherwise, or with no Irregular costs pot open.
-export const recursNote = (state: PotsState, list: RecurList): string | null => {
-  const line = state.lines.find((l) => l.pot.kind === "irregular" && l.pot.closed === undefined);
+export const recursNote = (state: PotsState, list: RecurList, today: string): string | null => {
+  const line = state.lines.find((l) => l.pot.kind === "irregular" && openOn(l.pot, today));
   if (line === undefined) return null;
   if (Math.abs(list.savedMonth - line.month) < 100) return null;
   return potsCopy.recursNote(euros(list.savedMonth), line.pot.name, euros(line.month));
+};
+
+// The moves holds.ts counts, from the start to today, newest first.
+export const movesShown = (doc: PotsDocument, today: string): PotMove[] => {
+  const start = doc.start;
+  if (start === null) return [];
+  return doc.moves
+    .filter((move) => move.date >= start.date && move.date <= today)
+    .toSorted((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 };
 
 export type MoveLine = {

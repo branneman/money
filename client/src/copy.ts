@@ -1229,6 +1229,8 @@ export const potsCopy = {
   planIrregular: (n: number, year: string) =>
     `${formatCount(n)} ${n === 1 ? "cost" : "costs"}, ${year} a year`,
   nothingTicked: "Nothing is ticked in What recurs yet",
+  noneCounts: (n: number) =>
+    `${formatCount(n)} ${n === 1 ? "cost" : "costs"} ticked, and none counts now`,
   upTo: (amount: string) => `Up to ${amount}`,
   fills: (place: string, month: string) => `${place} · ${month} a month`,
   aMonth: (month: string) => `${month} a month`,
@@ -1279,5 +1281,6 @@ export const potsCopy = {
   withNote: (what: string, note: string) => `${what}: ${note}`,
   eventDraw: "Taken out of savings",
   eventClosed: "Closed, what it held to Not in a pot",
-  showDraw: (day: string) => `Show the transfer of ${day} in Transactions`,
+  // The key's name holds its words, then where it goes.
+  showDraw: (what: string, day: string) => `${what} on ${day}, in Transactions`,
 } as const;

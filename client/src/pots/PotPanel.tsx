@@ -1,12 +1,12 @@
 // A pot read, in the panel beside the table on a laptop and in the sheet on a phone, as What
 // recurs reads a cost: what it holds; for Irregular costs what it is made of, each cost opening
-// What recurs on it, and what its costs paid since the last money out of savings; and In and
+// What recurs on it and one that counts nothing saying why, as What recurs does, and what its costs paid since the last money out of savings; and In and
 // out, newest first, each draw opening Transactions on its transfer where the person reads it.
 import type { Draw } from "@money/shared";
 
 import { potsCopy } from "../copy.ts";
 import type { RecurList } from "../recurs/list.ts";
-import { euros } from "../recurs/words.ts";
+import { euros, nothingCounted } from "../recurs/words.ts";
 import type { Side } from "../rules/RulePanel.tsx";
 import type { PotEvent, PotLine } from "./holds.ts";
 import { eventLine, paidSinceLine } from "./words.ts";
@@ -51,21 +51,33 @@ function MadeUpOf({ list, actions }: { list: RecurList; actions: PotPanelActions
           </tr>
         </thead>
         <tbody>
-          {list.saved.map((cost) => (
-            <tr key={cost.cost.id}>
-              <th scope="row">
-                <button
-                  type="button"
-                  className={styles.nameKey}
-                  onClick={() => actions.onOpenCost(cost.cost.id)}
-                >
-                  {cost.cost.name}
-                </button>
-              </th>
-              <td className={styles.number}>{amountOrNothing(cost.year)}</td>
-              <td className={styles.number}>{amountOrNothing(cost.month)}</td>
-            </tr>
-          ))}
+          {list.saved.map((cost) => {
+            // A ticked cost that counts nothing now says why, in the words What recurs uses.
+            const missing = nothingCounted(cost);
+            return (
+              <tr key={cost.cost.id}>
+                <th scope="row">
+                  <button
+                    type="button"
+                    className={styles.nameKey}
+                    onClick={() => actions.onOpenCost(cost.cost.id)}
+                  >
+                    {cost.cost.name}
+                  </button>
+                </th>
+                {missing === null ? (
+                  <>
+                    <td className={styles.number}>{amountOrNothing(cost.year)}</td>
+                    <td className={styles.number}>{amountOrNothing(cost.month)}</td>
+                  </>
+                ) : (
+                  <td colSpan={2} className={styles.hint}>
+                    {missing}
+                  </td>
+                )}
+              </tr>
+            );
+          })}
         </tbody>
         <tfoot>
           <tr>
@@ -95,7 +107,7 @@ function InAndOut({ line, names, today, actions }: Omit<PotRead, "list" | "paid"
                 <button
                   type="button"
                   className={styles.linkKey}
-                  aria-label={potsCopy.showDraw(words.date)}
+                  aria-label={potsCopy.showDraw(words.what, words.date)}
                   onClick={() => actions.onOpenDraw(draw, event.date)}
                 >
                   {words.what}

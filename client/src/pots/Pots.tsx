@@ -17,11 +17,11 @@ import { RulePanel, RuleSheet } from "../rules/RulePanel.tsx";
 import { placeOf, urlOf } from "../router.ts";
 import { todayOf } from "../totals/months.ts";
 import { openingAccounts } from "../transactions/filters.ts";
-import { EMPTY_FILTERS } from "../transactions/query.ts";
-import { freshView, keptView, viewKey } from "../transactions/remembered.ts";
+import { keptView, viewKey } from "../transactions/remembered.ts";
 import { useWide } from "../ui/wide.ts";
 import { potsState } from "./holds.ts";
 import { potsInputOf } from "./input.ts";
+import { viewForDraw } from "./opening.ts";
 import { potSide } from "./PotPanel.tsx";
 import { PotsTable } from "./PotsTable.tsx";
 import styles from "./Pots.module.css";
@@ -32,7 +32,9 @@ import {
   leadLine,
   monthLine,
   moveLine,
+  movesShown,
   noSavingsLine,
+  openOn,
   recursNote,
   unmatchedLine,
   waitingLine,
@@ -97,13 +99,13 @@ export function Pots(props: ScreenProps) {
   }
 
   const names = new Map(doc.pots.map((pot) => [pot.id, pot.name]));
-  const lines = state.lines.filter((l) => l.pot.closed === undefined || l.pot.closed > today);
+  const lines = state.lines.filter((l) => openOn(l.pot, today));
   const waiting = state.waiting.toReversed();
   const shownWaiting = allWaiting ? waiting : waiting.slice(0, SHOWN_WAITING);
   const unmatched = unmatchedLine(state);
   const month = monthLine(state, today, names);
-  const note = recursNote(state, list);
-  const moves = doc.moves.toSorted((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const note = recursNote(state, list, today);
+  const moves = movesShown(doc, today);
 
   const open = (id: string, element: HTMLElement): void => {
     if (wide === false) opener.current = element;
@@ -117,14 +119,10 @@ export function Pots(props: ScreenProps) {
     if (element?.isConnected === true) element.focus();
     else headingRef.current?.focus();
   };
-  // Transactions, on the day of the transfer in the account of its row, as Totals opens a cell.
+  // Transactions, on the transfer's row, as Totals opens a cell.
   const openDraw = (draw: Draw, date: string): void => {
     const opening = openingAccounts(defaultAccountOf(store.data.preferences, lens));
-    const view = {
-      ...freshView([]),
-      filters: { ...EMPTY_FILTERS, accounts: [draw.of.account], from: date, to: date },
-    };
-    memory.keep(viewKey(lens.key), keptView(view, opening));
+    memory.keep(viewKey(lens.key), keptView(viewForDraw(draw, date), opening));
     navigate({ screen: "transactions", rule: null }, { inPage: true });
   };
 
