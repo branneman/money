@@ -6,9 +6,9 @@
 // the moves between pots with Move between pots. A pot is read in a panel beside the table on a
 // laptop and in a sheet on a phone, as What recurs reads a cost; the address names the pot
 // (../router.ts). Each change saves at once, as one change to the lens's document (editing.ts),
-// through usePots.ts, which says how it went.
-import { defaultAccountOf, EMPTY_RECURRING, identityOf, transactionKey } from "@money/shared";
-import type { Draw, Pot, SavingsMovement, TransactionRef } from "@money/shared";
+// through usePots.ts, which says how it went; the sheets are in PotsSheets.tsx.
+import { defaultAccountOf, EMPTY_RECURRING, identityOf } from "@money/shared";
+import type { Draw } from "@money/shared";
 import { useMemo, useRef, useState } from "react";
 
 import { SaveStatus } from "../app/SaveStatus.tsx";
@@ -26,45 +26,21 @@ import { openingAccounts } from "../transactions/filters.ts";
 import { keptView, viewKey } from "../transactions/remembered.ts";
 import controls from "../ui/controls.module.css";
 import { useWide } from "../ui/wide.ts";
-import { CheckSheet } from "./CheckSheet.tsx";
-import {
-  checkChange,
-  checkFound,
-  checkOf,
-  checkRemoved,
-  drawChange,
-  drawRemoved,
-  moveChange,
-  moveOf,
-  NOT_IN_A_POT,
-  orderChange,
-  planRowsOf,
-  potAdded,
-  potClosed,
-  potEdited,
-  potFormOf,
-  recursTaken,
-  startChange,
-} from "./editing.ts";
+import { drawRemoved, potClosed, recursTaken } from "./editing.ts";
 import { potsState } from "./holds.ts";
-import type { PotsInput } from "./holds.ts";
 import { potsInputOf } from "./input.ts";
-import { MoveSheet } from "./MoveSheet.tsx";
 import { viewForDraw } from "./opening.ts";
-import { PlanOrder } from "./PlanOrder.tsx";
-import { PotEditor } from "./PotEditor.tsx";
 import { potSide } from "./PotPanel.tsx";
+import { potsSheet } from "./PotsSheets.tsx";
+import type { Open } from "./PotsSheets.tsx";
 import { PotsTable } from "./PotsTable.tsx";
 import styles from "./Pots.module.css";
-import { StartPots } from "./StartPots.tsx";
-import { paidSinceLastOut, suggestion } from "./suggest.ts";
-import { makeId, usePots } from "./usePots.ts";
-import { WhichPot } from "./WhichPot.tsx";
+import { paidSinceLastOut } from "./suggest.ts";
+import { usePots } from "./usePots.ts";
 import {
   accountLine,
   beforeStartLine,
   dayOf,
-  differenceLine,
   leadLine,
   monthLine,
   moveLine,
@@ -82,26 +58,6 @@ const WIDE_EM = 52;
 
 // How many transfers out waiting on a pot are shown before the rest.
 const SHOWN_WAITING = 3;
-
-// The sheet open over the screen, if any. A movement out is named by its identity.
-type Open =
-  | { kind: "start" }
-  | { kind: "add" }
-  | { kind: "edit"; pot: string }
-  | { kind: "order" }
-  | { kind: "move" }
-  | { kind: "which"; movement: string }
-  | { kind: "check" };
-
-// The savings account of the lens a movement belongs to.
-const savingsOf = (input: PotsInput, ref: TransactionRef): string => {
-  const key = transactionKey(ref);
-  const found = input.savings.all.find((account) =>
-    (input.movements[account] ?? []).some((m) => transactionKey(m.ref) === key),
-  );
-  if (found === undefined) throw new Error("a movement out is not of the lens's savings");
-  return found;
-};
 
 export function Pots(props: ScreenProps) {
   const { store, lens, headingRef, replace, navigate, memory, now } = props;
@@ -184,6 +140,33 @@ export function Pots(props: ScreenProps) {
     );
   }
   const { doc } = input;
+  // What What recurs' costs paid from the lens's other accounts, for the suggestion.
+  const paid = {
+    ticked: list.saved,
+    leaveOut: list.leaveOut,
+    rows,
+    categories,
+    lensAccounts: lens.accounts,
+    savings: input.savings,
+  };
+  const sheetShown =
+    open === null
+      ? null
+      : potsSheet({
+          open,
+          input,
+          state,
+          list,
+          paid,
+          readable,
+          today,
+          pots,
+          onClose: closeSheet,
+          returnFocus: sheetFocus,
+        });
+  // A sheet whose subject is gone, the start the other person made, a pot closed or a transfer
+  // no longer in the history, is closed.
+  if (open !== null && sheetShown === null) setOpen(null);
   if (doc.start === null) {
     return (
       <div ref={screenRef} className={styles.screen}>
@@ -199,37 +182,10 @@ export function Pots(props: ScreenProps) {
           </button>
         </div>
         {status}
-        {open?.kind === "start" ? (
-          <StartPots
-            balance={state.balance}
-            monthly={list.savedMonth}
-            ticked={list.saved.length > 0}
-            today={today}
-            busy={pots.saving}
-            again={againFor("start")}
-            notice={pots.notice}
-            onStart={async (holds) =>
-              (await pots.run(
-                (stored) =>
-                  startChange({
-                    doc: stored,
-                    today,
-                    id: makeId("pt"),
-                    monthly: list.savedMonth,
-                    holds,
-                  }),
-                { done: potsCopy.started, key: "start" },
-              )) === "saved"
-            }
-            onClose={closeSheet}
-            returnFocus={sheetFocus}
-          />
-        ) : null}
+        {sheetShown}
       </div>
     );
   }
-  const start = doc.start;
-
   const names = new Map(doc.pots.map((pot) => [pot.id, pot.name]));
   const lines = state.lines.filter((l) => openOn(l.pot, today));
   const waiting = state.waiting.toReversed();
@@ -239,16 +195,7 @@ export function Pots(props: ScreenProps) {
   const note = recursNote(state, list, today);
   const irregular = lines.find((l) => l.pot.kind === "irregular") ?? null;
   const moves = movesShown(doc, today);
-  const paidInput = {
-    state,
-    doc,
-    ticked: list.saved,
-    leaveOut: list.leaveOut,
-    rows,
-    categories,
-    lensAccounts: lens.accounts,
-    savings: input.savings,
-  };
+  const paidInput = { ...paid, state, doc };
 
   const openPot = (id: string, element: HTMLElement): void => {
     if (wide === false) opener.current = element;
@@ -264,8 +211,6 @@ export function Pots(props: ScreenProps) {
     memory.keep(viewKey(lens.key), keptView(viewForDraw(draw, date), opening));
     navigate({ screen: "transactions", rule: null }, { inPage: true });
   };
-  const drawOf = (movement: SavingsMovement): Draw | null =>
-    doc.draws.find((d) => transactionKey(d.of) === transactionKey(movement.ref)) ?? null;
 
   const namedLine = named === null ? null : (lines.find((l) => l.pot.id === named) ?? null);
   const side =
@@ -302,168 +247,6 @@ export function Pots(props: ScreenProps) {
         });
   const beside = wide === true && side !== null;
   const sheetOpen = wide === false && seenNow.open === key && side !== null && open === null;
-
-  // The sheet over the screen.
-  const sheetShown = (() => {
-    if (open === null) return null;
-    const common = {
-      busy: pots.saving,
-      notice: pots.notice,
-      onClose: closeSheet,
-      returnFocus: sheetFocus,
-    };
-    switch (open.kind) {
-      case "start":
-        return null;
-      case "add":
-        return (
-          <PotEditor
-            {...common}
-            pot={null}
-            initial={{ name: "", month: "", upTo: "" }}
-            today={today}
-            again={againFor("add")}
-            onSave={async (form) =>
-              (await pots.run((stored) => potAdded(stored, form, makeId("pt"), today), {
-                done: potsCopy.added,
-                key: "add",
-              })) === "saved"
-            }
-          />
-        );
-      case "edit": {
-        const pot = doc.pots.find((p) => p.id === open.pot);
-        if (pot === undefined) return null;
-        return (
-          <PotEditor
-            {...common}
-            pot={pot}
-            initial={potFormOf(pot, doc, today)}
-            today={today}
-            again={againFor(`edit:${pot.id}`)}
-            onSave={async (form) => {
-              const latest = (stored: typeof doc): Pot =>
-                stored.pots.find((p) => p.id === pot.id) ?? pot;
-              return (
-                (await pots.run((stored) => potEdited(stored, latest(stored), form, today), {
-                  done: potsCopy.saved,
-                  key: `edit:${pot.id}`,
-                })) === "saved"
-              );
-            }}
-          />
-        );
-      }
-      case "order":
-        return (
-          <PlanOrder
-            {...common}
-            initial={planRowsOf(doc, today)}
-            names={names}
-            today={today}
-            again={againFor("order")}
-            onSave={async (planRows) =>
-              (await pots.run((stored) => orderChange(stored, planRows, today), {
-                done: potsCopy.savedPlan(thisMonth),
-                key: "order",
-              })) === "saved"
-            }
-          />
-        );
-      case "move":
-        return (
-          <MoveSheet
-            {...common}
-            choices={[
-              ...lines.map((l) => ({
-                id: l.pot.id,
-                label: potsCopy.potHolds(l.pot.name, euros(l.holds)),
-              })),
-              {
-                id: NOT_IN_A_POT,
-                label: potsCopy.potHolds(potsCopy.notInPot, euros(state.notInPot)),
-              },
-            ]}
-            start={start.date}
-            today={today}
-            again={againFor("move")}
-            onMove={async (form) =>
-              (await pots.run((stored) => moveChange(stored, moveOf(form, makeId("pm"))), {
-                done: potsCopy.moved,
-                key: "move",
-              })) === "saved"
-            }
-          />
-        );
-      case "which": {
-        const movement = state.out.find((m) => identityOf(m.ref) === open.movement);
-        if (movement === undefined) return null;
-        const row = readable.get(open.movement);
-        const description = row === undefined || row.description === "" ? null : row.description;
-        const sheetKey = `draw:${open.movement}`;
-        return (
-          <WhichPot
-            {...common}
-            movement={movement}
-            savings={savingsOf(input, movement.ref)}
-            description={description}
-            suggestion={suggestion({ ...paidInput, movement })}
-            choices={[
-              ...lines
-                .filter((l) => openOn(l.pot, movement.date))
-                .map((l) => ({ id: l.pot.id, name: l.pot.name, holds: euros(l.holds) })),
-              { id: NOT_IN_A_POT, name: potsCopy.notInPot, holds: euros(state.notInPot) },
-            ]}
-            draw={drawOf(movement)}
-            names={names}
-            today={today}
-            again={againFor(sheetKey)}
-            onSave={async (draw) =>
-              (await pots.run((stored) => drawChange(stored, draw), {
-                done: potsCopy.answered,
-                key: sheetKey,
-              })) === "saved"
-            }
-            onRemove={async (draw) =>
-              (await pots.run((stored) => drawRemoved(stored, [draw]), {
-                done: potsCopy.answerRemoved,
-                key: sheetKey,
-              })) === "saved"
-            }
-          />
-        );
-      }
-      case "check":
-        return (
-          <CheckSheet
-            {...common}
-            accounts={input.savings.open}
-            checks={doc.checks.filter((c) => input.savings.all.includes(c.account))}
-            start={start.date}
-            today={today}
-            again={againFor("check")}
-            onCheck={async (form) => {
-              const check = checkOf(form, makeId("pc"));
-              return (
-                (await pots.run((stored) => checkChange(stored, check), {
-                  done: (saved) => differenceLine(checkFound(input.movements, saved, check)),
-                  key: "check",
-                })) === "saved"
-              );
-            }}
-            onRemove={async (check) =>
-              (await pots.run((stored) => checkRemoved(stored, check.id), {
-                done: potsCopy.checkRemoved,
-                key: `check:${check.id}`,
-              })) === "saved"
-            }
-          />
-        );
-    }
-  })();
-  // A sheet whose subject is gone, the start the other person made or a transfer no longer in
-  // the history, is closed.
-  if (open !== null && sheetShown === null) setOpen(null);
 
   return (
     <div ref={screenRef} className={styles.screen}>

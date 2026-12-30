@@ -40,7 +40,8 @@ export function StartPots({
   returnFocus: () => void;
 }) {
   const id = useId();
-  const [holds, setHolds] = useState("");
+  // Nothing held to begin with, as a field shows an amount, so Start pots at once starts so.
+  const [holds, setHolds] = useState("0.00");
   const [tried, setTried] = useState(false);
   const problem = startProblems(holds, balance);
   const rest = problem === null ? balance - startCents(holds) : null;

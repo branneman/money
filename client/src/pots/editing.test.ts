@@ -25,6 +25,7 @@ import {
   moveChange,
   moveOf,
   moveProblems,
+  mergedRows,
   moved,
   NOT_IN_A_POT,
   orderChange,
@@ -547,4 +548,54 @@ test("a stale save is sent again once on top of the newer document, or theirs is
   assert.deepEqual(refused, { kind: "invalid", document: null });
   const failed = await savePotsChange(sender([{ kind: "unavailable" }]), mine, doc);
   assert.equal(failed.kind, "failed");
+});
+
+test("a pot the other person closed meanwhile does not come back into the plan on Apply again", () => {
+  const rows = planRowsOf(doc, TODAY).map((r) => (r.pot === CAR ? { ...r, month: "50" } : r));
+  const mine = orderChange(doc, rows, TODAY);
+  if (mine === null) throw new Error("the order changed nothing");
+  const closed = potClosed(doc, doc.pots[1], TODAY);
+  const theirs = newer({
+    pots: doc.pots.map((p) => (p.id === BUF ? { ...p, closed: TODAY } : p)),
+    plans: [...doc.plans, closed.plan ?? doc.plans[0]],
+  });
+  assert.equal(reapplyPotsChange(mine, doc, theirs).theirs, true);
+  // Apply again builds on their document: Buffer is in no plan from this month.
+  assert.deepEqual(orderChange(theirs, rows, TODAY)?.plan, {
+    from: "2026-12",
+    fill: [
+      { pot: IRR, month: 67600 },
+      { pot: CAR, month: 5000 },
+    ],
+  });
+  // And an edit of the pot they closed renames it, keeping its closing, and plans nothing.
+  assert.deepEqual(
+    potEdited(theirs, doc.pots[1], { name: "Rainy day", month: "250", upTo: "" }, TODAY),
+    { version: 8, put: { pots: [{ ...doc.pots[1], name: "Rainy day", closed: TODAY }] } },
+  );
+  assert.equal(
+    potEdited(theirs, doc.pots[1], { name: "Buffer", month: "250", upTo: "" }, TODAY),
+    null,
+  );
+});
+
+test("a pot the other person added meanwhile is kept, at the end, on Apply again", () => {
+  const rows = moved(planRowsOf(doc, TODAY), 1, -1);
+  const gifts = { id: "pt-gifts00001", name: "Gifts", kind: "own" as const };
+  const theirs = newer({
+    pots: [...doc.pots, gifts],
+    plans: [
+      ...doc.plans,
+      { from: "2026-12", fill: [...doc.plans[0].fill, { pot: gifts.id, month: 3000 }] },
+    ],
+  });
+  assert.deepEqual(
+    mergedRows(rows, planRowsOf(theirs, TODAY)).map((r) => r.pot),
+    [BUF, IRR, CAR, gifts.id],
+  );
+  assert.deepEqual(orderChange(theirs, rows, TODAY)?.plan?.fill, [
+    { pot: BUF, month: 20000, upTo: 900000 },
+    { pot: IRR, month: 67600 },
+    { pot: gifts.id, month: 3000 },
+  ]);
 });

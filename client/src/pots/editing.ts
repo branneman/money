@@ -174,28 +174,31 @@ export const potAdded = (
 };
 
 // The name, and the plan from this month, each saved only when it changed; null when neither.
+// Built on the pot as `doc` holds it: one closed meanwhile, by the other person, takes no place
+// in the plan, and keeps its closing.
 export const potEdited = (
   doc: PotsDocument,
   pot: Pot,
   form: PotForm,
   today: string,
 ): PotsChange | null => {
+  const stored = doc.pots.find((p) => p.id === pot.id) ?? pot;
   const fill = currentFill(doc, today);
-  const entry = entryOf(pot.id, form);
-  const placed = fill.some((e) => e.pot === pot.id);
+  const entry = openOn(stored, today) ? entryOf(stored.id, form) : null;
+  const placed = fill.some((e) => e.pot === stored.id);
   const next =
     entry === null
-      ? fill.filter((e) => e.pot !== pot.id)
+      ? fill.filter((e) => e.pot !== stored.id)
       : placed
-        ? fill.map((e) => (e.pot === pot.id ? entry : e))
+        ? fill.map((e) => (e.pot === stored.id ? entry : e))
         : [...fill, entry];
   const name = nameOf(form.name);
-  const renamed = name !== pot.name;
+  const renamed = name !== stored.name;
   const replanned = !deepEqual(next, fill);
   if (!renamed && !replanned) return null;
   return {
     version: doc.version,
-    ...(renamed ? { put: { pots: [{ ...pot, name }] } } : {}),
+    ...(renamed ? { put: { pots: [{ ...stored, name }] } } : {}),
     ...(replanned ? { plan: planFrom(today, next) } : {}),
   };
 };
@@ -263,13 +266,26 @@ export const moved = (rows: readonly PlanRow[], index: number, by: -1 | 1): Plan
 export const planRowProblems = (row: PlanRow): Partial<Record<keyof PlanFields, string>> =>
   planProblems(row);
 
-// The plan from this month the rows make; null when it is the plan already.
+// The rows as typed, held to the pots open now: a pot closed meanwhile is left out, and one
+// added meanwhile goes at the end, as a new pot is placed, with its place in `fresh` (the rows
+// planRowsOf makes of the document as it is now).
+export const mergedRows = (rows: readonly PlanRow[], fresh: readonly PlanRow[]): PlanRow[] => {
+  const open = new Set(fresh.map((row) => row.pot));
+  const kept = rows.filter((row) => open.has(row.pot));
+  const known = new Set(kept.map((row) => row.pot));
+  return [...kept, ...fresh.filter((row) => !known.has(row.pot))];
+};
+
+// The plan from this month the rows make, held to the pots open in `doc`; null when it is the
+// plan already.
 export const orderChange = (
   doc: PotsDocument,
   rows: readonly PlanRow[],
   today: string,
 ): PotsChange | null => {
-  const fill = rows.flatMap((row) => entryOf(row.pot, row) ?? []);
+  const fill = mergedRows(rows, planRowsOf(doc, today)).flatMap(
+    (row) => entryOf(row.pot, row) ?? [],
+  );
   if (deepEqual(fill, currentFill(doc, today))) return null;
   return { version: doc.version, plan: planFrom(today, fill) };
 };

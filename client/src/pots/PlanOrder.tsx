@@ -11,7 +11,7 @@ import type { Notice } from "../transactions/use-change-save.ts";
 import controls from "../ui/controls.module.css";
 import { Sheet } from "../ui/Sheet.tsx";
 import sheet from "../ui/Sheet.module.css";
-import { moved, planRowProblems } from "./editing.ts";
+import { mergedRows, moved, planRowProblems } from "./editing.ts";
 import type { PlanRow } from "./editing.ts";
 import { Field, SaveKeys } from "./Field.tsx";
 import type { PotNames } from "./words.ts";
@@ -30,6 +30,8 @@ export function PlanOrder({
   onClose,
   returnFocus,
 }: {
+  // The rows of the document as it is now: a pot closed or added meanwhile, by the other
+  // person, leaves the rows or joins them at the end.
   initial: readonly PlanRow[];
   names: PotNames;
   today: string;
@@ -41,7 +43,8 @@ export function PlanOrder({
   returnFocus: () => void;
 }) {
   const id = useId();
-  const [rows, setRows] = useState<readonly PlanRow[]>(initial);
+  const [typed, setRows] = useState<readonly PlanRow[]>(initial);
+  const rows = mergedRows(typed, initial);
   const [tried, setTried] = useState(false);
   const [focus, setFocus] = useState<Focus | null>(null);
   const keys = useRef(new Map<string, HTMLButtonElement>());

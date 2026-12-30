@@ -15,6 +15,9 @@ import { savePotsChange } from "./editing.ts";
 
 export type Outcome = "saved" | "theirs" | "invalid" | "failed";
 
+// What a save says when it worked: words, or words made of the saved document.
+export type Done = string | ((saved: PotsDocument) => string);
+
 export const makeId = (prefix: "pt" | "pm" | "pc"): string =>
   newId(prefix, (bytes) => crypto.getRandomValues(bytes));
 
@@ -42,7 +45,7 @@ export const usePots = ({
   // of the saved document, when it worked. A change that is no change at all is not sent.
   const run = async (
     make: (doc: PotsDocument) => PotsChange | null,
-    options: { done: string | ((saved: PotsDocument) => string); key: string },
+    options: { done: Done; key: string },
   ): Promise<Outcome> => {
     const change = make(doc);
     if (change === null) {

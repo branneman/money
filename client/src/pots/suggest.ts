@@ -9,8 +9,8 @@ import type { Row } from "../transactions/query.ts";
 import type { PotsState } from "./holds.ts";
 
 // `since` is the day of the transfer out before, after which payments count, or the start, from
-// which they do, `fromStart` saying which. `parts` name each cost with what it paid, largest first; `accounts` are the
-// accounts the payments were made from.
+// which they do, `fromStart` saying which. `parts` name each cost with what it paid, largest
+// first; `accounts` are the accounts the payments were made from.
 export type Suggestion = {
   pot: string;
   since: string;
