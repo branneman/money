@@ -6,14 +6,46 @@
       "name": "Nature membership",
       "of": {
         "series": [
-          { "account": "bnka-personal", "source": "api", "id": "20260210-31917875" },
-          { "account": "bnka-personal", "source": "api", "id": "20250210-53001344" },
-          { "account": "bnka-personal", "source": "import", "id": "000000000000001526" },
-          { "account": "bnka-personal", "source": "import", "id": "000000000000001176" },
-          { "account": "bnka-personal", "source": "import", "id": "000000000000000823" },
-          { "account": "bnka-personal", "source": "import", "id": "000000000000000577" },
-          { "account": "bnka-personal", "source": "import", "id": "000000000000000346" },
-          { "account": "bnka-personal", "source": "import", "id": "000000000000000026" }
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260210-31917875"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20250210-53001344"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "import",
+            "id": "000000000000001526"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "import",
+            "id": "000000000000001176"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "import",
+            "id": "000000000000000823"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "import",
+            "id": "000000000000000577"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "import",
+            "id": "000000000000000346"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "import",
+            "id": "000000000000000026"
+          }
         ]
       },
       "basis": "latest",
@@ -24,18 +56,66 @@
       "name": "Gym",
       "of": {
         "series": [
-          { "account": "bnka-personal", "source": "api", "id": "20260921-61299430" },
-          { "account": "bnka-personal", "source": "api", "id": "20260824-11633242" },
-          { "account": "bnka-personal", "source": "api", "id": "20260727-79038610" },
-          { "account": "bnka-personal", "source": "api", "id": "20260629-59211625" },
-          { "account": "bnka-personal", "source": "api", "id": "20260601-54245146" },
-          { "account": "bnka-personal", "source": "api", "id": "20260504-10540578" },
-          { "account": "bnka-personal", "source": "api", "id": "20260406-86293418" },
-          { "account": "bnka-personal", "source": "api", "id": "20260309-72417927" },
-          { "account": "bnka-personal", "source": "api", "id": "20260209-74474184" },
-          { "account": "bnka-personal", "source": "api", "id": "20260112-45700600" },
-          { "account": "bnka-personal", "source": "api", "id": "20251215-75727381" },
-          { "account": "bnka-personal", "source": "api", "id": "20251117-16273686" }
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260921-61299673"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260824-11634158"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260727-79038704"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260629-59210875"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260601-54244660"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260504-10540730"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260406-86293418"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260309-72417927"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260209-74474184"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20260112-45700600"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20251215-75727381"
+          },
+          {
+            "account": "bnka-personal",
+            "source": "api",
+            "id": "20251117-16273686"
+          }
         ]
       },
       "basis": "latest",

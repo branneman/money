@@ -103,7 +103,7 @@ const SAVING_TOWARD = 25_000;
 const CAR = utcDay(2023, 3, 10);
 const SAVING_UNTIL = utcDay(2025, 5, 1);
 // What each puts into the new joint savings a month from the switch on.
-const SAVING_BUFFER = 10_000;
+const SAVING_BUFFER = 40_000;
 // The one day Mila moves savings between her two savings accounts.
 const SAVINGS_TO_SECOND = utcDay(2026, 8, 10);
 

@@ -42,7 +42,8 @@ const software = (y: number): number => (y < 2022 ? 6_049 : y < 2025 ? 6_655 : 7
 
 type Invoice = { client: Client; number: string; net: number; line: string; issued: number };
 
-const hourlyRate = (y: number): number => indexed(8_000, y, 0.04);
+// A raise in 2026 keeps his margin above what he now saves into the joint savings.
+const hourlyRate = (y: number): number => indexed(y >= 2026 ? 8_800 : 8_000, y, 0.04);
 
 // The invoices for one month's work, sent on the last day of the month.
 const monthInvoices = (r: Rng, y: number, m: number, next: () => string): Invoice[] => {

@@ -17,7 +17,7 @@
       "from": "2026-07",
       "fill": [
         { "pot": "pt-ir5k9c2m", "month": 51044 },
-        { "pot": "pt-bf3w7n4d", "month": 10000, "upTo": 400000 },
+        { "pot": "pt-bf3w7n4d", "month": 40000, "upTo": 400000 },
         { "pot": "pt-nc6h8j1z", "month": 5000 }
       ]
     }
@@ -34,14 +34,14 @@
   ],
   "draws": [
     {
-      "of": { "account": "bnkb-joint", "source": "api", "id": "20260717-33790018" },
+      "of": { "account": "bnkb-joint", "source": "api", "id": "20260717-33790699" },
       "from": [
         { "pot": "pt-ir5k9c2m", "amount": 100000 },
         { "pot": "pt-bf3w7n4d", "amount": 50000 }
       ]
     },
     {
-      "of": { "account": "bnkb-joint", "source": "api", "id": "20260820-19502196" },
+      "of": { "account": "bnkb-joint", "source": "api", "id": "20260820-19501387" },
       "from": [{ "pot": "pt-ir5k9c2m", "amount": 74250 }]
     }
   ],
@@ -50,7 +50,7 @@
       "id": "pc-ck8r5y3b",
       "account": "bnkb-joint-savings",
       "date": "2026-09-30",
-      "balance": 1244016
+      "balance": 1605638
     }
   ]
 }

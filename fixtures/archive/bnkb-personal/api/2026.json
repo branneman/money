@@ -304,12 +304,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260501-41319162",
+    "id": "20260501-41320024",
     "date": "2026-05-01",
-    "first_seen": "2026-05-03T03:00:51Z",
+    "first_seen": "2026-05-02T03:00:08Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260501-41319162",
+      "entry_reference": "20260501-41320024",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -355,12 +355,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260504-58097176",
+    "id": "20260504-58097587",
     "date": "2026-05-04",
     "first_seen": "2026-05-05T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260504-58097176",
+      "entry_reference": "20260504-58097587",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -406,12 +406,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260508-52172530",
+    "id": "20260508-52173100",
     "date": "2026-05-08",
     "first_seen": "2026-05-09T03:00:14Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260508-52172530",
+      "entry_reference": "20260508-52173100",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.82"
@@ -456,12 +456,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260515-89616263",
+    "id": "20260515-89615717",
     "date": "2026-05-15",
     "first_seen": "2026-05-16T03:00:35Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260515-89616263",
+      "entry_reference": "20260515-89615717",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "14.52"
@@ -506,12 +506,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260521-69097963",
+    "id": "20260521-69097688",
     "date": "2026-05-21",
-    "first_seen": "2026-05-23T03:00:05Z",
+    "first_seen": "2026-05-22T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260521-69097963",
+      "entry_reference": "20260521-69097688",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.53"
@@ -556,12 +556,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260523-35542169",
+    "id": "20260523-35542740",
     "date": "2026-05-23",
-    "first_seen": "2026-05-25T03:00:45Z",
+    "first_seen": "2026-05-24T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260523-35542169",
+      "entry_reference": "20260523-35542740",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.85"
@@ -606,12 +606,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260529-12609335",
+    "id": "20260529-12609785",
     "date": "2026-05-29",
     "first_seen": "2026-05-30T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260529-12609335",
+      "entry_reference": "20260529-12609785",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "4.40"
@@ -656,12 +656,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260530-75832016",
+    "id": "20260530-75831233",
     "date": "2026-05-30",
     "first_seen": "2026-05-31T03:00:27Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260530-75832016",
+      "entry_reference": "20260530-75831233",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "9.08"
@@ -706,12 +706,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260601-42276018",
+    "id": "20260601-42276906",
     "date": "2026-06-01",
-    "first_seen": "2026-06-02T03:00:15Z",
+    "first_seen": "2026-06-03T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260601-42276018",
+      "entry_reference": "20260601-42276906",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -757,12 +757,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260602-25498721",
+    "id": "20260602-25498895",
     "date": "2026-06-02",
     "first_seen": "2026-06-03T03:00:34Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260602-25498721",
+      "entry_reference": "20260602-25498895",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -808,12 +808,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260621-16469798",
+    "id": "20260621-16469838",
     "date": "2026-06-21",
     "first_seen": "2026-06-22T03:00:09Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260621-16469798",
+      "entry_reference": "20260621-16469838",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "13.73"
@@ -858,12 +858,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260623-50025211",
+    "id": "20260623-50025510",
     "date": "2026-06-23",
     "first_seen": "2026-06-24T03:00:19Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260623-50025211",
+      "entry_reference": "20260623-50025510",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.06"
@@ -908,12 +908,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260624-46137188",
+    "id": "20260624-46137631",
     "date": "2026-06-24",
     "first_seen": "2026-06-25T03:00:38Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260624-46137188",
+      "entry_reference": "20260624-46137631",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "12.90"
@@ -958,12 +958,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260701-70865584",
+    "id": "20260701-70865023",
     "date": "2026-07-01",
-    "first_seen": "2026-07-03T03:00:05Z",
+    "first_seen": "2026-07-02T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260701-70865584",
+      "entry_reference": "20260701-70865023",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -1009,12 +1009,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260702-20533090",
+    "id": "20260702-20532708",
     "date": "2026-07-02",
     "first_seen": "2026-07-03T03:00:05Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260702-20533090",
+      "entry_reference": "20260702-20532708",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -1060,12 +1060,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260715-41263649",
+    "id": "20260715-41263439",
     "date": "2026-07-15",
-    "first_seen": "2026-07-16T03:00:48Z",
+    "first_seen": "2026-07-17T03:00:29Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260715-41263649",
+      "entry_reference": "20260715-41263439",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.73"
@@ -1110,12 +1110,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260803-58760111",
+    "id": "20260803-58759688",
     "date": "2026-08-03",
-    "first_seen": "2026-08-04T03:00:24Z",
+    "first_seen": "2026-08-05T03:00:44Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260803-58760111",
+      "entry_reference": "20260803-58759688",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -1161,12 +1161,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260803-58760909",
+    "id": "20260803-58760534",
     "date": "2026-08-03",
     "first_seen": "2026-08-04T03:00:24Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260803-58760909",
+      "entry_reference": "20260803-58760534",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -1212,12 +1212,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260807-19519876",
+    "id": "20260807-19519160",
     "date": "2026-08-07",
     "first_seen": "2026-08-08T03:00:13Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260807-19519876",
+      "entry_reference": "20260807-19519160",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "6.49"
@@ -1262,12 +1262,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260808-36296876",
+    "id": "20260808-36297028",
     "date": "2026-08-08",
     "first_seen": "2026-08-09T03:00:20Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260808-36296876",
+      "entry_reference": "20260808-36297028",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.69"
@@ -1312,12 +1312,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260823-19105946",
+    "id": "20260823-19106017",
     "date": "2026-08-23",
     "first_seen": "2026-08-24T03:00:10Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260823-19105946",
+      "entry_reference": "20260823-19106017",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "5.33"
@@ -1362,12 +1362,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260829-77868188",
+    "id": "20260829-77868107",
     "date": "2026-08-29",
     "first_seen": "2026-08-30T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260829-77868188",
+      "entry_reference": "20260829-77868107",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "8.16"
@@ -1412,12 +1412,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260901-48200710",
+    "id": "20260901-48200868",
     "date": "2026-09-01",
-    "first_seen": "2026-09-03T03:00:17Z",
+    "first_seen": "2026-09-02T03:00:36Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260901-48200710",
+      "entry_reference": "20260901-48200868",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -1463,12 +1463,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260902-10757795",
+    "id": "20260902-10757252",
     "date": "2026-09-02",
     "first_seen": "2026-09-03T03:00:17Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260902-10757795",
+      "entry_reference": "20260902-10757252",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"
@@ -1514,12 +1514,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260908-72086716",
+    "id": "20260908-72086966",
     "date": "2026-09-08",
-    "first_seen": "2026-09-09T03:00:15Z",
+    "first_seen": "2026-09-10T03:00:22Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260908-72086716",
+      "entry_reference": "20260908-72086966",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "7.92"
@@ -1564,12 +1564,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260915-86348586",
+    "id": "20260915-86348948",
     "date": "2026-09-15",
-    "first_seen": "2026-09-16T03:00:13Z",
+    "first_seen": "2026-09-17T03:00:32Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260915-86348586",
+      "entry_reference": "20260915-86348948",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "10.72"
@@ -1614,12 +1614,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260923-60569774",
+    "id": "20260923-60569147",
     "date": "2026-09-23",
-    "first_seen": "2026-09-24T03:00:10Z",
+    "first_seen": "2026-09-25T03:00:41Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260923-60569774",
+      "entry_reference": "20260923-60569147",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "11.94"
@@ -1664,12 +1664,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20260926-38558618",
+    "id": "20260926-38558271",
     "date": "2026-09-26",
-    "first_seen": "2026-09-28T03:00:34Z",
+    "first_seen": "2026-09-27T03:00:03Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20260926-38558618",
+      "entry_reference": "20260926-38558271",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "3.76"
@@ -1714,12 +1714,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20261001-67479262",
+    "id": "20261001-67479283",
     "date": "2026-10-01",
     "first_seen": "2026-10-02T03:00:12Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261001-67479262",
+      "entry_reference": "20261001-67479283",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "150.00"
@@ -1765,12 +1765,12 @@
   {
     "account": "bnkb-personal",
     "source": "api",
-    "id": "20261002-30782352",
+    "id": "20261002-30782273",
     "date": "2026-10-02",
-    "first_seen": "2026-10-04T03:00:51Z",
+    "first_seen": "2026-10-03T03:00:43Z",
     "revisions": [],
     "raw": {
-      "entry_reference": "20261002-30782352",
+      "entry_reference": "20261002-30782273",
       "transaction_amount": {
         "currency": "EUR",
         "amount": "50.00"

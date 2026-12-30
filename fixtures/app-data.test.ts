@@ -761,6 +761,14 @@ test("Ours has one movement out waiting, the last, and September's fill shown", 
   assert.equal(state.waiting[0].date, "2026-09-14");
   const september = state.months.find((fill) => fill.month === "2026-09");
   assert.ok(september !== undefined && september.cameIn > 0);
+  // July is filled whole; September is short, so the plan's last pot goes without.
+  const filled = (month: string) => {
+    const fill = state.months.find((candidate) => candidate.month === month);
+    assert.ok(fill !== undefined);
+    return fill.given.every((share) => share.amount === share.asked);
+  };
+  assert.equal(filled("2026-07"), true);
+  assert.equal(filled("2026-09"), false);
   assert.ok(state.lines.some((line) => line.events.some((event) => event.kind === "draw")));
   assert.ok(state.lines.some((line) => line.events.some((event) => event.kind === "move-in")));
 });
