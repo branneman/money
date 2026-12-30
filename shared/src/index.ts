@@ -32,6 +32,6 @@ export * from "./categories/preview.ts";
 export * from "./categories/suggest.ts";
 export * from "./categories/recurring.ts";
 export * from "./categories/trips.ts";
-export * from "./savings/movements.ts";
 export * from "./categories/validate.ts";
+export * from "./savings/movements.ts";
 export * from "./preferences/preferences.ts";

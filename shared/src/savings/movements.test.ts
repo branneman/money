@@ -107,24 +107,50 @@ test("rows 4 days apart pair, 5 days apart do not", () => {
   assert.equal(five["bnka-save"].length, 2);
 });
 
-test("of two candidates the nearer date wins, the other stays a movement of its own", () => {
+test("the nearer date wins: a farther row is not taken when a later row needs it", () => {
   const result = savingsMovements(
     [
-      row("bnka-joint", "j1", "2026-01-02", -5000, S),
-      row("bnka-joint", "j2", "2026-01-04", -5000, S),
-      row("bnka-save", "s1", "2026-01-05", 5000, J),
+      row("bnka-joint", "a", "2026-01-02", -5000, S),
+      row("bnka-joint", "b", "2026-01-06", -5000, S),
+      row("bnka-save", "y", "2026-01-01", 5000, J),
+      row("bnka-save", "x", "2026-01-05", 5000, J),
     ],
     config,
     ["bnka-save"],
   );
   assert.deepEqual(
-    result["bnka-save"].map((movement) => movement.ref.id),
-    ["j1", "j2"],
+    result["bnka-save"].map((movement) => [movement.date, movement.ref.id]),
+    [
+      ["2026-01-02", "a"],
+      ["2026-01-06", "b"],
+    ],
   );
-  assert.deepEqual(
-    result["bnka-save"].map((movement) => movement.amount),
-    [5000, 5000],
+});
+
+test("an export row with no counterparty pairs with a matching side row, known by the side row", () => {
+  const result = savingsMovements(
+    [
+      row("bnka-save", "s1", "2026-01-06", 5000, null),
+      row("bnka-joint", "j1", "2026-01-05", -5000, S),
+    ],
+    config,
+    ["bnka-save"],
   );
+  assert.deepEqual(result["bnka-save"], [
+    { date: "2026-01-05", amount: 5000, ref: ref("bnka-joint", "j1"), other: "bnka-joint" },
+  ]);
+});
+
+test("an own row naming another configured account does not pair with this side row", () => {
+  const result = savingsMovements(
+    [
+      row("bnka-save", "s1", "2026-01-06", 5000, S2),
+      row("bnka-joint", "j1", "2026-01-05", -5000, S),
+    ],
+    config,
+    ["bnka-save"],
+  );
+  assert.equal(result["bnka-save"].length, 2);
 });
 
 test("equal distances pair in the archive's order, and each row pairs once", () => {

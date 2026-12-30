@@ -36,16 +36,11 @@ const accountsByNumber = (config: Config): ReadonlyMap<string, string> =>
     ),
   );
 
-const compareMovements = (a: SavingsMovement, b: SavingsMovement): number =>
-  a.date < b.date
-    ? -1
-    : a.date > b.date
-      ? 1
-      : identityOf(a.ref) < identityOf(b.ref)
-        ? -1
-        : identityOf(a.ref) > identityOf(b.ref)
-          ? 1
-          : 0;
+const compareMovements = (a: SavingsMovement, b: SavingsMovement): number => {
+  if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+  const [x, y] = [identityOf(a.ref), identityOf(b.ref)];
+  return x < y ? -1 : x > y ? 1 : 0;
+};
 
 type Candidate = { own: number; side: number; distance: number };
 
@@ -78,7 +73,7 @@ const movementsOf = (
   const candidates: Candidate[] = own.flatMap((row, ownIndex) =>
     sides.flatMap((side, sideIndex) => {
       const distance = daysApart(row.date, side.date);
-      return side.account === others[ownIndex] &&
+      return (others[ownIndex] === null || side.account === others[ownIndex]) &&
         side.amount === -row.amount &&
         distance <= PAIRING_DAYS
         ? [{ own: ownIndex, side: sideIndex, distance }]
@@ -96,7 +91,12 @@ const movementsOf = (
   const fromOwn = own.map((row, index): SavingsMovement => {
     const side = pairedSide.get(index);
     const known = side === undefined ? row : sides[side];
-    return { date: known.date, amount: row.amount, ref: refOf(known), other: others[index] };
+    return {
+      date: known.date,
+      amount: row.amount,
+      ref: refOf(known),
+      other: side === undefined ? others[index] : sides[side].account,
+    };
   });
   const fromSides = sides.flatMap((side, index): SavingsMovement[] =>
     usedSides.has(index)
