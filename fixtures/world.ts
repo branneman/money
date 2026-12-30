@@ -41,6 +41,7 @@ type FormatKey = "account-export" | "card-export";
 // `api`: fetched nightly from `firstSync`, reaching back to `from`.
 // `history`: one export, imported once, covering everything up to HISTORY_UNTIL.
 // `ongoing`: the API cannot reach this account, so it is exported every quarter.
+// Neither: nothing reaches it, so the archive holds only the other sides of its transfers.
 type Reach = {
   api?: { from: number; firstSync: number };
   import?: "history" | "ongoing";
@@ -140,7 +141,7 @@ export const ACCOUNTS: Record<AccountKey, AccountInfo> = {
     iban: "NL00BNKB0000000004",
     savings: true,
     format: ACCOUNT,
-    reach: { import: "ongoing" },
+    reach: {},
   },
   "bnkb-card": {
     bank: "bnkb",

@@ -69,7 +69,11 @@ test("identity is unique across the whole archive", () => {
   assert.equal(new Set(identities).size, identities.length);
 });
 
-test("every configured account has records, and only from the sources that reach it", () => {
+// An account no route reaches, as the new joint savings, has no records of its own.
+const reached = (account: AccountInfo): boolean =>
+  account.reach.api !== undefined || account.reach.import !== undefined;
+
+test("every configured account a route reaches has records, and only from the sources that reach it", () => {
   for (const [key, account] of Object.entries(ACCOUNTS) as [
     AccountKey,
     (typeof ACCOUNTS)[AccountKey],
@@ -79,7 +83,13 @@ test("every configured account has records, and only from the sources that reach
   }
   assert.deepEqual(
     [...new Set(records.map((record) => record.account))].toSorted(),
-    Object.keys(CONFIG.accounts).toSorted(),
+    Object.keys(CONFIG.accounts)
+      .filter((key) => reached(ACCOUNTS[key as AccountKey]))
+      .toSorted(),
+  );
+  assert.deepEqual(
+    (Object.keys(ACCOUNTS) as AccountKey[]).filter((key) => !reached(ACCOUNTS[key])),
+    ["bnkb-joint-savings"],
   );
 });
 
@@ -188,9 +198,11 @@ test("every account that changes at the switch does so on the switch day", () =>
       `${key} has records after the switch`,
     );
   }
-  for (const key of Object.keys(ACCOUNTS).filter((name) => name.startsWith("bnkb-"))) {
+  for (const key of (Object.keys(ACCOUNTS) as AccountKey[]).filter(
+    (name) => name.startsWith("bnkb-") && reached(ACCOUNTS[name]),
+  )) {
     const mine = records.filter((record) => record.account === key);
-    assert.ok(mine.length > 0);
+    assert.ok(mine.length > 0, key);
     assert.ok(
       mine.every((record) => record.date >= switchDate),
       `${key} has records before the switch`,

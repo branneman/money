@@ -6534,6 +6534,108 @@
       "entry_reference": "20260401-28450031",
       "transaction_amount": {
         "currency": "EUR",
+        "amount": "9559.47"
+      },
+      "credit_debit_indicator": "CRDT",
+      "status": "BOOK",
+      "booking_date": "2026-04-01",
+      "value_date": "2026-04-01",
+      "transaction_date": "2026-04-01",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKA0000000002"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000004"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Saldo overboeken"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-joint",
+    "source": "api",
+    "id": "20260401-28450169",
+    "date": "2026-04-01",
+    "first_seen": "2026-04-03T03:00:44Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260401-28450169",
+      "transaction_amount": {
+        "currency": "EUR",
+        "amount": "9559.47"
+      },
+      "credit_debit_indicator": "DBIT",
+      "status": "BOOK",
+      "booking_date": "2026-04-01",
+      "value_date": "2026-04-01",
+      "transaction_date": "2026-04-01",
+      "creditor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "creditor_account": {
+        "iban": "NL00BNKB0000000004"
+      },
+      "creditor_agent": null,
+      "debtor": {
+        "name": "M. Visser en/of T. Bakker"
+      },
+      "debtor_account": {
+        "iban": "NL00BNKA0000000002"
+      },
+      "debtor_agent": null,
+      "bank_transaction_code": {
+        "description": "Overboeking",
+        "code": "OVB",
+        "sub_code": null
+      },
+      "merchant_category_code": null,
+      "remittance_information": [
+        "Saldo overboeken"
+      ],
+      "exchange_rate": null,
+      "balance_after_transaction": null,
+      "reference_number": null,
+      "reference_number_schema": null,
+      "debtor_account_additional_identification": null,
+      "creditor_account_additional_identification": null,
+      "note": null,
+      "transaction_id": null
+    }
+  },
+  {
+    "account": "bnka-joint",
+    "source": "api",
+    "id": "20260401-28450294",
+    "date": "2026-04-01",
+    "first_seen": "2026-04-02T03:00:13Z",
+    "revisions": [],
+    "raw": {
+      "entry_reference": "20260401-28450294",
+      "transaction_amount": {
+        "currency": "EUR",
         "amount": "2110.15"
       },
       "credit_debit_indicator": "DBIT",

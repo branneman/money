@@ -590,10 +590,12 @@ test("what Mila pays into the joint savings is between lenses, not moved to her 
   }
   const { counted, into } = savingsMonths("mila", allSavingsAccounts);
   for (const item of toJoint) assert.equal(counted.has(identityOf(item)), false);
-  // Her sweeps into her own savings are own, and still counted.
+  // Her sweeps from her current accounts into her own savings are own, and still counted. A
+  // move between her two savings accounts is neither into nor out of savings.
   const sweeps = mila.filter(
     (item) =>
       item.amount < 0 &&
+      !allSavingsAccounts.includes(item.account) &&
       categorised.get(identityOf(item))?.own === true &&
       ["bnka-personal-savings", "bnkb-personal-savings"].some(
         (account) => item.counterparty_account === accountNumbers[account],

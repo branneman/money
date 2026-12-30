@@ -6,13 +6,13 @@
       "name": "Design software",
       "of": {
         "series": [
-          { "account": "bnka-tom", "source": "api", "id": "20261006-13566480" },
-          { "account": "bnka-tom", "source": "api", "id": "20260907-45323916" },
-          { "account": "bnka-tom", "source": "api", "id": "20260806-64213391" },
-          { "account": "bnka-tom", "source": "api", "id": "20260706-44920147" },
-          { "account": "bnka-tom", "source": "api", "id": "20260608-60352953" },
-          { "account": "bnka-tom", "source": "api", "id": "20260506-45319924" },
-          { "account": "bnka-tom", "source": "api", "id": "20260406-58328765" },
+          { "account": "bnka-tom", "source": "api", "id": "20261006-13565900" },
+          { "account": "bnka-tom", "source": "api", "id": "20260907-45324631" },
+          { "account": "bnka-tom", "source": "api", "id": "20260806-64213445" },
+          { "account": "bnka-tom", "source": "api", "id": "20260706-44919870" },
+          { "account": "bnka-tom", "source": "api", "id": "20260608-60352313" },
+          { "account": "bnka-tom", "source": "api", "id": "20260506-45320004" },
+          { "account": "bnka-tom", "source": "api", "id": "20260406-58328853" },
           { "account": "bnka-tom", "source": "api", "id": "20260306-16638866" },
           { "account": "bnka-tom", "source": "api", "id": "20260206-15795500" },
           { "account": "bnka-tom", "source": "api", "id": "20260106-38699802" },
@@ -28,8 +28,8 @@
       "name": "Tax advances",
       "of": {
         "series": [
-          { "account": "bnka-tom", "source": "api", "id": "20260728-13733515" },
-          { "account": "bnka-tom", "source": "api", "id": "20260428-19540606" },
+          { "account": "bnka-tom", "source": "api", "id": "20260728-13733973" },
+          { "account": "bnka-tom", "source": "api", "id": "20260428-19540650" },
           { "account": "bnka-tom", "source": "api", "id": "20260128-11760352" },
           { "account": "bnka-tom", "source": "api", "id": "20251028-47787608" }
         ]

@@ -102,6 +102,10 @@ const worksFromHome = (day: number): boolean => day >= HOME_WORKING[0] && day <=
 const SAVING_TOWARD = 25_000;
 const CAR = utcDay(2023, 3, 10);
 const SAVING_UNTIL = utcDay(2025, 5, 1);
+// What each puts into the new joint savings a month from the switch on.
+const SAVING_BUFFER = 10_000;
+// The one day Mila moves savings between her two savings accounts.
+const SAVINGS_TO_SECOND = utcDay(2026, 8, 10);
 
 type Trip = {
   start: number;
@@ -508,10 +512,25 @@ const fixedRules = (r: Rng, day: number): Event[] => {
   if (day >= SWITCH) {
     if (due(day, 1))
       events.push(...internal(day, "personal", "second-personal", "standing", 15_000, ["Zakgeld"]));
-    if (due(day, 2))
+    if (due(day, 2)) {
       events.push(
         ...internal(day, "second-personal", "second-savings", "standing", 5_000, ["Sparen"]),
       );
+      // From the switch, each saves a buffer into the new joint savings again.
+      for (const from of ["personal", "tom"] as const) {
+        events.push(
+          ...internal(day, from, "joint-savings", "standing", SAVING_BUFFER, ["Sparen buffer"]),
+        );
+      }
+    }
+  }
+  // Once, Mila moves some of her savings to her second savings account.
+  if (day === SAVINGS_TO_SECOND) {
+    events.push(
+      ...internal(day, "personal-savings", "second-savings", "transfer", 50_000, [
+        "Naar tweede spaarrekening",
+      ]),
+    );
   }
   return events;
 };
@@ -584,6 +603,42 @@ const oneOffs = (): Map<number, Event[]> => {
   const byDay = new Map<number, Event[]>();
   for (const [day, events] of all) byDay.set(day, [...(byDay.get(day) ?? []), ...events]);
   return byDay;
+};
+
+// What the new joint savings pay for, now and then, by a transfer to the joint account: the
+// summer's holiday, the day before it starts, and a cost, the day before it is paid. Not
+// one-offs: the costs that come irregularly, which the savings are for. From a stream of
+// randomness of their own.
+const fromTheJointSavings = (): Map<number, Event[]> => {
+  const r = makeRng(20260717);
+  const moved = (day: number, cents: number, line: string): [number, Event[]] => [
+    day,
+    internal(day, "joint-savings", "joint", "transfer", cents, [line]),
+  ];
+  const holiday = utcDay(2026, 7, 17);
+  const garage = "Autobedrijf Van Dijk";
+  const car = utcDay(2026, 8, 21);
+  const washer = utcDay(2026, 9, 15);
+  const all: [number, Event[]][] = [
+    moved(holiday, 150_000, "Vakantie Zweden"),
+    moved(car - 1, 74_250, "Onderhoud en remblokken"),
+    [
+      car,
+      [
+        {
+          role: "joint",
+          kind: "transfer",
+          cents: -74_250,
+          party: garage,
+          iban: fakeIban(garage),
+          remittance: ["Factuur 2026-0611", "Onderhoud en remblokken"],
+        },
+      ],
+    ],
+    moved(washer - 1, 64_900, "Wasmachine"),
+    [washer, [ideal(r, "joint", "Coolblue B.V.", 64_900, ["Bestelling 926104377", "Wasmachine"])]],
+  ];
+  return new Map(all);
 };
 
 // ---------------------------------------------------------------------------
@@ -898,10 +953,15 @@ const tripRules = (r: Rng, day: number, trip: Trip): Event[] => {
 // of the month. Balances never reach the archive; they only steer these transfers.
 const balancingRules = (day: number, balances: Record<Role, number>): Event[] => {
   const events: Event[] = [];
-  const { y } = parts(day);
+  const { y, m } = parts(day);
   // The year's interest, on whatever the savings hold, credited on its last business day.
+  // The new joint savings are credited each quarter instead, below.
   if (day === businessDayOnOrBefore(utcDay(y, 12, 31))) {
-    for (const role of ["personal-savings", "joint-savings", "second-savings"] as const) {
+    const yearly =
+      day < SWITCH
+        ? (["personal-savings", "joint-savings", "second-savings"] as const)
+        : (["personal-savings", "second-savings"] as const);
+    for (const role of yearly) {
       const cents = balances[role] > 0 ? Math.round(balances[role] * 0.012) : 0;
       if (cents > 0) {
         events.push({
@@ -914,6 +974,24 @@ const balancingRules = (day: number, balances: Record<Role, number>): Event[] =>
         });
       }
     }
+  }
+  // The new joint savings' interest, on a positive balance, on each quarter's last business
+  // day: a quarter of the year's rate.
+  const quarter = [3, 6, 9, 12].indexOf(m) + 1;
+  if (
+    day >= SWITCH &&
+    quarter > 0 &&
+    day === businessDayOnOrBefore(utcDay(y, m + 1, 0)) &&
+    balances["joint-savings"] > 0
+  ) {
+    events.push({
+      role: "joint-savings",
+      kind: "interest",
+      cents: Math.round(balances["joint-savings"] * 0.003),
+      party: null,
+      iban: null,
+      remittance: [`Rente ${quarter}e kwartaal ${y}`],
+    });
   }
   if (due(day, 27) && balances.card < 0) {
     events.push(
@@ -951,10 +1029,10 @@ const balancingRules = (day: number, balances: Record<Role, number>): Event[] =>
 export type Posting = { day: number; account: AccountKey; event: Event };
 
 // What moves on the day the second bank is added: the card is settled, and the joint
-// account and its savings are emptied into their successors.
+// account and its savings are emptied into their successors, the savings through the joint
+// account.
 const switchEvents = (balances: Record<AccountKey, number>): Event[] => {
-  const move = (from: AccountKey, to: AccountKey): Event[] => {
-    const cents = Math.max(balances[from], 25_000);
+  const transfer = (from: AccountKey, to: AccountKey, cents: number): Event[] => {
     const lines = ["Saldo overboeken"];
     return [
       {
@@ -977,6 +1055,8 @@ const switchEvents = (balances: Record<AccountKey, number>): Event[] => {
       },
     ];
   };
+  const move = (from: AccountKey, to: AccountKey): Event[] =>
+    transfer(from, to, Math.max(balances[from], 25_000));
   const owed = -balances["bnka-card"];
   const settle: Event[] =
     owed <= 0
@@ -1001,24 +1081,38 @@ const switchEvents = (balances: Record<AccountKey, number>): Event[] => {
             remittance: ["Afrekening creditcard"],
           },
         ];
+  // The old joint savings reach the new one through the joint account, which passes on what
+  // came in before it is emptied itself.
+  const savings = Math.max(balances["bnka-joint-savings"], 25_000);
   return [
     ...settle,
+    ...transfer("bnka-joint-savings", "bnka-joint", savings),
+    ...transfer("bnka-joint", "bnkb-joint-savings", savings),
     ...move("bnka-joint", "bnkb-joint"),
-    ...move("bnka-joint-savings", "bnkb-joint-savings"),
   ];
 };
 
-export const simulate = (): Posting[] => {
+// What the household did, and what each account held, and was credited as interest, at the
+// end of the last day. Balances never reach the archive; the tests compare against them.
+export type Simulation = {
+  postings: Posting[];
+  balances: Record<AccountKey, number>;
+  interest: Record<AccountKey, number>;
+};
+
+const zeroPerAccount = (): Record<AccountKey, number> =>
+  Object.fromEntries(Object.keys(ACCOUNTS).map((key) => [key, 0])) as Record<AccountKey, number>;
+
+export const simulation = (): Simulation => {
   const r = makeRng(20261007);
-  const balances = Object.fromEntries(Object.keys(ACCOUNTS).map((key) => [key, 0])) as Record<
-    AccountKey,
-    number
-  >;
+  const balances = zeroPerAccount();
+  const interest = zeroPerAccount();
   balances["bnka-personal"] = MILA_BUFFER;
   balances["bnka-joint"] = 124_000;
   balances["bnka-tom"] = TOM_BUFFER;
   const tom = freelanceLife(20190301);
   const oneOffsByDay = oneOffs();
+  const fromSavingsByDay = fromTheJointSavings();
   const scheduled = new Map<number, Event[]>();
   const postings: Posting[] = [];
 
@@ -1028,6 +1122,7 @@ export const simulate = (): Posting[] => {
   const post = (day: number, event: Event): void => {
     const account = event.account ?? accountFor(event.role, day);
     balances[account] += event.cents;
+    if (event.kind === "interest") interest[account] += event.cents;
     postings.push({ day, account, event });
   };
   const byRole = (day: number): Record<Role, number> =>
@@ -1047,9 +1142,12 @@ export const simulate = (): Posting[] => {
       ...(trip ? tripRules(r, day, trip) : dailyRules(r, day, schedule)),
       ...tom(day, { lockdown: inLockdown(day), away: trip !== undefined }),
       ...(oneOffsByDay.get(day) ?? []),
+      ...(fromSavingsByDay.get(day) ?? []),
     ];
     for (const event of events) post(day, event);
     for (const event of balancingRules(day, byRole(day))) post(day, event);
   }
-  return postings;
+  return { postings, balances, interest };
 };
+
+export const simulate = (): Posting[] => simulation().postings;
