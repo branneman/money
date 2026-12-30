@@ -171,6 +171,7 @@ const emptyData = {
   savingsMovements: {},
   accountNumbers: { a: "NL00BNKA0000000001" },
   savingsAccounts: [],
+  closedAccounts: ["a"],
   otherAccounts: { b: { owners: ["ben"], number: "NL00BNKA0000000002" } },
   preferences: { version: 2, defaultAccounts: { ana: "a" } },
 };
@@ -207,6 +208,22 @@ test("data with savingsAccounts that is not a list of keys, or missing, is unava
   }
   const missing: Record<string, unknown> = { ...emptyData };
   delete missing["savingsAccounts"];
+  assert.deepEqual(await makeApi(replying(200, missing).fetch).data(), { kind: "unavailable" });
+});
+
+test("data parses the closed accounts", async () => {
+  const result = await makeApi(replying(200, emptyData).fetch).data();
+  assert.equal(result.kind, "ok");
+  if (result.kind === "ok") assert.deepEqual(result.data.closedAccounts, ["a"]);
+});
+
+test("data with closedAccounts that is not a list of keys, or missing, is unavailable", async () => {
+  for (const closedAccounts of [{}, [3], "a"]) {
+    const body = { ...emptyData, closedAccounts };
+    assert.deepEqual(await makeApi(replying(200, body).fetch).data(), { kind: "unavailable" });
+  }
+  const missing: Record<string, unknown> = { ...emptyData };
+  delete missing["closedAccounts"];
   assert.deepEqual(await makeApi(replying(200, missing).fetch).data(), { kind: "unavailable" });
 });
 

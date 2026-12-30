@@ -64,6 +64,8 @@ export type Data = {
   accountNumbers: Record<string, string>;
   // The keys of the person's accounts that are savings accounts.
   savingsAccounts: string[];
+  // The keys of the person's accounts that are closed.
+  closedAccounts: string[];
   // The accounts of other people who share a set with the person, by account key.
   otherAccounts: Record<string, OtherAccount>;
   // The person's own choices: the account each lens opens on.
@@ -198,13 +200,16 @@ const parseAll = <T>(
 
 const parseData = (body: unknown): Data | null => {
   if (!isRecord(body)) return null;
-  const { person, lenses, transactions, accountNumbers, savingsAccounts, otherAccounts } = body;
+  const { person, lenses, transactions, accountNumbers, savingsAccounts, closedAccounts } = body;
+  const { otherAccounts } = body;
   if (typeof person !== "string") return null;
   if (!Array.isArray(lenses) || !lenses.every(isLens)) return null;
   if (!Array.isArray(transactions) || !transactions.every(isTransaction)) return null;
   if (!isRecord(accountNumbers)) return null;
   if (!Object.values(accountNumbers).every((n) => typeof n === "string")) return null;
   if (!Array.isArray(savingsAccounts) || !savingsAccounts.every((a) => typeof a === "string"))
+    return null;
+  if (!Array.isArray(closedAccounts) || !closedAccounts.every((a) => typeof a === "string"))
     return null;
   if (!isRecord(otherAccounts) || !Object.values(otherAccounts).every(isOtherAccount)) return null;
   const categories = parseCategories(body["categories"]);
@@ -243,6 +248,7 @@ const parseData = (body: unknown): Data | null => {
     savingsMovements,
     accountNumbers: accountNumbers as Record<string, string>,
     savingsAccounts,
+    closedAccounts,
     otherAccounts: otherAccounts as Record<string, OtherAccount>,
     preferences: preferences.value,
   };

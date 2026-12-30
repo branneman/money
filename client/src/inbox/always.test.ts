@@ -62,6 +62,7 @@ const dataWith = (rules: Rule[]): Data => ({
   savingsMovements: {},
   accountNumbers: {},
   savingsAccounts: [],
+  closedAccounts: [],
   otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },
 });

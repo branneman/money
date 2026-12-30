@@ -30,6 +30,8 @@ export const data = (context: Context): Promise<Reply> =>
     );
     // The keys of those accounts that are savings accounts.
     const savingsAccounts = accounts.filter((key) => config.accounts[key]?.savings === true);
+    // The keys of those accounts that are closed.
+    const closedAccounts = accounts.filter((key) => config.accounts[key]?.closed === true);
     const categories = await deps.appData.categories();
     const rules = await Promise.all(lenses.map((lens) => deps.appData.rules(lens.key)));
     const overrides = await Promise.all(lenses.map((lens) => deps.appData.overrides(lens.key)));
@@ -88,6 +90,7 @@ export const data = (context: Context): Promise<Reply> =>
         savingsMovements,
         accountNumbers,
         savingsAccounts,
+        closedAccounts,
         // The key, owners and number of each account of a person they share a set with, outside
         // their own sets, whose number they have already seen, so a payment to or from it can be
         // named, or that is on the other side of a movement of their savings. Nothing of its

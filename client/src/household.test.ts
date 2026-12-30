@@ -13,6 +13,7 @@ const data = {
     "bnka-joint": "NL00BNKA0000000002",
   },
   savingsAccounts: [],
+  closedAccounts: [],
   otherAccounts: { "bnka-tom": { owners: ["tom"], number: "NL00BNKA0000000003" } },
 };
 

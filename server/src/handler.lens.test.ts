@@ -47,6 +47,7 @@ type Data = {
   savingsMovements: Record<string, unknown[]>;
   accountNumbers: Record<string, string>;
   savingsAccounts: string[];
+  closedAccounts: string[];
   otherAccounts: Record<string, { owners: string[]; number: string }>;
 };
 
@@ -144,6 +145,25 @@ describe("lenses", { concurrency: true }, () => {
     await withWorld(async (world) => {
       const data = await dataOf(world, await loggedIn(world, "ana"));
       assert.deepEqual(data.savingsAccounts, []);
+    });
+  });
+
+  test("the closed accounts listed are the person's own lenses' only", async () => {
+    await withWorld(async (world) => {
+      const config = structuredClone(await worldConfig());
+      config.accounts["bnka-solo"].closed = true;
+      await world.writeConfig(config);
+      const ana = await dataOf(world, await loggedIn(world, "ana"));
+      assert.deepEqual(ana.closedAccounts, ["bnka-solo"]);
+      const ben = await dataOf(world, await loggedIn(world, "ben"));
+      assert.deepEqual(ben.closedAccounts, []);
+    });
+  });
+
+  test("with no closed account the list is empty", async () => {
+    await withWorld(async (world) => {
+      const data = await dataOf(world, await loggedIn(world, "ana"));
+      assert.deepEqual(data.closedAccounts, []);
     });
   });
 

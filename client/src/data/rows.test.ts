@@ -41,6 +41,7 @@ const data: Data = {
   savingsMovements: {},
   accountNumbers: {},
   savingsAccounts: [],
+  closedAccounts: [],
   otherAccounts: {},
   preferences: { version: 0, defaultAccounts: {} },
 };
