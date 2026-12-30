@@ -7,12 +7,14 @@ import type { CostLine, RecurList } from "../recurs/list.ts";
 import type { MonthFill, PotEvent, PotLine, PotsState } from "./holds.ts";
 import {
   accountLine,
+  answeredLine,
   beforeStartLine,
   eventLine,
   fillsCell,
   leadLine,
   monthLine,
   moveLine,
+  movementLine,
   movesShown,
   noSavingsLine,
   openOn,
@@ -21,6 +23,7 @@ import {
   recursNote,
   restCell,
   savingsMonth,
+  suggestionLine,
   unmatchedLine,
   waitingLine,
 } from "./words.ts";
@@ -356,4 +359,56 @@ test("the moves shown are those from the start to today, newest first", () => {
     ["pm-cccccccc", "pm-aaaaaaaa"],
   );
   assert.deepEqual(movesShown({ ...doc, start: null }, TODAY), []);
+});
+
+test("the movement a sheet answers, the reason for the suggestion and the answer as it stands", () => {
+  const movement: SavingsMovement = {
+    date: "2026-12-12",
+    amount: -120000,
+    ref: { account: "bnkb-joint", source: "api", id: "t1" },
+    other: "bnkb-joint",
+  };
+  assert.equal(
+    movementLine(movement, "bnkb-joint-savings", TODAY),
+    "From bnkb-joint-savings to bnkb-joint, on 12 December.",
+  );
+  assert.equal(
+    movementLine({ ...movement, other: null }, "bnkb-joint-savings", TODAY),
+    "Out of bnkb-joint-savings, on 12 December.",
+  );
+  const suggestion = {
+    pot: IRR.id,
+    since: "2026-11-14",
+    fromStart: false,
+    total: 118600,
+    parts: [
+      { name: "Holidays", amount: 103100 },
+      { name: "Clothes", amount: 15500 },
+    ],
+    accounts: ["bnkb-joint"],
+  };
+  assert.equal(
+    suggestionLine(suggestion, TODAY),
+    "Since the last money out of it, on 14 November, €1,186 of its costs were paid from bnkb-joint: Holidays €1,031, Clothes €155.",
+  );
+  assert.equal(
+    suggestionLine(
+      { ...suggestion, fromStart: true, accounts: ["bnkb-card", "bnkb-joint"] },
+      TODAY,
+    ),
+    "Since pots started, on 14 November, €1,186 of its costs were paid from bnkb-card and bnkb-joint: Holidays €1,031, Clothes €155.",
+  );
+  assert.equal(
+    answeredLine(
+      {
+        of: movement.ref,
+        from: [
+          { pot: IRR.id, amount: 100000 },
+          { pot: null, amount: 20050 },
+        ],
+      },
+      names,
+    ),
+    "Now from Irregular costs, €1,000 and Not in a pot, €200.50.",
+  );
 });

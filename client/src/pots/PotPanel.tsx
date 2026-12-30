@@ -1,10 +1,14 @@
 // A pot read, in the panel beside the table on a laptop and in the sheet on a phone, as What
 // recurs reads a cost: what it holds; for Irregular costs what it is made of, each cost opening
 // What recurs on it and one that counts nothing saying why, as What recurs does, and what its costs paid since the last money out of savings; and In and
-// out, newest first, each draw opening Transactions on its transfer where the person reads it.
-import type { Draw } from "@money/shared";
+// out, newest first, each draw opening Transactions on its transfer where the person reads it,
+// and Which pot it came from, to change it; and, for a pot of their own, Edit and Close the pot.
+import type { Draw, Pot } from "@money/shared";
+import { useEffect, useRef, useState } from "react";
 
 import { potsCopy } from "../copy.ts";
+import controls from "../ui/controls.module.css";
+import sheet from "../ui/Sheet.module.css";
 import type { RecurList } from "../recurs/list.ts";
 import { euros, nothingCounted } from "../recurs/words.ts";
 import type { Side } from "../rules/RulePanel.tsx";
@@ -20,6 +24,15 @@ export type PotPanelActions = {
   reads: (draw: Draw) => boolean;
   // Transactions, on the row a draw answers.
   onOpenDraw: (draw: Draw, date: string) => void;
+  // Which pot it came from, on a draw, to change it.
+  onChangeDraw: (draw: Draw, element: HTMLElement) => void;
+  // Edit, in a sheet, for a pot of their own.
+  onEdit: (pot: Pot, element: HTMLElement) => void;
+  // Closes the pot; true when it was saved.
+  onClosePot: (pot: Pot) => Promise<boolean>;
+  busy: boolean;
+  // Whether the last close of this pot was held back by the other person's newer version.
+  againClose: boolean;
 };
 
 type PotRead = {
@@ -115,11 +128,89 @@ function InAndOut({ line, names, today, actions }: Omit<PotRead, "list" | "paid"
               ) : (
                 <span className={styles.eventWhat}>{words.what}</span>
               )}
-              <span className={styles.number}>{words.amount}</span>
+              <span className={styles.number}>
+                {words.amount}
+                {draw === undefined ? null : (
+                  <>
+                    {" "}
+                    <button
+                      type="button"
+                      className={styles.linkKey}
+                      aria-label={potsCopy.changeDrawLabel(words.date)}
+                      onClick={(e) => actions.onChangeDraw(draw, e.currentTarget)}
+                    >
+                      {potsCopy.changeDraw}
+                    </button>
+                  </>
+                )}
+              </span>
             </li>
           );
         })}
       </ul>
+    </div>
+  );
+}
+
+// Edit, and Close the pot, which asks once more, saying where what it holds goes. Focus goes to
+// the key that closes it, and back to Close the pot on Cancel.
+function OwnKeys({ line, actions }: { line: PotLine; actions: PotPanelActions }) {
+  const [closing, setClosing] = useState(false);
+  const [backToKey, setBackToKey] = useState(false);
+  const closeKey = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!backToKey) return;
+    closeKey.current?.focus();
+    setBackToKey(false);
+  }, [backToKey]);
+  const { pot } = line;
+  if (closing)
+    return (
+      <div className={styles.part}>
+        <p className={sheet.line}>{potsCopy.closeHelp(euros(line.holds))}</p>
+        {actions.againClose ? <p className={sheet.hint}>{potsCopy.theirsEdit}</p> : null}
+        <div className={sheet.actions}>
+          <button
+            type="button"
+            className={`${controls.button} ${controls.primary}`}
+            disabled={actions.busy}
+            autoFocus
+            onClick={() => void actions.onClosePot(pot)}
+          >
+            {actions.againClose ? potsCopy.applyAgain : potsCopy.closePot}
+          </button>
+          <button
+            type="button"
+            className={controls.button}
+            onClick={() => {
+              setClosing(false);
+              setBackToKey(true);
+            }}
+          >
+            {potsCopy.cancel}
+          </button>
+        </div>
+      </div>
+    );
+  return (
+    <div className={sheet.actions}>
+      <button
+        type="button"
+        className={controls.button}
+        disabled={actions.busy}
+        onClick={(event) => actions.onEdit(pot, event.currentTarget)}
+      >
+        {potsCopy.editPot}
+      </button>
+      <button
+        ref={closeKey}
+        type="button"
+        className={controls.button}
+        disabled={actions.busy}
+        onClick={() => setClosing(true)}
+      >
+        {potsCopy.closePot}
+      </button>
     </div>
   );
 }
@@ -132,6 +223,7 @@ function PotBody({ line, list, paid, names, today, actions }: PotRead) {
       {line.pot.kind === "irregular" ? <MadeUpOf list={list} actions={actions} /> : null}
       {paidLine === null ? null : <p className={styles.hint}>{paidLine}</p>}
       <InAndOut line={line} names={names} today={today} actions={actions} />
+      {line.pot.kind === "own" ? <OwnKeys line={line} actions={actions} /> : null}
     </>
   );
 }

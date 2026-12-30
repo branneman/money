@@ -151,12 +151,14 @@ test("the first transfer out is suggested to Irregular costs from what its costs
   assert.deepEqual(suggestion({ ...common, movement: out1 }), {
     pot: IRR,
     since: "2026-10-01",
+    fromStart: true,
     // The category's spending less what came back, and the series' payment.
     total: 13000 + 12000,
     parts: [
       { name: "Home repairs", amount: 13000 },
       { name: "Insurance", amount: 12000 },
     ],
+    accounts: ["joint"],
   });
 });
 
@@ -164,8 +166,10 @@ test("a later one counts from the transfer out before it, one-offs included", ()
   assert.deepEqual(suggestion({ ...common, movement: out2 }), {
     pot: IRR,
     since: "2026-10-30",
+    fromStart: false,
     total: 4000,
     parts: [{ name: "Home repairs", amount: 4000 }],
+    accounts: ["joint"],
   });
 });
 

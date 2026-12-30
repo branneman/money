@@ -100,7 +100,7 @@ const byDateThenKind = (a: PotEvent, b: PotEvent): number =>
 const sum = (amounts: readonly number[]): number => amounts.reduce((a, b) => a + b, 0);
 
 // The plan of a month: the one with the latest `from` at or before it.
-const planOf = (plans: readonly Plan[], month: Month): Plan | null =>
+export const planOf = (plans: readonly Plan[], month: Month): Plan | null =>
   plans.reduce<Plan | null>(
     (chosen, plan) =>
       plan.from <= month && (chosen === null || plan.from > chosen.from) ? plan : chosen,

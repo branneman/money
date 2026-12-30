@@ -1,21 +1,23 @@
 // What the Pots screen says, as words: the lead and its accounts, what waits on a pot, each
 // pot's plan and fill, Not in a pot, the month just ended, the note when What recurs has
 // changed, and each move and each thing that went in or out of a pot. Pure; today is passed in.
-import type { Pot, PotMove, PotsDocument, SavingsMovement } from "@money/shared";
+import type { Draw, Pot, PotMove, PotsDocument, SavingsMovement } from "@money/shared";
 
 import { chartCopy, potsCopy } from "../copy.ts";
-import { formatDayLong, formatMonthName, formatOrdinal } from "../format.ts";
+import { formatAmount, formatDayLong, formatMonthName, formatOrdinal } from "../format.ts";
 import type { RecurList } from "../recurs/list.ts";
 import { euros } from "../recurs/words.ts";
 import { lastComplete } from "../totals/months.ts";
 import type { PotEvent, PotLine, PotsState } from "./holds.ts";
+import type { Suggestion } from "./suggest.ts";
 
 // A pot's name by its id, and Not in a pot for none.
 export type PotNames = ReadonlyMap<string, string>;
 
 const yearOf = (today: string): number => Number(today.slice(0, 4));
 
-const dayOf = (date: string, today: string): string => formatDayLong(date, yearOf(today));
+// A day as the screen says it: "12 December", with its year when it is not this one.
+export const dayOf = (date: string, today: string): string => formatDayLong(date, yearOf(today));
 
 const nameOf = (names: PotNames, pot: string | null): string => {
   if (pot === null) return potsCopy.notInPot;
@@ -186,3 +188,40 @@ export const eventLine = (
 // What the Irregular costs pot's costs paid since the last money out of savings, when anything.
 export const paidSinceLine = (paid: { since: string; total: number } | null): string | null =>
   paid === null || paid.total <= 0 ? null : potsCopy.paidSince(euros(paid.total));
+
+// Euros, whole when the amount is, otherwise to the cent: a difference of €0.40 is not €0.
+export const preciseEuros = (cents: number): string =>
+  cents % 100 === 0 ? euros(cents) : formatAmount(cents, "EUR");
+
+// What a check against the bank found, as the difference from what was counted.
+export const differenceLine = (cents: number): string => {
+  if (cents === 0) return potsCopy.checkSame;
+  return cents > 0
+    ? potsCopy.checkMore(preciseEuros(cents))
+    : potsCopy.checkLess(preciseEuros(-cents));
+};
+
+// The movement a sheet answers: from the savings account to the account on the other side.
+export const movementLine = (movement: SavingsMovement, savings: string, today: string): string =>
+  movement.other === null
+    ? potsCopy.movementOutside(savings, dayOf(movement.date, today))
+    : potsCopy.movementFrom(savings, movement.other, dayOf(movement.date, today));
+
+// Why Irregular costs is suggested: what its costs paid since the last money out, or the start.
+export const suggestionLine = (suggestion: Suggestion, today: string): string => {
+  const words = suggestion.fromStart ? potsCopy.suggestionStart : potsCopy.suggestionSince;
+  return words(
+    dayOf(suggestion.since, today),
+    euros(suggestion.total),
+    suggestion.accounts,
+    suggestion.parts
+      .map((part) => potsCopy.suggestionPart(part.name, euros(part.amount)))
+      .join(", "),
+  );
+};
+
+// An answer as it stands: each pot it came from, with its share.
+export const answeredLine = (draw: Draw, names: PotNames): string =>
+  potsCopy.answeredNow(
+    draw.from.map((share) => potsCopy.share(nameOf(names, share.pot), preciseEuros(share.amount))),
+  );
