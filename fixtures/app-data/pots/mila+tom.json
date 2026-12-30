@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "start": {
+    "date": "2026-07-01",
+    "holds": [
+      { "pot": "pt-ir5k9c2m", "amount": 300000 },
+      { "pot": "pt-bf3w7n4d", "amount": 250000 }
+    ]
+  },
+  "pots": [
+    { "id": "pt-ir5k9c2m", "name": "Irregular costs", "kind": "irregular" },
+    { "id": "pt-bf3w7n4d", "name": "Buffer", "kind": "own" },
+    { "id": "pt-nc6h8j1z", "name": "New car", "kind": "own" }
+  ],
+  "plans": [
+    {
+      "from": "2026-07",
+      "fill": [
+        { "pot": "pt-ir5k9c2m", "month": 51044 },
+        { "pot": "pt-bf3w7n4d", "month": 10000, "upTo": 400000 },
+        { "pot": "pt-nc6h8j1z", "month": 5000 }
+      ]
+    }
+  ],
+  "moves": [
+    {
+      "id": "pm-mv4t2x9q",
+      "date": "2026-08-05",
+      "from": "pt-bf3w7n4d",
+      "to": "pt-nc6h8j1z",
+      "amount": 50000,
+      "note": "A start on the car"
+    }
+  ],
+  "draws": [
+    {
+      "of": { "account": "bnkb-joint", "source": "api", "id": "20260717-33790018" },
+      "from": [
+        { "pot": "pt-ir5k9c2m", "amount": 100000 },
+        { "pot": "pt-bf3w7n4d", "amount": 50000 }
+      ]
+    },
+    {
+      "of": { "account": "bnkb-joint", "source": "api", "id": "20260820-19502196" },
+      "from": [{ "pot": "pt-ir5k9c2m", "amount": 74250 }]
+    }
+  ],
+  "checks": [
+    {
+      "id": "pc-ck8r5y3b",
+      "account": "bnkb-joint-savings",
+      "date": "2026-09-30",
+      "balance": 1244016
+    }
+  ]
+}

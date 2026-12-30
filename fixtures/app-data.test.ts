@@ -14,25 +14,30 @@ import {
   overlappingTrips,
   parseCategories,
   parseOneOffs,
+  parsePots,
   parsePreferences,
   parseRecurring,
   parseRules,
   parseTrips,
+  potsChangeProblems,
   preferencesChangeProblems,
   recurringChangeProblems,
+  savingsMovements,
   rulesChangeProblems,
   setsOfPerson,
   tripChangeProblems,
   validateConfig,
   view,
 } from "@money/shared";
-import type { CategoriesDocument, Group, Transaction, Trip } from "@money/shared";
+import type { CategoriesDocument, Group, PotsDocument, Transaction, Trip } from "@money/shared";
 import { readArchive } from "@money/shared/node";
 
+import { lensSavingsOf, accountBalance, corrections } from "../client/src/pots/balance.ts";
+import { potsState } from "../client/src/pots/holds.ts";
 import { recurList } from "../client/src/recurs/list.ts";
 import { iso, monthsFrom, MS_PER_DAY, twelveMonthsBefore } from "./dates.ts";
 import { ARCHIVE_DIR, CONFIG_PATH } from "./generate.ts";
-import { MORNING_AFTER, simulate } from "./household.ts";
+import { MORNING_AFTER, simulate, simulation } from "./household.ts";
 import type { Posting } from "./household.ts";
 import { rowsOf } from "./rows.ts";
 
@@ -661,4 +666,140 @@ test("Ours has three found left to answer, one cost on its own amount, and one d
   assert.equal(doc.dismissed.length, 1);
   assert.equal(doc.costs.filter((cost) => cost.basis === "own").length, 1);
   assert.ok(list.notSaved.length > 0);
+});
+
+// Pots: each set's document, as its screen shows it, over the real archive and the clock.
+const TODAY = iso(Math.floor(MORNING_AFTER / MS_PER_DAY));
+const potsPath = (key: string) => join(APP_DATA_DIR, "pots", `${key}.json`);
+const potsOf = (key: string): PotsDocument => {
+  const parsed = parsePots(readJson(potsPath(key)));
+  assert.ok(parsed.ok, parsed.ok ? "" : parsed.problems.join("; "));
+  return parsed.value;
+};
+const potsWorld = (key: string) => {
+  const savings = lensSavingsOf(
+    setOf(key).accounts,
+    allSavingsAccounts,
+    new Set(
+      Object.entries(config.accounts)
+        .filter(([, info]) => info.closed === true)
+        .map(([account]) => account),
+    ),
+  );
+  const movements = savingsMovements(view(records, config), config, savings.all);
+  return { savings, movements };
+};
+const potsStateOf = (key: string, doc: PotsDocument = potsOf(key)) => {
+  const { savings, movements } = potsWorld(key);
+  return potsState({ doc, movements, savings, today: TODAY });
+};
+
+for (const key of ["mila", "mila+tom"]) {
+  test(`the pots of ${key} parse, and are valid as a change to an empty document`, () => {
+    const doc = potsOf(key);
+    assert.ok(doc.start !== null);
+    const { savings, movements } = potsWorld(key);
+    assert.deepEqual(
+      potsChangeProblems(
+        {
+          version: 0,
+          start: doc.start,
+          plan: doc.plans[0],
+          put: { pots: doc.pots, moves: doc.moves, draws: doc.draws, checks: doc.checks },
+        },
+        { version: 0, start: null, pots: [], plans: [], moves: [], draws: [], checks: [] },
+        { savings: savings.all, movements },
+      ),
+      [],
+    );
+  });
+}
+
+test("Tom has no savings account, so no pots", () => {
+  assert.deepEqual(potsWorld("tom").savings.all, []);
+  assert.equal(existsSync(potsPath("tom")), false);
+});
+
+test("Ours started pots on 1 July with Irregular costs and two of their own, a plan and a move", () => {
+  const doc = potsOf("mila+tom");
+  assert.equal(doc.start?.date, "2026-07-01");
+  assert.equal(doc.pots.filter((pot) => pot.kind === "irregular").length, 1);
+  assert.equal(doc.pots.filter((pot) => pot.kind === "own").length, 2);
+  assert.ok(doc.plans.length >= 1);
+  assert.ok(doc.moves.length >= 1 && doc.moves.every((move) => move.note !== undefined));
+});
+
+test("Ours: the start's holds, with what is in no pot, are the balance at the start", () => {
+  const doc = potsOf("mila+tom");
+  const { movements } = potsWorld("mila+tom");
+  const held = doc.start?.holds.reduce((sum, hold) => sum + hold.amount, 0) ?? 0;
+  const before = Object.values(movements)
+    .flat()
+    .filter((movement) => movement.date < "2026-07-01")
+    .reduce((sum, movement) => sum + movement.amount, 0);
+  assert.ok(held > 0 && held < before, "the holds leave something in no pot");
+});
+
+test("Ours has Irregular costs filled with what What recurs sets aside a month", () => {
+  const doc = potsOf("mila+tom");
+  const irregular = doc.pots.find((pot) => pot.kind === "irregular");
+  const list = recurList({
+    rows: rowsOf("mila+tom"),
+    categories: categories.categories,
+    doc: recurringOf("mila+tom"),
+    now: new Date(MORNING_AFTER),
+  });
+  const filled = doc.plans[0].fill.find((entry) => entry.pot === irregular?.id);
+  assert.equal(filled?.month, Math.round(list.savedMonth));
+  assert.ok(doc.plans[0].fill.some((entry) => entry.upTo !== undefined));
+});
+
+test("Ours has one movement out waiting, the last, and September's fill shown", () => {
+  const state = potsStateOf("mila+tom");
+  assert.equal(state.out.length, 3);
+  assert.equal(state.waiting.length, 1);
+  assert.equal(state.waiting[0].date, "2026-09-14");
+  const september = state.months.find((fill) => fill.month === "2026-09");
+  assert.ok(september !== undefined && september.cameIn > 0);
+  assert.ok(state.lines.some((line) => line.events.some((event) => event.kind === "draw")));
+  assert.ok(state.lines.some((line) => line.events.some((event) => event.kind === "move-in")));
+});
+
+test("Ours: the check at the end of September corrects the interest, so the balance is the generator's", () => {
+  const doc = potsOf("mila+tom");
+  const { movements } = potsWorld("mila+tom");
+  const { balances, interest } = simulation();
+  const account = "bnkb-joint-savings";
+  assert.deepEqual(
+    doc.checks.map((check) => [check.account, check.date]),
+    [[account, "2026-09-30"]],
+  );
+  const found = corrections(movements[account], doc.checks, account);
+  assert.equal(found.length, 1);
+  // The interest of the two quarters, neither of them in the archive.
+  assert.equal(found[0].amount, interest[account]);
+  assert.equal(accountBalance(movements[account], found, TODAY), balances[account]);
+  assert.equal(potsStateOf("mila+tom").balance, balances[account]);
+  const unchecked = potsStateOf("mila+tom", { ...doc, checks: [] });
+  assert.equal(unchecked.balance, balances[account] - interest[account]);
+});
+
+test("Mila's pots started on 1 July with Irregular costs only, and nothing waits", () => {
+  const doc = potsOf("mila");
+  assert.equal(doc.start?.date, "2026-07-01");
+  assert.deepEqual(
+    doc.pots.map((pot) => pot.kind),
+    ["irregular"],
+  );
+  assert.ok(doc.plans.length >= 1);
+  const state = potsStateOf("mila");
+  assert.deepEqual(state.waiting, []);
+  // The transfer between her two savings accounts is internal: it is neither in nor out.
+  assert.deepEqual(state.out, []);
+  const { balances } = simulation();
+  assert.equal(
+    state.balance,
+    balances["bnka-personal-savings"] + balances["bnkb-personal-savings"],
+  );
+  assert.ok(state.months.some((fill) => fill.month === "2026-09"));
 });
