@@ -1,0 +1,464 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment -- the tests break documents on purpose */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { SavingsMovement } from "../savings/movements.ts";
+import { EMPTY_POTS, type PotsDocument } from "./document.ts";
+import { parsePots, parsePotsChange, potsChangeProblems, type PotsChange } from "./validate.ts";
+
+const IRR = "pt-4k8m2q7w";
+const BUF = "pt-9x3d5t1p";
+const ref = (id: string) => ({ account: "joint", source: "api" as const, id });
+
+const example: PotsDocument = {
+  version: 7,
+  start: { date: "2026-10-01", holds: [{ pot: IRR, amount: 316200 }] },
+  pots: [
+    { id: IRR, name: "Irregular costs", kind: "irregular" },
+    { id: BUF, name: "Buffer", kind: "own" },
+  ],
+  plans: [
+    {
+      from: "2026-10",
+      fill: [
+        { pot: IRR, month: 67600 },
+        { pot: BUF, month: 20000, upTo: 900000 },
+      ],
+    },
+  ],
+  moves: [
+    { id: "pm-2w8e4r6y", date: "2026-11-03", from: BUF, to: null, amount: 40000, note: "Tyres" },
+  ],
+  draws: [{ of: ref("20261212-1"), from: [{ pot: IRR, amount: 120000 }] }],
+  checks: [{ id: "pc-7n3b5v1c", account: "savings", date: "2026-12-01", balance: 1844000 }],
+};
+const clone = (): PotsDocument => structuredClone(example);
+const refused = (doc: unknown, part: string) => {
+  const result = parsePots(doc);
+  assert.equal(result.ok, false, `expected a refusal for ${part}`);
+  if (!result.ok) {
+    assert.ok(
+      result.problems.some((problem) => problem.includes(part)),
+      `${part} not in ${JSON.stringify(result.problems)}`,
+    );
+  }
+};
+const edit = (change: (doc: any) => void) => {
+  const doc = clone();
+  change(doc);
+  return doc;
+};
+
+test("parsePots accepts the example and the empty document", () => {
+  assert.equal(parsePots(example).ok, true);
+  assert.equal(parsePots(EMPTY_POTS).ok, true);
+  assert.equal(parsePots(edit((d) => (d.start.holds = []))).ok, true);
+  assert.equal(parsePots(edit((d) => (d.checks[0].balance = -5))).ok, true);
+  assert.equal(parsePots(edit((d) => (d.plans[0].fill[0].month = 0))).ok, true);
+});
+
+test("parsePots refuses what no pot, move, draw or check may hold", () => {
+  refused(
+    edit((d) => (d.pots[0].id = "pt-X")),
+    "pots[0]: id",
+  );
+  refused(
+    edit((d) => (d.pots[0].name = "  ")),
+    "pots[0]: name",
+  );
+  refused(
+    edit((d) => (d.pots[0].name = "a\nb")),
+    "pots[0]: name",
+  );
+  refused(
+    edit((d) => (d.pots[0].name = "x".repeat(61))),
+    "pots[0]: name",
+  );
+  refused(
+    edit((d) => (d.pots[0].closed = "2026-02-30")),
+    "pots[0]: closed",
+  );
+  refused(
+    edit((d) => (d.moves[0].note = "a\nb")),
+    "moves[0]: note",
+  );
+  refused(
+    edit((d) => (d.moves[0].note = "x".repeat(201))),
+    "moves[0]: note",
+  );
+  refused(
+    edit((d) => (d.moves[0].amount = 0)),
+    "moves[0]: amount",
+  );
+  refused(
+    edit((d) => (d.moves[0].amount = 1.5)),
+    "moves[0]: amount",
+  );
+  refused(
+    edit((d) => (d.moves[0].date = "2026-13-01")),
+    "moves[0]: date",
+  );
+  refused(
+    edit((d) => (d.plans[0].from = "2026-00")),
+    "plans[0]: from",
+  );
+  refused(
+    edit((d) => (d.plans[0].fill[0].month = -1)),
+    "fill[0]: month",
+  );
+  refused(
+    edit((d) => (d.plans[0].fill[1].upTo = 0)),
+    "fill[1]: upTo",
+  );
+  refused(
+    edit((d) => (d.draws[0].from[0].amount = 0)),
+    "draws[0].from[0]: amount",
+  );
+  refused(
+    edit((d) => (d.start.holds[0].amount = 0)),
+    "start.holds[0]: amount",
+  );
+  refused(
+    edit((d) => (d.checks[0].balance = 100_000_001)),
+    "checks[0]: balance",
+  );
+  refused(
+    edit((d) => (d.checks[0].id = "pm-7n3b5v1c")),
+    "checks[0]: id",
+  );
+  refused(
+    edit((d) => (d.checks[0].date = "x")),
+    "checks[0]: date",
+  );
+});
+
+test("parsePots refuses an unknown key anywhere", () => {
+  refused(
+    edit((d) => (d.extra = 1)),
+    "document has a key",
+  );
+  refused(
+    edit((d) => (d.pots[0].x = 1)),
+    "pots[0]: has a key",
+  );
+  refused(
+    edit((d) => (d.plans[0].x = 1)),
+    "plans[0]: has a key",
+  );
+  refused(
+    edit((d) => (d.plans[0].fill[0].x = 1)),
+    "fill[0]: has a key",
+  );
+  refused(
+    edit((d) => (d.moves[0].x = 1)),
+    "moves[0]: has a key",
+  );
+  refused(
+    edit((d) => (d.draws[0].x = 1)),
+    "draws[0]: has a key",
+  );
+  refused(
+    edit((d) => (d.draws[0].from[0].x = 1)),
+    "from[0]: has a key",
+  );
+  refused(
+    edit((d) => (d.draws[0].of.x = 1)),
+    "draws[0].of",
+  );
+  refused(
+    edit((d) => (d.checks[0].x = 1)),
+    "checks[0]: has a key",
+  );
+  refused(
+    edit((d) => (d.start.x = 1)),
+    "start: has a key",
+  );
+  refused(
+    edit((d) => delete d.start.holds),
+    "start: holds",
+  );
+  refused(
+    edit((d) => (d.start.holds[0].x = 1)),
+    "start.holds[0]: has a key",
+  );
+});
+
+test("parsePots refuses what does not hold together", () => {
+  refused(
+    edit((d) => d.pots.push({ id: "pt-aaaaaaaa", name: "B", kind: "irregular" })),
+    "more than one irregular",
+  );
+  refused(
+    edit((d) => d.pots.push({ ...d.pots[1] })),
+    "pots[2]: the pot id is already used",
+  );
+  refused(
+    edit((d) => d.plans[0].fill.push({ pot: IRR, month: 1 })),
+    "fill[2]: the pot is already in the plan",
+  );
+  refused(
+    edit((d) => d.start.holds.push({ pot: IRR, amount: 1 })),
+    "start.holds[1]: the pot is already",
+  );
+  refused(
+    edit((d) => (d.plans[0].fill[0].pot = "pt-zzzzzzzz")),
+    "fill[0]: the pot is not in the pots",
+  );
+  refused(
+    edit((d) => (d.moves[0].to = "pt-zzzzzzzz")),
+    "moves[0]: to is not in the pots",
+  );
+  refused(
+    edit((d) => (d.start.holds[0].pot = "pt-zzzzzzzz")),
+    "start.holds[0]: the pot is not",
+  );
+  refused(
+    edit((d) => (d.draws[0].from[0].pot = "pt-zzzzzzzz")),
+    "draws[0].from[0]: the pot is not",
+  );
+  refused(
+    edit((d) => (d.moves[0].to = BUF)),
+    "moves[0]: from and to are the same",
+  );
+  refused(
+    edit((d) => (d.moves[0].from = null)),
+    "moves[0]: from and to are the same",
+  );
+  refused(
+    edit((d) => (d.draws[0].from = [])),
+    "draws[0]: from",
+  );
+  refused(
+    edit((d) => d.draws[0].from.push({ pot: IRR, amount: 1 })),
+    "from[1]: the pot is already in the draw",
+  );
+  refused(
+    edit((d) => d.draws.push(structuredClone(d.draws[0]))),
+    "draws[1]: the transaction already",
+  );
+  refused(
+    edit((d) => (d.start = { date: "2026-10-01" })),
+    "start: holds",
+  );
+});
+
+test("parsePots holds dates to the start and to a pot's closing", () => {
+  refused(
+    edit((d) => (d.plans[0].from = "2026-09")),
+    "plans[0]: from is before the start's month",
+  );
+  refused(
+    edit((d) => (d.moves[0].date = "2026-09-30")),
+    "moves[0]: date is before the start",
+  );
+  refused(
+    edit((d) => (d.checks[0].date = "2026-09-30")),
+    "checks[0]: date is before the start",
+  );
+  refused(
+    edit((d) => (d.pots[1].closed = "2026-09-30")),
+    "pots[1]: closed is before the start",
+  );
+  refused(
+    edit((d) => (d.pots[1].closed = "2026-10-20")),
+    "moves[0]: from is a pot closed",
+  );
+  refused(
+    edit((d) => {
+      d.pots[1].closed = "2026-10-20";
+      d.moves = [];
+      d.plans.push({ from: "2026-11", fill: [{ pot: BUF, month: 1 }] });
+    }),
+    "plans[1].fill[0]: the pot is closed",
+  );
+  assert.equal(parsePots(edit((d) => (d.pots[1].closed = "2026-11-03"))).ok, true);
+  const sameMonth = edit((d) => {
+    d.pots[1].closed = "2026-10-20";
+    d.moves = [];
+  });
+  assert.equal(parsePots(sameMonth).ok, true);
+});
+
+test("parsePots wants plans strictly in month order", () => {
+  const plan = (from: string) => ({ from, fill: [] });
+  refused(
+    edit((d) => (d.plans = [plan("2026-11"), plan("2026-10")])),
+    "plans[1]: the plans are not",
+  );
+  refused(
+    edit((d) => (d.plans = [plan("2026-10"), plan("2026-10")])),
+    "plans[1]: the month already",
+  );
+  assert.equal(parsePots(edit((d) => d.plans.push(plan("2026-11")))).ok, true);
+});
+
+test("a problem names a position and never a value", () => {
+  const result = parsePots(edit((d) => (d.pots[0].name = "Secret\nname")));
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.ok(!result.problems.join("").includes("Secret"));
+});
+
+test("parsePotsChange refuses an empty change and an unknown key", () => {
+  assert.equal(parsePotsChange({ version: 1 }).ok, false);
+  assert.equal(parsePotsChange({ version: 1, put: {}, remove: { moves: [] } }).ok, false);
+  assert.equal(
+    parsePotsChange({ version: 1, plan: { from: "2026-10", fill: [] }, x: 1 }).ok,
+    false,
+  );
+  assert.equal(parsePotsChange({ version: 1, put: { x: [] } }).ok, false);
+  assert.equal(parsePotsChange({ version: 1, put: { moves: [{ id: "bad" }] } }).ok, false);
+  assert.equal(parsePotsChange({ version: 1, remove: { moves: ["bad"] } }).ok, false);
+  assert.equal(parsePotsChange({ version: 1, remove: { draws: [{ account: "A" }] } }).ok, false);
+  assert.equal(parsePotsChange({ version: 1, start: { date: "2026-10-01" } }).ok, false);
+  assert.equal(parsePotsChange({ version: "1", plan: { from: "2026-10", fill: [] } }).ok, false);
+});
+
+test("parsePotsChange accepts a whole change and refuses an entry named twice", () => {
+  const whole: PotsChange = {
+    version: 7,
+    start: example.start!,
+    plan: example.plans[0],
+    put: { pots: example.pots, moves: example.moves, draws: example.draws, checks: example.checks },
+    remove: { moves: ["pm-aaaaaaaa"], draws: [ref("x")], checks: ["pc-aaaaaaaa"] },
+  };
+  assert.equal(parsePotsChange(whole).ok, true);
+  assert.equal(
+    parsePotsChange({ version: 1, put: { moves: [example.moves[0], example.moves[0]] } }).ok,
+    false,
+  );
+  assert.equal(
+    parsePotsChange({
+      version: 1,
+      put: { moves: example.moves },
+      remove: { moves: ["pm-2w8e4r6y"] },
+    }).ok,
+    false,
+  );
+});
+
+// ---- Against what is stored and the archive
+
+const movement = (
+  id: string,
+  amount: number,
+  other: string | null = null,
+  date = "2026-12-12",
+): SavingsMovement => ({
+  date,
+  amount,
+  ref: ref(id),
+  other,
+});
+const set = {
+  savings: ["savings", "savings-two"],
+  movements: {
+    savings: [
+      movement("out", -120000),
+      movement("in", 5000),
+      movement("early", -100, null, "2026-09-30"),
+      movement("internal", -100, "savings-two"),
+      movement("to-current", -100, "joint"),
+    ],
+    "savings-two": [movement("two-out", -300)],
+  },
+};
+const base = { ...clone(), draws: [], moves: [], checks: [] };
+const put = (draw: unknown): PotsChange => ({ version: 7, put: { draws: [draw as never] } });
+const problemsOf = (change: PotsChange, stored: PotsDocument = base) =>
+  potsChangeProblems(change, stored, set);
+const has = (problems: string[], part: string) =>
+  assert.ok(
+    problems.some((problem) => problem.includes(part)),
+    `${part} not in ${JSON.stringify(problems)}`,
+  );
+
+test("potsChangeProblems accepts a draw of a movement out whose shares add up", () => {
+  assert.deepEqual(problemsOf(put({ of: ref("out"), from: [{ pot: IRR, amount: 120000 }] })), []);
+  assert.deepEqual(
+    problemsOf(
+      put({
+        of: ref("out"),
+        from: [
+          { pot: IRR, amount: 100000 },
+          { pot: null, amount: 20000 },
+        ],
+      }),
+    ),
+    [],
+  );
+  assert.deepEqual(problemsOf(put({ of: ref("two-out"), from: [{ pot: BUF, amount: 300 }] })), []);
+});
+
+test("potsChangeProblems refuses a draw that does not answer a movement out", () => {
+  const draw = (id: string, amount: number) => put({ of: ref(id), from: [{ pot: IRR, amount }] });
+  has(problemsOf(draw("nothing", 1)), "not a movement out");
+  has(problemsOf(draw("in", 5000)), "not a movement out");
+  has(problemsOf(draw("early", 100)), "before the start");
+  has(problemsOf(draw("internal", 100)), "between savings accounts");
+  has(problemsOf(draw("out", 119999)), "do not add up");
+  has(problemsOf(draw("out", 120001)), "do not add up");
+  has(problemsOf(draw("out", 120000), { ...base, start: null }), "no start");
+  assert.deepEqual(
+    problemsOf(
+      { ...draw("out", 120000), start: { date: "2026-12-13", holds: [] } },
+      { ...base, start: null },
+    ).length > 0,
+    true,
+  );
+});
+
+test("potsChangeProblems refuses a share of a pot closed before the movement", () => {
+  const closed = { ...base, pots: [base.pots[0], { ...base.pots[1], closed: "2026-12-01" }] };
+  const noPlan = { ...closed, plans: [], start: null };
+  const change: PotsChange = {
+    version: 7,
+    start: { date: "2026-10-01", holds: [] },
+    put: { draws: [{ of: ref("out"), from: [{ pot: BUF, amount: 120000 }] }] },
+  };
+  has(problemsOf(change, noPlan), "closed before the movement");
+});
+
+test("potsChangeProblems refuses a remove of what is not stored", () => {
+  const problems = problemsOf({
+    version: 7,
+    remove: { moves: ["pm-aaaaaaaa"], checks: ["pc-aaaaaaaa"], draws: [ref("out")] },
+  });
+  has(problems, "remove.moves[0]");
+  has(problems, "remove.checks[0]");
+  has(problems, "remove.draws[0]");
+});
+
+test("potsChangeProblems refuses a start when one is set, and for a set with no savings", () => {
+  has(problemsOf({ version: 7, start: { date: "2026-11-01", holds: [] } }), "already set");
+  const fresh = { ...EMPTY_POTS, version: 2 };
+  assert.deepEqual(
+    potsChangeProblems({ version: 2, start: { date: "2026-11-01", holds: [] } }, fresh, set),
+    [],
+  );
+  has(
+    potsChangeProblems({ version: 2, start: { date: "2026-11-01", holds: [] } }, fresh, {
+      savings: [],
+      movements: {},
+    }),
+    "no savings account",
+  );
+});
+
+test("potsChangeProblems refuses a check of an account that is not a savings account of the set", () => {
+  const check = (account: string) => ({
+    version: 7,
+    put: { checks: [{ id: "pc-aaaaaaaa", account, date: "2026-12-01", balance: 5 }] },
+  });
+  assert.deepEqual(problemsOf(check("savings")), []);
+  has(problemsOf(check("joint")), "not a savings account of the set");
+});
+
+test("potsChangeProblems validates the whole document after the change", () => {
+  has(
+    problemsOf({
+      version: 7,
+      put: { moves: [{ id: "pm-aaaaaaaa", date: "2026-09-01", from: IRR, to: null, amount: 5 }] },
+    }),
+    "before the start",
+  );
+  has(problemsOf({ version: 7, plan: { from: "2026-09", fill: [] } }), "before the start's month");
+});

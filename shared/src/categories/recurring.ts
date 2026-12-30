@@ -4,7 +4,7 @@ import type { RecurringChange } from "./validate.ts";
 export const transactionKey = (ref: TransactionRef): string =>
   JSON.stringify([ref.account, ref.source, ref.id]);
 
-const replaceOrAdd = <T extends { id: string }>(
+export const replaceOrAdd = <T extends { id: string }>(
   stored: readonly T[],
   put: readonly T[],
   drop: readonly string[],

@@ -73,14 +73,14 @@ const MAX_ACCOUNT_REFERENCE = 64;
 const MAX_TRANSACTION_ID = 200;
 const PERSON_KEY = /^[a-z][a-z0-9-]*$/;
 
-const isString = (value: unknown): value is string => typeof value === "string";
-const isCount = (value: unknown): value is number =>
+export const isString = (value: unknown): value is string => typeof value === "string";
+export const isCount = (value: unknown): value is number =>
   Number.isSafeInteger(value) && (value as number) >= 0;
-const hasOnly = (value: Record<string, unknown>, keys: readonly string[]): boolean =>
+export const hasOnly = (value: Record<string, unknown>, keys: readonly string[]): boolean =>
   Object.keys(value).every((key) => keys.includes(key));
 const isListOf = (value: unknown, test: (item: unknown) => boolean): value is unknown[] =>
   Array.isArray(value) && value.length > 0 && value.every(test);
-const outcome = <T>(problems: string[], value: T): Parsed<T> =>
+export const outcome = <T>(problems: string[], value: T): Parsed<T> =>
   problems.length === 0 ? { ok: true, value } : { ok: false, problems };
 
 // The envelope: an object with exactly `version` and one list. Returns the list's entries, or
@@ -257,7 +257,7 @@ export const parseRules = (value: unknown): Parsed<RulesDocument> => {
 
 // ---- Transactions, overrides
 
-const refProblems = (value: unknown): string[] => {
+export const refProblems = (value: unknown): string[] => {
   if (!isObject(value)) return ["transaction is not an object"];
   const problems: string[] = [];
   if (!hasOnly(value, ["account", "source", "id"]))
@@ -365,14 +365,14 @@ export const isLineOrControl = (character: string): boolean => {
   return code <= 0x1f || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029;
 };
 
-const isNote = (value: unknown): boolean =>
+export const isNote = (value: unknown): boolean =>
   isString(value) &&
   value.length >= 1 &&
   value.length <= MAX_NOTE &&
   value.trim() !== "" &&
   ![...value].some(isLineOrControl);
 
-const NOTE_PROBLEM = `note is not text of 1 to ${MAX_NOTE} characters on one line`;
+export const NOTE_PROBLEM = `note is not text of 1 to ${MAX_NOTE} characters on one line`;
 
 const ONE_OFF_KEYS = ["transaction", "note", "by", "at"];
 
@@ -542,7 +542,7 @@ const BASES: Record<string, readonly string[]> = {
   category: ["average", "last-12", "own"],
   hand: ["own"],
 };
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+export const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 // The kind of an `of` ("series", "category" or "hand"), or null when it is none of the allowed.
 const ofKind = (of: unknown, kinds: readonly string[]): string | null => {
