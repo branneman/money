@@ -147,6 +147,29 @@ test("recurring/ is created on the first save, private, and a missing file is em
   });
 });
 
+test("pots/ is created on the first save, private, and a missing file is empty", async () => {
+  await world(async (dir, lines, store) => {
+    assert.deepEqual(await store.pots("ana"), {
+      state: "ok",
+      document: {
+        version: 0,
+        start: null,
+        pots: [],
+        plans: [],
+        moves: [],
+        draws: [],
+        checks: [],
+      },
+    });
+    const saved = await store.save("pots", "ana", 0, (c) => c);
+    assert.equal(saved.outcome, "saved");
+    assert.equal(saved.outcome === "saved" && saved.document.version, 1);
+    assert.equal((await stat(join(dir, "pots"))).mode & 0o777, 0o700);
+    assert.equal((await stat(join(dir, "pots", "ana.json"))).mode & 0o777, 0o600);
+    assert.ok(lines.includes("document kind=pots outcome=saved version=1"));
+  });
+});
+
 test("an invalid next writes nothing and logs invalid", async () => {
   await world(async (dir, lines, store) => {
     const result = await store.save("categories", null, 0, () => ({ problems: ["bad"] }));

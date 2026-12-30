@@ -6,6 +6,7 @@ import {
   EMPTY_CATEGORIES,
   EMPTY_ONE_OFFS,
   EMPTY_OVERRIDES,
+  EMPTY_POTS,
   EMPTY_PREFERENCES,
   EMPTY_RECURRING,
   EMPTY_RULES,
@@ -14,6 +15,7 @@ import {
   parseCategories,
   parseOneOffs,
   parseOverrides,
+  parsePots,
   parsePreferences,
   parseRecurring,
   parseRules,
@@ -24,6 +26,7 @@ import type {
   OneOffsDocument,
   OverridesDocument,
   Parsed,
+  PotsDocument,
   PreferencesDocument,
   RecurringDocument,
   RulesDocument,
@@ -34,13 +37,21 @@ import { codeOf, isRefused, writeAtomic } from "@money/shared/node";
 import type { Log } from "./log.ts";
 
 // The documents people write in the app, kept as JSON files inside APP_DATA_DIR: the categories,
-// per owner set its rules, its overrides, its one-offs, its trips and its recurring costs, and per person their preferences. A
+// per owner set its rules, its overrides, its one-offs, its trips, its recurring costs and its
+// pots, and per person their preferences. A
 // missing file is the empty document at version 0. A file that is there but fails its shape is
 // unreadable, and is never written over. Every write goes through one queue, so two saves never
 // interleave.
 
 export type Kind =
-  "categories" | "rules" | "overrides" | "one-offs" | "trips" | "recurring" | "preferences";
+  | "categories"
+  | "rules"
+  | "overrides"
+  | "one-offs"
+  | "trips"
+  | "recurring"
+  | "pots"
+  | "preferences";
 
 type Documents = {
   categories: CategoriesDocument;
@@ -49,6 +60,7 @@ type Documents = {
   "one-offs": OneOffsDocument;
   trips: TripsDocument;
   recurring: RecurringDocument;
+  pots: PotsDocument;
   preferences: PreferencesDocument;
 };
 
@@ -69,6 +81,7 @@ export type AppData = {
   oneOffs(set: string): Promise<Read<OneOffsDocument>>;
   trips(set: string): Promise<Read<TripsDocument>>;
   recurring(set: string): Promise<Read<RecurringDocument>>;
+  pots(set: string): Promise<Read<PotsDocument>>;
   preferences(person: string): Promise<Read<PreferencesDocument>>;
   save<K extends Kind>(
     kind: K,
@@ -90,6 +103,7 @@ const PARSERS: { [K in Kind]: (value: unknown) => Parsed<DocOf<K>> } = {
   "one-offs": parseOneOffs,
   trips: parseTrips,
   recurring: parseRecurring,
+  pots: parsePots,
   preferences: parsePreferences,
 };
 
@@ -100,6 +114,7 @@ const EMPTY: { [K in Kind]: DocOf<K> } = {
   "one-offs": EMPTY_ONE_OFFS,
   trips: EMPTY_TRIPS,
   recurring: EMPTY_RECURRING,
+  pots: EMPTY_POTS,
   preferences: EMPTY_PREFERENCES,
 };
 
@@ -252,6 +267,7 @@ export const makeAppData = (appDataDir: string, log: Log): AppData => {
     oneOffs: (set) => read("one-offs", set),
     trips: (set) => read("trips", set),
     recurring: (set) => read("recurring", set),
+    pots: (set) => read("pots", set),
     preferences: (person) => read("preferences", person),
     save,
   };

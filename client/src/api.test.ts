@@ -165,6 +165,10 @@ const emptyData = {
   oneOffs: { ana: { version: 0, one_offs: [] } },
   trips: { ana: { version: 0, trips: [] } },
   recurring: { ana: { version: 0, costs: [], dismissed: [] } },
+  pots: {
+    ana: { version: 0, start: null, pots: [], plans: [], moves: [], draws: [], checks: [] },
+  },
+  savingsMovements: {},
   accountNumbers: { a: "NL00BNKA0000000001" },
   savingsAccounts: [],
   otherAccounts: { b: { owners: ["ben"], number: "NL00BNKA0000000002" } },
@@ -334,6 +338,72 @@ test("data whose recurring costs do not parse is unavailable", async () => {
   assert.deepEqual(await makeApi(replying(200, body).fetch).data(), { kind: "unavailable" });
   const without = { ...emptyData, recurring: undefined };
   assert.deepEqual(await makeApi(replying(200, without).fetch).data(), { kind: "unavailable" });
+});
+
+test("data whose pots do not parse is unavailable", async () => {
+  const pots = { ana: { version: 0, start: null, pots: "no", plans: [], moves: [], draws: [] } };
+  assert.deepEqual(await makeApi(replying(200, { ...emptyData, pots }).fetch).data(), {
+    kind: "unavailable",
+  });
+  const without = { ...emptyData, pots: undefined };
+  assert.deepEqual(await makeApi(replying(200, without).fetch).data(), { kind: "unavailable" });
+});
+
+const movement = {
+  date: "2026-10-05",
+  amount: 25000,
+  ref: { account: "bnka-solo", source: "api", id: "solo-save" },
+  other: "bnka-solo",
+};
+
+test("data carries the savings movements, by account", async () => {
+  const savingsMovements = { s: [movement, { ...movement, amount: -100, other: null }] };
+  const result = await makeApi(replying(200, { ...emptyData, savingsMovements }).fetch).data();
+  assert.equal(result.kind, "ok");
+  if (result.kind === "ok") assert.deepEqual(result.data.savingsMovements, savingsMovements);
+});
+
+test("data with savings movements of the wrong shape, or none, is unavailable", async () => {
+  for (const savingsMovements of [
+    undefined,
+    [],
+    { s: {} },
+    { s: [{ ...movement, date: "2026-10" }] },
+    { s: [{ ...movement, amount: 1.5 }] },
+    { s: [{ ...movement, amount: "25000" }] },
+    { s: [{ ...movement, other: 3 }] },
+    { s: [{ ...movement, extra: true }] },
+    { s: [{ date: movement.date, amount: 1, ref: movement.ref }] },
+    { s: [{ ...movement, ref: { ...movement.ref, source: "bank" } }] },
+    { s: [{ ...movement, ref: { ...movement.ref, name: "x" } }] },
+    { s: [{ ...movement, ref: { account: "bnka-solo", source: "api" } }] },
+  ]) {
+    const body = { ...emptyData, savingsMovements };
+    assert.deepEqual(
+      await makeApi(replying(200, body).fetch).data(),
+      { kind: "unavailable" },
+      JSON.stringify(savingsMovements),
+    );
+  }
+});
+
+test("savePots posts the change to the set's pots", async () => {
+  const document = {
+    version: 1,
+    start: { date: "2026-10-01", holds: [] },
+    pots: [],
+    plans: [],
+    moves: [],
+    draws: [],
+    checks: [],
+  };
+  const world = replying(200, document);
+  const change = { version: 0, start: { date: "2026-10-01", holds: [] } };
+  const result = await makeApi(world.fetch).savePots("tok", "ana+bo", change);
+  assert.deepEqual(result, { kind: "ok", document });
+  assert.equal(world.calls[0]?.input, "/api/pots/ana%2Bbo");
+  assert.equal(world.calls[0]?.init?.method, "POST");
+  assert.deepEqual(JSON.parse(world.calls[0]?.init?.body as string), change);
 });
 
 test("saveRecurring posts the change to the set's recurring costs", async () => {

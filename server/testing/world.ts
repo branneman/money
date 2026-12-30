@@ -12,7 +12,7 @@ import { join } from "node:path";
 import type { ArchiveRecord, Config, PersonEntry, Source } from "@money/shared";
 import { renderYearFiles } from "@money/shared";
 import { writeAtomic, writeYearFiles } from "@money/shared/node";
-import { aConfig, anApiRecord, anImportRecord } from "@money/shared/testing";
+import { aConfig, anApiRaw, anApiRecord, anImportRecord } from "@money/shared/testing";
 
 import { hashPassword } from "../src/auth/password.ts";
 import { makeHandler } from "../src/handler.ts";
@@ -69,6 +69,61 @@ export const worldRecords = (): ArchiveRecord[] => [
   anImportRecord({ account: "bnka-solo", id: "000000000000000001", date: "2026-09-30" }),
   anApiRecord({ account: "bnka-shared", id: "shared-1", date: "2026-10-01" }),
   anApiRecord({ account: "bnka-shared", id: "shared-2", date: "2026-10-03" }),
+];
+
+// The world with a savings account ana and ben share: ana pays into it from bnka-solo, which
+// ben does not read, and bnka-shared takes from it.
+export const SAVINGS_IBAN = "NL00BNKA0000000003";
+
+export const savingsConfig = async (): Promise<Config> => {
+  const config = await worldConfig();
+  return {
+    ...config,
+    accounts: {
+      ...config.accounts,
+      "bnka-savings": {
+        bank: "bnka",
+        iban: SAVINGS_IBAN,
+        consent: "alex",
+        owners: ["ana", "ben"],
+        savings: true,
+      },
+    },
+  };
+};
+
+export const savingsRecords = (): ArchiveRecord[] => [
+  ...worldRecords(),
+  anApiRecord({
+    account: "bnka-solo",
+    id: "solo-save",
+    date: "2026-10-05",
+    raw: anApiRaw({
+      entry_reference: "solo-save",
+      booking_date: "2026-10-05",
+      value_date: "2026-10-05",
+      transaction_amount: { currency: "EUR", amount: "250.00" },
+      credit_debit_indicator: "DBIT",
+      creditor: { name: "Savings" },
+      creditor_account: { iban: SAVINGS_IBAN },
+      debtor_account: { iban: "NL00BNKA0000000001" },
+    }),
+  }),
+  anApiRecord({
+    account: "bnka-shared",
+    id: "shared-take",
+    date: "2026-10-20",
+    raw: anApiRaw({
+      entry_reference: "shared-take",
+      booking_date: "2026-10-20",
+      value_date: "2026-10-20",
+      transaction_amount: { currency: "EUR", amount: "120.00" },
+      credit_debit_indicator: "CRDT",
+      creditor_account: { iban: "NL00BNKA0000000002" },
+      debtor: { name: "Savings" },
+      debtor_account: { iban: SAVINGS_IBAN },
+    }),
+  }),
 ];
 
 // Writes records into an archive through the real store, account and source at a time.

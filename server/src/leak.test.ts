@@ -37,17 +37,43 @@ const USAGE = "usage: serve | hash-password | rotate-session-secret";
 const NOTE = "Zqnote lawnmower 6613";
 const TRIP_NAME = "Zqtrip glamping 2904";
 const COST_NAME = "Zqcost boiler cover 7715";
+const POT_NAME = "Zqpot new boiler 5521";
+const POT_NOTE = "Zqpotnote for the boiler 6034";
 const WRONG_CSRF = "zq-csrf-wrong-6620";
 const SOLO = "bnka-zqsolo";
 const SHARED = "bnka-zqshared";
+const SAVINGS = "bnka-zqsavings";
 const UNKNOWN_ACCOUNT = "bnka-zqmissing";
 const SOLO_IBAN = "NL00ZQXA0246813579";
 const SHARED_IBAN = "NL00ZQXB0135792468";
 const COUNTERPARTY_IBAN = "NL00ZQXC0987654321";
+const SAVINGS_IBAN = "NL00ZQXD0864213579";
 
 const inGroups = (iban: string): string => (iban.match(/.{1,4}/g) ?? []).join(" ");
 
+// What ana's own account holds besides her deposit into the savings ana and ben share, and
+// what of the deposit is not a movement: none of it may reach ben.
+const SOLO_ONLY: Planted[] = [
+  ["a transaction's identifier", "zq-ref-1"],
+  ["an import row's sequence number", "770000000000000001"],
+  ["a creditor's name", "Quillon Wrexford"],
+  ["a debtor's name", "Marisol Thackeray"],
+  ["an import row's counterparty", "Ottoline Faversham"],
+  ["a remittance text", "Zebrafinch invoice 55120"],
+  ["an import row's text", "Heliotrope refund 77031"],
+  ["a bank transaction description", "Plantedtxdesc"],
+  ["a bank transaction code", "XQZDEB"],
+  ["an amount, in cents", "739128"],
+  ["an import row's amount, in cents", "482695"],
+  ["the deposit's remittance text", "Zqdeposit standing order 3318"],
+  ["the deposit's creditor name", "Zqsaver Brightwater"],
+  ["the deposit's debtor name", "Zqdepositor Falkirk"],
+  ["the deposit's bank transaction description", "Zqdeptxdesc"],
+  ["the deposit's bank transaction code", "ZQDEPC"],
+];
+
 const ARCHIVE: Planted[] = [
+  ...SOLO_ONLY,
   ["a transaction's identifier", "zq-ref"],
   ["an import row's sequence number", "770000000000000001"],
   ["a creditor's name", "Quillon Wrexford"],
@@ -62,7 +88,7 @@ const ARCHIVE: Planted[] = [
   ["an amount, without a separator", "739128"],
   ["an import row's amount", "4826,95"],
   ["an import row's amount, with a point", "4826.95"],
-  ...[SOLO_IBAN, SHARED_IBAN, COUNTERPARTY_IBAN].flatMap((iban): Planted[] => [
+  ...[SOLO_IBAN, SHARED_IBAN, COUNTERPARTY_IBAN, SAVINGS_IBAN].flatMap((iban): Planted[] => [
     ["an IBAN, compact", iban],
     ["an IBAN, in groups of four", inGroups(iban)],
   ]),
@@ -73,6 +99,7 @@ const ARCHIVE: Planted[] = [
 const ACCOUNT_KEYS: Planted[] = [
   ["an account key", SOLO],
   ["an account key", SHARED],
+  ["an account key", SAVINGS],
   ["an account key that does not exist", UNKNOWN_ACCOUNT],
 ];
 
@@ -131,6 +158,24 @@ const records = (): ArchiveRecord[] => [
       debtor_account: { iban: SHARED_IBAN },
     }),
   }),
+  // ana's deposit into the savings she shares with ben, from her own account.
+  anApiRecord({
+    account: SOLO,
+    id: "zq-ref-3",
+    date: "2026-10-04",
+    raw: anApiRaw({
+      entry_reference: "zq-ref-3",
+      booking_date: "2026-10-04",
+      value_date: "2026-10-04",
+      transaction_amount: { currency: "EUR", amount: "61.75" },
+      creditor: { name: "Zqsaver Brightwater" },
+      creditor_account: { iban: SAVINGS_IBAN },
+      debtor: { name: "Zqdepositor Falkirk" },
+      debtor_account: { iban: SOLO_IBAN },
+      remittance_information: ["Zqdeposit standing order 3318"],
+      bank_transaction_code: { description: "Zqdeptxdesc", code: "ZQDEPC", sub_code: null },
+    }),
+  }),
 ];
 
 // Hashed once, with the real parameters. A hash is planted whole and in each part, since
@@ -153,6 +198,13 @@ const plantedConfig = (): Config =>
     accounts: {
       [SOLO]: { bank: "bnka", iban: SOLO_IBAN, consent: "alex", owners: [ANA.key] },
       [SHARED]: { bank: "bnka", iban: SHARED_IBAN, consent: "alex", owners: [ANA.key, BEN.key] },
+      [SAVINGS]: {
+        bank: "bnka",
+        iban: SAVINGS_IBAN,
+        consent: "alex",
+        owners: [ANA.key, BEN.key],
+        savings: true,
+      },
     },
     people: {
       [ANA.key]: { username: ANA.username, password: HASHES.ana },
@@ -274,9 +326,24 @@ test("nothing a person typed, no session and nothing the archive holds is printe
     }
     assert.ok(answered.includes(503), `no 503 in ${answered.length} logins`);
 
-    // Reading: each person's data.
+    // Reading: each person's data. ben sees ana's deposit into their savings as a movement,
+    // and nothing else of her own account.
     assert.equal(await get("/api/data", ana), 200);
-    assert.equal(await get("/api/data", ben), 200);
+    const benData = await world.request("GET", "/api/data", withCookie(ben));
+    assert.equal(benData.status, 200);
+    const movements = (JSON.parse(benData.body) as { savingsMovements: Record<string, unknown> })
+      .savingsMovements;
+    assert.deepEqual(movements, {
+      [SAVINGS]: [
+        {
+          date: "2026-10-04",
+          amount: 6175,
+          ref: { account: SOLO, source: "api", id: "zq-ref-3" },
+          other: SOLO,
+        },
+      ],
+    });
+    assertNothingPrinted([benData.body], SOLO_ONLY);
 
     // Writing: a set that is not yours, one nobody has, and one that is no key at all.
     const { csrf: benToken } = await world.session(ben);
@@ -372,6 +439,32 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       }),
     });
     assert.equal(recurring.status, 200);
+    const pots = await world.request("POST", `/api/pots/${ANA.key}+${BEN.key}`, {
+      headers: {
+        Origin: world.url,
+        "Content-Type": "application/json",
+        Cookie: ben,
+        "X-CSRF-Token": benToken,
+      },
+      body: JSON.stringify({
+        version: 0,
+        start: { date: "2026-10-01", holds: [] },
+        put: {
+          pots: [{ id: "pt-zqleak01", name: POT_NAME, kind: "irregular" }],
+          moves: [
+            {
+              id: "pm-zqleak01",
+              date: "2026-10-04",
+              from: null,
+              to: "pt-zqleak01",
+              amount: 1000,
+              note: POT_NOTE,
+            },
+          ],
+        },
+      }),
+    });
+    assert.equal(pots.status, 200);
 
     // A cookie that was tampered with, and one that is nothing like a cookie.
     const [name, value] = ana.split("=");
@@ -440,6 +533,8 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       "request method=POST route=/api/one-offs/:set status=200",
       "request method=POST route=/api/trips/:set status=200",
       "request method=POST route=/api/recurring/:set status=200",
+      "request method=POST route=/api/pots/:set status=200",
+      "document kind=pots outcome=saved version=1",
       "request method=POST route=/api/logout status=403",
       "request method=POST route=/api/logout status=204",
       "request method=GET route=/health status=503",
@@ -456,6 +551,8 @@ test("nothing a person typed, no session and nothing the archive holds is printe
       ["the note of a one-off", NOTE],
       ["the name of a trip", TRIP_NAME],
       ["the name of a recurring cost", COST_NAME],
+      ["the name of a pot", POT_NAME],
+      ["the note of a move between pots", POT_NOTE],
     ]);
   } finally {
     await world.close();

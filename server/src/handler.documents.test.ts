@@ -3,11 +3,27 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, test } from "node:test";
 
-import { makeServerWorld, PEOPLE, worldConfig } from "../testing/world.ts";
+import {
+  makeServerWorld,
+  PEOPLE,
+  savingsConfig,
+  savingsRecords,
+  worldConfig,
+} from "../testing/world.ts";
 import type { ServerWorld, WorldResponse } from "../testing/world.ts";
 
 const withWorld = async (run: (world: ServerWorld) => Promise<void>): Promise<void> => {
   const world = await makeServerWorld();
+  try {
+    await run(world);
+  } finally {
+    await world.close();
+  }
+};
+
+// ana and ben share bnka-savings: ana paid into it from bnka-solo, and bnka-shared took from it.
+const withSavingsWorld = async (run: (world: ServerWorld) => Promise<void>): Promise<void> => {
+  const world = await makeServerWorld({ config: await savingsConfig(), records: savingsRecords() });
   try {
     await run(world);
   } finally {
@@ -82,6 +98,7 @@ const dataOf = async (who: Who) => {
     >;
     trips: Record<string, { version: number; trips: { id: string; from: string }[] }>;
     recurring: Record<string, { version: number; costs: { id: string }[]; dismissed: unknown[] }>;
+    pots: Record<string, { version: number; pots: { id: string }[]; draws: unknown[] }>;
   };
 };
 
@@ -598,6 +615,153 @@ describe("saving documents", { concurrency: true }, () => {
         "/api/recurring/ana",
         change([cost("rc-aaaaaaaa", { hand: true })]),
       );
+      assert.equal(response.status, 503);
+      assert.equal(await readFile(path, "utf8"), "{ not json");
+    });
+  });
+
+  const POT = { id: "pt-aaaaaaaa", name: "Zqpotname", kind: "irregular" };
+  const START_POTS = { date: "2026-10-01", holds: [] };
+  const take = ref("bnka-shared", "shared-take");
+  const drawOf = (of: object, amount: number) => ({
+    of,
+    from: [{ pot: "pt-aaaaaaaa", amount }],
+  });
+
+  test("pots are saved, and the data carries them for their set only", async () => {
+    await withSavingsWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      const ben = await signIn(world, "ben");
+      assert.deepEqual((await dataOf(ana)).pots["ana+ben"], {
+        version: 0,
+        start: null,
+        pots: [],
+        plans: [],
+        moves: [],
+        draws: [],
+        checks: [],
+      });
+      const saved = await send(ben, "POST", "/api/pots/ana+ben", {
+        version: 0,
+        start: START_POTS,
+        put: { pots: [POT], draws: [drawOf(take, 12000)] },
+      });
+      assert.equal(saved.status, 200);
+      const document = JSON.parse(saved.body) as { version: number; draws: unknown[] };
+      assert.equal(document.version, 1);
+      assert.deepEqual(document.draws, [drawOf(take, 12000)]);
+      assert.equal((await dataOf(ana)).pots["ana+ben"].version, 1);
+      assert.equal((await dataOf(ana)).pots.ana.version, 0);
+      const undone = await send(ana, "POST", "/api/pots/ana+ben", {
+        version: 1,
+        remove: { draws: [take] },
+      });
+      assert.equal(undone.status, 200);
+      assert.deepEqual((await dataOf(ben)).pots["ana+ben"].draws, []);
+    });
+  });
+
+  test("a pots change that is empty, unknown, stale, not a movement out or short is refused", async () => {
+    await withSavingsWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      const url = "/api/pots/ana+ben";
+      const first = await send(ana, "POST", url, {
+        version: 0,
+        start: START_POTS,
+        put: {
+          pots: [POT],
+          moves: [
+            {
+              id: "pm-aaaaaaaa",
+              date: "2026-10-02",
+              from: null,
+              to: "pt-aaaaaaaa",
+              amount: 500,
+              note: "Zqpotnote",
+            },
+          ],
+        },
+      });
+      assert.equal(first.status, 200);
+      assert.equal((await send(ana, "POST", url, { version: 1 })).status, 400);
+      // A movement into the savings account is answered by no pot.
+      const into = { version: 1, put: { draws: [drawOf(ref("bnka-solo", "solo-save"), 25000)] } };
+      assert.equal((await send(ana, "POST", url, into)).status, 400);
+      const notMovement = {
+        version: 1,
+        put: { draws: [drawOf(ref("bnka-shared", "shared-1"), 1)] },
+      };
+      assert.equal((await send(ana, "POST", url, notMovement)).status, 400);
+      const short = { version: 1, put: { draws: [drawOf(take, 10000)] } };
+      const shortAnswer = await send(ana, "POST", url, short);
+      assert.equal(shortAnswer.status, 400);
+      assert.ok(shortAnswer.body.includes("the shares do not add up to the movement"));
+      const unknown = { version: 1, remove: { moves: ["pm-dddddddd"] } };
+      assert.equal((await send(ana, "POST", url, unknown)).status, 400);
+      const stale = await send(ana, "POST", url, { version: 0, put: { pots: [POT] } });
+      assert.equal(stale.status, 409);
+      const current = (JSON.parse(stale.body) as { current: { version: number } }).current;
+      assert.equal(current.version, 1);
+      assert.equal((await send(ana, "POST", url, "{", {})).status, 400);
+      assert.equal((await send(ana, "POST", "/api/pots/zed", { version: 0 })).status, 404);
+      // ana's own set has no savings account, so it has no pots.
+      const solo = await send(ana, "POST", "/api/pots/ana", { version: 0, start: START_POTS });
+      assert.equal(solo.status, 400);
+      assert.ok(solo.body.includes("the set has no savings account"));
+      assert.deepEqual(
+        world.output.filter((line) => line.includes("document kind=pots")),
+        [
+          "document kind=pots outcome=saved version=1",
+          "document kind=pots outcome=invalid version=1",
+          "document kind=pots outcome=invalid version=1",
+          "document kind=pots outcome=invalid version=1",
+          "document kind=pots outcome=invalid version=1",
+          "document kind=pots outcome=invalid version=1",
+          "document kind=pots outcome=stale version=1",
+          "document kind=pots outcome=invalid version=0",
+        ],
+      );
+      const printed = world.output.join("\n");
+      assert.ok(!printed.includes("Zqpotname") && !printed.includes("Zqpotnote"));
+    });
+  });
+
+  test("a pots save is logged once, ben cannot write ana's set, and a big body is 413", async () => {
+    await withSavingsWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      const body = { version: 0, start: START_POTS };
+      assert.equal((await send(ana, "POST", "/api/pots/ana+ben", body)).status, 200);
+      assert.deepEqual(
+        world.output.filter((line) => line.includes("document kind=pots")),
+        ["document kind=pots outcome=saved version=1"],
+      );
+      const ben = await signIn(world, "ben");
+      assert.equal((await send(ben, "POST", "/api/pots/ana", body)).status, 404);
+      const crossSite = await send(ana, "POST", "/api/pots/ana+ben", body, {
+        Origin: "https://elsewhere.example",
+      });
+      assert.equal(crossSite.status, 403);
+      const signedOut = await world.request("POST", "/api/pots/ana+ben", {
+        headers: { Origin: world.url, "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      assert.equal(signedOut.status, 401);
+      const head = '{"version":0,"put":{},"x":"';
+      const huge = `${head}${"a".repeat(513 * 1024 - head.length - 2)}"}`;
+      assert.equal((await send(ana, "POST", "/api/pots/ana+ben", huge)).status, 413);
+    });
+  });
+
+  test("an unreadable pots document is 503 and the file is left as it was", async () => {
+    await withSavingsWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      await mkdir(join(world.appDataDir, "pots"));
+      const path = join(world.appDataDir, "pots", "ana+ben.json");
+      await writeFile(path, "{ not json");
+      const response = await send(ana, "POST", "/api/pots/ana+ben", {
+        version: 0,
+        start: START_POTS,
+      });
       assert.equal(response.status, 503);
       assert.equal(await readFile(path, "utf8"), "{ not json");
     });

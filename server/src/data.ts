@@ -1,12 +1,14 @@
 // GET /api/data: everything the browser needs for one person, cut to the owner sets they
 // belong to. Nothing of any other set is read into the answer, except the key, owners and
-// number of another person's account whose number already reaches them.
+// number of another person's account whose number already reaches them, and the movements of
+// the person's savings accounts, which `savingsOf` alone finds on accounts they do not read.
 import { numbersSeen, otherAccountsOf, plainIban, setsOfPerson } from "@money/shared";
 
 import { withSession } from "./api.ts";
 import type { Context } from "./api.ts";
 import type { Read } from "./app-data.ts";
 import { transactionsOf } from "./archive.ts";
+import { savingsOf } from "./savings.ts";
 import { acceptsGzip, gzipReply, VARY } from "./http/compress.ts";
 import { json, UNAVAILABLE } from "./reply.ts";
 import type { Reply } from "./reply.ts";
@@ -34,6 +36,7 @@ export const data = (context: Context): Promise<Reply> =>
     const oneOffs = await Promise.all(lenses.map((lens) => deps.appData.oneOffs(lens.key)));
     const trips = await Promise.all(lenses.map((lens) => deps.appData.trips(lens.key)));
     const recurring = await Promise.all(lenses.map((lens) => deps.appData.recurring(lens.key)));
+    const pots = await Promise.all(lenses.map((lens) => deps.appData.pots(lens.key)));
     const documents = <T>(reads: Read<T>[]): T[] | null => {
       const found = reads.flatMap((read) => (read.state === "ok" ? [read.document] : []));
       return found.length === reads.length ? found : null;
@@ -43,6 +46,7 @@ export const data = (context: Context): Promise<Reply> =>
     const oneOffDocs = documents(oneOffs);
     const tripDocs = documents(trips);
     const recurringDocs = documents(recurring);
+    const potDocs = documents(pots);
     const preferences = await deps.appData.preferences(person.key);
     if (
       categories.state !== "ok" ||
@@ -51,11 +55,21 @@ export const data = (context: Context): Promise<Reply> =>
       oneOffDocs === null ||
       tripDocs === null ||
       recurringDocs === null ||
+      potDocs === null ||
       preferences.state !== "ok"
     ) {
       return UNAVAILABLE;
     }
     const transactions = await transactionsOf(deps.settings.dataDir, config, accounts);
+    const savingsMovements = await savingsOf(deps.settings.dataDir, config, savingsAccounts);
+    // The compact number of each account on the other side of one of those movements: its key
+    // already reaches the person, so it may be named as one whose number has been seen.
+    const otherNumbers = Object.values(savingsMovements).flatMap((movements) =>
+      movements.flatMap(({ other }) => {
+        const iban = other === null ? undefined : config.accounts[other]?.iban;
+        return iban === undefined ? [] : [plainIban(iban)];
+      }),
+    );
     const keyed = <T>(docs: T[]): Record<string, T> =>
       Object.fromEntries(lenses.map((lens, index) => [lens.key, docs[index]]));
     const reply = json(
@@ -70,18 +84,24 @@ export const data = (context: Context): Promise<Reply> =>
         oneOffs: keyed(oneOffDocs),
         trips: keyed(tripDocs),
         recurring: keyed(recurringDocs),
+        pots: keyed(potDocs),
+        savingsMovements,
         accountNumbers,
         savingsAccounts,
         // The key, owners and number of each account of a person they share a set with, outside
         // their own sets, whose number they have already seen, so a payment to or from it can be
-        // named. Nothing of its transactions.
+        // named, or that is on the other side of a movement of their savings. Nothing of its
+        // transactions.
         otherAccounts: otherAccountsOf(
           config,
           person.key,
-          numbersSeen(
-            transactions,
-            ruleDocs.flatMap((document) => document.rules),
-          ),
+          new Set([
+            ...numbersSeen(
+              transactions,
+              ruleDocs.flatMap((document) => document.rules),
+            ),
+            ...otherNumbers,
+          ]),
         ),
         preferences: preferences.document,
       },

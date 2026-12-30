@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   CATEGORY_ID,
+  CHECK_ID,
+  EMPTY_POTS,
+  MOVE_ID,
+  POT_ID,
   RULE_ID,
   identityOf,
   type Categorised,
@@ -17,6 +21,7 @@ import {
   withOverrides,
   withRules,
   withSavedRules,
+  withPots,
   withRecurring,
   withTrips,
 } from "./store.ts";
@@ -69,6 +74,8 @@ const data: Data = {
   oneOffs: {},
   trips: {},
   recurring: {},
+  pots: {},
+  savingsMovements: {},
   accountNumbers: {},
   savingsAccounts: [],
   otherAccounts: {},
@@ -190,6 +197,15 @@ test("withRecurring puts the lens's document in and categorises nothing again", 
   assert.equal(next.categorised, store.categorised);
 });
 
+test("withPots puts the lens's document in and categorises nothing again", () => {
+  const store = storeOf(data);
+  const doc = { ...EMPTY_POTS, version: 1 };
+  const next = withPots(store, data.lenses[1], doc);
+  assert.equal(next.data.pots["ana+bo"], doc);
+  assert.equal(store.data.pots["ana+bo"], undefined);
+  assert.equal(next.categorised, store.categorised);
+});
+
 test("withOneOffs puts the lens's document in and categorises nothing again", () => {
   const store = storeOf(data);
   const doc = {
@@ -228,6 +244,18 @@ test("newId makes ids the documents accept", () => {
   assert.match(
     newId("r", (b) => crypto.getRandomValues(b)),
     RULE_ID,
+  );
+  assert.match(
+    newId("pt", (b) => crypto.getRandomValues(b)),
+    POT_ID,
+  );
+  assert.match(
+    newId("pm", (b) => crypto.getRandomValues(b)),
+    MOVE_ID,
+  );
+  assert.match(
+    newId("pc", (b) => crypto.getRandomValues(b)),
+    CHECK_ID,
   );
 });
 

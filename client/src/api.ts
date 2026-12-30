@@ -1,7 +1,10 @@
 import {
+  ACCOUNT_KEY,
+  isIsoDate,
   parseCategories,
   parseOneOffs,
   parseOverrides,
+  parsePots,
   parsePreferences,
   parseRecurring,
   parseRules,
@@ -15,11 +18,14 @@ import {
   type OverridesDocument,
   type OwnerSet,
   type Parsed,
+  type PotsChange,
+  type PotsDocument,
   type PreferencesDocument,
   type RecurringChange,
   type RecurringDocument,
   type Rule,
   type RulesDocument,
+  type SavingsMovement,
   type Transaction,
   type TripChange,
   type TripsDocument,
@@ -50,6 +56,10 @@ export type Data = {
   oneOffs: Record<string, OneOffsDocument>;
   trips: Record<string, TripsDocument>;
   recurring: Record<string, RecurringDocument>;
+  pots: Record<string, PotsDocument>;
+  // The movements of each of the person's savings accounts, by account key, some of them seen
+  // on accounts the person does not read.
+  savingsMovements: Record<string, SavingsMovement[]>;
   // The IBAN of each of the person's accounts that has one, by account key, compact.
   accountNumbers: Record<string, string>;
   // The keys of the person's accounts that are savings accounts.
@@ -132,6 +142,36 @@ const isOtherAccount = (value: unknown): value is OtherAccount =>
   isStrings(value["owners"]) &&
   typeof value["number"] === "string";
 
+const hasOnlyKeys = (value: Record<string, unknown>, keys: readonly string[]): boolean =>
+  Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+
+const isRef = (value: unknown): boolean =>
+  isRecord(value) &&
+  hasOnlyKeys(value, ["account", "source", "id"]) &&
+  typeof value["account"] === "string" &&
+  ACCOUNT_KEY.test(value["account"]) &&
+  (value["source"] === "api" || value["source"] === "import") &&
+  typeof value["id"] === "string" &&
+  value["id"] !== "";
+
+const isMovement = (value: unknown): value is SavingsMovement =>
+  isRecord(value) &&
+  hasOnlyKeys(value, ["date", "amount", "ref", "other"]) &&
+  typeof value["date"] === "string" &&
+  isIsoDate(value["date"]) &&
+  Number.isSafeInteger(value["amount"]) &&
+  isRef(value["ref"]) &&
+  (value["other"] === null || typeof value["other"] === "string");
+
+// The movements of each savings account; null when any one is of the wrong shape.
+const parseMovements = (value: unknown): Record<string, SavingsMovement[]> | null => {
+  if (!isRecord(value)) return null;
+  for (const movements of Object.values(value)) {
+    if (!Array.isArray(movements) || !movements.every(isMovement)) return null;
+  }
+  return value as Record<string, SavingsMovement[]>;
+};
+
 const readJson = async (response: Response): Promise<unknown> => {
   try {
     return await response.json();
@@ -173,6 +213,8 @@ const parseData = (body: unknown): Data | null => {
   const oneOffs = parseAll(body["oneOffs"], parseOneOffs);
   const trips = parseAll(body["trips"], parseTrips);
   const recurring = parseAll(body["recurring"], parseRecurring);
+  const pots = parseAll(body["pots"], parsePots);
+  const savingsMovements = parseMovements(body["savingsMovements"]);
   const preferences = parsePreferences(body["preferences"]);
   if (
     !categories.ok ||
@@ -181,6 +223,8 @@ const parseData = (body: unknown): Data | null => {
     oneOffs === null ||
     trips === null ||
     recurring === null ||
+    pots === null ||
+    savingsMovements === null ||
     !preferences.ok
   )
     return null;
@@ -195,6 +239,8 @@ const parseData = (body: unknown): Data | null => {
     oneOffs,
     trips,
     recurring,
+    pots,
+    savingsMovements,
     accountNumbers: accountNumbers as Record<string, string>,
     savingsAccounts,
     otherAccounts: otherAccounts as Record<string, OtherAccount>,
@@ -272,6 +318,7 @@ export const makeApi = (
     set: string,
     change: RecurringChange,
   ): Promise<SaveResult<RecurringDocument>>;
+  savePots(csrf: string, set: string, change: PotsChange): Promise<SaveResult<PotsDocument>>;
   savePreferences(
     csrf: string,
     preferences: PreferencesDocument,
@@ -402,6 +449,17 @@ export const makeApi = (
           saveJson("POST", csrf, change),
         );
         return saved(response, parseRecurring);
+      });
+    },
+
+    savePots(csrf, set, change) {
+      return counted(async () => {
+        const response = await send(
+          fetch,
+          `/api/pots/${encodeURIComponent(set)}`,
+          saveJson("POST", csrf, change),
+        );
+        return saved(response, parsePots);
       });
     },
 

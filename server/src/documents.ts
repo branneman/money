@@ -1,10 +1,11 @@
-// The seven writes: PUT /api/categories, PUT /api/rules/:set, POST /api/overrides/:set,
-// POST /api/one-offs/:set, POST /api/trips/:set, POST /api/recurring/:set and PUT /api/preferences. Rules, overrides,
-// one-offs, trips and recurring costs belong to an
-// owner set, and a person may write only the sets they are a member of: any other key is answered
-// exactly as a set that does not exist. Preferences are the person's own, so their route names
-// nobody.
+// The eight writes: PUT /api/categories, PUT /api/rules/:set, POST /api/overrides/:set,
+// POST /api/one-offs/:set, POST /api/trips/:set, POST /api/recurring/:set, POST /api/pots/:set
+// and PUT /api/preferences. Rules, overrides, one-offs, trips, recurring costs and pots belong
+// to an owner set, and a person may write only the sets they are a member of: any other key is
+// answered exactly as a set that does not exist. Preferences are the person's own, so their
+// route names nobody.
 import {
+  applyPotsChange,
   applyRecurringChange,
   applyTripChange,
   categoriesChangeProblems,
@@ -15,23 +16,26 @@ import {
   parseCategories,
   parseOneOffChange,
   parseOverrideChange,
+  parsePotsChange,
   parseRecurringChange,
   parsePreferences,
   parseRules,
   parseTripChange,
+  potsChangeProblems,
   preferencesChangeProblems,
   recurringChangeProblems,
   rulesChangeProblems,
   setsOfPerson,
   tripChangeProblems,
 } from "@money/shared";
-import type { CategoriesDocument, OwnerSet, Parsed } from "@money/shared";
+import type { CategoriesDocument, Config, OwnerSet, Parsed } from "@money/shared";
 
 import { acceptBody, csrfHeader, sessionOf } from "./api.ts";
 import type { Context } from "./api.ts";
 import { csrfMatches, csrfToken } from "./auth/session.ts";
 import type { Kind, Read, Saved } from "./app-data.ts";
 import type { HandlerDeps } from "./handler.ts";
+import { savingsOf } from "./savings.ts";
 import { crossSiteProblem } from "./http/origin.ts";
 import { closing, CROSS_SITE, json, NOT_FOUND, REFUSED, UNAVAILABLE } from "./reply.ts";
 import type { Reply } from "./reply.ts";
@@ -74,6 +78,8 @@ type Write = {
   set: OwnerSet | null;
   body: unknown;
   categories: CategoriesDocument;
+  // The configuration this request was checked against.
+  config: Config;
 };
 
 // The checks every write shares, in their order: cross-site (403), the session (401), the
@@ -103,7 +109,14 @@ const guarded = async (
   const categories = await deps.appData.categories();
   if (categories.state !== "ok") return UNAVAILABLE;
   return run(
-    { person: signed.person.key, sets, set, body: accepted.value, categories: categories.document },
+    {
+      person: signed.person.key,
+      sets,
+      set,
+      body: accepted.value,
+      categories: categories.document,
+      config: files.serverConfig.config,
+    },
     context,
   );
 };
@@ -265,6 +278,32 @@ export const postRecurring = (context: Context, set: string): Promise<Reply> =>
             }),
           ),
         ),
+    );
+  });
+
+// A draw is checked against the movements of the set's savings accounts, and a check against
+// those accounts, so they are found before the save. They are read even when the change names
+// no draw: closing a pot is held to the draws already stored.
+export const postPots = (context: Context, set: string): Promise<Reply> =>
+  guarded(context, set, ({ set: own, body, config }, { deps }) => {
+    const { key, accounts } = own as OwnerSet;
+    return checked(
+      deps,
+      "pots",
+      async () => versionOf(await deps.appData.pots(key)),
+      parsePotsChange(body),
+      async (change) => {
+        const savings = accounts.filter((account) => config.accounts[account]?.savings === true);
+        const movements = await savingsOf(deps.settings.dataDir, config, savings);
+        return replyOf(
+          await deps.appData.save("pots", key, change.version, (current) =>
+            orProblems(potsChangeProblems(change, current, { savings, movements }), {
+              version: current.version,
+              ...applyPotsChange(current, change),
+            }),
+          ),
+        );
+      },
     );
   });
 

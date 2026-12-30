@@ -12,6 +12,7 @@ import type { AppData } from "./app-data.ts";
 import { data } from "./data.ts";
 import {
   postOneOffs,
+  postPots,
   postRecurring,
   postTrips,
   postOverrides,
@@ -173,6 +174,14 @@ const routeOf = (url: string): Route => {
       pattern: "/api/recurring/:set",
       method: "POST",
       run: (context) => postRecurring(context, recurringOf),
+    };
+  }
+  const potsOf = setRoute("/api/pots/");
+  if (potsOf !== null) {
+    return {
+      pattern: "/api/pots/:set",
+      method: "POST",
+      run: (context) => postPots(context, potsOf),
     };
   }
   // Never the client's index.html: an API path that does not exist says so.

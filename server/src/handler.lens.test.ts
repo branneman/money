@@ -4,7 +4,13 @@ import { join } from "node:path";
 import { describe, test } from "node:test";
 import { gunzipSync } from "node:zlib";
 
-import { makeServerWorld, PEOPLE, worldConfig } from "../testing/world.ts";
+import {
+  makeServerWorld,
+  PEOPLE,
+  savingsConfig,
+  savingsRecords,
+  worldConfig,
+} from "../testing/world.ts";
 import type { ServerWorld } from "../testing/world.ts";
 import { acceptsGzip } from "./http/compress.ts";
 
@@ -37,6 +43,8 @@ type Data = {
   oneOffs: Record<string, unknown>;
   trips: Record<string, unknown>;
   recurring: Record<string, unknown>;
+  pots: Record<string, unknown>;
+  savingsMovements: Record<string, unknown[]>;
   accountNumbers: Record<string, string>;
   savingsAccounts: string[];
   otherAccounts: Record<string, { owners: string[]; number: string }>;
@@ -139,6 +147,50 @@ describe("lenses", { concurrency: true }, () => {
     });
   });
 
+  const EMPTY = { version: 0, start: null, pots: [], plans: [], moves: [], draws: [], checks: [] };
+  const deposit = {
+    date: "2026-10-05",
+    amount: 25000,
+    ref: { account: "bnka-solo", source: "api", id: "solo-save" },
+    other: "bnka-solo",
+  };
+  const take = {
+    date: "2026-10-20",
+    amount: -12000,
+    ref: { account: "bnka-shared", source: "api", id: "shared-take" },
+    other: "bnka-shared",
+  };
+
+  test("ben sees ana's deposit into their savings from her own account, and only that of it", async () => {
+    const world = await makeServerWorld({
+      config: await savingsConfig(),
+      records: savingsRecords(),
+    });
+    try {
+      const ben = await dataOf(world, await loggedIn(world, "ben"));
+      assert.deepEqual(ben.savingsAccounts, ["bnka-savings"]);
+      assert.deepEqual(ben.savingsMovements, { "bnka-savings": [deposit, take] });
+      assert.deepEqual(ben.otherAccounts, {
+        "bnka-solo": { owners: ["ana"], number: "NL00BNKA0000000001" },
+      });
+      assert.equal(countOf(ben, "bnka-solo"), 0);
+      assert.deepEqual(ben.pots, { "ana+ben": EMPTY });
+      const ana = await dataOf(world, await loggedIn(world, "ana"));
+      assert.deepEqual(ana.savingsMovements, { "bnka-savings": [deposit, take] });
+      assert.deepEqual(ana.otherAccounts, {});
+      assert.deepEqual(ana.pots, { ana: EMPTY, "ana+ben": EMPTY });
+    } finally {
+      await world.close();
+    }
+  });
+
+  test("with no savings account there are no movements", async () => {
+    await withWorld(async (world) => {
+      const data = await dataOf(world, await loggedIn(world, "ana"));
+      assert.deepEqual(data.savingsMovements, {});
+    });
+  });
+
   test("the answer holds no csrf token", async () => {
     await withWorld(async (world) => {
       const response = await get(world, await loggedIn(world, "ana"), "/api/data");
@@ -214,6 +266,15 @@ describe("lenses", { concurrency: true }, () => {
     await withWorld(async (world) => {
       await mkdir(join(world.appDataDir, "recurring"));
       await writeFile(join(world.appDataDir, "recurring", "ana.json"), "{ not json");
+      assert.equal((await get(world, await loggedIn(world, "ana"), "/api/data")).status, 503);
+      assert.equal((await get(world, await loggedIn(world, "ben"), "/api/data")).status, 200);
+    });
+  });
+
+  test("an unreadable pots document makes that person's data 503 and no one else's", async () => {
+    await withWorld(async (world) => {
+      await mkdir(join(world.appDataDir, "pots"));
+      await writeFile(join(world.appDataDir, "pots", "ana.json"), "{ not json");
       assert.equal((await get(world, await loggedIn(world, "ana"), "/api/data")).status, 503);
       assert.equal((await get(world, await loggedIn(world, "ben"), "/api/data")).status, 200);
     });
@@ -300,10 +361,14 @@ describe("lenses", { concurrency: true }, () => {
         dismiss: [],
         restore: [],
       });
+      await write("POST", "/api/pots/ana", {
+        version: 0,
+        put: { pots: [{ id: "pt-zqleak01", name: "Zqleakpot", kind: "own" }] },
+      });
       const own = (await get(world, ana, "/api/data")).body;
       assert.ok(own.includes("r-zqleak01") && own.includes("zqleakphrase"));
       assert.ok(own.includes("zqleaknote") && own.includes("Zqleaktrip"));
-      assert.ok(own.includes("Zqleakcost"));
+      assert.ok(own.includes("Zqleakcost") && own.includes("Zqleakpot"));
       const ben = await loggedIn(world, "ben");
       const body = (await get(world, ben, "/api/data")).body;
       // The account's own key is not planted: ben may name it, as `otherAccounts` shows.
@@ -314,6 +379,7 @@ describe("lenses", { concurrency: true }, () => {
         "zqleaknote",
         "Zqleaktrip",
         "Zqleakcost",
+        "Zqleakpot",
       ]) {
         assert.equal(body.includes(planted), false, planted);
       }

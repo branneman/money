@@ -8,6 +8,7 @@ import {
   type OneOffsDocument,
   type OverridesDocument,
   type OwnerSet,
+  type PotsDocument,
   type PreferencesDocument,
   type RecurringDocument,
   type Rule,
@@ -104,6 +105,12 @@ export const withRecurring = (store: Store, set: OwnerSet, doc: RecurringDocumen
   categorised: store.categorised,
 });
 
+// Categorising does not read the pots, so the categorised map is the one already held.
+export const withPots = (store: Store, set: OwnerSet, doc: PotsDocument): Store => ({
+  data: { ...store.data, pots: { ...store.data.pots, [set.key]: doc } },
+  categorised: store.categorised,
+});
+
 // A mark changes no category, so the categorised map is the one already held.
 export const withOneOffs = (store: Store, set: OwnerSet, doc: OneOffsDocument): Store => ({
   data: { ...store.data, oneOffs: { ...store.data.oneOffs, [set.key]: doc } },
@@ -117,7 +124,7 @@ const ID_LENGTH = 12;
 const LIMIT = 252;
 
 export const newId = (
-  prefix: "c" | "r" | "t" | "rc" | "rd",
+  prefix: "c" | "r" | "t" | "rc" | "rd" | "pt" | "pm" | "pc",
   random: (bytes: Uint8Array<ArrayBuffer>) => void,
 ): string => {
   let text = "";
