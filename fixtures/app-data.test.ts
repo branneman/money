@@ -708,7 +708,7 @@ for (const key of ["mila", "mila+tom"]) {
           put: { pots: doc.pots, moves: doc.moves, draws: doc.draws, checks: doc.checks },
         },
         { version: 0, start: null, pots: [], plans: [], moves: [], draws: [], checks: [] },
-        { savings: savings.all, movements },
+        { savings: savings.all, movements, month: doc.plans[0].from },
       ),
       [],
     );

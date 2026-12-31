@@ -661,6 +661,30 @@ describe("saving documents", { concurrency: true }, () => {
     });
   });
 
+  test("a pots save may not put a plan in a month that is past", async () => {
+    await withSavingsWorld(async (world) => {
+      const ana = await signIn(world, "ana");
+      const url = "/api/pots/ana+ben";
+      const started = await send(ana, "POST", url, {
+        version: 0,
+        start: { date: "2026-08-01", holds: [] },
+      });
+      assert.equal(started.status, 200);
+      // The server's clock is in November 2026: October's plan is last month's, September's is past.
+      const past = await send(ana, "POST", url, {
+        version: 1,
+        plan: { from: "2026-09", fill: [] },
+      });
+      assert.equal(past.status, 400);
+      assert.ok(past.body.includes("change.plan: from is a month that is past"));
+      const last = await send(ana, "POST", url, {
+        version: 1,
+        plan: { from: "2026-10", fill: [] },
+      });
+      assert.equal(last.status, 200);
+    });
+  });
+
   test("a pots change that is empty, unknown, stale, not a movement out or short is refused", async () => {
     await withSavingsWorld(async (world) => {
       const ana = await signIn(world, "ana");

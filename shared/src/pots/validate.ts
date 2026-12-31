@@ -406,6 +406,17 @@ export const parsePotsChange = (value: unknown): Parsed<PotsChange> => {
 export type PotsSet = {
   savings: readonly string[];
   movements: Readonly<Record<string, readonly SavingsMovement[]>>;
+  // The server's current month, "YYYY-MM", from its own clock: a plan may not begin earlier than
+  // the month before it, which leaves a month's slack for a local month that is not UTC's.
+  month: string;
+};
+
+const monthBefore = (month: string): string => {
+  const year = Number(month.slice(0, 4));
+  const number = Number(month.slice(5, 7));
+  return number === 1
+    ? `${String(year - 1).padStart(4, "0")}-12`
+    : `${month.slice(0, 5)}${String(number - 1).padStart(2, "0")}`;
 };
 
 export const potsChangeProblems = (
@@ -427,6 +438,8 @@ export const potsChangeProblems = (
     if (!storedDraws.has(transactionKey(ref)))
       problems.push(`change.remove.draws[${i}]: the draw is not stored`);
   });
+  if (change.plan !== undefined && change.plan.from < monthBefore(set.month))
+    problems.push("change.plan: from is a month that is past");
   if (change.start !== undefined) {
     if (stored.start !== null) problems.push("change.start: the start is already set");
     if (set.savings.length === 0) problems.push("change.start: the set has no savings account");

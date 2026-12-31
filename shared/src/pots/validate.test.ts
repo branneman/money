@@ -421,6 +421,7 @@ const set = {
     ],
     "savings-two": [movement("two-out", -300)],
   },
+  month: "2026-12",
 };
 const base = { ...clone(), draws: [], moves: [], checks: [] };
 const put = (draw: unknown): PotsChange => ({ version: 7, put: { draws: [draw as never] } });
@@ -515,6 +516,7 @@ test("potsChangeProblems refuses a start when one is set, and for a set with no 
     potsChangeProblems({ version: 2, start: { date: "2026-11-01", holds: [] } }, fresh, {
       savings: [],
       movements: {},
+      month: "2026-12",
     }),
     "no savings account",
   );
@@ -538,4 +540,15 @@ test("potsChangeProblems validates the whole document after the change", () => {
     "before the start",
   );
   has(problemsOf({ version: 7, plan: { from: "2026-09", fill: [] } }), "before the start's month");
+});
+
+test("potsChangeProblems refuses a plan that begins before last month, and takes this month's and last month's", () => {
+  const planFrom = (from: string): PotsChange => ({ version: 7, plan: { from, fill: [] } });
+  has(problemsOf(planFrom("2026-10")), "change.plan: from is a month that is past");
+  assert.deepEqual(problemsOf(planFrom("2026-11")), []);
+  assert.deepEqual(problemsOf(planFrom("2026-12")), []);
+  assert.deepEqual(problemsOf(planFrom("2027-01")), []);
+  const january = { ...set, month: "2027-01" };
+  assert.deepEqual(potsChangeProblems(planFrom("2026-12"), base, january), []);
+  has(potsChangeProblems(planFrom("2026-11"), base, january), "is a month that is past");
 });

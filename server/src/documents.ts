@@ -297,10 +297,17 @@ export const postPots = (context: Context, set: string): Promise<Reply> =>
         const movements = await savingsOf(deps.settings.dataDir, config, savings);
         return replyOf(
           await deps.appData.save("pots", key, change.version, (current) =>
-            orProblems(potsChangeProblems(change, current, { savings, movements }), {
-              version: current.version,
-              ...applyPotsChange(current, change),
-            }),
+            orProblems(
+              potsChangeProblems(change, current, {
+                savings,
+                movements,
+                month: deps.clock().toISOString().slice(0, 7),
+              }),
+              {
+                version: current.version,
+                ...applyPotsChange(current, change),
+              },
+            ),
           ),
         );
       },
