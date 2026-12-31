@@ -89,10 +89,10 @@ Each story has an identifier, a priority and a source.
 
 ### C. Pots
 
-- **C1. Pots on paper.** We divide our savings into pots with a purpose, such as a buffer, irregular costs and goals, and see each pot's balance. Money that isn't in any pot is shown as unallocated. _First; both._
+- **C1. Pots on paper.** We divide our savings into pots with a purpose, such as a buffer, irregular costs and goals, and see each pot's balance. Money that isn't in any pot is shown as unallocated. _First; both._ Answered by Pots ([app.md](app.md)): the savings' balance counted from the archive, the Irregular costs pot made of What recurs and pots of our own, each pot's balance, and the rest as Not in a pot.
 - **C2. Saving towards a goal.** For a goal with a cost and a date, I see a savings schedule (monthly amounts and expected lumps, minus planned costs along the way) and whether it is on track. Together, the goals show what all our plans need. _First; one._
-- **C3. Every cost has a source.** A cost that isn't day-to-day spending names the budget or pot it is paid from, so nothing comes silently out of the grocery money or the savings. A cost above the amount we agreed to talk about first, with no source yet, waits on the money date's list. The month's review shows which pots were dipped into. _Now; both._
-- **C4. A buffer target.** We set a target for the buffer, for example a number of months of costs, and see how far along it is. _Next; one._
+- **C3. Every cost has a source.** A cost that isn't day-to-day spending names the budget or pot it is paid from, so nothing comes silently out of the grocery money or the savings. A cost above the amount we agreed to talk about first, with no source yet, waits on the money date's list. The month's review shows which pots were dipped into. _Now; both._ In part: each transfer out of savings names the pot it came from, or waits on Pots until it does ([app.md](app.md)); budgets, the money date's list and the month's review come with daily use.
+- **C4. A buffer target.** We set a target for the buffer, for example a number of months of costs, and see how far along it is. _Next; one._ In part: a pot of our own fills up to an amount we set, and shows when it is full ([app.md](app.md)); a target in months of costs is not built.
 - **C5. A buffer for income that varies.** Whoever has income that varies keeps a pot in their own savings for lean months, and sees how many lean months it would cover. Filling it from the shared savings is a decision, shown as a transfer, not as spending. _Now; both._
 
 ### D. Looking back
