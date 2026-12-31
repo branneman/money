@@ -124,13 +124,14 @@ export function Pots(props: ScreenProps) {
     </h1>
   );
   // Always on the page, so its words are heard when they arrive; a sheet says its own.
-  const status = (
+  const statusOf = (shown: boolean) => (
     <SaveStatus
-      message={open === null ? (pots.notice?.text ?? null) : null}
+      message={shown ? (pots.notice?.text ?? null) : null}
       problem={pots.notice?.problem === true}
-      reloadLabel={open === null ? (pots.notice?.reloadLabel ?? null) : null}
+      reloadLabel={shown ? (pots.notice?.reloadLabel ?? null) : null}
     />
   );
+  const status = statusOf(open === null);
   if (input === null || state === null) {
     return (
       <div ref={screenRef} className={styles.screen}>
@@ -243,6 +244,8 @@ export function Pots(props: ScreenProps) {
             },
             busy: pots.saving,
             againClose: againFor(`close:${namedLine.pot.id}`),
+            // On a phone the pot is in a sheet, which hides the page's status behind it.
+            notice: wide === false ? pots.notice : null,
           },
         });
   const beside = wide === true && side !== null;
@@ -251,7 +254,7 @@ export function Pots(props: ScreenProps) {
   return (
     <div ref={screenRef} className={styles.screen}>
       {heading}
-      {status}
+      {statusOf(open === null && !sheetOpen)}
       <div className={styles.leadBlock}>
         <p className={styles.lead}>{leadLine(state.balance)}</p>
         <ul className={styles.accounts}>

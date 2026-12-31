@@ -6,6 +6,8 @@
 import type { Draw, Pot } from "@money/shared";
 import { useEffect, useRef, useState } from "react";
 
+import { SaveStatus } from "../app/SaveStatus.tsx";
+import type { Notice } from "../transactions/use-change-save.ts";
 import { potsCopy } from "../copy.ts";
 import controls from "../ui/controls.module.css";
 import sheet from "../ui/Sheet.module.css";
@@ -33,6 +35,8 @@ export type PotPanelActions = {
   busy: boolean;
   // Whether the last close of this pot was held back by the other person's newer version.
   againClose: boolean;
+  // How the last save went, when the pot is read in a sheet, which hides the page's status.
+  notice: Notice | null;
 };
 
 type PotRead = {
@@ -190,6 +194,11 @@ function OwnKeys({ line, actions }: { line: PotLine; actions: PotPanelActions })
             {potsCopy.cancel}
           </button>
         </div>
+        <SaveStatus
+          message={actions.notice?.text ?? null}
+          problem={actions.notice?.problem === true}
+          reloadLabel={actions.notice?.reloadLabel ?? null}
+        />
       </div>
     );
   return (
